@@ -153,14 +153,19 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   `scripts/` are moving into the package as subcommands (#127), including
   `queue_sync.py`, which becomes `queue sync`. Add new tooling as a subcommand once
   the package exists.
-- The claim authority is the issue's comments, because GitHub orders them. To claim
-  an issue, post a comment whose first line is `Claim: <branch> <checkout>`. The
-  earliest `Claim:` comment on an issue holds the claim until a `Release:` comment
-  or the issue closes. After posting, read the comments again and start work only if
-  yours is the earliest. Otherwise delete your comment and take another issue.
-  Setting a label is not a claim. The holder sets `status:in-progress`, and sets
-  `status:in-review` when the PR is open. The PR body says `Closes #N`. Every comment
-  that waits on something says what it is waiting on.
+- The claim authority is the issue's comments, because GitHub orders them by comment
+  ID. Replay the comments in order to find the active claim. The issue starts with no
+  active claim. A comment whose first line is `Claim: <branch> <checkout>` becomes the
+  active claim only if there is none. Any other `Claim:` comment is ignored. A comment
+  `Release: <ID of the claim comment>` ends the active claim if it names it, and the
+  issue closing ends it too. To claim an issue, post a `Claim:` comment, read the
+  comments again, replay them, and start work only if your own comment is the active
+  claim. Otherwise delete your comment and take another issue. To hand an issue over,
+  the holder posts the `Release:` comment, and the next claimant posts a new `Claim:`
+  afterwards. Compare comment IDs, not authors, because agents may share one GitHub
+  account. Setting a label is not a claim. The holder sets `status:in-progress`, and
+  sets `status:in-review` when the PR is open. The PR body says `Closes #N`. Every
+  comment that waits on something says what it is waiting on.
 - One owner and one branch per issue. An agent touches only its own branch. A PR is
   based on `main`, unless it depends on an unmerged PR: then it is based on that PR's
   branch, says so in its description, and is not merged before its base. The
