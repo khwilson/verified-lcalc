@@ -14,3 +14,6 @@ volunteer/
 
 # Rebuildable Lean dependencies and compiler output.
 .lake/
+
+# Generated run output is not tracked.
+/output/

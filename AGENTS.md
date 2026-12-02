@@ -2,6 +2,10 @@
 
 - Keep the mathematical implementation in Lean. Python may download data and
   orchestrate builds, benchmarks and tests; it does not certify mathematics.
+  Python also hosts the witness generators, which may call C libraries such as PARI.
+  Generators are untrusted: they propose JSON witnesses and the Lean checker verifies
+  them, so a generator never counts as evidence for a fact. See
+  [the witness generation plan](docs/WITNESS_GENERATION.md).
 - Computational routines need correctness theorems against mathematical
   specifications. Reuse Mathlib and TauCeti definitions and proved APIs.
 - No sorry, unapproved custom axioms, unsafe arithmetic, native_decide
@@ -97,13 +101,17 @@
   `tests/consumers/`. Production modules must not import `VerifiedLcalcTests`.
 - The registry/volunteer service, generated proof corpora, cached-key tables,
   legacy source installers and batch generators are retired. Baseline commit
-  `fcdc4f2` preserves them. Do not recreate checked-in bulk proof blobs or
-  advertise historical reports as an installed proof cache.
+  `fcdc4f2` preserves them. Generated run output is not tracked: `output/` is
+  ignored, and its earlier contents live in Git history (last present at `76dd0de`).
+  A local store for expensive generated certificates is future work. Do not
+  recreate checked-in bulk proof blobs or advertise historical reports as an
+  installed proof cache.
 
 ## Pull requests and mathematical review
 
-- Develop one independently reviewable change per PR against `main`. Merge a
-  prerequisite before opening a dependent PR. Sol and Luna implement the
+- Develop one independently reviewable change per PR. A change that depends on an
+  unmerged PR stacks on that PR's branch, as the work queue section describes;
+  any other change is based on `main`. Sol and Luna implement the
   changes. The coordinator reviews the diff, theorem statements and CI results.
 - Before adding a mathematical declaration, search the pinned Mathlib and
   TauCeti sources, current upstream and open TauCeti PRs. Cite the declarations
@@ -142,17 +150,27 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   `scripts/` are moving into the package as subcommands (#127), including
   `queue_sync.py`, which becomes `queue sync`. Add new tooling as a subcommand once
   the package exists.
-- An agent claims an issue by setting `status:in-progress` and commenting its
-  branch and the checkout it builds in. It sets `status:in-review` when the PR is
-  open, and the PR body says `Closes #N`. Every comment that waits on something
-  says what it is waiting on.
-- One owner and one branch per issue. An agent touches only its own branch. Base a
-  PR on `main`, and stack it on a blocker's branch only while that blocker is open.
-  Agents never merge, never use `--admin`, and never change branch protection or
-  repository settings. The maintainer merges.
-- One Lake build owner per checkout at a time. Work that needs no Lean build uses
-  its own git worktree. Local runs use at most 2 threads at lower priority, and CI
-  may use 4. A lock that enforces this is queued in #128.
+- The claim authority is the issue's comments, because GitHub orders them. To claim
+  an issue, post a comment whose first line is `Claim: <branch> <checkout>`. The
+  earliest `Claim:` comment on an issue holds the claim until a `Release:` comment
+  or the issue closes. After posting, read the comments again and start work only if
+  yours is the earliest. Otherwise delete your comment and take another issue.
+  Setting a label is not a claim. The holder sets `status:in-progress`, and sets
+  `status:in-review` when the PR is open. The PR body says `Closes #N`. Every comment
+  that waits on something says what it is waiting on.
+- One owner and one branch per issue. An agent touches only its own branch. A PR is
+  based on `main`, unless it depends on an unmerged PR: then it is based on that PR's
+  branch, says so in its description, and is not merged before its base. The
+  maintainer merges a base first. GitHub then retargets the dependent PR to `main`,
+  because head branches are deleted on merge, and the author rechecks its diff
+  against `main`. Agents never merge, never use `--admin`, and never change branch
+  protection or repository settings. The maintainer merges.
+- One Lake build owner per writable dependency directory (the project's
+  `.lake/packages` and the Mathlib cache) at a time, not per checkout. Worktrees
+  that share writable dependencies share one owner. Worktrees with independent
+  dependency directories each have their own. Work that needs no Lean build can use
+  its own worktree. Local runs use at most 2 threads at lower priority, and CI may
+  use 4. A lock scoped to the dependency directory is queued in #128.
 - Announce a mechanical change in its issue before starting and name a freeze
   window: no other PR merges until it lands. Commit the script so open branches
   rebase by re-running it.

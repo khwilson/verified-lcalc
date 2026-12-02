@@ -161,10 +161,10 @@ LEAN_PATH="$PWD/.lake/ec-dataset-f93eaf54653e8a2f:$lcalc_library_path" \
 ```
 
 This loads the compiled theorem; it does not rerun `certify_ec`. The initial
-[1,000-curve report](../output/certify-ec-performance/dataset-1000.json) maps
+[1,000-curve report](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/dataset-1000.json) maps
 labels to `module` and `index`: index 123 corresponds to
 `Curve0123.analytic_rank`. Only rows marked `checked` have certificates in that
-initial run. The [retry](../output/certify-ec-performance/dataset-1000-follow-up.json)
+initial run. The [retry](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/dataset-1000-follow-up.json)
 for 245.a1 is `import Retry245`, with `Curve245.analytic_rank`.
 
 The SQL benchmark uses a distinct `SQL10000` prefix for both module and
