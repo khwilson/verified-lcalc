@@ -92,6 +92,13 @@ Compatible Lean/library dependencies are needed to import compiled artifacts.
 A file hash identifies an artifact; it does not independently attest kernel
 execution. Recipients can rebuild the source to check it themselves.
 
+## LMFDB invariants and their certificates
+
+The [field table](docs/LMFDB_FIELD_TABLE.md) lists each EC/ℚ column with its
+check status, certificate access path, guarantee, proof term and a witness
+example. Every column has a checker, but a curve's value is certified only when
+it passes with the stated evidence.
+
 ## Mathematical backend and assumptions
 
 The project retains proved local arithmetic, Euler coefficients, exponential and

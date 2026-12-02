@@ -59,5 +59,6 @@ test-lmfdb-ci:
 	lake -f lakefile.certificates.lean env lean tests/consumers/LmfdbCI.lean
 	python3 scripts/check_fixture_coverage.py
 	python3 scripts/check_lmfdb_dependency_contracts.py
+	python3 scripts/render_readme_field_table.py
 	python3 scripts/check_lmfdb_producer_example.py
 	VERIFIED_LCALC_PRODUCER_LEAN=1 python3 tests/test_produce_ec_witness.py
