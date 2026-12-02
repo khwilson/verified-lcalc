@@ -172,4 +172,4 @@ The optional rank-one registry is separate from the rank-zero registry. Both are
 bound to the exact input equation and conductor by a kernel-checked soundness
 theorem for the combined backend. Registry installation is transactional across
 both source files and compiled dependencies. The derivative report and proof
-bundle hashes live under `output/derivative/`.
+bundle hashes live under `output/derivative/` at `fcdc4f2`.

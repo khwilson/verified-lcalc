@@ -129,7 +129,7 @@ checks that the kernel rejects it, then restores the checked source/artifacts.
 `tests/RegistryRollback.lean` separately checks rejection of a theorem bound to
 the wrong curve. Bundle source digests are recorded alongside the checked run.
 
-`output/wild/reference-check.json` is a separate external-data test: computed
+`output/wild/reference-check.json` at `fcdc4f2` is a separate external-data test: computed
 global signs agree with reference analytic-rank parity on all 492 wild curves.
 Expected ranks are read only by this comparison, never by witness production or
 formal rank certification. This comparison is not a proof of local root-number
@@ -152,8 +152,8 @@ above. The strict regression returns 1 while coverage is incomplete.
 
 Cache re-sealing after the bundled run took 19.868 seconds and reproduced 822
 matches, zero mismatches and the intentional coverage failure for 278 inputs.
-The checked wrapper hashes are in `output/batch/report.json`; the nine bundle
-source digests are in `output/batch/proof-bundles.sha256`.
+The checked wrapper hashes are in `output/batch/report.json` at `fcdc4f2`; the nine bundle
+source digests are in `output/batch/proof-bundles.sha256` at `fcdc4f2`.
 
 Run `lake env lean tests/consumers/Wild.lean` to execute saved proof-carrying
 values: exact rank 0 for 27.a1, 32.a4 and 36.a1, followed by the proved lower
@@ -172,8 +172,8 @@ Both rejection tests passed: wrong-curve binding was rejected and the 822-entry
 registry restored; a false claim inside a bundle was rejected despite an
 unchanged wrapper, then the original source and checked dependency artifacts
 were restored. Main success logs and report were preserved; deliberate failure
-diagnostics are under `output/tests/registry-rollback` and
-`output/tests/bundle-dependency`.
+diagnostics are under `output/tests/registry-rollback` at `fcdc4f2` and
+`output/tests/bundle-dependency` at `fcdc4f2`.
 
 The baseline additive replay remains 26/26 and expanded additive minimality
 replay 532/580. The latter intentionally returns 1 for its 48 unresolved models.

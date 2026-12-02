@@ -50,7 +50,7 @@ python3 scripts/benchmark_conductors.py \
 
 Use `--resume` to revalidate completed conductors and preserve their original
 timings after interruption. Completed results are checkpointed conductor by
-conductor under `output/conductors/`. Resume checks input, engine and audit
+conductor under `output/conductors/` at `fcdc4f2`. Resume checks input, engine and audit
 identities, saved proof source hashes, the Lean dependency graph, and component
 axiom lists. An existing report requires `--resume` or a different output path.
 
@@ -123,7 +123,7 @@ on existing fixtures, not measurements for the proposed SQL expansion.
 ## Campaign progress
 
 The full SQL campaign writes `report.json`, `summary.json`, `TIMINGS.md`, and
-`timings.csv` under `output/conductors/S71fbc342c387d481_Ef0de62a8fa947616_Rf5d46605de175918/`.
+`timings.csv` under `output/conductors/S71fbc342c387d481_Ef0de62a8fa947616_Rf5d46605de175918/` at `fcdc4f2`.
 These update after each conductor. `complete` means every selected curve has
 been processed; it does not mean every analytic rank was resolved. The report
 preserves first-build timings and records subsequent validation separately.

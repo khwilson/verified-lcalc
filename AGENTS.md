@@ -97,8 +97,11 @@
   `tests/consumers/`. Production modules must not import `VerifiedLcalcTests`.
 - The registry/volunteer service, generated proof corpora, cached-key tables,
   legacy source installers and batch generators are retired. Baseline commit
-  `fcdc4f2` preserves them. Do not recreate checked-in bulk proof blobs or
-  advertise historical reports as an installed proof cache.
+  `fcdc4f2` preserves them. Generated run output is not tracked: `output/` is
+  ignored, and its earlier contents live in Git history (last present at `76dd0de`).
+  A local store for expensive generated certificates is future work. Do not
+  recreate checked-in bulk proof blobs or advertise historical reports as an
+  installed proof cache.
 
 ## Pull requests and mathematical review
 
