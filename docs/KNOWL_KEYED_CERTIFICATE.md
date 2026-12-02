@@ -36,6 +36,31 @@ organizing principle.
 
 Today both are called "witness" and share a directory. This design separates them.
 
+## Layering rule: `Certificate` holds only data and Props
+
+Nothing in the `Certificate` namespace and directory may be a computation or a
+proof. It holds structures, inductives and Prop-valued definitions, which are the
+Facts, the Witnesses, `EllipticCertificate` and the statements of what each
+`correct` field asserts. Every constructive piece lives elsewhere, for example
+under `Verification/` and `Tactic/`:
+
+* checkers that turn a Witness into a Fact, and their soundness theorems;
+* helper functions and decidable tests;
+* JSON decoding, the field catalogue and other tooling.
+
+Facts and Witnesses may state a proposition about the curve, since that is data
+for the reader. They may not contain the proof that a particular value satisfies
+it. A field of type `P` in a Fact is the proof carried by the certificate. How the
+proof is built is not part of `Certificate`.
+
+Modules in `Certificate/` today that this rule moves or splits, from a first look
+and not yet audited: `FieldCatalogue.lean`, `CurveDataJson.lean` and `Json.lean` (decoding and
+catalogue code), the `Numerical`, `Support`, `Artifacts` and `CheckedElliptic`
+modules, and the spec modules that `FinitePrimes.lean` imports, such as
+`AdelicImageSpecs`, `ImageCatalogue`, `LocalReductionSpecs`, `ResidualImageLabels`
+and `SerreInvariantSpecs`. Each needs a check for definitions that compute rather
+than state a proposition.
+
 ## Proposal
 
 1. **One Fact per knowl, all in one file.** Every Fact structure lives in a single
@@ -181,6 +206,7 @@ the full test suite.
 4. Delete the aggregate records, the old fields and the subject-named witness
    files.
 
+Moving constructive code out of `Certificate/` is a separate step before step 2.
 Steps 2 to 4 can proceed one group of knowl types at a time, moving each group
 into `Facts.lean` together with its Witness. Each step is its own PR.
 
