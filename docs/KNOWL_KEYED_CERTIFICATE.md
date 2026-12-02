@@ -187,7 +187,7 @@ Each question raised in the first draft is now settled.
 ## Proposed destinations
 
 Candidate knowl for each current top-level field. Rows marked with `?` have no
-knowl on the curve page or an uncertain match and are part of the open questions.
+knowl on the curve page or an uncertain match and are settled case by case during migration.
 
 | Current field | Proposed knowl field |
 | --- | --- |
