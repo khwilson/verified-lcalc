@@ -145,7 +145,10 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
 - `python scripts/queue_sync.py` brings the status labels in line with GitHub. It
   marks an issue `status:in-review` while an open PR closes it, `status:blocked`
   while a `Blocked by:` issue is open, and `status:ready` once they are closed, and
-  it clears the labels of closed issues. It is a dry run until `--apply`.
+  it clears the labels of closed issues. Each issue ends with one status label, by
+  the precedence review, progress, blocked, ready. It is a dry run until `--apply`.
+  `--apply` rereads an issue's labels before writing and skips it if they changed.
+  A label is never a claim, see the claim rule below.
 - Python tooling is one Typer command line, not loose scripts. The scripts in
   `scripts/` are moving into the package as subcommands (#127), including
   `queue_sync.py`, which becomes `queue sync`. Add new tooling as a subcommand once

@@ -1,9 +1,13 @@
 """Tests for the work-queue label sync."""
 
+import json
+import subprocess
 import sys
 import unittest
+from collections.abc import Callable
 from pathlib import Path
 from unittest import mock
+from urllib.parse import unquote
 
 from typer.testing import CliRunner
 
@@ -13,12 +17,15 @@ sys.path.insert(0, str(ROOT))
 from scripts import queue_sync  # noqa: E402
 from scripts.queue_sync import (  # noqa: E402
     Change,
+    GhClient,
     Issue,
     Pull,
     blockers,
     closing_targets,
     plan_changes,
 )
+
+REPO = "owner/repo"
 
 
 def issue(number: int, labels: set[str], body: str = "", state: str = "open") -> Issue:
@@ -37,9 +44,16 @@ class ParsingTests(unittest.TestCase):
     def test_blockers_ignores_references_elsewhere(self) -> None:
         self.assertEqual(blockers("See #5 and Closes #6."), [])
 
-    def test_closing_keywords(self) -> None:
-        body = "Closes #1. fixes #2, Resolved #3 but not #4 or 'disclose #5'."
-        self.assertEqual(closing_targets(body), {1, 2, 3})
+    def test_empty_blocked_by_line_does_not_read_the_next_line(self) -> None:
+        self.assertEqual(blockers("Blocked by:\n\nNotes on #42"), [])
+
+    def test_closing_keywords_with_and_without_a_colon(self) -> None:
+        body = "Closes #1. fixes #2, Resolved #3, Fixes: #12 but not #4 or disclose #5."
+        self.assertEqual(closing_targets(body), {1, 2, 3, 12})
+
+    def test_closing_keyword_inside_code_is_ignored(self) -> None:
+        body = "The syntax is `Closes #12`.\n```\nFixes #13\n```\nCloses #14"
+        self.assertEqual(closing_targets(body), {14})
 
 
 class PlanTests(unittest.TestCase):
@@ -48,8 +62,7 @@ class PlanTests(unittest.TestCase):
             issue(1, set(), state="closed"),
             issue(2, {"status:blocked"}, "Blocked by: #1"),
         ]
-        plan = plan_changes(issues, [])
-        change = by_number(plan.changes)[2]
+        change = by_number(plan_changes(issues, []).changes)[2]
         self.assertEqual(
             (change.add, change.remove), (("status:ready",), ("status:blocked",))
         )
@@ -71,12 +84,37 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(change.add, ("status:in-review",))
         self.assertEqual(change.remove, ("status:in-progress",))
 
+    def test_resolved_references_of_a_main_pr_decide_in_review(self) -> None:
+        issues = [issue(7, {"status:in-progress"})]
+        pulls = [Pull(20, "main", "No keyword here", frozenset({7}))]
+        change = by_number(plan_changes(issues, pulls).changes)[7]
+        self.assertEqual(change.add, ("status:in-review",))
+
+    def test_resolved_references_replace_the_body_of_a_main_pr(self) -> None:
+        issues = [issue(7, {"status:in-progress"})]
+        pulls = [Pull(20, "main", "The syntax is Closes #7", frozenset())]
+        self.assertEqual(plan_changes(issues, pulls).changes, [])
+
     def test_in_progress_is_kept_while_a_blocker_is_open(self) -> None:
         issues = [
             issue(1, {"status:ready"}),
             issue(2, {"status:in-progress"}, "Blocked by: #1"),
         ]
         self.assertEqual(plan_changes(issues, []).changes, [])
+
+    def test_ready_and_in_progress_normalize_to_in_progress(self) -> None:
+        issues = [issue(2, {"status:ready", "status:in-progress"})]
+        change = by_number(plan_changes(issues, []).changes)[2]
+        self.assertEqual((change.add, change.remove), ((), ("status:ready",)))
+
+    def test_ready_and_blocked_normalize_by_the_blockers(self) -> None:
+        both = {"status:ready", "status:blocked"}
+        closed = [issue(1, set(), state="closed"), issue(2, both, "Blocked by: #1")]
+        change = by_number(plan_changes(closed, []).changes)[2]
+        self.assertEqual((change.add, change.remove), ((), ("status:blocked",)))
+        opened = [issue(1, {"status:ready"}), issue(2, both, "Blocked by: #1")]
+        change = by_number(plan_changes(opened, []).changes)[2]
+        self.assertEqual((change.add, change.remove), ((), ("status:ready",)))
 
     def test_closed_issue_loses_status_labels(self) -> None:
         issues = [issue(3, {"status:in-review"}, state="closed")]
@@ -96,20 +134,33 @@ class PlanTests(unittest.TestCase):
         change = by_number(plan_changes([issue(6, set())], []).changes)[6]
         self.assertEqual(change.add, ("status:ready",))
 
-    def test_closing_keyword_on_a_stacked_pr_warns(self) -> None:
+    def test_closing_keyword_on_a_stacked_pr_warns_and_marks_in_review(self) -> None:
         issues = [issue(8, {"status:in-progress"})]
         plan = plan_changes(issues, [Pull(21, "queue/other", "Closes #8")])
         self.assertTrue(any("targets queue/other" in w for w in plan.warnings))
+        self.assertEqual(by_number(plan.changes)[8].add, ("status:in-review",))
+
+    def test_quoted_directive_on_a_stacked_pr_does_not_warn(self) -> None:
+        issues = [issue(8, {"status:in-progress"})]
+        plan = plan_changes(issues, [Pull(21, "queue/other", "Use `Closes #8`.")])
+        self.assertEqual((plan.changes, plan.warnings), ([], []))
 
     def test_in_review_without_a_pr_warns_but_keeps_the_label(self) -> None:
         plan = plan_changes([issue(9, {"status:in-review"})], [])
         self.assertEqual(plan.changes, [])
         self.assertTrue(any("no open PR" in w for w in plan.warnings))
 
-    def test_blocker_that_is_not_a_queue_issue_is_treated_as_open(self) -> None:
-        plan = plan_changes([issue(10, {"status:ready"}, "Blocked by: #999")], [])
+    def test_blocker_outside_the_queue_is_looked_up(self) -> None:
+        issues = [issue(10, {"status:blocked"}, "Blocked by: #999")]
+        plan = plan_changes(issues, [], lambda number: "closed")
+        self.assertEqual(by_number(plan.changes)[10].add, ("status:ready",))
+        self.assertEqual(plan.warnings, [])
+
+    def test_blocker_that_cannot_be_looked_up_counts_as_open(self) -> None:
+        issues = [issue(10, {"status:ready"}, "Blocked by: #999")]
+        plan = plan_changes(issues, [], lambda number: None)
         self.assertEqual(by_number(plan.changes)[10].add, ("status:blocked",))
-        self.assertTrue(any("not queue issues" in w for w in plan.warnings))
+        self.assertTrue(any("could not look up" in w for w in plan.warnings))
 
     def test_a_correct_queue_has_no_changes(self) -> None:
         issues = [
@@ -117,6 +168,150 @@ class PlanTests(unittest.TestCase):
             issue(2, {"status:blocked"}, "Blocked by: #1"),
         ]
         self.assertEqual(plan_changes(issues, []).changes, [])
+
+
+class FakeGitHub:
+    """An in-memory stand-in for `gh api`, used to drive the real client."""
+
+    def __init__(self) -> None:
+        self.issues: dict[int, dict] = {}
+        self.pulls: list[dict] = []
+        self.hook: Callable[[str, str], None] = lambda method, path: None
+
+    def add(
+        self, number: int, labels: set[str], body: str = "", state: str = "open"
+    ) -> None:
+        self.issues[number] = {
+            "number": number,
+            "state": state,
+            "body": body,
+            "labels": [{"name": name} for name in sorted({"queue", *labels})],
+        }
+
+    def labels(self, number: int) -> set[str]:
+        return {label["name"] for label in self.issues[number]["labels"]}
+
+    def __call__(self, args: list[str]) -> str:
+        method = "GET"
+        if "-X" in args:
+            method = args[args.index("-X") + 1]
+        path = next(a for a in args if a.startswith("repos/") or a == "graphql")
+        self.hook(method, path)
+        if path == "graphql":
+            return json.dumps(
+                {
+                    "data": {
+                        "repository": {
+                            "pullRequests": {
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                "nodes": self.pulls,
+                            }
+                        }
+                    }
+                }
+            )
+        if "--slurp" in args:
+            return json.dumps([list(self.issues.values())])
+        number = int(path.split("/issues/")[1].split("/")[0])
+        if number not in self.issues:
+            raise subprocess.CalledProcessError(1, ["gh", "api", path])
+        if method == "POST":
+            for arg in args:
+                if arg.startswith("labels[]="):
+                    name = arg.removeprefix("labels[]=")
+                    if name not in self.labels(number):
+                        self.issues[number]["labels"].append({"name": name})
+            return "[]"
+        if method == "DELETE":
+            name = unquote(path.rsplit("/", 1)[1])
+            self.issues[number]["labels"] = [
+                label
+                for label in self.issues[number]["labels"]
+                if label["name"] != name
+            ]
+            return "[]"
+        return json.dumps(self.issues[number])
+
+
+class ClientTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.api = FakeGitHub()
+        self.client = GhClient(REPO, self.api)
+
+    def run_sync(self) -> list[bool]:
+        plan = plan_changes(
+            self.client.issues(), self.client.pulls(), self.client.issue_state
+        )
+        return [self.client.apply(change) for change in plan.changes]
+
+    def test_apply_writes_a_blocked_to_ready_change(self) -> None:
+        self.api.add(1, set(), state="closed")
+        self.api.add(2, {"status:blocked"}, "Blocked by: #1")
+        self.assertEqual(self.run_sync(), [True])
+        self.assertEqual(self.api.labels(2), {"queue", "status:ready"})
+
+    def test_concurrent_claim_is_not_overwritten(self) -> None:
+        self.api.add(2, {"status:blocked"})
+        plan = plan_changes(self.client.issues(), self.client.pulls())
+        self.api.issues[2]["labels"].append({"name": "status:in-progress"})
+        results = [self.client.apply(change) for change in plan.changes]
+        self.assertEqual(results, [False])
+        self.assertIn("status:in-progress", self.api.labels(2))
+        self.assertIn("status:blocked", self.api.labels(2))
+
+    def test_interrupted_update_converges_on_the_next_run(self) -> None:
+        self.api.add(2, {"status:blocked"})
+        calls: list[str] = []
+
+        def fail_first_delete(method: str, path: str) -> None:
+            if method == "DELETE" and not calls:
+                calls.append(path)
+                raise subprocess.CalledProcessError(1, ["gh", "api", path])
+
+        self.api.hook = fail_first_delete
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_sync()
+        self.assertEqual(
+            self.api.labels(2) & queue_sync.STATUS_LABELS,
+            {"status:ready", "status:blocked"},
+        )
+        self.api.hook = lambda method, path: None
+        self.assertEqual(self.run_sync(), [True])
+        self.assertEqual(self.api.labels(2), {"queue", "status:ready"})
+        self.assertEqual(self.run_sync(), [])
+
+    def test_unreadable_issue_is_skipped_not_written(self) -> None:
+        self.api.add(2, {"status:blocked"})
+        plan = plan_changes(self.client.issues(), self.client.pulls())
+        del self.api.issues[2]
+        results = [self.client.apply(change) for change in plan.changes]
+        self.assertEqual(results, [False])
+
+    def test_pulls_use_closing_references_only_for_the_default_branch(self) -> None:
+        self.api.add(7, {"status:in-progress"})
+        self.api.pulls = [
+            {
+                "number": 20,
+                "baseRefName": "main",
+                "body": None,
+                "closingIssuesReferences": {"nodes": [{"number": 7}]},
+            },
+            {
+                "number": 21,
+                "baseRefName": "queue/x",
+                "body": "Closes #7",
+                "closingIssuesReferences": {"nodes": []},
+            },
+        ]
+        pulls = self.client.pulls()
+        self.assertEqual(pulls[0].resolved, frozenset({7}))
+        self.assertIsNone(pulls[1].resolved)
+
+    def test_pull_requests_are_not_read_as_issues(self) -> None:
+        self.api.add(1, set())
+        self.api.add(2, set())
+        self.api.issues[2]["pull_request"] = {"url": "x"}
+        self.assertEqual([i.number for i in self.client.issues()], [1])
 
 
 class FakeClient:
@@ -134,8 +329,12 @@ class FakeClient:
     def pulls(self) -> list[Pull]:
         return []
 
-    def apply(self, change: Change) -> None:
+    def issue_state(self, number: int) -> str | None:
+        return None
+
+    def apply(self, change: Change) -> bool:
         FakeClient.applied.append(change)
+        return True
 
 
 class CommandTests(unittest.TestCase):
@@ -156,6 +355,11 @@ class CommandTests(unittest.TestCase):
         result = CliRunner().invoke(queue_sync.app, ["--apply"])
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertEqual([c.number for c in FakeClient.applied], [2])
+
+    def test_apply_reports_a_skipped_issue(self) -> None:
+        with mock.patch.object(FakeClient, "apply", return_value=False):
+            result = CliRunner().invoke(queue_sync.app, ["--apply"])
+        self.assertIn("skipped #2", result.output)
 
 
 if __name__ == "__main__":
