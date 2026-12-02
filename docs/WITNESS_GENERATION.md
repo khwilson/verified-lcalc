@@ -114,19 +114,21 @@ track the rejection rate, and every rejection is triaged as a bug in one side.
   The repo currently reflects Mathlib's decidable primality predicate
   (`EllipticCurve/Arithmetic.lean`), and I found no Pratt-style certificate code, so I
   do not know how large a prime it can handle. See the open decisions.
-- `a_p` and `a_n` at good primes: find points, compute their orders, then isolate the
-  Hasse count (`SparsePointCount.lean`). A single point order may fail to isolate the
-  count even at a good prime. For `y² = x³ − x` over `F₃` there are four points, the
-  Hasse interval contains the counts 1 to 7, and every affine point has order two, so
-  2, 4 and 6 all remain possible. The generator then tries more points. If no order
-  isolates the count, it falls back to a direct count. A direct-count route needs a
-  checker format, and I have not confirmed that one exists, so until it does a failed
-  isolation is `generation_failed`. The kernel cost of the fallback grows with the
-  prime. Per-prime cost is cheap otherwise, and the checker's kernel time for hundreds
-  of primes is the real cost.
-- `a_p` at bad primes is a separate case: the value comes from the reduction type and
-  the Tate transcript (zero for additive reduction, plus or minus one for multiplicative
-  reduction), not from a point count.
+- `a_p` and `a_n`: the checker already has a direct route. A JSON witness
+  `"ap": [[p, a]]` is checked by `EllipticWitness.primeCoefficientsValid`, which runs
+  `computeFrobeniusTrace` under a local-minimality condition
+  (`VerifiedLcalc/Verification/CurveData.lean`). The JSON-backed tests exercise good
+  prime 97 and bad primes 11 and 37 (`tests/CertifyECData.lean`). This is the default
+  route, and it also covers the supported bad primes.
+- Sparse isolation is an optimization at good primes: find points, compute their orders,
+  then isolate the Hasse count (`SparsePointCount.lean`). A single point order may fail
+  to isolate the count. For `y² = x³ − x` over `F₃` there are four points, the Hasse
+  interval contains the counts 1 to 7, and every affine point has order two, so 2, 4 and
+  6 all remain possible. The generator then tries more points, and if no order isolates
+  the count it uses the direct `"ap"` route. Failure is reserved for an unsupported
+  minimality case, a resource limit, or a failed check. Per-prime cost is cheap, and the
+  checker's kernel time for hundreds of primes is the real cost. The trace hash still
+  needs its separate proof attachment (see above).
 - Additive primes need the full residue tests. These are the dense part of the
   transcripts.
 
@@ -160,9 +162,11 @@ The data is there and the proof is not. Some of it is regenerable:
 - Isogenies: build the explicit maps with Vélu. The kernel must be Galois stable, but it
   need not consist of rational points. On `y² = x³ − 2` the conjugate points
   `(0, ±√−2)` generate a stable subgroup of order three that gives a rational
-  isogeny and contains no rational point. So the generator works from kernel
-  polynomials (Galois-stable factors of the division polynomials), not from rational
-  torsion points. PARI's `ellisomat` can return the isogenies; I have not checked the
+  isogeny and contains no nonidentity rational point. So the generator works from
+  kernel polynomials (Galois-stable factors of the division polynomials), not from
+  rational torsion points. A factor only supplies candidate roots. The checker has to
+  establish that they form a subgroup of the stated order before they are used as a
+  kernel. PARI's `ellisomat` can return the isogenies; I have not checked the
   exact form of its output. Generation from rational points alone is only partial
   and must be labelled that way. Proving the class is exhausted needs a bound on isogeny degrees plus a check for each
   prime. That is heavy, so class size and the matrix stay `claim_only` until the
