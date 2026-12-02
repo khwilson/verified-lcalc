@@ -15,8 +15,9 @@ These come from `AGENTS.md` and the existing producer, and the plan does not rel
 - `certify_ec` only verifies supplied witnesses. It never searches, calls Python,
   or reads LMFDB. A generator is untrusted: a wrong witness is rejected, never
   accepted.
-- Python may download data and orchestrate. It does not certify mathematics, and the
-  mathematical algorithms stay in Lean.
+- Python may download data and orchestrate, and (decided 2026-12-02) it hosts the
+  generators. It does not certify mathematics: the checker and every theorem stay in
+  Lean, and a generator only proposes.
 - Never use expected LMFDB ranks to construct witnesses. Reference data and
   arithmetic-only results must not become analytic ranks.
 - An absent witness is an absent optional field, not a guessed one.
@@ -30,7 +31,9 @@ These come from `AGENTS.md` and the existing producer, and the plan does not rel
   witness only after verification. Its report gives a status and reason per field.
 - The proposer already generates minimality, the abc factorization, torsion bounds and
   point orders, Tate data, and Tamagawa factors, plus a central-value or first-derivative
-  enclosure for the rank search.
+  enclosure for the rank search. It is written in Lean. That was aspirational, and the
+  generators move to Python (see "Where the code lives"). The Lean proposer is
+  retired knowl by knowl as its Python replacement lands.
 - `docs/roadmaps/lmfdb-producer-next-steps.json` records, for each of the 101
   table-qualified columns, what the producer must supply next.
 
@@ -58,10 +61,12 @@ The class decides how generation works, and what we can promise.
 3. Plan. Order the knowls by the prerequisite graph in
    `web/certificates/field-dependency-roadmap.json`. Minimality comes before local data,
    local data before conductor, conductor before `a_p`.
-4. Generate. One generator per knowl, `Row → Context → Except Failure Witness`, where
-   `Witness` is that knowl's Witness structure from the knowl-keyed design
-   ([KNOWL_KEYED_CERTIFICATE.md](KNOWL_KEYED_CERTIFICATE.md)). A generator can read the
-   witnesses its prerequisites produced.
+4. Generate. One Python generator per knowl, from the row and the witnesses of its
+   prerequisites to either a JSON witness or a failure with a reason. The JSON is the
+   encoding of that knowl's Witness structure from the knowl-keyed design
+   ([KNOWL_KEYED_CERTIFICATE.md](KNOWL_KEYED_CERTIFICATE.md)). The goal of every
+   generator is a JSON file the Lean reader parses and the checker accepts with
+   `decide +kernel`, so a witness is small finite data plus a decidable check.
 5. Verify with `certify_ec`. Unchanged.
 6. Report. Each knowl ends in exactly one status: `verified`, `generation_failed` (with a
    reason), `rejected_by_checker`, `not_attempted` (missing prerequisite or no generator
@@ -73,10 +78,16 @@ A partial result is a valid certificate: the failed knowls are absent optional f
 
 ### Class 1: transcripts
 
-These are the cheap wins and mostly exist already. A generator is the checker's own
-algorithm run in search mode: Tate's algorithm yields the transcript, point
-counting with a certified point order yields `a_p`. Reusing the proved function means
-generator and checker cannot drift apart.
+These are the cheap wins. A Python generator computes the transcript with PARI
+(through `cypari2`) or its own code, and the checker re-verifies it in the kernel. PARI
+offers, among others, `ellglobalred`, `elllocalred`, `ellminimalmodel`, `ellap`,
+`ellorder`, `elltors` and `ellisomat`. I have not checked these against the PARI version
+we would pin, so treat the list as a starting point.
+
+This duplicates algorithms such as Tate's, once in PARI or Python and once in the Lean
+checker. We accept that. The duplicate is the point of an untrusted generator, and the
+risk is disagreement, which shows up as a checker rejection. The acceptance checks below
+track the rejection rate, and every rejection is triaged as a bug in one side.
 
 - Discriminant: factor `Δ`. The witness carries the prime list, the exponents and a
   primality proof for each prime. LMFDB's `bad_primes` is a hint for the candidate list,
@@ -104,8 +115,15 @@ choose the enclosure.
   evaluators, a strict gap and next nonvanishing exist (`AGENTS.md`).
 - Regulator and heights need a proved basis (class 3). Without one, only the empty-basis
   case is generated.
-- Parameter search runs in Lean against the checker's functions, so a successful search is
-  already a successful check, up to kernel versus compiled differences.
+- Python has to predict what the Lean checker accepts. The checker's error bounds may be
+  more conservative than a Python ball-arithmetic estimate, so a parameter set that
+  passes in Python can fail in Lean. Two options: pick generous parameters from a
+  Python-side error analysis, or dry-run the single-knowl Lean check inside the search
+  loop. The dry run is exact and slow. I would start with generous parameters and use
+  the dry run to calibrate them.
+- Whether a class 2 check is affordable under `decide +kernel` is a per-knowl question.
+  The 37.a1 trace-hash fixture took minutes in the kernel, which shows the kernel is slow
+  for large recipes. Each recipe needs a measured cost before we commit to that route.
 
 ### Class 3: rebuilding discarded proofs
 
@@ -135,31 +153,40 @@ Their data is still useful as a comparison after the fact.
   evidence for that same value.
 - Analytic rank and order-of-vanishing hints are banned from generation entirely.
 - Each witness records provenance: `row` (derived from a named column), `computed` (our
-  Lean code), or `oracle` (an external tool with its name, version and command).
+  Python code), or `oracle` (an external tool such as PARI, with its name, version and
+  command).
 - Mutation tests: corrupt one LMFDB value and run the producer. The knowl must end as
   `generation_failed` or `rejected_by_checker`, never `verified`.
 
 ## Where the code lives
 
-- Generators are Lean. The search reuses the checker's own functions and returns
-  `Except Failure Witness`.
-- Python captures, replays, schedules, and calls the Lean executable.
-- Proposal: move the generators from `benchmarks/` to `Tactic/Produce/`, with an
-  executable alongside `certify_ec`. `Certificate/` and `Verification/` never import
-  them. This is an open decision, since the six-folder layout has no home for untrusted
-  search code.
+- Generators are Python, in the `produce` subpackage of the Python package that replaces
+  `scripts/` (queue item 4b). They call PARI through `cypari2` and other C libraries as
+  needed. They emit JSON and nothing else: they never import or call Lean to decide
+  anything, except the optional dry run in class 2.
+- Lean owns the JSON schema. Each knowl's Witness structure and its reader in `Tactic/`
+  define the format, and the Python side mirrors it. To stop the two drifting, a test
+  generates sample JSON from the Python types and parses it with the Lean reader.
+- The Lean proposer in `benchmarks/` is retired as the Python generators replace it.
+- Every generated witness records provenance: the PARI version and function for an oracle
+  result, the column for a row result.
 
 ## Phases
 
 Each phase is its own PR, and each leaves `certify_ec` unchanged.
 
-1. Status schema and generator registry keyed by knowl. This waits for the Witness
-   structures from the knowl-keyed migration. Until then, extend the current producer.
-2. Close class 1. List every class 1 knowl, compare against what the producer generates,
-   and fill the gaps. Primality certificates for large discriminant factors are part of
-   this.
-3. Class 2 parameter search, with a precision schedule per knowl and recorded timings.
-4. Oracle-assisted generators (see decision 1), for Vélu isogenies and descent hints.
+1. The Python package that replaces `scripts/` (queue item 4b), then the PARI dependency
+   (decision 1) and the status schema and generator registry keyed by knowl. The
+   registry waits for the Witness structures from the knowl-keyed migration. Until then,
+   the existing producer keeps working.
+2. Port class 1 to Python generators, one knowl group per PR, retiring the matching Lean
+   proposer code each time. List every class 1 knowl, compare against what the producer
+   generates, and fill the gaps. Primality certificates for large discriminant factors
+   are part of this.
+3. Class 2 parameter generation, with a precision schedule per knowl and recorded
+   timings, after measuring the kernel cost of each recipe.
+4. Class 3 generators that PARI can supply, such as Vélu isogenies, torsion and
+   `ellisomat`, keeping the exhaustion proofs `claim_only` until the theory exists.
 5. Class 3 exhaustion and class 4 as the matching theory lands.
 
 ## Acceptance
@@ -169,16 +196,33 @@ Each phase is its own PR, and each leaves `certify_ec` unchanged.
 - Time per curve and per knowl, so regressions show up.
 - The ten CI curves generate end to end in CI, with no witness derived from its own
   claim.
+- Checker rejection rate on generator output over the dataset, per knowl. Zero is the
+  target, and each rejection is triaged as a generator bug, a checker bug, or a
+  genuinely wrong LMFDB value.
 - The mutation test above passes for every knowl that has a generator.
+
+## Decisions
+
+Settled by the user on 2026-12-02:
+
+- Generators live in Python and call C libraries such as PARI as needed.
+- A generator's goal is JSON that the Lean verifier parses and checks with
+  `decide +kernel`.
+- Duplicating algorithms such as Tate's is acceptable.
+
+`AGENTS.md` currently says Python may download data and orchestrate, and that the
+mathematical implementation stays in Lean. Generators propose and certify nothing, so the
+checker and theorems stay in Lean, but the wording should say Python also hosts
+untrusted generators. I have not changed `AGENTS.md`.
 
 ## Open decisions
 
-1. External oracles. May PARI, Sage or Magma act as untrusted hint sources, with
-   provenance recorded? `AGENTS.md` lets Python orchestrate, and keeps the mathematics in
-   Lean. An oracle only proposes, and the checker verifies, but it is a policy call.
-2. Home for generators: `Tactic/Produce/` or elsewhere.
-3. Large-prime primality: Pratt certificates in the witness, or a decidable bound with a
-   fallback to `claim_only`.
-4. Whether to check in generated witnesses. Bulk proof corpora were retired, so the
+1. PARI dependency. Pin the PARI version and `cypari2`, and decide how CI and macOS
+   install libpari. This affects `pyproject.toml`, `uv.lock` and the setup action.
+2. Large-prime primality: Pratt certificates in the witness, or a decidable bound with a
+   fallback to `claim_only`. PARI can produce the certificates.
+3. Whether to check in generated witnesses. Bulk proof corpora were retired, so the
    proposal is to regenerate on demand and keep only the ten CI curves.
-5. Whether a partial certificate is the default outcome, or an `--all-or-nothing` flag.
+4. Whether a partial certificate is the default outcome, or an `--all-or-nothing` flag.
+5. Class 2 parameter policy: generous parameters or the dry run, once the first recipe
+   is measured.
