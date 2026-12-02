@@ -1,0 +1,332 @@
+# Generating witnesses from LMFDB data
+
+LMFDB stores claims: a rank, a regulator, a Kodaira symbol, a list of Galois image
+labels. The checker needs evidence for them: a Tate transcript, a quadrature
+recipe, a factorization with primality proofs. LMFDB discards most of that evidence.
+This document plans how we regenerate it, what we cannot regenerate, and how
+generation stays outside the trusted base.
+
+Status: plan for review. Nothing here changes the checker or any theorem.
+
+## Constraints
+
+These come from `AGENTS.md` and the existing producer, and the plan does not relax them.
+
+- `certify_ec` only verifies supplied witnesses. It never searches, calls Python,
+  or reads LMFDB. A generator is untrusted: a wrong witness is rejected, never
+  accepted.
+- Python may download data and orchestrate, and (decided 2026-12-02) it hosts the
+  generators. It does not certify mathematics: the checker and every theorem stay in
+  Lean, and a generator only proposes.
+- Never use expected LMFDB ranks to construct witnesses. Reference data and
+  arithmetic-only results must not become analytic ranks.
+- An absent witness is an absent optional field, not a guessed one.
+
+## What exists today
+
+- `scripts/capture_lmfdb_fixture.py` captures the native response of eight tables with
+  a provenance manifest, and replays it into a joined format.
+- `scripts/produce_ec_witness.py` checks the row joins, calls the Lean proposer
+  `benchmarks/ProduceECWitnesses.lean`, runs `certify_ec` on the result, and writes the
+  witness only after verification. Its report gives a status and reason per field.
+- The proposer already generates minimality, the abc factorization, torsion bounds and
+  point orders, Tate data, and Tamagawa factors, plus a central-value or first-derivative
+  enclosure for the rank search. It is written in Lean. That was aspirational, and the
+  generators move to Python (see "Where the code lives"). The Lean proposer is
+  retired knowl by knowl as its Python replacement lands.
+- `docs/roadmaps/lmfdb-producer-next-steps.json` records, for each of the 101
+  table-qualified columns, what the producer must supply next.
+
+The plan below organizes that existing work by what evidence LMFDB kept, and says what
+is missing.
+
+## What LMFDB keeps and discards
+
+I grouped the 101 columns by the sentence in `lmfdb-producer-next-steps.json`. The
+grouping is mine, from reading those sentences, and I have not audited each column.
+
+| Class | Evidence needed | LMFDB keeps | LMFDB discards | Example knowls |
+| --- | --- | --- | --- | --- |
+| 1. Recomputable from the equation | Exact arithmetic transcripts | The claim (Kodaira symbol, `c_p`, `ord_p(Δ)`, `a_p`, torsion) | The Tate substitution and chain, the minimality witness, the point orders | discriminant, minimal model, bad primes, Kodaira, Tamagawa, local root number, `a_p` / `a_n`, torsion |
+| 2. Recomputable with a numerical recipe | Interval enclosures at chosen precision | A decimal to some digits | Truncation, quadrature and precision parameters, and the enclosure | real period, special value, analytic rank, Faltings height, abc quality, Szpiro ratio, regulator given a basis, the analytic BSD quotient `sha_an` with its rounded value and prime support |
+| 3. Claim and data stored, proof discarded | Exhaustion, independence, transport | The generators, the points, the class matrix, image labels | Saturation, abscissa exhaustion, explicit isogenies, image generators in `GL₂(ℤ/m)`, exhaustion theorems | `gens`, `integral_points`, `isogeny_matrix`, `class_size`, Galois images, modular degree |
+| 4. Needs a search with no stored hint | A bound proved by an independent algorithm | The value only | Everything | exact rank upper bound (descent), minimal twist optimality, CM exclusion, the order of the Tate–Shafarevich group |
+
+The class decides how generation works, and what we can promise.
+
+## Pipeline
+
+1. Capture and replay: unchanged.
+2. Join and validate rows: unchanged.
+3. Plan. Order the knowls by the prerequisite graph in
+   `web/certificates/field-dependency-roadmap.json`. Minimality comes before local data.
+   The `a_p` route needs local minimality and the coefficient evidence. It does not need a
+   global conductor certificate. The conductor claim is a separate route that needs the
+   local reduction transcripts and a modular realization.
+4. Generate. One Python generator per knowl, from the row and the witnesses of its
+   prerequisites to either a JSON witness or a failure with a reason. The JSON is the
+   encoding of that knowl's Witness structure from the knowl-keyed design
+   ([KNOWL_KEYED_CERTIFICATE.md](KNOWL_KEYED_CERTIFICATE.md)). The goal of every
+   generator is a JSON file the Lean reader parses and the checker accepts with
+   `decide +kernel`, so a witness is small finite data plus a decidable check.
+5. Verify with `certify_ec`. Unchanged.
+6. Report. Each knowl ends in exactly one status: `verified`, `generation_failed` (with a
+   reason), `rejected_by_checker`, `not_attempted` (missing prerequisite, no generator
+   yet, or a route that needs a Lean proof attachment, see below) or `claim_only` (no
+   certificate theory yet: class 4, and the class 3 cases listed there).
+
+`verified` means the typed per-knowl certificate field is present in the `certify_ec`
+output. A command that succeeds while omitting the field is not `verified`.
+
+### JSON-only routes and routes that need Lean proof attachments
+
+A JSON-only generator can feed only the routes the checker accepts from JSON. Some
+routes currently require a Lean proof attached with `with_proofs`. For example, the trace
+hash needs `IntegralCurveProofs.traceHashCoefficients`, which identifies the complete
+coefficient list at the prescribed primes
+([CERTIFY_EC.md](CERTIFY_EC.md#check-a-rational-trace-fingerprint)). The Cremona singleton
+labels need `IntegralCurveProofs.cremonaSingleton` in the same way. Such a route is
+`not_attempted` with the reason `needs_lean_proof_attachment`, until a finite witness
+format and a soundness theorem exist. The first step of phase 2 is to list which class 1
+routes are JSON-only today.
+
+A partial result is a valid certificate: the failed knowls are absent optional fields.
+
+## Strategy per class
+
+### Class 1: transcripts
+
+These are the cheap wins. A Python generator computes the transcript with PARI
+(through `cypari2`) or its own code, and the checker re-verifies it in the kernel. PARI
+offers, among others, `ellglobalred`, `elllocalred`, `ellminimalmodel`, `ellap`,
+`ellorder`, `elltors` and `ellisomat`. I have not checked these against the PARI version
+we would pin, so treat the list as a starting point.
+
+This duplicates algorithms such as Tate's, once in PARI or Python and once in the Lean
+checker. We accept that. The duplicate is the point of an untrusted generator, and the
+risk is disagreement, which shows up as a checker rejection. The acceptance checks below
+track the rejection rate, and every rejection is triaged as a bug in one side.
+
+- Discriminant: factor `Δ`. The witness carries the prime list, the exponents and a
+  primality proof for each prime. LMFDB's `bad_primes` is a hint for the candidate list,
+  and the checker multiplies the full product, so a wrong hint only costs time. For
+  large primes we need a primality certificate (Pratt or similar) or a decidable bound.
+  The repo currently reflects Mathlib's decidable primality predicate
+  (`EllipticCurve/Arithmetic.lean`), and I found no Pratt-style certificate code, so I
+  do not know how large a prime it can handle. See "Primality numbers" below. Large-prime
+  certificates are an optional witness, which is decided.
+- `a_p` and `a_n`: the checker already has a direct route. A JSON witness
+  `"ap": [[p, a]]` is checked by `EllipticWitness.primeCoefficientsValid`, which runs
+  `computeFrobeniusTrace` under a local-minimality condition
+  (`VerifiedLcalc/Verification/CurveData.lean`). The JSON-backed tests exercise good
+  prime 97 and bad primes 11 and 37 (`tests/CertifyECData.lean`). This is the default
+  route, and it also covers the supported bad primes.
+- Sparse isolation is an optimization at good primes: find points, compute their orders,
+  then isolate the Hasse count (`SparsePointCount.lean`). A single point order may fail
+  to isolate the count. For `y² = x³ − x` over `F₃` there are four points, the Hasse
+  interval contains the counts 1 to 7, and every affine point has order two, so 2, 4 and
+  6 all remain possible. The generator then tries more points, and if no order isolates
+  the count it uses the direct `"ap"` route. Failure is reserved for an unsupported
+  minimality case, a resource limit, or a failed check. Per-prime cost is cheap, and the
+  checker's kernel time for hundreds of primes is the real cost. The trace hash still
+  needs its separate proof attachment (see above).
+- Additive primes need the full residue tests. These are the dense part of the
+  transcripts.
+
+### Class 2: numerical recipes
+
+The witness is a recipe the checker re-runs, not the answer: precision, truncation and
+subdivision parameters. The generator searches for parameters that make the checker's
+enclosure tight enough, by raising the precision until the interval reaches the target
+digits or excludes zero. LMFDB's decimal is used afterwards, to compare, and never to
+choose the enclosure.
+
+- Analytic rank: try derivative order 0, then 1, in ascending order, blind to the LMFDB
+  value. Orders two and above stay `not_attempted` until the higher derivative
+  evaluators, a strict gap and next nonvanishing exist (`AGENTS.md`).
+- Regulator and heights need a proved basis (class 3). Without one, only the empty-basis
+  case is generated.
+- Python has to predict what the Lean checker accepts. The checker's error bounds may be
+  more conservative than a Python ball-arithmetic estimate, so a parameter set that
+  passes in Python can fail in Lean. Two options: pick generous parameters from a
+  Python-side error analysis, or dry-run the single-knowl Lean check inside the search
+  loop. The dry run is exact and slow. Decided: use generous parameters, chosen from a
+  Python-side error analysis with a wide margin. The dry run stays available later to
+  calibrate them, if kernel cost makes tighter parameters worth the effort.
+- Whether a class 2 check is affordable under `decide +kernel` is a per-knowl question.
+  The 37.a1 trace-hash fixture took minutes in the kernel, which shows the kernel is slow
+  for large recipes. Each recipe needs a measured cost before we commit to that route.
+
+### Class 3: rebuilding discarded proofs
+
+The data is there and the proof is not. Some of it is regenerable:
+
+- Isogenies: build the explicit maps with Vélu. The kernel must be Galois stable, but it
+  need not consist of rational points. On `y² = x³ − 2` the conjugate points
+  `(0, ±√−2)` generate a stable subgroup of order three that gives a rational
+  isogeny and contains no nonidentity rational point. So the generator works from
+  kernel polynomials (Galois-stable factors of the division polynomials), not from
+  rational torsion points. A factor only supplies candidate roots. The checker has to
+  establish that they form a subgroup of the stated order before they are used as a
+  kernel. PARI's `ellisomat` can return the isogenies; I have not checked the
+  exact form of its output. Generation from rational points alone is only partial
+  and must be labelled that way. Proving the class is exhausted needs a bound on isogeny degrees plus a check for each
+  prime. That is heavy, so class size and the matrix stay `claim_only` until the
+  exhaustion theorem exists.
+- Generators: the checker already proves each submitted point is on the curve. Saturation
+  and independence need separate evidence.
+- Integral points: replay the listed fibers. Upgrading a lower bound to an exact count
+  needs an abscissa exhaustion proof.
+- Galois images: generating `GL₂` generators, kernel containment and minimal level is a
+  research-grade task. Plan it last.
+
+### Class 4: independent search
+
+Descent, twist minimality, CM exclusion and the order of the Tate–Shafarevich group have
+no stored hint. The analytic BSD quotient is different: existing certificates cover
+`sha_an`, its rounded value and its prime support when the inputs justify them (a proved
+basis, period and regulator enclosures, and exact analytic order), so those are class 2.
+Only the claim that the group order equals that rounded value is class 4. These are not
+generation problems until the corresponding theory exists. They stay `claim_only`.
+Their data is still useful as a comparison after the fact.
+
+## Hints and trust
+
+- A LMFDB value may select among candidates: which primes to try, which model, which
+  class member. It may not be copied into a witness field that the checker accepts as
+  evidence for that same value.
+- Analytic rank and order-of-vanishing hints are banned from generation entirely.
+- Each witness records provenance: `row` (derived from a named column), `computed` (our
+  Python code), or `oracle` (an external tool such as PARI, with its name, version and
+  command).
+- Two kinds of mutation test, which test different things:
+  1. Mutate a reference value, for example the LMFDB rank. The independently generated
+     evidence must be unchanged, and the comparison against the reference must report a
+     mismatch. The witness never depends on the reference.
+  2. Mutate the evidence in a generated witness. The checker must reject it, or the
+     certificate must not contain the claimed fact.
+
+## Where the code lives
+
+- Generators are Python, in the `produce` subpackage of the Python package that replaces
+  `scripts/` (queue item 4b). They call PARI through `cypari2` and other C libraries as
+  needed. They emit JSON and nothing else: they never import or call Lean to decide
+  anything, except the optional dry run in class 2.
+- Lean owns the JSON schema. Each knowl's Witness structure and its reader in `Tactic/`
+  define the format, and the Python side mirrors it. To stop the two drifting, a test
+  generates sample JSON from the Python types and parses it with the Lean reader.
+- The Lean proposer in `benchmarks/` is retired as the Python generators replace it.
+- Every generated witness records provenance: the PARI version and function for an oracle
+  result, the column for a row result.
+
+## Phases
+
+Each phase is its own PR, and each leaves `certify_ec` unchanged.
+
+1. The Python package that replaces `scripts/` (queue item 4b), then the PARI dependency
+   (settled, see Decisions) and the status schema and generator registry keyed by knowl. The
+   registry waits for the Witness structures from the knowl-keyed migration. Until then,
+   the existing producer keeps working.
+2. Port class 1 to Python generators, one knowl group per PR, retiring the matching Lean
+   proposer code each time. List every class 1 knowl, compare against what the producer
+   generates, and fill the gaps. Primality certificates for large discriminant factors
+   are part of this.
+3. Class 2 parameter generation, with a precision schedule per knowl and recorded
+   timings, after measuring the kernel cost of each recipe.
+4. Class 3 generators that PARI can supply, such as Vélu isogenies, torsion and
+   `ellisomat`, keeping the exhaustion proofs `claim_only` until the theory exists.
+5. Class 3 exhaustion and class 4 as the matching theory lands.
+
+## Acceptance
+
+- Per-knowl coverage on the 10,000-curve dataset snapshot: the fraction `verified`,
+  `generation_failed`, `rejected_by_checker`, `not_attempted` and `claim_only`, as a
+  report. Rejected witnesses count in the denominator, so a generator cannot raise its
+  rate by being rejected.
+- Time per curve and per knowl, so regressions show up.
+- The ten CI curves generate end to end in CI, with no witness derived from its own
+  claim.
+- Checker rejection rate on generator output over the dataset, per knowl. Zero is the
+  target, and each rejection is triaged as a generator bug, a checker bug, or a
+  genuinely wrong LMFDB value.
+- Both mutation tests above pass for every knowl that has a generator.
+
+## Decisions
+
+Settled by the user on 2026-12-02:
+
+- Generators live in Python and call C libraries such as PARI as needed.
+- A generator's goal is JSON that the Lean verifier parses and checks with
+  `decide +kernel`.
+- Duplicating algorithms such as Tate's is acceptable.
+- Class 2 parameters are generous for now.
+- PARI is pinned to an exact version, and vendored if pinning through the package
+  manager is not enough.
+- Generated witnesses are not checked in. The tooling must be able to push them to a
+  database (see "Storing generated witnesses").
+- The goal for every curve is one full certificate, covering every knowl we can verify.
+  A knowl that fails is an absent optional field with a recorded status, and does not
+  stop the other knowls. There is no all-or-nothing mode.
+
+This PR updates `AGENTS.md` to say that Python also hosts the untrusted generators.
+Generators propose and certify nothing, so the checker and theorems stay in Lean.
+
+## Storing generated witnesses
+
+Generated witnesses and their reports are not checked in. The package gets a `store`
+subcommand that pushes them to a database, so that an expensive witness is generated
+once and reused. The first backend is SQLite, so a store is a local file, accessed through
+a Python ORM so that the same models can move to another database later. SQLAlchemy 2.x is
+the proposal, to be confirmed when the subcommand is written. A shared or hosted database
+is deferred. No schema exists yet.
+
+A stored row is a candidate, never a result. Two captures can share a label and
+generator versions while supplying different equations, claimed values or per-prime rows,
+so the label is not a key.
+
+- A row is bound to the exact equation and to the other inputs the knowl depends on, by
+  a canonical digest of those inputs. The curve label, knowl, witness schema version,
+  generator version and PARI version are metadata alongside the digest.
+- Reuse always replays the candidate through `certify_ec` for the current request, and
+  reports `verified` only after the typed per-knowl field is present in the output. A
+  stored hash of an earlier output does not establish that the current checker proved the
+  requested field.
+- A row keeps the verifier revision that checked it, so historical results stay
+  interpretable after the checker changes.
+
+The existing replay contract is described in
+[CERTIFIED_ARTIFACTS.md](CERTIFIED_ARTIFACTS.md#verify-and-replay-a-signed-release).
+
+## Open decisions
+
+None. Deferred: a shared or hosted database for stored witnesses. Large-prime primality is
+settled as an optional Pratt witness, with the supporting numbers below.
+
+## Primality numbers
+
+The primes that matter are the primes dividing the discriminant of the minimal model,
+and those are exactly the primes of bad reduction, so each divides the conductor.
+A conductor of at most 500,000 gives primes below 2^19, and the largest conductors in
+LMFDB's rational curves are below about 2^29. I measured the snapshot: across
+the 10,000 curves in `data/lmfdb/sql-10000` the largest prime factor of any `|Δ|` has 11
+bits. That snapshot only covers conductors 285 to 1968, so it says nothing about the
+larger range, and I did not measure that range. Primes this small need no certificate.
+
+A Pratt certificate for a prime `p` lists a generator `a` and the prime factorization of
+`p − 1`, and recursively certifies each of those primes. It has `O(log p)` entries of
+`O(log p)` bits each, so `O(log² p)` bits overall. By that bound, a 64-bit prime needs
+on the order of a kilobyte, and a 256-bit prime tens of kilobytes. These are estimates
+from the bound, not measurements. The pinned Mathlib already has the executable checker
+`Mathlib.Tactic.Primality.lucasCheck`, its soundness theorem `prime_of_lucasCheck`, and
+the `LucasWitness` structure (`Mathlib/Tactic/Primality/Lucas.lean`). Checking an entry
+is cheap: a few modular exponentiations.
+
+Decision (2026-12-02): Pratt certificates join the queue as an optional witness, absent for
+small primes and present for large ones. They are not on the critical path.
+
+Original recommendation, kept for the reasoning: no Pratt certificates now. Use decidable primality for the small
+primes that LMFDB curves produce, and mark a curve with a large discriminant prime
+`not_attempted` for that fact. Add certificates when a curve outside LMFDB's range needs
+them. The checker is reused from Mathlib for each node. The project-specific work is
+the optional JSON payload, the verification of its factor certificates, and the
+integration with `certify_ec`.
