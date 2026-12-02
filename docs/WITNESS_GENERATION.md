@@ -273,9 +273,10 @@ Generators propose and certify nothing, so the checker and theorems stay in Lean
 
 Generated witnesses and their reports are not checked in. The package gets a `store`
 subcommand that pushes them to a database, so that an expensive witness is generated
-once and reused. `psycopg` is already a development dependency for the SQL snapshot, so
-the first backend would be Postgres, behind an interface that does not assume it. Which
-database, and where it runs, is not decided, and no schema exists yet.
+once and reused. The first backend is SQLite, so a store is a local file, accessed through
+a Python ORM so that the same models can move to another database later. SQLAlchemy 2.x is
+the proposal, to be confirmed when the subcommand is written. A shared or hosted database
+is deferred. No schema exists yet.
 
 A stored row is a candidate, never a result. Two captures can share a label and
 generator versions while supplying different equations, claimed values or per-prime rows,
@@ -298,9 +299,9 @@ The existing replay contract is described in
 
 1. Class 2 parameter policy: generous parameters or the dry run, once the first recipe
    is measured.
-2. Which database backs `store`, and who hosts it.
 
-Everything else in this plan is decided. Large-prime primality is settled as an optional
+Deferred: a shared or hosted database for stored witnesses. Everything else in this plan is
+decided. Large-prime primality is settled as an optional
 Pratt witness, with the supporting numbers below.
 
 ## Primality numbers
