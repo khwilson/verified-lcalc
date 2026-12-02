@@ -33,6 +33,13 @@ example : (⟨0, 0, 0, 0, 0⟩ : WeierstrassCurve (ZMod 3)).pointCountFinite = 4
 example : (⟨0, -1, 1, -10, -20⟩ : WeierstrassCurve (ZMod 5)).pointCountFinite = 5 := by
   decide +kernel
 
+-- This test intentionally uses `#print axioms` to check proof dependencies.
+set_option linter.hashCommand false
+
 -- This identity is proved generally, not just tested on the preceding examples.
+/-- info: 'WeierstrassCurve.pointCountFinite_eq_pointCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
 #print axioms WeierstrassCurve.pointCountFinite_eq_pointCount
+/-- info: 'cardinalityFrom_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
 #print axioms cardinalityFrom_eq_card

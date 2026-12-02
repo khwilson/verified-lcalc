@@ -1,8 +1,7 @@
-"""Build Lean libraries and replay the mathematical regression and axiom audits."""
+"""Build Lean libraries, run the regression test library and replay fresh checks."""
 
 import argparse
 import os
-import re
 import shlex
 import subprocess
 import time
@@ -10,48 +9,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AUDITS = (
-    "tests/audits/Audit.lean",
-    "tests/audits/AuditArithmetic.lean",
-    "tests/audits/AuditExtended.lean",
-    "tests/audits/AuditTame.lean",
-    "tests/audits/AuditWild.lean",
-    "tests/audits/AuditGeneralModularity.lean",
-    "tests/audits/AuditDerivative.lean",
-    "tests/audits/AuditAssumptions.lean",
-    "tests/audits/AuditLowRankBSD.lean",
-    "tests/audits/AuditIntegration.lean",
-    "tests/audits/AuditIntervalComponents.lean",
+# Regression tests and axiom audits are the `RegressionTests` library in
+# lakefile.certificates.lean; `lake test` builds it and Lake caches each module.
+# These files stay as fresh replays outside that cache.
+FRESH_REPLAYS = (
+    # A deliberate source check of the compiled Cubic fixture, independent of its .olean.
     "tests/VerifiedLcalcTests/Fixtures/Cubic.lean",
-    "tests/consumers/Cubic.lean",
-    "tests/consumers/TorsionBound.lean",
-    "tests/consumers/DegreeTwoIsogeny.lean",
-    "tests/consumers/IsogenyClass.lean",
-    "tests/consumers/LmfdbCatalogue.lean",
-    "tests/consumers/StoredPadicRegulator.lean",
-    "tests/consumers/CremonaLabels.lean",
-    "tests/consumers/PeriodGeometry.lean",
-    "tests/consumers/IntrinsicTorsionFaltingsIndex.lean",
-    "tests/consumers/ModularParametrization.lean",
-    "tests/consumers/Iwasawa.lean",
-    "tests/consumers/GaloisImage.lean",
-    "tests/consumers/SerreInvariants.lean",
-    "tests/consumers/Geometry.lean",
-    "tests/consumers/SecondMellinDerivative.lean",
-    "tests/consumers/Additive.lean",
-    "tests/consumers/Wild.lean",
-    "tests/consumers/CertificateContracts.lean",
-    "tests/consumers/FieldCatalogue.lean",
+    # Lists VerifiedLcalc/Certificate/Witnesses; Lake cannot track a directory listing.
     "tests/consumers/WitnessLayout.lean",
-    "tests/consumers/RawWitnessImports.lean",
-    "tests/consumers/CertificateCompatibility.lean",
-    "tests/consumers/TorsionFacts.lean",
-    "tests/consumers/TorsionBoundCompatibility.lean",
-    "tests/consumers/CurveWitnessCompatibility.lean",
-    "tests/consumers/RawCertificateData.lean",
-    "tests/OrderCheckGenerality.lean",
-    "tests/CyclicTorsionStructure.lean",
-    "tests/TwoFactorTorsion.lean",
 )
 
 
@@ -110,13 +75,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-build", action="store_true")
     args = parser.parse_args()
+    certificates = ["lake", "-f", "lakefile.certificates.lean"]
     if not args.skip_build:
         run(["lake", "build"])
         run(
             [
-                "lake",
-                "-f",
-                "lakefile.certificates.lean",
+                *certificates,
                 "build",
                 "CertifiedCurves",
                 "VerifiedLcalc.Certificates",
@@ -126,57 +90,8 @@ def main() -> None:
                 "VerifiedLcalcTests.Fixtures.TwoFactorTorsion",
             ]
         )
-        audit_modules = sorted(
-            {
-                module
-                for source in AUDITS
-                for module in re.findall(
-                    r"^import (VerifiedLcalc[^\s]+)",
-                    (ROOT / source).read_text(),
-                    re.MULTILINE,
-                )
-            }
-        )
-        run(["lake", "build", *audit_modules])
-    certificate_sources = (
-        "tests/CertifyEC.lean",
-        "tests/CertifyECSerialization.lean",
-        "tests/CertifyECJson.lean",
-        "tests/CertifyECData.lean",
-        "tests/CertifyECPoints.lean",
-        "tests/CertifyECInvariants.lean",
-        "tests/CurveHypotheses.lean",
-        "tests/FinitePointCount.lean",
-        "tests/UpstreamCandidates.lean",
-        "tests/MathlibReuse.lean",
-        "tests/GlobalMinimality.lean",
-        "tests/IntervalMultiplication.lean",
-        "tests/OddPointCount.lean",
-        "tests/OrderCheckGenerality.lean",
-        "tests/consumers/CertifiedECConsumer.lean",
-        "tests/consumers/CatalogueAnalyticRank.lean",
-        "tests/consumers/FixtureFieldCoverage.lean",
-        "tests/consumers/CertifiedECDataConsumer.lean",
-        "tests/consumers/CertifiedECPointsConsumer.lean",
-        "tests/consumers/CertifiedECInvariantsConsumer.lean",
-        "tests/consumers/TwoFactorTorsion.lean",
-        "tests/consumers/MordellWeilRank.lean",
-        "tests/consumers/LowRankBSD.lean",
-        "tests/consumers/LowRankBSDDefaultAbsent.lean",
-        "tests/consumers/CompleteIntegralPoints.lean",
-        "tests/consumers/CertificateCompatibility.lean",
-        "tests/consumers/SpecialLValue.lean",
-        "tests/consumers/BSDFields.lean",
-        "tests/consumers/ExtensionData.lean",
-        "tests/consumers/SpecialValueContract.lean",
-    )
-    replay(
-        [
-            ["lake", "-f", "lakefile.certificates.lean", "env", "lean", source]
-            for source in certificate_sources
-        ]
-        + [["lake", "env", "lean", source] for source in AUDITS]
-    )
+    run([*certificates, "test"])
+    replay([["lake", "env", "lean", source] for source in FRESH_REPLAYS])
     print("All Lean checks passed.", flush=True)
 
 

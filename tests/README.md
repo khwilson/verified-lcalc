@@ -12,6 +12,14 @@ under `examples/certify_ec/` and three small JSON witnesses under `data/witnesse
 Generic request/checker types remain under `VerifiedLcalc/Certificate*`; those
 are library code, not a collection of curve certificates.
 
+The regression tests here, in `consumers/` and in `audits/` form the
+`RegressionTests` library of `lakefile.certificates.lean`. Each module passes
+when it compiles; expected output, including every `#print axioms` result in an
+audit, is pinned with `#guard_msgs`. Run them with
+`lake -f lakefile.certificates.lean test`; Lake reruns only the modules whose
+source, imports or `needs` inputs changed. A test that reads a file while it
+elaborates must add that file to the library's `needs`.
+
 Run `make test-certificates` for command rejection, JSON, precision hypotheses,
 finite cardinalities and compiled proof reuse. Run `make test-lean` for the full
 project build, certificate tests and arithmetic/axiom audits. Python only

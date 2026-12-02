@@ -37,9 +37,15 @@ proof imports out of standalone computation entry points where practical;
 Std-only duplicate curve representation has been removed.
 
 `make test-lean` builds the separate test library and audits theorem dependencies.
-It replays independent files `VERIFIED_LCALC_JOBS` at a time (default 2; CI uses 4),
-sets `LEAN_NUM_THREADS` to the same number unless it is already set, and runs its
-Lean and Lake processes under `nice -n 10` outside CI.
+The regression tests and axiom audits form the `RegressionTests` library in
+`lakefile.certificates.lean`, in the Mathlib style: a test passes when its module
+compiles, and expected messages such as `#print axioms` output are pinned with
+`#guard_msgs`. `lake -f lakefile.certificates.lean test` builds it, and Lake reruns a
+test only when its source, its imports or a JSON input in the library's `needs` list
+changes. The script also replays a few files in fresh processes, running them
+`VERIFIED_LCALC_JOBS` at a time (default 2; CI uses 4). It sets `LEAN_NUM_THREADS`
+to the same number unless it is already set, which also bounds `lake test`, and runs
+its Lean and Lake processes under `nice -n 10` outside CI.
 `lake build VerifiedLcalcTests.Fixtures.Cubic` checks and caches the saved certificate
 module. `lake env lean tests/consumers/Cubic.lean` imports its compiled theorem.
 `lake env lean tests/VerifiedLcalcTests/Fixtures/Cubic.lean` performs a fresh source replay.
