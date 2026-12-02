@@ -1032,7 +1032,7 @@
           "declaration": "FixtureFieldCoverage.dirichlet112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 188
+            "line": 181
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "List.map (fun n => (LMFDB.C112a2.curve.baseChange ℚ).LFunction (n + 1))\n    (List.range 20) =\n  [1, 0, -2, 0, -4, 0, -1, 0, 1, 0, 0, 0, 0, 0, 8, 0, -2, 0, 2, 0]",
@@ -1180,7 +1180,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 188,
+            "proof_line": 181,
             "scope": "All 20 stored coefficients for the 112.a2 equation after a₀.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "List.map (fun n => (LMFDB.C112a2.curve.baseChange ℚ).LFunction (n + 1))\n    (List.range 20) =\n  [1, 0, -2, 0, -4, 0, -1, 0, 1, 0, 0, 0, 0, 0, 8, 0, -2, 0, 2, 0]",
@@ -1278,7 +1278,7 @@
           "declaration": "FixtureFieldCoverage.primeCoefficients112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 194
+            "line": 187
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "have facts := LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get ⋯;\n(↑facts).length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ ↑facts → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
@@ -1414,7 +1414,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 194,
+            "proof_line": 187,
             "scope": "All 25 stored prime-indexed coefficients for the 112.a2 equation.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "have facts := LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get ⋯;\n(↑facts).length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ ↑facts → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
@@ -2796,7 +2796,7 @@
           "example_status": "unsupported"
         }
       },
-      "status": "sampled",
+      "status": "pending_review",
       "actualLean": [
         {
           "declaration": "VerifiedLcalc.EllipticWitness.traceHash",
@@ -3731,7 +3731,7 @@
           "declaration": "FixtureFieldCoverage.abcQuality112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 210
+            "line": 203
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "|(LMFDB.C112a2.curve.baseChange ℚ).abcQuality LMFDB.C112a2.abc_quality_defined -\n      10348177494302118 / 10000000000000000| ≤\n  1 / 1000000000000000",
@@ -3878,7 +3878,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 210,
+            "proof_line": 203,
             "scope": "Absolute error enclosure for the specified decimal.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "|(LMFDB.C112a2.curve.baseChange ℚ).abcQuality LMFDB.C112a2.abc_quality_defined -\n      10348177494302118 / 10000000000000000| ≤\n  1 / 1000000000000000",
@@ -5166,7 +5166,7 @@
           "declaration": "FixtureFieldCoverage.rank112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 249
+            "line": 242
           },
           "fixture": "data/witnesses/112a2.json",
           "statement": "analyticOrderAt\n    (Modularity.modularWitness LMFDB.C112a2.curve\n        LMFDB.C112a2.nonsingular).formL\n    1 =\n  1",
@@ -5340,7 +5340,7 @@
             "project_axioms": [
               "VerifiedLcalc.Assumptions.ellipticModularity"
             ],
-            "proof_line": 249,
+            "proof_line": 242,
             "scope": "Exact order at 1 of the modular realization.",
             "source": "data/witnesses/112a2.json",
             "statement": "analyticOrderAt\n    (Modularity.modularWitness LMFDB.C112a2.curve\n        LMFDB.C112a2.nonsingular).formL\n    1 =\n  1",
@@ -6461,7 +6461,7 @@
           "declaration": "FixtureFieldCoverage.conductor112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 177
+            "line": 170
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "(Modularity.modularWitness LMFDB.C112a2.curve LMFDB.C112a2.nonsingular).level =\n  112",
@@ -6635,7 +6635,7 @@
             "project_axioms": [
               "VerifiedLcalc.Assumptions.ellipticModularity"
             ],
-            "proof_line": 177,
+            "proof_line": 170,
             "scope": "Level of the modular realization.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "(Modularity.modularWitness LMFDB.C112a2.curve LMFDB.C112a2.nonsingular).level =\n  112",
@@ -14403,7 +14403,7 @@
           "declaration": "FixtureFieldCoverage.torsion112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 231
+            "line": 224
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "Nat.card\n    ↥(AddCommGroup.torsion (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point) =\n  2",
@@ -14551,7 +14551,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 231,
+            "proof_line": 224,
             "scope": "Exact rational torsion cardinality.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "Nat.card\n    ↥(AddCommGroup.torsion (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point) =\n  2",
@@ -14663,7 +14663,7 @@
           "declaration": "FixtureFieldCoverage.torsionPrimeSupport112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 202
+            "line": 195
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "∀ (p : ℕ),\n  p ∈ [2] ↔\n    Nat.Prime p ∧\n      p ∣\n        Nat.card\n          ↥(AddCommGroup.torsion\n              (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point)",
@@ -14822,7 +14822,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 202,
+            "proof_line": 195,
             "scope": "Exact prime support [2] of the full rational torsion order.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "∀ (p : ℕ),\n  p ∈ [2] ↔\n    Nat.Prime p ∧\n      p ∣\n        Nat.card\n          ↥(AddCommGroup.torsion\n              (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point)",
@@ -14934,7 +14934,7 @@
           "declaration": "FixtureFieldCoverage.torsionStructure112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 236
+            "line": 229
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "∃ e, ↑(e 1) = LMFDB.C112a2.torsion_generators.point ⟨0, ⋯⟩",
@@ -15093,7 +15093,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 236,
+            "proof_line": 229,
             "scope": "Full rational cyclic group with the submitted generator.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "∃ e, ↑(e 1) = LMFDB.C112a2.torsion_generators.point ⟨0, ⋯⟩",
@@ -18189,7 +18189,7 @@
           "declaration": "FixtureFieldCoverage.conductorValuation112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 182
+            "line": 175
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "(Modularity.modularWitness LMFDB.C112a2.curve\n          LMFDB.C112a2.nonsingular).level.factorization\n    2 =\n  4",
@@ -18523,7 +18523,7 @@
             "project_axioms": [
               "VerifiedLcalc.Assumptions.ellipticModularity"
             ],
-            "proof_line": 182,
+            "proof_line": 175,
             "scope": "Exponent of 2 in the level of the modular realization.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "(Modularity.modularWitness LMFDB.C112a2.curve\n          LMFDB.C112a2.nonsingular).level.factorization\n    2 =\n  4",
@@ -22255,7 +22255,7 @@
           "declaration": "FixtureFieldCoverage.generator112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 216
+            "line": 209
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "(LMFDB.C112a2.curve.baseChange ℚ).toAffine.Equation 0 2",
@@ -22391,7 +22391,7 @@
             "curve": "112.a2",
             "extent": "partial",
             "project_axioms": [],
-            "proof_line": 216,
+            "proof_line": 209,
             "scope": "Membership of the supplied point.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "(LMFDB.C112a2.curve.baseChange ℚ).toAffine.Equation 0 2",
@@ -22981,7 +22981,7 @@
           "declaration": "FixtureFieldCoverage.generatorCount112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 220
+            "line": 213
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "LMFDB.C112a2.generators.coordinates.length = 1",
@@ -23129,7 +23129,7 @@
             "curve": "112.a2",
             "extent": "partial",
             "project_axioms": [],
-            "proof_line": 220,
+            "proof_line": 213,
             "scope": "Length of the checked point list.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "LMFDB.C112a2.generators.coordinates.length = 1",
@@ -24417,7 +24417,7 @@
           "declaration": "FixtureFieldCoverage.torsionGenerator112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 224
+            "line": 217
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "LMFDB.C112a2.torsion_generators.coordinates = [(-2, 0)] ∧\n  AddSubgroup.closure (Set.range LMFDB.C112a2.torsion_generators.point) =\n    AddCommGroup.torsion (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point",
@@ -24553,7 +24553,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 224,
+            "proof_line": 217,
             "scope": "The list [(-2, 0)] generates the full rational torsion subgroup.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "LMFDB.C112a2.torsion_generators.coordinates = [(-2, 0)] ∧\n  AddSubgroup.closure (Set.range LMFDB.C112a2.torsion_generators.point) =\n    AddCommGroup.torsion (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point",
@@ -24658,7 +24658,7 @@
           "declaration": "FixtureFieldCoverage.integralFiber112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 243
+            "line": 236
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "∀ (y : ℤ),\n  y ∈ LMFDB.C112a2.integral_y_fiber ⟨0, ⋯⟩ ↔\n    LMFDB.C112a2.curve.toAffine.Equation (-2) y",
@@ -24805,7 +24805,7 @@
             "curve": "112.a2",
             "extent": "partial",
             "project_axioms": [],
-            "proof_line": 243,
+            "proof_line": 236,
             "scope": "Complete integral fiber at x = -2.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "∀ (y : ℤ),\n  y ∈ LMFDB.C112a2.integral_y_fiber ⟨0, ⋯⟩ ↔\n    LMFDB.C112a2.curve.toAffine.Equation (-2) y",
@@ -38583,8 +38583,8 @@
   ],
   "summary": {
     "catalogue_status": {
-      "pending_review": 72,
-      "sampled": 29
+      "pending_review": 73,
+      "sampled": 28
     },
     "native_table_status": {
       "present": 101

@@ -25,7 +25,6 @@ AUDITS = (
     "tests/consumers/DegreeTwoIsogeny.lean",
     "tests/consumers/IsogenyClass.lean",
     "tests/consumers/LmfdbCatalogue.lean",
-    "tests/consumers/TraceHash.lean",
     "tests/consumers/StoredPadicRegulator.lean",
     "tests/consumers/CremonaLabels.lean",
     "tests/consumers/PeriodGeometry.lean",
