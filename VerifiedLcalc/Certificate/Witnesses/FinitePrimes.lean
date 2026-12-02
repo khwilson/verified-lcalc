@@ -131,6 +131,42 @@ structure LocalRootNumberFact (curve : WeierstrassCurve ℤ)
     letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
     wildLocalRootSpec curve transcripts (prime : ℕ) = value
 
+/-- The squarefreeness flag for the absolute minimal discriminant. This column has no LMFDB
+knowl on the curve page. -/
+structure SquarefreeDiscriminantFact (curve : WeierstrassCurve ℤ) where
+  /-- The reported flag. -/
+  value : Bool
+  /-- The absolute value of the discriminant is squarefree exactly when the flag is true. -/
+  correct : Squarefree curve.Δ.natAbs ↔ value = true
+
+/-- Potential good reduction at every rational prime. This column has no LMFDB knowl on the
+curve page. -/
+structure PotentialGoodReductionFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- The reported flag. -/
+  value : Bool
+  /-- Potential good reduction at every prime holds exactly when the flag is true. -/
+  correct : HasEverywherePotentialGoodReduction (curve.baseChange ℚ) ↔ value = true
+
+/-- Prime-indexed coefficients of the actual rational L-function (`aplist`). This column has no
+LMFDB knowl on the curve page. -/
+structure PrimeCoefficientsFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- The supplied pairs of a prime index and its coefficient. -/
+  rows : List (ℕ × ℤ)
+  /-- Each pair is the coefficient of the rational L-function at that index. -/
+  correct : ∀ (p : ℕ) (a : ℤ), (p, a) ∈ rows → (curve.baseChange ℚ).LFunction p = a
+
+/-- Consecutive coefficients of the actual rational L-function (`anlist`), starting at
+index one. This column has no LMFDB knowl on the curve page. -/
+structure DirichletCoefficientsFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- The supplied coefficients. -/
+  values : List ℤ
+  /-- They are the first `values.length` coefficients of the rational L-function. -/
+  correct : (List.range values.length).map (fun n => (curve.baseChange ℚ).LFunction (n + 1)) =
+    values
+
 /-- Arithmetic facts about a verified globally minimal integral model of the curve. -/
 structure MinimalModelArithmeticFacts (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
@@ -144,7 +180,7 @@ structure MinimalModelArithmeticFacts (curve : WeierstrassCurve ℤ)
   semistable : Option { b : Bool //
     IsSemistable (𝓞 ℚ) (curve.baseChange ℚ) ↔ b = true } := none
   /-- Whether the absolute minimal discriminant is squarefree. -/
-  squarefreeDiscriminant : Option { b : Bool // Squarefree curve.Δ.natAbs ↔ b = true } := none
+  squarefreeDiscriminant : Option (SquarefreeDiscriminantFact curve) := none
   /-- The complete, duplicate-free list of bad primes. -/
   badPrimes : Option { ps : List ℕ //
     ps.Nodup ∧
@@ -171,15 +207,11 @@ structure ArithmeticFacts (curve : WeierstrassCurve ℤ)
   /-- Validity of the supplied finite arithmetic transcripts. -/
   localData : Option { d : WildData // d.Valid curve } := none
   /-- Whether the curve has potential good reduction at every rational prime. -/
-  potentialGoodReduction : Option { b : Bool //
-    HasEverywherePotentialGoodReduction (curve.baseChange ℚ) ↔ b = true } := none
+  potentialGoodReduction : Option (PotentialGoodReductionFact curve) := none
   /-- The supplied prime-indexed coefficients of the actual rational L-function. -/
-  primeCoefficients : Option { rows : List (ℕ × ℤ) //
-    ∀ (p : ℕ) (a : ℤ), (p, a) ∈ rows → (curve.baseChange ℚ).LFunction p = a } := none
+  primeCoefficients : Option (PrimeCoefficientsFact curve) := none
   /-- The supplied consecutive coefficients of the rational L-function. -/
-  dirichletCoefficients : Option { values : List ℤ //
-    (List.range values.length).map (fun n => (curve.baseChange ℚ).LFunction (n + 1)) =
-      values } := none
+  dirichletCoefficients : Option (DirichletCoefficientsFact curve) := none
   /-- Conditional level and sign facts requiring an explicit realization. -/
   modular : ModularArithmeticFacts curve := {}
 
