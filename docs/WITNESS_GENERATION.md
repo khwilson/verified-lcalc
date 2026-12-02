@@ -150,8 +150,9 @@ choose the enclosure.
   more conservative than a Python ball-arithmetic estimate, so a parameter set that
   passes in Python can fail in Lean. Two options: pick generous parameters from a
   Python-side error analysis, or dry-run the single-knowl Lean check inside the search
-  loop. The dry run is exact and slow. I would start with generous parameters and use
-  the dry run to calibrate them.
+  loop. The dry run is exact and slow. Decided: use generous parameters, chosen from a
+  Python-side error analysis with a wide margin. The dry run stays available later to
+  calibrate them, if kernel cost makes tighter parameters worth the effort.
 - Whether a class 2 check is affordable under `decide +kernel` is a per-knowl question.
   The 37.a1 trace-hash fixture took minutes in the kernel, which shows the kernel is slow
   for large recipes. Each recipe needs a measured cost before we commit to that route.
@@ -258,6 +259,7 @@ Settled by the user on 2026-12-02:
 - A generator's goal is JSON that the Lean verifier parses and checks with
   `decide +kernel`.
 - Duplicating algorithms such as Tate's is acceptable.
+- Class 2 parameters are generous for now.
 - PARI is pinned to an exact version, and vendored if pinning through the package
   manager is not enough.
 - Generated witnesses are not checked in. The tooling must be able to push them to a
@@ -297,12 +299,8 @@ The existing replay contract is described in
 
 ## Open decisions
 
-1. Class 2 parameter policy: generous parameters or the dry run, once the first recipe
-   is measured.
-
-Deferred: a shared or hosted database for stored witnesses. Everything else in this plan is
-decided. Large-prime primality is settled as an optional
-Pratt witness, with the supporting numbers below.
+None. Deferred: a shared or hosted database for stored witnesses. Large-prime primality is
+settled as an optional Pratt witness, with the supporting numbers below.
 
 ## Primality numbers
 
