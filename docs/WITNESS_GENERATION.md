@@ -161,8 +161,9 @@ The data is there and the proof is not. Some of it is regenerable:
   need not consist of rational points. On `y² = x³ − 2` the conjugate points
   `(0, ±√−2)` generate a stable subgroup of order three that gives a rational
   isogeny and contains no rational point. So the generator works from kernel
-  polynomials (factors of the division polynomials, which `ellisomat` supplies), not
-  from rational torsion points. Generation from rational points alone is only partial
+  polynomials (Galois-stable factors of the division polynomials), not from rational
+  torsion points. PARI's `ellisomat` can return the isogenies; I have not checked the
+  exact form of its output. Generation from rational points alone is only partial
   and must be labelled that way. Proving the class is exhausted needs a bound on isogeny degrees plus a check for each
   prime. That is heavy, so class size and the matrix stay `claim_only` until the
   exhaustion theorem exists.
