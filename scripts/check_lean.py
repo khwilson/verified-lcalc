@@ -1,9 +1,10 @@
-"""Build Lean libraries, run the regression test library and replay fresh checks."""
+"""Check Lean style, build the libraries, run the regression tests and fresh replays."""
 
 import argparse
 import os
 import shlex
 import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -74,8 +75,26 @@ def replay(commands: list[list[str]]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-build", action="store_true")
+    parser.add_argument(
+        "--skip-style",
+        action="store_true",
+        help="skip the style check, for callers that already ran it",
+    )
+    parser.add_argument(
+        "--style-base",
+        help="Git revision for the style check (default: merge base with origin/main)",
+    )
     args = parser.parse_args()
     certificates = ["lake", "-f", "lakefile.certificates.lean"]
+    if not args.skip_style:
+        # Style failures surface before the build; this builds only the checked files' imports.
+        base = (
+            args.style_base
+            or subprocess.check_output(
+                ["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, text=True
+            ).strip()
+        )
+        run([sys.executable, "scripts/check_lean_style.py", base])
     if not args.skip_build:
         run(["lake", "build"])
         run(

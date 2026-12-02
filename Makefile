@@ -50,7 +50,7 @@ test-certificates: certificates
 
 .PHONY: test-lean
 test-lean:
-	uv run --locked python scripts/check_lean.py
+	uv run --locked python scripts/check_lean.py $(CHECK_LEAN_ARGS)
 
 .PHONY: test-lmfdb-ci
 test-lmfdb-ci:

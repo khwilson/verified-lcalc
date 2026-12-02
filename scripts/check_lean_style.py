@@ -61,17 +61,19 @@ def main() -> None:
     files = sorted(sources.union(MATRIX_SOURCES))
     for file in files:
         # The alternate Lake configuration provides the compiled certificate examples.
+        # `lake lean` first builds only this file's imports, so the check can run
+        # before the full build and fail fast.
         subprocess.run(
             [
                 *CERTIFICATE_LAKE,
-                "env",
                 "lean",
+                file,
+                "--",
                 "-Dweak.linter.mathlibStandardSet=true",
                 "-Dweak.linter.style.longFile=1500",
                 "-Dweak.linter.style.longFileDefValue=1500",
                 "-DwarningAsError=true",
                 *header_options(file),
-                file,
             ],
             check=True,
         )

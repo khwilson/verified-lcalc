@@ -26,12 +26,8 @@ jobs:
       - name: Set up Lean and restore cached artifacts
         id: setup-lean
         uses: ./verified-lcalc/.github/actions/setup-lean
-      - name: Verify mathematical regressions
-        env:
-          VERIFIED_LCALC_JOBS: "4"
-        run: make test-lean
-      - name: Verify ten LMFDB curve certificates
-        run: make test-lmfdb-ci
+      # Style runs first so a lint failure costs minutes; it builds only the imports
+      # of the changed files and the LmfdbCI matrix sources.
       - name: Check Mathlib style and Lean declaration docstrings
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
@@ -45,6 +41,13 @@ jobs:
             base=HEAD^
           fi
           uv run --locked python scripts/check_lean_style.py "$base"
+      - name: Verify mathematical regressions
+        env:
+          VERIFIED_LCALC_JOBS: "4"
+        # The previous step ran the style check against the PR or push base.
+        run: make test-lean CHECK_LEAN_ARGS=--skip-style
+      - name: Verify ten LMFDB curve certificates
+        run: make test-lmfdb-ci
       - name: Stage project Lean artifacts
         run: |
           # Export only root-package module artifacts. Lake materializes matches
