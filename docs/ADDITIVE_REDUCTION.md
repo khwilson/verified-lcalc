@@ -56,10 +56,10 @@ lake env lean tests/consumers/Additive.lean
 ```
 
 The producer reads only curve inputs, never reference ranks. It writes proposals
-to `output/additive/proposals.tsv`. With `--check`, it builds the generated Lean
-module and only on success writes `output/additive/checked.tsv`; the build output
-is saved in `output/additive/kernel-replay.log`. The checked source digest is
-recorded in `output/additive/checked-source.sha256`; a changed source or new
+to `output/additive/proposals.tsv` at `fcdc4f2`. With `--check`, it builds the generated Lean
+module and only on success writes `output/additive/checked.tsv` at `fcdc4f2`; the build output
+is saved in `output/additive/kernel-replay.log` at `fcdc4f2`. The checked source digest is
+recorded in `output/additive/checked-source.sha256` at `fcdc4f2`; a changed source or new
 check invalidates the previous checked report before replay. Strict checking fails if any
 selected equation remains unsupported or replay fails. The source is rewritten
 only when its content changes, and Lake caches its checked `.olean` artifact.

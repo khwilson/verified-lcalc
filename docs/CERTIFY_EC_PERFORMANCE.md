@@ -145,10 +145,10 @@ all LMFDB curves or large coefficient prefixes.
 
 Raw samples, toolchain/source/witness fingerprints and separate profiler logs:
 
-- [Before odd-prime counting](../output/certify-ec-performance/before-odd-point-count.json)
-- [Optimized implementation](../output/certify-ec-performance/optimized.json)
-- [112a2 before profile](../output/certify-ec-performance/before-odd-point-count-logs/112a2-profile.log)
-- [112a2 optimized profile](../output/certify-ec-performance/optimized-logs/112a2-profile.log)
+- [Before odd-prime counting](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/before-odd-point-count.json)
+- [Optimized implementation](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/optimized.json)
+- [112a2 before profile](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/before-odd-point-count-logs/112a2-profile.log)
+- [112a2 optimized profile](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/optimized-logs/112a2-profile.log)
 
 Reproduce with:
 
@@ -206,7 +206,7 @@ Three sequential repetitions on this machine produced these wall-time medians:
 | Warm Lake build of existing certificate library | 2.640 |
 
 Raw samples and CPU measurements are in
-[`baseline.json`](../output/certify-ec-performance/baseline.json). Import/loading
+[`baseline.json`](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/baseline.json). Import/loading
 accounts for a substantial part of a fresh process. In an earlier first-load
 sample the empty import took 11.60 seconds, falling to 2.65 seconds on repetition;
 that variability must not be advertised as a verification optimization.
@@ -231,7 +231,7 @@ entire imported analytic library.
    payload reduction. This was not a meaningful overall improvement and was
    also reverted.
 
-[`experiments.json`](../output/certify-ec-performance/experiments.json) retains
+[`experiments.json`](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/experiments.json) retains
 these samples. The production command was restored exactly; no witness
 condition, axiom audit, rejection behavior or kernel trust requirement changed.
 Neither `native_decide` nor precomputed claims of success were used.

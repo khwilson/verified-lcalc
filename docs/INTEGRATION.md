@@ -132,7 +132,7 @@ The per-curve coefficient argument is now replaced by the proved
 interval proof generation, kernel replay, axiom guards, registry proof and
 strict regression. Its first completed run produced 18 checked conditional
 rank-zero certificates and 18 reference matches, with 82 cases explicitly
-inconclusive. See [BATCH.md](BATCH.md) and `output/batch/report.json` for statuses.
+inconclusive. See [BATCH.md](BATCH.md) and `output/batch/report.json` at `fcdc4f2` for statuses.
 
 ## Uniform semistable arithmetic
 

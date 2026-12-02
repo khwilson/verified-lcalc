@@ -49,8 +49,8 @@ only standard foundations and `ellipticModularity`.
 ## Outputs and cache
 
 - `tests/VerifiedLcalcTests/Fixtures/Batch/`: complete generated Lean certificates.
-- `output/batch/proposals.tsv`: untrusted producer proposals and skip reasons.
-- `output/batch/report.json`: statuses after kernel replay, resource choices,
+- `output/batch/proposals.tsv` at `fcdc4f2`: untrusted producer proposals and skip reasons.
+- `output/batch/report.json` at `fcdc4f2`: statuses after kernel replay, resource choices,
   source hashes and logs for rejections.
 - `Regression/Generated.lean`: runtime keys for successfully checked results.
 - `Assumptions/Generated.lean`: generated proof connecting every key to its
@@ -139,7 +139,7 @@ as required for incomplete coverage. There were no kernel-rejected proposals.
 Remaining statuses are 444 wild-additive conductor/sign cases, 139 negative
 signs needing derivatives for exact ranks, 48 unresolved minimality criteria,
 and one unseparated central value. The full replay and registry installation
-are recorded in `output/batch/report.json` and the group replay logs.
+are recorded in `output/batch/report.json` at `fcdc4f2` and the group replay logs.
 
 The single authorized modularity axiom now explicitly supplies standard tame
 arithmetic compatibility under proved minimality and absence of additive
