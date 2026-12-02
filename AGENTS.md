@@ -124,3 +124,35 @@
 
 See the [TauCeti contributor rules](https://github.com/TauCetiProject/TauCeti/blob/main/AGENTS.md)
 and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/rubrics).
+
+## Work queue and agent coordination
+
+- The work queue is the open GitHub issues labelled `queue`. One issue is one
+  independently reviewable change. Each issue names its branch (`queue/NN-slug`),
+  its blockers (`Blocked by #N`) and a Done-when line. The issue body is the brief
+  for whoever takes it. Keep the issues current and keep no parallel list.
+- Status is a label: `status:ready`, `status:in-progress`, `status:blocked` or
+  `status:in-review`. `needs-decision` and `user-action` mark items that wait on the
+  maintainer. `mechanical` marks a scripted change that touches many files.
+- An agent claims an issue by setting `status:in-progress` and commenting its
+  branch and the checkout it builds in. It sets `status:in-review` when the PR is
+  open, and the PR body says `Closes #N`. Every comment that waits on something
+  says what it is waiting on.
+- One owner and one branch per issue. An agent touches only its own branch. Base a
+  PR on `main`, and stack it on a blocker's branch only while that blocker is open.
+  Agents never merge, never use `--admin`, and never change branch protection or
+  repository settings. The maintainer merges.
+- One Lake build owner per checkout at a time. Work that needs no Lean build uses
+  its own git worktree. Local runs use at most 2 threads at lower priority, and CI
+  may use 4. A lock that enforces this is queued in #128.
+- Announce a mechanical change in its issue before starting and name a freeze
+  window: no other PR merges until it lands. Commit the script so open branches
+  rebase by re-running it.
+- Regenerate snapshots only from a clean tree, because they record declaration line
+  numbers.
+- Astra reviews PRs from #119 on. Before changing anything for a finding, check the
+  claim against the repository. Say a revision exists only after it is pushed, and
+  then reply on the PR with its commit.
+- A command to start coding agents as issue workers and PR reviewers is queued in
+  #129.
+
