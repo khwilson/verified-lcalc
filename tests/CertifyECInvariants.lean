@@ -1,5 +1,5 @@
 import CertifiedCurves.Invariants
-import VerifiedLcalc.Certificate.FieldCatalogue
+import VerifiedLcalc.Tactic.FieldCatalogue
 import Lean
 
 /-! Regression tests for stored invariant checks through `certify_ec`. -/

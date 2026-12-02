@@ -3,8 +3,8 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lcalc.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalc.Certificate.Json
-import VerifiedLcalc.Certificate.CurveDataJson
+import VerifiedLcalc.Tactic.Json
+import VerifiedLcalc.Tactic.CurveDataJson
 import VerifiedLcalc.EllipticCurve.TorsionBound
 import VerifiedLcalc.EllipticCurve.TwoFactorTorsion
 import VerifiedLcalc.Verification.CurveData

@@ -13,7 +13,7 @@ hold helper functions, computations and theorem proofs.
 ## How a field reaches the certificate
 
 To trace a database column in Lean, start with its table and column name in the
-[field catalogue](../FieldCatalogue.lean). For example, `ec_curvedata.degree`
+[field catalogue](../../Tactic/FieldCatalogue.lean). For example, `ec_curvedata.degree`
 asks for the minimum degree of a modular parametrization, while
 `ec_torsion_growth.degree` asks for the degree of the supplied number field.
 Each entry identifies the input and the corresponding certificate evidence.
@@ -27,7 +27,7 @@ Import the certificate's module to reuse its data and proofs through
 
 For example, in the [179.a1 JSON fixture](../../../tests/fixtures/lmfdb/179.a1.json)
 the row at prime 179 has `"tamagawa_number": 1`. It is decoded by
-[`CurveDataJson.localReductionClaim`](../CurveDataJson.lean) into a
+[`CurveDataJson.localReductionClaim`](../../Tactic/CurveDataJson.lean) into a
 [`LocalReductionClaim`](InputData.lean), the same row a Lean caller can
 build. The row goes in `EllipticWitness.localInvariants`.
 [`LocalReductionClaim.checkTamagawa` and `tamagawa_correct`](../../Verification/StoredInvariants.lean)

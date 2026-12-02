@@ -4,7 +4,7 @@ Part of verified-lcalc.
 Authors: Kevin Wilson
 -/
 import VerifiedLcalc.Tactic.CertifyEC
-import VerifiedLcalc.Certificate.FieldCatalogue
+import VerifiedLcalc.Tactic.FieldCatalogue
 
 /-! Export the exact EC/Q catalogue routes and Lean declaration locations. -/
 

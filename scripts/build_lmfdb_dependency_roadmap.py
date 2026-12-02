@@ -22,7 +22,7 @@ NEXT_STEPS = ROOT / "docs/roadmaps/lmfdb-producer-next-steps.json"
 CONTRACTS = ROOT / "docs/roadmaps/lmfdb-field-contracts.json"
 PRODUCER_EXAMPLE = ROOT / "docs/roadmaps/lmfdb-112-a2-producer-example.json"
 SCHEMA = "lcalc.lmfdb-field-dependency-roadmap.v1"
-CATALOGUE = "VerifiedLcalc/Certificate/FieldCatalogue.lean"
+CATALOGUE = "VerifiedLcalc/Tactic/FieldCatalogue.lean"
 CATALOGUE_SYMBOL = "VerifiedLcalc.FieldCatalogue.columns"
 COVERAGE_SOURCE = "tests/consumers/FixtureFieldCoverage.lean"
 

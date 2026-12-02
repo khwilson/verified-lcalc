@@ -3,7 +3,7 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lcalc.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalc.Certificate.FieldCatalogue
+import VerifiedLcalc.Tactic.FieldCatalogue
 import VerifiedLcalc.Tactic.CertifyEC
 import Lean
 

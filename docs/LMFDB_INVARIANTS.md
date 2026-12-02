@@ -47,7 +47,7 @@ are outside the stored-column count.
 
 The [fixture audit](../tests/consumers/FixtureFieldCoverage.lean) tracks
 table-qualified examples separately from checker availability. Its denominator
-comes from the same [field catalogue](../VerifiedLcalc/Certificate/FieldCatalogue.lean)
+comes from the same [field catalogue](../VerifiedLcalc/Tactic/FieldCatalogue.lean)
 and includes all 101 table-qualified columns. The audit verifies that each
 listed example names a Lean theorem and checks its axiom dependencies. The
 propositions bind the values and their scope to compiled fixture equations.

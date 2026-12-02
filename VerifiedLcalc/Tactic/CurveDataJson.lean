@@ -1,8 +1,8 @@
 module
 
 public import VerifiedLcalc.Verification.CurveData
-public import VerifiedLcalc.Certificate.Json
-public import VerifiedLcalc.Certificate.FieldCatalogue
+public import VerifiedLcalc.Tactic.Json
+public import VerifiedLcalc.Tactic.FieldCatalogue
 public import Mathlib.Data.Int.Sqrt
 
 /-! Field-driven decoding of untrusted elliptic-curve data. Supported fields
