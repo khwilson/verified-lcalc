@@ -253,18 +253,54 @@ Settled by the user on 2026-12-02:
 - A generator's goal is JSON that the Lean verifier parses and checks with
   `decide +kernel`.
 - Duplicating algorithms such as Tate's is acceptable.
+- PARI is pinned to an exact version, and vendored if pinning through the package
+  manager is not enough.
+- Generated witnesses are not checked in. The tooling must be able to push them to a
+  database (see "Storing generated witnesses").
+- The goal for every curve is one full certificate, covering every knowl we can verify.
+  A knowl that fails is an absent optional field with a recorded status, and does not
+  stop the other knowls. There is no all-or-nothing mode.
 
 This PR updates `AGENTS.md` to say that Python also hosts the untrusted generators.
 Generators propose and certify nothing, so the checker and theorems stay in Lean.
 
+## Storing generated witnesses
+
+Generated witnesses and their reports are not checked in. The package gets a `store`
+subcommand that pushes them to a database, so that an expensive witness is generated
+once and reused. A row is keyed by the curve label, the knowl, the witness schema version
+and the generator provenance (generator version, PARI version). It holds the JSON
+witness, the status, and the hash of the `certify_ec` output when the witness verified.
+`psycopg` is already a development dependency for the SQL snapshot, so the first
+backend would be Postgres, behind an interface that does not assume it. Which database,
+and where it runs, is not decided, and no schema exists yet.
+
 ## Open decisions
 
-1. PARI dependency. Pin the PARI version and `cypari2`, and decide how CI and macOS
-   install libpari. This affects `pyproject.toml`, `uv.lock` and the setup action.
-2. Large-prime primality: Pratt certificates in the witness, or a decidable bound with a
-   fallback to `claim_only`. PARI can produce the certificates.
-3. Whether to check in generated witnesses. Bulk proof corpora were retired, so the
-   proposal is to regenerate on demand and keep only the ten CI curves.
-4. Whether a partial certificate is the default outcome, or an `--all-or-nothing` flag.
-5. Class 2 parameter policy: generous parameters or the dry run, once the first recipe
+1. Large-prime primality (see the numbers below).
+2. Class 2 parameter policy: generous parameters or the dry run, once the first recipe
    is measured.
+3. Which database backs `store`, and who hosts it.
+
+### Primality numbers
+
+The primes that matter are the primes dividing the discriminant of the minimal model,
+and those are exactly the primes of bad reduction, so each divides the conductor.
+A conductor of at most 500,000 gives primes below 2^19, and the largest conductors in
+LMFDB's rational curves are below about 2^29. I measured the snapshot: across
+the 10,000 curves in `data/lmfdb/sql-10000` the largest prime factor of any `|Δ|` has 11
+bits. That snapshot only covers conductors 285 to 1968, so it says nothing about the
+larger range, and I did not measure that range. Primes this small need no certificate.
+
+A Pratt certificate for a prime `p` lists a generator `a` and the prime factorization of
+`p − 1`, and recursively certifies each of those primes. It has `O(log p)` entries of
+`O(log p)` bits each, so `O(log² p)` bits overall. By that bound, a 64-bit prime needs
+on the order of a kilobyte, and a 256-bit prime tens of kilobytes. These are estimates
+from the bound, not measurements. Mathlib has the soundness theorem, `lucas_primality`
+(`Mathlib/NumberTheory/LucasPrimality.lean`), but the repo has no checker built on it.
+Checking a certificate is cheap: a few modular exponentiations per entry.
+
+Recommendation: no Pratt certificates now. Use decidable primality for the small
+primes that LMFDB curves produce, and mark a curve with a large discriminant prime
+`not_attempted` for that fact. Add certificates when a curve outside LMFDB's range needs
+them, and build the checker on `lucas_primality` then.
