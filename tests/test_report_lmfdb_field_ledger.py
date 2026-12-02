@@ -342,7 +342,7 @@ class FieldLedgerContracts(unittest.TestCase):
         self.assertEqual(entry["publication"]["status"], "not_supplied")
 
     @contextmanager
-    def _synthetic_capture(self) -> Generator[tuple[Path, Path], None, None]:
+    def _synthetic_capture(self) -> Generator[tuple[Path, Path]]:
         script = ROOT / "scripts/capture_lmfdb_fixture.py"
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)

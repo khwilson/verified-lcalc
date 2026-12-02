@@ -2,7 +2,7 @@
 name = "verified-lcalc-tools"
 version = "0.1.0"
 description = "Development and benchmark tools for the Lean certificate library"
-requires-python = ">=3.11"
+requires-python = ">=3.15"
 dependencies = []
 
 [dependency-groups]
@@ -17,7 +17,7 @@ testpaths = ["tests"]
 addopts = "-ra"
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py315"
 line-length = 88
 extend-exclude = [".lake", "data", "output", "dist"]
 
@@ -30,7 +30,7 @@ exclude = []
 
 [tool.ty.environment]
 python = ".venv"
-python-version = "3.11"
+python-version = "3.15"
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/download_lmfdb_sql.py" = ["UP017"]
