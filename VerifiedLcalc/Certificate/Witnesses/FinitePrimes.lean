@@ -131,6 +131,24 @@ structure LocalRootNumberFact (curve : WeierstrassCurve ℤ)
     letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
     wildLocalRootSpec curve transcripts (prime : ℕ) = value
 
+/-- LMFDB knowl `ec.discriminant`: the absolute value of the minimal discriminant.
+This type covers only the absolute value; the signed discriminant is recorded elsewhere. -/
+structure DiscriminantFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- The reported absolute minimal discriminant. -/
+  abs : ℕ
+  /-- The curve's integral equation is globally minimal and its discriminant has this
+  absolute value. -/
+  correct : IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ) ∧ curve.Δ.natAbs = abs
+
+/-- LMFDB knowl `ec.semistable`: whether the rational curve has semistable reduction. -/
+structure SemistableFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- The reported flag. -/
+  value : Bool
+  /-- Semistable reduction at every prime holds exactly when the flag is true. -/
+  correct : IsSemistable (𝓞 ℚ) (curve.baseChange ℚ) ↔ value = true
+
 /-- Arithmetic facts about a verified globally minimal integral model of the curve. -/
 structure MinimalModelArithmeticFacts (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
@@ -138,11 +156,9 @@ structure MinimalModelArithmeticFacts (curve : WeierstrassCurve ℤ)
   minimality : { m : MinimalityWitness //
     m.Valid curve ∧ IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ) }
   /-- The supplied absolute minimal discriminant. -/
-  minimalDiscriminantAbs : Option { d : ℕ //
-    IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ) ∧ curve.Δ.natAbs = d } := none
+  minimalDiscriminantAbs : Option (DiscriminantFact curve) := none
   /-- Whether the rational curve has semistable reduction. -/
-  semistable : Option { b : Bool //
-    IsSemistable (𝓞 ℚ) (curve.baseChange ℚ) ↔ b = true } := none
+  semistable : Option (SemistableFact curve) := none
   /-- Whether the absolute minimal discriminant is squarefree. -/
   squarefreeDiscriminant : Option { b : Bool // Squarefree curve.Δ.natAbs ↔ b = true } := none
   /-- The complete, duplicate-free list of bad primes. -/

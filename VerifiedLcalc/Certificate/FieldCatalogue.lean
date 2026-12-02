@@ -133,7 +133,8 @@ private def stored : List Route :=
       "Explicit radius and complete factorization, with j distinct from 0 and 1728."
       (verify := vl[`Certification.abcQualityValid]),
     flat ["curvedata"] "absD" vl[`EllipticWitness.minimalDiscriminantAbs] `minimal_discriminant_abs
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.minimalDiscriminantAbs]]
+      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.minimalDiscriminantAbs],
+        vl[`DiscriminantFact.correct]]
       "Absolute discriminant of the checked globally minimal equation."
       [vl[`EllipticWitness.minimality]]
       (verify := vl[`Certification.minimal_discriminant_abs_of_witness]),
@@ -328,7 +329,8 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.algebraicRank]]
       (verify := vl[`Certification.rankZeroRegulatorValid]),
     flat ["curvedata"] "semistable" vl[`EllipticWitness.semistable] `semistable
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.semistable]]
+      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.semistable],
+        vl[`SemistableFact.correct]]
       "Boolean equivalence with semistable reduction."
       [vl[`EllipticWitness.minimality]]
       (verify := vl[`EllipticCurve.semistable_iff_coprime_of_isGlobalMinimal]),
