@@ -61,19 +61,35 @@
   theorems. Add the raw field to the certificate coverage inventory and test
   an imported consumer. Use optional fields for absent evidence and a
   membership or bound type for partial evidence.
-- Declare public certificate witness structures and data-only inductives in
-  `VerifiedLcalc/Certificate/Witnesses/`. Re-export the ordinary witness types from
-  `VerifiedLcalc.Certificate.Witnesses` and keep witnesses that mention an
-  opt-in assumption in separately importable modules. Document structure data
-  and proof fields and the constructors of inductives. Put predicates, helper
-  functions, computations, and theorem proofs in companion modules outside
-  the witness directory. Reuse upstream Mathlib and TauCeti mathematical
-  objects first; add only narrowly justified local specifications where the
-  upstream API lacks the required encoding. Keep proof-only imports ordinary
-  `import`s, and use `public import` only when the imported declarations occur
-  in the public signature or are intentionally re-exported by an umbrella.
-  Maintain the compiler-backed import audit and consumer at
-  `tests/consumers/CertificateContracts.lean`.
+- Organize certificate types by LMFDB knowl, as specified in
+  [the knowl-keyed certificate design](docs/KNOWL_KEYED_CERTIFICATE.md). Each knowl
+  has one Fact structure, which holds the data and a single `correct` field, and one
+  Witness structure holding the evidence a caller supplies. Columns sharing a knowl
+  are fields of one type; a column with no knowl keeps a column-named type. All
+  Facts live in one module and all Witnesses in another, and the certificate
+  holds one optional field per knowl. Per-prime knowls hold a list of rows, each
+  with its own `correct`, and state that the rows exhaust the bad primes.
+  Document structure data and proof fields and the constructors of inductives.
+  Keep witnesses that mention an opt-in assumption in separately importable
+  modules.
+- `VerifiedLcalc/Certificate/` holds only data and Props: structures, inductives
+  and Prop-valued definitions. It contains no checker, helper function,
+  computation, theorem proof, JSON reader or catalogue. Those live elsewhere, and
+  Verification code may depend on other Facts.
+- `VerifiedLcalc/` has six folders and no loose modules: `Assumptions` (axioms and
+  hypotheses a verification may assume), `Certificate` (data and Props),
+  `Numerics` (numerical verification machinery such as derivatives, quadrature and
+  dyadic arithmetic), `Tactic` (metaprograms, including JSON readers and the field
+  catalogue), `Upstream` (anything intended for TauCeti or Mathlib) and
+  `Verification` (theorems that construct Facts from Witnesses). The migration is
+  staged; until a module moves, follow the existing layout and say in the PR which
+  step of the design it belongs to.
+- Reuse upstream Mathlib and TauCeti mathematical objects first; add only narrowly
+  justified local specifications where the upstream API lacks the required
+  encoding. Keep proof-only imports ordinary `import`s, and use `public import`
+  only when the imported declarations occur in the public signature or are
+  intentionally re-exported by an umbrella. Maintain the compiler-backed import
+  audit and consumer at `tests/consumers/CertificateContracts.lean`.
 - Keep realization-dependent facts parameterized over explicit realizations.
   The aggregate itself and new finite downstream projection theorems must
   pass the standard Lean axiom audit on a mixed certificate.
