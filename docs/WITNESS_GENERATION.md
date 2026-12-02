@@ -113,7 +113,8 @@ track the rejection rate, and every rejection is triaged as a bug in one side.
   large primes we need a primality certificate (Pratt or similar) or a decidable bound.
   The repo currently reflects Mathlib's decidable primality predicate
   (`EllipticCurve/Arithmetic.lean`), and I found no Pratt-style certificate code, so I
-  do not know how large a prime it can handle. See the open decisions.
+  do not know how large a prime it can handle. See "Primality numbers" below. Large-prime
+  certificates are an optional witness, which is decided.
 - `a_p` and `a_n`: the checker already has a direct route. A JSON witness
   `"ap": [[p, a]]` is checked by `EllipticWitness.primeCoefficientsValid`, which runs
   `computeFrobeniusTrace` under a local-minimality condition
@@ -222,7 +223,7 @@ Their data is still useful as a comparison after the fact.
 Each phase is its own PR, and each leaves `certify_ec` unchanged.
 
 1. The Python package that replaces `scripts/` (queue item 4b), then the PARI dependency
-   (decision 1) and the status schema and generator registry keyed by knowl. The
+   (settled, see Decisions) and the status schema and generator registry keyed by knowl. The
    registry waits for the Witness structures from the knowl-keyed migration. Until then,
    the existing producer keeps working.
 2. Port class 1 to Python generators, one knowl group per PR, retiring the matching Lean
@@ -295,12 +296,14 @@ The existing replay contract is described in
 
 ## Open decisions
 
-1. Large-prime primality (see the numbers below).
-2. Class 2 parameter policy: generous parameters or the dry run, once the first recipe
+1. Class 2 parameter policy: generous parameters or the dry run, once the first recipe
    is measured.
-3. Which database backs `store`, and who hosts it.
+2. Which database backs `store`, and who hosts it.
 
-### Primality numbers
+Everything else in this plan is decided. Large-prime primality is settled as an optional
+Pratt witness, with the supporting numbers below.
+
+## Primality numbers
 
 The primes that matter are the primes dividing the discriminant of the minimal model,
 and those are exactly the primes of bad reduction, so each divides the conductor.
