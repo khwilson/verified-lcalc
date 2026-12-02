@@ -61,6 +61,54 @@ modules, and the spec modules that `FinitePrimes.lean` imports, such as
 and `SerreInvariantSpecs`. Each needs a check for definitions that compute rather
 than state a proposition.
 
+## Target directory layout
+
+`VerifiedLcalc/` has exactly six folders and no loose modules:
+
+| Folder | Holds |
+| --- | --- |
+| `Assumptions/` | Axioms and hypothesis records that a verification may assume. |
+| `Certificate/` | Facts, Witnesses and `EllipticCertificate`: data and Props only. |
+| `Numerics/` | Numerical verification machinery that could become its own library: derivative calculations, quadrature, dyadic arithmetic, interval bounds. |
+| `Tactic/` | Metaprograms, including the JSON readers and the field catalogue. |
+| `Upstream/` | Anything intended to move to TauCeti or Mathlib. |
+| `Verification/` | The theorems and checkers that construct a Fact from a Witness. |
+
+### Where `EllipticCurve/` goes
+
+`EllipticCurve/` (72 files, about 6,400 lines) is not only a bridge to TauCeti and
+Mathlib, so it should not be relabeled as one. A skim of its directories and file
+headers shows four kinds of content:
+
+* **Local reduction mathematics** in `Tate/` (17 files): canonical Kodaira
+  symbols, Tamagawa numbers, tame and wild arithmetic, potential good reduction.
+  These are specifications (Props) plus proofs and transcript arithmetic.
+* **Modularity** in `Modularity/` (15 files): the modular realization structures
+  and the proofs about their coefficients, Fourier expansion and central
+  derivatives.
+* **L-function evaluation** at the top of the folder: `Central*`, `Derivative*`,
+  `Euler*`, `Coefficients`, `Bounds`, `Prefix*`, which feed the numerical checks.
+* **Bridging and general lemmas**: `TauCeti.lean`, `RationalPlace`, `Residue`,
+  `RationalPrimes`, `TorsionBound` and similar.
+
+Proposed destinations:
+
+| Current content | Destination |
+| --- | --- |
+| Spec modules (`*Specs.lean`) stating a predicate or Prop | `Certificate/` |
+| Data structures for a modular realization | `Certificate/` |
+| Proofs, soundness theorems, transcript arithmetic, checkers | `Verification/` |
+| Interval, quadrature and evaluator code, with their error bounds | `Numerics/` |
+| General lemmas about Weierstrass curves, local rings, torsion | `Upstream/` when TauCeti has the right home, otherwise `Verification/` |
+| Modularity hypotheses | `Assumptions/` |
+
+`UpstreamCandidates/` is merged into `Upstream/`. The loose top-level modules
+(`Analytic`, `NumericalRank*`, `Precision`, `Scan`, `Certificates`, `Lmfdb*`,
+`Demo`, `Regression`, `CertificateDemo`, `CertificateSoundness`) are assigned to
+one of the six folders or moved to `tests/` or `examples/`. This table is based on
+directory names and file headers. It is not a file-by-file audit, and each file is
+classified when it moves.
+
 ## Proposal
 
 1. **One Fact per knowl, all in one file.** Every Fact structure lives in a single
