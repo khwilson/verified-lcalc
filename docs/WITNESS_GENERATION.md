@@ -304,7 +304,10 @@ from the bound, not measurements. Mathlib has the soundness theorem, `lucas_prim
 (`Mathlib/NumberTheory/LucasPrimality.lean`), but the repo has no checker built on it.
 Checking a certificate is cheap: a few modular exponentiations per entry.
 
-Recommendation: no Pratt certificates now. Use decidable primality for the small
+Decision (2026-12-02): Pratt certificates join the queue as an optional witness, absent for
+small primes and present for large ones. They are not on the critical path.
+
+Original recommendation, kept for the reasoning: no Pratt certificates now. Use decidable primality for the small
 primes that LMFDB curves produce, and mark a curve with a large discriminant prime
 `not_attempted` for that fact. Add certificates when a curve outside LMFDB's range needs
 them, and build the checker on `lucas_primality` then.
