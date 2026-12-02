@@ -2,6 +2,10 @@
 
 - Keep the mathematical implementation in Lean. Python may download data and
   orchestrate builds, benchmarks and tests; it does not certify mathematics.
+  Python also hosts the witness generators, which may call C libraries such as PARI.
+  Generators are untrusted: they propose JSON witnesses and the Lean checker verifies
+  them, so a generator never counts as evidence for a fact. See
+  [the witness generation plan](docs/WITNESS_GENERATION.md).
 - Computational routines need correctness theorems against mathematical
   specifications. Reuse Mathlib and TauCeti definitions and proved APIs.
 - No sorry, unapproved custom axioms, unsafe arithmetic, native_decide
@@ -97,8 +101,11 @@
   `tests/consumers/`. Production modules must not import `VerifiedLcalcTests`.
 - The registry/volunteer service, generated proof corpora, cached-key tables,
   legacy source installers and batch generators are retired. Baseline commit
-  `fcdc4f2` preserves them. Do not recreate checked-in bulk proof blobs or
-  advertise historical reports as an installed proof cache.
+  `fcdc4f2` preserves them. Generated run output is not tracked: `output/` is
+  ignored, and its earlier contents live in Git history (last present at `76dd0de`).
+  A local store for expensive generated certificates is future work. Do not
+  recreate checked-in bulk proof blobs or advertise historical reports as an
+  installed proof cache.
 
 ## Pull requests and mathematical review
 

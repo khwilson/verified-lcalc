@@ -48,7 +48,7 @@ theorem. Failure is inconclusive, not a proof of nonminimality.
 
 Run `lake exe additive-witnesses --expanded --check` for the separate arithmetic
 replay on the larger fixture. This emits AdditiveExpandedExamples and its report
-under output/additive-expanded. It does not turn unproved conductor/sign hints
+under output/additive-expanded at `fcdc4f2`. It does not turn unproved conductor/sign hints
 into rank certificates. The baseline `--check` retains its original 26 subjects.
 
 ## Certificate replay
@@ -96,7 +96,7 @@ and add no axiom beyond the existing modularity assumption. In particular,
 The exact-rank regression continues to count these as inconclusive.
 
 The generated source and source digest are cached, with a separate report in
-output/negative-signs. The lower-bound certificates are deliberately not entered
+output/negative-signs at `fcdc4f2`. The lower-bound certificates are deliberately not entered
 into the exact-rank-zero registry.
 
 The first 397-way registry assembly exceeded the old recursion limit. Every
@@ -130,7 +130,7 @@ checked-source digests match their manifests.
 subject. Lean rejects it; the installer restores both source files and rebuilds
 their dependencies. A subsequent cached consumer confirms the original
 397-entry checked registry. Rejected-binding diagnostics are retained separately
-under output/tests/registry-rollback, without replacing the successful registry
+under output/tests/registry-rollback at `fcdc4f2`, without replacing the successful registry
 log or changing its report.
 
 The strict expanded rank regression returns 1, as required for 703 inconclusive

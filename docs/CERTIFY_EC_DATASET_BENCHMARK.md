@@ -79,8 +79,8 @@ Lean's implementation is in the pinned
 
 ## Artifacts and reproduction
 
-- [Initial measurements and per-curve outcomes](../output/certify-ec-performance/dataset-1000.json)
-- [245.a1 retry, final reuse check and minimality audit](../output/certify-ec-performance/dataset-1000-follow-up.json)
+- [Initial measurements and per-curve outcomes](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/dataset-1000.json)
+- [245.a1 retry, final reuse check and minimality audit](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/output/certify-ec-performance/dataset-1000-follow-up.json)
 - [Benchmark workflow and bounded numerical schedule](../benchmarks/README.md)
 
 Generated witnesses, Lean files and compiled modules are local experiment output
