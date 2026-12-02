@@ -4,11 +4,13 @@ The queue is the set of issues labelled `queue`. This reads them with the `gh` C
 decides which single `status:*` label each open issue should carry, and prints the
 changes. It is a dry run unless `--apply` is given.
 
-Labels follow claims, never the other way round: the claim authority is the earliest
-`Claim:` comment on an issue (see `AGENTS.md`). GitHub has no compare-and-set on
-labels, so `--apply` rereads an issue's status labels just before writing and skips it
-if they changed since the plan, and it adds the new label before removing the old
-one. An interrupted update therefore leaves two status labels, and the next run
+Labels follow claims, never the other way round: the claim authority is the active
+claim found by replaying an issue's comments in order (see `AGENTS.md`). GitHub has no
+compare-and-set on labels, so `--apply` rereads what the plan was based on just before
+writing (the issue's state, queue and status labels, decision and action flags, and its
+blockers with their states) and skips the issue if any of it changed. The plan is
+also based on which open PR closes the issue, which is not reread. The script adds the
+new label before removing the old one. An interrupted update therefore leaves two status labels, and the next run
 reduces them to one by the precedence in `STATUS_PRECEDENCE`.
 """
 
@@ -49,7 +51,9 @@ query($owner: String!, $name: String!, $after: String) {
       pageInfo { hasNextPage endCursor }
       nodes {
         number baseRefName body
-        closingIssuesReferences(first: 50) { nodes { number } }
+        closingIssuesReferences(first: 50) {
+          nodes { number repository { nameWithOwner } }
+        }
       }
     }
   }
@@ -82,15 +86,27 @@ class Pull:
     resolved: frozenset[int] | None = None
 
 
+WATCHED_LABELS = STATUS_LABELS | {"queue", USER_ACTION, NEEDS_DECISION}
+
+
+@dataclass(frozen=True)
+class Basis:
+    """What a plan for one issue was based on, so `apply` can tell if it went stale."""
+
+    state: str
+    labels: frozenset[str]
+    blockers: tuple[tuple[int, str], ...]
+
+
 @dataclass(frozen=True)
 class Change:
-    """Labels to add to and remove from one issue, and the labels the plan assumed."""
+    """Labels to add to and remove from one issue, and the basis of the plan."""
 
     number: int
     add: tuple[str, ...]
     remove: tuple[str, ...]
     reason: str
-    expected: frozenset[str] = frozenset()
+    basis: Basis = Basis("", frozenset(), ())
 
 
 @dataclass
@@ -122,13 +138,15 @@ def effective_status(labels: frozenset[str]) -> str | None:
     return None
 
 
-def _relabel(issue: Issue, target: str | None, reason: str, plan: Plan) -> None:
+def _relabel(
+    issue: Issue, target: str | None, reason: str, plan: Plan, basis: Basis
+) -> None:
     current = issue.labels & STATUS_LABELS
     wanted = frozenset({target}) if target else frozenset()
     add = tuple(sorted(wanted - current))
     remove = tuple(sorted(current - wanted))
     if add or remove:
-        plan.changes.append(Change(issue.number, add, remove, reason, current))
+        plan.changes.append(Change(issue.number, add, remove, reason, basis))
 
 
 def plan_changes(
@@ -166,37 +184,42 @@ def plan_changes(
         return states[number]
 
     for issue in sorted(issues, key=lambda item: item.number):
+        labels = issue.labels & WATCHED_LABELS
         if issue.state != "open":
-            _relabel(issue, None, "issue is closed", plan)
+            _relabel(
+                issue, None, "issue is closed", plan, Basis(issue.state, labels, ())
+            )
             continue
         if USER_ACTION in issue.labels:
             continue
         current = effective_status(issue.labels)
-        waiting = [n for n in blockers(issue.body) if state_of(n) != "closed"]
+        named = blockers(issue.body)
+        waiting = [n for n in named if state_of(n) != "closed"]
+        basis = Basis(issue.state, labels, tuple((n, state_of(n) or "") for n in named))
         if issue.number in closed_by:
             prs = ", ".join(f"#{n}" for n in closed_by[issue.number])
-            _relabel(issue, IN_REVIEW, f"open PR {prs} closes it", plan)
+            _relabel(issue, IN_REVIEW, f"open PR {prs} closes it", plan, basis)
         elif current == IN_PROGRESS:
-            _relabel(issue, IN_PROGRESS, "claimed", plan)
+            _relabel(issue, IN_PROGRESS, "claimed", plan, basis)
         elif waiting:
             blocked_on = ", ".join(f"#{n}" for n in waiting)
-            _relabel(issue, BLOCKED, f"blocked by open {blocked_on}", plan)
+            _relabel(issue, BLOCKED, f"blocked by open {blocked_on}", plan, basis)
         elif current in (None, BLOCKED):
             if NEEDS_DECISION in issue.labels:
                 plan.warnings.append(
                     f"#{issue.number} has no open blockers but needs a decision; "
                     f"leaving its status alone"
                 )
-                _relabel(issue, current, "needs a decision", plan)
+                _relabel(issue, current, "needs a decision", plan, basis)
             else:
-                _relabel(issue, READY, "no open blockers", plan)
+                _relabel(issue, READY, "no open blockers", plan, basis)
         elif current == IN_REVIEW:
             plan.warnings.append(
                 f"#{issue.number} is marked in review but no open PR closes it"
             )
-            _relabel(issue, IN_REVIEW, "marked in review", plan)
+            _relabel(issue, IN_REVIEW, "marked in review", plan, basis)
         else:
-            _relabel(issue, current, "ready", plan)
+            _relabel(issue, current, "ready", plan, basis)
     return plan
 
 
@@ -252,7 +275,12 @@ class GhClient:
                 resolved = None
                 if base == DEFAULT_BRANCH:
                     refs = node["closingIssuesReferences"]["nodes"]
-                    resolved = frozenset(ref["number"] for ref in refs)
+                    resolved = frozenset(
+                        ref["number"]
+                        for ref in refs
+                        if ref["repository"]["nameWithOwner"].lower()
+                        == self.repo.lower()
+                    )
                 pulls.append(Pull(node["number"], base, node["body"] or "", resolved))
             if not data["pageInfo"]["hasNextPage"]:
                 return pulls
@@ -269,16 +297,22 @@ class GhClient:
         issue = self._issue(number)
         return issue["state"] if issue else None
 
-    def status_labels(self, number: int) -> frozenset[str] | None:
-        """Return the issue's current status labels, or `None` if it cannot be read."""
+    def basis(self, number: int) -> Basis | None:
+        """Read the issue's current basis, or `None` if it cannot be read."""
         issue = self._issue(number)
         if issue is None:
             return None
-        return frozenset(label["name"] for label in issue["labels"]) & STATUS_LABELS
+        labels = frozenset(label["name"] for label in issue["labels"])
+        named = [] if issue["state"] != "open" else blockers(issue.get("body") or "")
+        return Basis(
+            issue["state"],
+            labels & WATCHED_LABELS,
+            tuple((n, self.issue_state(n) or "") for n in named),
+        )
 
     def apply(self, change: Change) -> bool:
-        """Write one change, unless the issue's status labels changed since the plan."""
-        if self.status_labels(change.number) != change.expected:
+        """Write one change, unless what the plan was based on has changed."""
+        if self.basis(change.number) != change.basis:
             return False
         base = f"repos/{self.repo}/issues/{change.number}/labels"
         if change.add:

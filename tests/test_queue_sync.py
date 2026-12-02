@@ -32,6 +32,10 @@ def issue(number: int, labels: set[str], body: str = "", state: str = "open") ->
     return Issue(number, state, frozenset({"queue", *labels}), body)
 
 
+def ref(number: int, repo: str = REPO) -> dict:
+    return {"number": number, "repository": {"nameWithOwner": repo}}
+
+
 def by_number(changes: list[Change]) -> dict[int, Change]:
     return {change.number: change for change in changes}
 
@@ -50,6 +54,9 @@ class ParsingTests(unittest.TestCase):
     def test_closing_keywords_with_and_without_a_colon(self) -> None:
         body = "Closes #1. fixes #2, Resolved #3, Fixes: #12 but not #4 or disclose #5."
         self.assertEqual(closing_targets(body), {1, 2, 3, 12})
+
+    def test_a_directive_for_another_repository_is_not_a_target(self) -> None:
+        self.assertEqual(closing_targets("Closes other/project#7"), set())
 
     def test_closing_keyword_inside_code_is_ignored(self) -> None:
         body = "The syntax is `Closes #12`.\n```\nFixes #13\n```\nCloses #14"
@@ -294,7 +301,7 @@ class ClientTests(unittest.TestCase):
                 "number": 20,
                 "baseRefName": "main",
                 "body": None,
-                "closingIssuesReferences": {"nodes": [{"number": 7}]},
+                "closingIssuesReferences": {"nodes": [ref(7)]},
             },
             {
                 "number": 21,
@@ -306,6 +313,69 @@ class ClientTests(unittest.TestCase):
         pulls = self.client.pulls()
         self.assertEqual(pulls[0].resolved, frozenset({7}))
         self.assertIsNone(pulls[1].resolved)
+
+    def test_closing_reference_in_another_repository_is_not_this_issue(self) -> None:
+        self.api.add(7, {"status:in-progress"})
+        self.api.pulls = [
+            {
+                "number": 20,
+                "baseRefName": "main",
+                "body": "Closes other/project#7",
+                "closingIssuesReferences": {"nodes": [ref(7, "other/project")]},
+            }
+        ]
+        self.assertEqual(self.client.pulls()[0].resolved, frozenset())
+        self.assertEqual(self.run_sync(), [])
+        self.assertNotIn("status:in-review", self.api.labels(7))
+
+    def test_a_plan_goes_stale_when_its_basis_changes(self) -> None:
+        def close(api: FakeGitHub) -> None:
+            api.issues[2]["state"] = "closed"
+
+        def unqueue(api: FakeGitHub) -> None:
+            api.issues[2]["labels"] = [
+                x for x in api.issues[2]["labels"] if x["name"] != "queue"
+            ]
+
+        def flag(name: str) -> Callable[[FakeGitHub], None]:
+            def add(api: FakeGitHub) -> None:
+                api.issues[2]["labels"].append({"name": name})
+
+            return add
+
+        def new_blocker(api: FakeGitHub) -> None:
+            api.add(3, set())
+            api.issues[2]["body"] = "Blocked by: #1, #3"
+
+        def blocker_reopens(api: FakeGitHub) -> None:
+            api.issues[1]["state"] = "open"
+
+        cases = {
+            "closed": close,
+            "dequeued": unqueue,
+            "needs-decision": flag("needs-decision"),
+            "user-action": flag("user-action"),
+            "new blocker": new_blocker,
+            "blocker reopens": blocker_reopens,
+        }
+        for name, change_issue in cases.items():
+            with self.subTest(name):
+                self.api = FakeGitHub()
+                self.client = GhClient(REPO, self.api)
+                self.api.add(1, set(), state="closed")
+                self.api.add(2, {"status:blocked"}, "Blocked by: #1")
+                plan = plan_changes(
+                    self.client.issues(), self.client.pulls(), self.client.issue_state
+                )
+                self.assertEqual([c.number for c in plan.changes], [2])
+                before = self.api.labels(2)
+                change_issue(self.api)
+                labels_after_change = self.api.labels(2)
+                results = [self.client.apply(c) for c in plan.changes]
+                self.assertEqual(results, [False])
+                self.assertEqual(self.api.labels(2), labels_after_change)
+                self.assertNotIn("status:ready", self.api.labels(2))
+                self.assertIn("status:blocked", before)
 
     def test_pull_requests_are_not_read_as_issues(self) -> None:
         self.api.add(1, set())
