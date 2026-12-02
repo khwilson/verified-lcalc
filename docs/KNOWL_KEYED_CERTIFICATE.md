@@ -115,10 +115,11 @@ classified when it moves.
    module, `Facts.lean`. There is no per-knowl file and no per-subject file. The
    subject-named files `Algebraic`, `Analytic`, `FinitePrimes` and `Invariants` are
    deleted.
-2. **One Witness per knowl, and nothing else in `Witnesses/`.** Each Fact has a
-   matching Witness, `DiscriminantFact` and `DiscriminantWitness` for
-   `ec.discriminant`. The `Witnesses/` directory contains only these per-knowl
-   witnesses. The certificate, the Facts and shared input records live elsewhere.
+2. **One Witness per knowl, all in one file.** Each Fact has a matching Witness,
+   `DiscriminantFact` and `DiscriminantWitness` for `ec.discriminant`. Every
+   Witness lives in a single module, `Witnesses.lean`, which contains only these
+   per-knowl witnesses. The certificate, the Facts and shared input records live
+   elsewhere.
 3. **Flat, knowl-keyed certificate.** `EllipticCertificate` keeps `nonsingular`
    and otherwise has one field per knowl, holding the Fact:
 
@@ -154,36 +155,34 @@ classified when it moves.
 * The generated `Name.<check>` theorems and their statements.
 * What each fact proves. Only where it lives changes.
 
-## Open questions
+## Decisions
 
-These need a decision before implementation.
+Each question raised in the first draft is now settled.
 
 1. **Row-indexed knowls.** The local-data knowls (`ec.q.tamagawa_numbers`,
    `ec.q.kodaira_symbol`, `ec.local_root_number`, the valuations and reduction
-   type) describe one value per bad prime. Proposal: the knowl type holds
-   `rows : List Row`, each row carrying its prime and its own `correct`, so one
-   field per knowl still holds.
-2. **Shared prerequisites.** Many facts need global minimality, and the current
-   code threads one `MinimalityWitness` through `MinimalModelArithmeticFacts`.
-   Proposal: `ec.q.minimal_weierstrass_equation` is a knowl type of its own, and
-   dependent facts state their conclusion about the curve and do not embed the
-   minimality proof. Dependencies stay in the generated theorems.
+   type) describe one value per bad prime. The knowl type holds `rows : List Row`,
+   and each row carries its prime and its own `correct`.
+   * For Tamagawa numbers, and for every other per-prime knowl, the Fact also
+     states that the list is exhaustive of the bad primes: every bad prime of the
+     curve has a row, and every row is at a bad prime.
+2. **Shared prerequisites.** `ec.q.minimal_weierstrass_equation` is a knowl type of
+   its own. Dependent facts state their conclusion about the curve and do not embed
+   the minimality proof. Verification code may depend on other Facts, so the
+   dependency is expressed in the checkers and their theorems.
 3. **Project facts without a knowl.** `equationFacts`, `intrinsicTorsion`,
-   `torsionGrowthField`, `isogeny` (degree two), and several checks that combine
-   LMFDB columns have no knowl. Proposal: keep them as flat, column- or
-   purpose-named fields and list them under a clearly marked section.
-4. **One knowl, several tables.** `ec.galois_rep_modell_image` covers both
-   `modell_image` and `modell_images`. Proposal: one type with the single prime
-   row and the list as two fields.
-5. **AGENTS.md.** It currently places certificate witness structures in
-   `VerifiedLcalc/Certificate/Witnesses/` and requires opt-in assumption witnesses
-   to be separately importable. Moving Facts out of that directory and into one
-   file changes those rules, so this design needs an agreed `AGENTS.md` edit.
-6. **Witness file layout.** The Facts share one file. Whether the Witnesses are
-   one module or one module each is not decided here.
-7. **Knowl source coverage.** The mapping comes from the curve page template at
-   one LMFDB revision. The class page, search page and data page have to be
-   scanned before the mapping is final.
+   `torsionGrowthField`, `isogeny` (degree two) and similar facts stay as flat,
+   purpose-named fields in a clearly marked section.
+4. **One knowl, several columns.** One type per knowl. For
+   `ec.galois_rep_modell_image` the single prime row and the list of rows are two
+   fields of that type.
+5. **`AGENTS.md`.** It is edited to match this design: Facts in one file, Witnesses
+   in one file, and no constructive code in `Certificate/`. The edit is part of
+   the first implementation PR.
+6. **Witness file layout.** The Witnesses start as one module, possibly very large.
+   It can be split later if that becomes necessary.
+7. **Knowl source coverage.** The class, search and data page templates are scanned
+   before the knowl mapping is final.
 
 ## Proposed destinations
 
@@ -245,6 +244,7 @@ contract snapshot, the compiled JSON-tracked certificates and the import audit i
 `tests/consumers/CertificateContracts.lean`. It is staged so that each step passes
 the full test suite.
 
+0. Edit `AGENTS.md` to match this design.
 1. Finish converting every bare subtype and merge duplicate types per knowl
    (PR #115).
 2. Add the knowl-keyed fields to `EllipticCertificate` next to the existing
@@ -260,14 +260,15 @@ into `Facts.lean` together with its Witness. Each step is its own PR.
 
 ## Risks
 
-* A knowl is LMFDB's grouping, not a mathematical boundary. Merging types under
-  one knowl can hide that two columns need different evidence, as with the local
-  and global Tamagawa facts, which have separate knowls here and stay separate.
-* Knowl ids can change upstream. The catalogue should record the LMFDB revision
-  it was read from and the audit should fail on an unknown id.
-* One module holding every Fact is large and every edit rebuilds everything that
-  imports it. The structures are data and proof fields only, so the file should
-  stay cheap to compile. The build time of the module is checked
-  after each migration step.
-* The change is large and mechanical. The staged plan above is meant to keep each
-  review small.
+* A knowl is LMFDB's grouping, not a mathematical boundary, so merging types under
+  one knowl can hide that two columns need different evidence. This is accepted:
+  the dependencies between facts are expressed in the Verification code, which may
+  depend on other Facts.
+* Knowl ids can change upstream. The catalogue should record the LMFDB revision it
+  was read from and the audit should fail on an unknown id. Aligning this library's
+  version number with the LMFDB version is deferred.
+* One module holding every Fact and one holding every Witness is large. The files
+  should rarely change, and keeping everything in one place and avoiding many small
+  imports outweigh the cost, since Lean import times are poor. The build time of the
+  modules is still checked after each migration step.
+* The change is large and mechanical. The staged plan above keeps each review small.
