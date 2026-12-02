@@ -37,6 +37,9 @@ proof imports out of standalone computation entry points where practical;
 Std-only duplicate curve representation has been removed.
 
 `make test-lean` builds the separate test library and audits theorem dependencies.
+It replays independent files `VERIFIED_LCALC_JOBS` at a time (default 2; CI uses 4),
+sets `LEAN_NUM_THREADS` to the same number unless it is already set, and runs its
+Lean and Lake processes under `nice -n 10` outside CI.
 `lake build VerifiedLcalcTests.Fixtures.Cubic` checks and caches the saved certificate
 module. `lake env lean tests/consumers/Cubic.lean` imports its compiled theorem.
 `lake env lean tests/VerifiedLcalcTests/Fixtures/Cubic.lean` performs a fresh source replay.

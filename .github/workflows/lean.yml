@@ -27,6 +27,8 @@ jobs:
         id: setup-lean
         uses: ./verified-lcalc/.github/actions/setup-lean
       - name: Verify mathematical regressions
+        env:
+          VERIFIED_LCALC_JOBS: "4"
         run: make test-lean
       - name: Verify ten LMFDB curve certificates
         run: make test-lmfdb-ci
