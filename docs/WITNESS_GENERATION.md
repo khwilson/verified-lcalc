@@ -272,12 +272,26 @@ Generators propose and certify nothing, so the checker and theorems stay in Lean
 
 Generated witnesses and their reports are not checked in. The package gets a `store`
 subcommand that pushes them to a database, so that an expensive witness is generated
-once and reused. A row is keyed by the curve label, the knowl, the witness schema version
-and the generator provenance (generator version, PARI version). It holds the JSON
-witness, the status, and the hash of the `certify_ec` output when the witness verified.
-`psycopg` is already a development dependency for the SQL snapshot, so the first
-backend would be Postgres, behind an interface that does not assume it. Which database,
-and where it runs, is not decided, and no schema exists yet.
+once and reused. `psycopg` is already a development dependency for the SQL snapshot, so
+the first backend would be Postgres, behind an interface that does not assume it. Which
+database, and where it runs, is not decided, and no schema exists yet.
+
+A stored row is a candidate, never a result. Two captures can share a label and
+generator versions while supplying different equations, claimed values or per-prime rows,
+so the label is not a key.
+
+- A row is bound to the exact equation and to the other inputs the knowl depends on, by
+  a canonical digest of those inputs. The curve label, knowl, witness schema version,
+  generator version and PARI version are metadata alongside the digest.
+- Reuse always replays the candidate through `certify_ec` for the current request, and
+  reports `verified` only after the typed per-knowl field is present in the output. A
+  stored hash of an earlier output does not establish that the current checker proved the
+  requested field.
+- A row keeps the verifier revision that checked it, so historical results stay
+  interpretable after the checker changes.
+
+The existing replay contract is described in
+[CERTIFIED_ARTIFACTS.md](CERTIFIED_ARTIFACTS.md#verify-and-replay-a-signed-release).
 
 ## Open decisions
 
@@ -300,9 +314,10 @@ A Pratt certificate for a prime `p` lists a generator `a` and the prime factoriz
 `p − 1`, and recursively certifies each of those primes. It has `O(log p)` entries of
 `O(log p)` bits each, so `O(log² p)` bits overall. By that bound, a 64-bit prime needs
 on the order of a kilobyte, and a 256-bit prime tens of kilobytes. These are estimates
-from the bound, not measurements. Mathlib has the soundness theorem, `lucas_primality`
-(`Mathlib/NumberTheory/LucasPrimality.lean`), but the repo has no checker built on it.
-Checking a certificate is cheap: a few modular exponentiations per entry.
+from the bound, not measurements. The pinned Mathlib already has the executable checker
+`Mathlib.Tactic.Primality.lucasCheck`, its soundness theorem `prime_of_lucasCheck`, and
+the `LucasWitness` structure (`Mathlib/Tactic/Primality/Lucas.lean`). Checking an entry
+is cheap: a few modular exponentiations.
 
 Decision (2026-12-02): Pratt certificates join the queue as an optional witness, absent for
 small primes and present for large ones. They are not on the critical path.
@@ -310,4 +325,6 @@ small primes and present for large ones. They are not on the critical path.
 Original recommendation, kept for the reasoning: no Pratt certificates now. Use decidable primality for the small
 primes that LMFDB curves produce, and mark a curve with a large discriminant prime
 `not_attempted` for that fact. Add certificates when a curve outside LMFDB's range needs
-them, and build the checker on `lucas_primality` then.
+them. The checker is reused from Mathlib for each node. The project-specific work is
+the optional JSON payload, the verification of its factor certificates, and the
+integration with `certify_ec`.
