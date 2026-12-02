@@ -2,6 +2,10 @@
 
 - Keep the mathematical implementation in Lean. Python may download data and
   orchestrate builds, benchmarks and tests; it does not certify mathematics.
+  Python also hosts the witness generators, which may call C libraries such as PARI.
+  Generators are untrusted: they propose JSON witnesses and the Lean checker verifies
+  them, so a generator never counts as evidence for a fact. See
+  [the witness generation plan](docs/WITNESS_GENERATION.md).
 - Computational routines need correctness theorems against mathematical
   specifications. Reuse Mathlib and TauCeti definitions and proved APIs.
 - No sorry, unapproved custom axioms, unsafe arithmetic, native_decide
