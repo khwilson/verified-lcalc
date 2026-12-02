@@ -48,11 +48,14 @@ organizing principle.
 3. **Delete the aggregates.** `RationalInvariantFacts`, `AlgebraicFacts`,
    `ArithmeticFacts`, `MinimalModelArithmeticFacts`, `AnalyticFacts` and
    `TorsionWitness` go away once every field they hold has a knowl-keyed home.
-4. **One file per knowl type.** The witness directory holds one module per
-   structure under `Witnesses/Knowl/`, re-exported by the existing umbrella. The
-   subject-named files `Algebraic`, `Analytic`, `FinitePrimes` and `Invariants` are
-   deleted. The AGENTS rule that witness structures are data and proof fields
-   with documentation, while predicates and proofs live elsewhere, is unchanged.
+4. **All knowl types in one file.** Every knowl witness structure lives in a single
+   module, `Witnesses/Knowl.lean`, and the umbrella re-exports it. There is no
+   per-knowl file and no per-subject file. The subject-named files `Algebraic`,
+   `Analytic`, `FinitePrimes` and `Invariants` are deleted. The AGENTS rule that
+   witness structures are data and proof fields with documentation, while
+   predicates and proofs live elsewhere, is unchanged. The one exception is the
+   existing AGENTS requirement that a witness mentioning an opt-in assumption
+   stays in a separately importable module, so those types sit outside this file.
 5. **Catalogue simplification.** A `Column` gains a `knowl` field. Its `output`
    chain shrinks to `[EllipticCertificate.<knowl>, <Type>.correct]`, and the field
    table in the README and the contract snapshot are generated from the knowl.
@@ -158,7 +161,8 @@ the full test suite.
 4. Delete the aggregate records, the old fields and the subject-named witness
    files.
 
-Steps 2 to 4 can proceed one witness file at a time. Each step is its own PR.
+Steps 2 to 4 can proceed one group of knowl types at a time, moving each group
+into `Witnesses/Knowl.lean`. Each step is its own PR.
 
 ## Risks
 
@@ -167,5 +171,9 @@ Steps 2 to 4 can proceed one witness file at a time. Each step is its own PR.
   and global Tamagawa facts, which have separate knowls here and stay separate.
 * Knowl ids can change upstream. The catalogue should record the LMFDB revision
   it was read from and the audit should fail on an unknown id.
+* One module holding every witness structure is large and every edit rebuilds
+  everything that imports it. The structures are data and proof fields only, so
+  the file should stay cheap to compile. The build time of the module is checked
+  after each migration step.
 * The change is large and mechanical. The staged plan above is meant to keep each
   review small.
