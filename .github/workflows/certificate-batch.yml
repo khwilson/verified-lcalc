@@ -45,7 +45,7 @@ jobs:
     env:
       BENCHMARK_REPORT: ${{ github.workspace }}/certificate-batch.json
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           path: verified-lcalc
           persist-credentials: false
@@ -100,7 +100,7 @@ jobs:
           fi
       - name: Upload raw benchmark report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: certificate-batch-report-${{ github.run_attempt }}
           path: ${{ env.BENCHMARK_REPORT }}
@@ -132,7 +132,7 @@ jobs:
       - name: Transfer audited catalog and proof files
         if: github.ref == 'refs/heads/main'
         id: transfer
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: ${{ steps.catalog.outputs.release-tag }}
           path: ${{ runner.temp }}/ec-catalog/
@@ -151,7 +151,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           artifact-ids: ${{ needs.benchmark.outputs.artifact-id }}
           merge-multiple: true
@@ -175,7 +175,7 @@ jobs:
           cp -- "$BUNDLE_PATH" "$RUNNER_TEMP/provenance.sigstore.json"
       - name: Transfer signed bundle
         id: transfer-bundle
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: provenance-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/provenance.sigstore.json
@@ -195,15 +195,15 @@ jobs:
     outputs:
       release-tag: ${{ needs.benchmark.outputs.release-tag }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           artifact-ids: ${{ needs.benchmark.outputs.artifact-id }}
           merge-multiple: true
           path: ${{ runner.temp }}/ec-release
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           artifact-ids: ${{ needs.attest.outputs.bundle-id }}
           merge-multiple: true
@@ -233,7 +233,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
       - name: Assemble site with published catalogs
@@ -243,7 +243,7 @@ jobs:
         run: bash scripts/publish_ec_catalog.sh site "$RELEASE_TAG" "$RUNNER_TEMP/ec-site"
       - name: Upload Pages site
         id: pages-artifact
-        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           name: ${{ env.PAGES_ARTIFACT }}
           path: ${{ runner.temp }}/ec-site/
@@ -253,7 +253,7 @@ jobs:
           PAGES_ARTIFACT_ID: ${{ steps.pages-artifact.outputs.artifact_id }}
       - name: Deploy Pages site
         id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT }}
 
