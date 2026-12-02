@@ -33,12 +33,13 @@ def header_options(file: str) -> list[str]:
     return []
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "base", help="compare the current checkout to this Git revision"
-    )
-    base = parser.parse_args().base
+def changed_lean_files(
+    base: str, working_tree: bool, cwd: Path | None = None
+) -> set[str]:
+    """Lean sources changed since `base`, in `HEAD` or, with `working_tree`, on disk.
+
+    The working-tree comparison covers staged and unstaged edits to tracked files.
+    """
     changed = subprocess.check_output(
         [
             "git",
@@ -47,17 +48,32 @@ def main() -> None:
             "--diff-filter=ACMR",
             "-z",
             base,
-            "HEAD",
+            *([] if working_tree else ["HEAD"]),
             "--",
             "*.lean",
-        ]
+        ],
+        cwd=cwd,
     ).decode()
     # Lake DSL files are elaborated by Lake itself when loading the configuration.
-    sources = {
+    return {
         file
         for file in changed.split("\0")
         if file and not file.startswith("lakefile.")
     }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "base", help="compare the current checkout to this Git revision"
+    )
+    parser.add_argument(
+        "--working-tree",
+        action="store_true",
+        help="check uncommitted edits too, by comparing base to the working tree",
+    )
+    args = parser.parse_args()
+    sources = changed_lean_files(args.base, args.working_tree)
     files = sorted(sources.union(MATRIX_SOURCES))
     for file in files:
         # The alternate Lake configuration provides the compiled certificate examples.

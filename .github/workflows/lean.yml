@@ -30,6 +30,8 @@ jobs:
       # of the changed files and the LmfdbCI matrix sources.
       - name: Check Mathlib style and Lean declaration docstrings
         env:
+          # `lake lean` builds the checked files' imports, so cap it like the regression step.
+          LEAN_NUM_THREADS: "4"
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BASE: ${{ github.event.before }}
         run: |
@@ -54,7 +56,8 @@ jobs:
           # into the clean build directory after checking current source inputs.
           lake -f lakefile.certificates.lean build \
             VerifiedLcalc:irArts CertifiedCurves:irArts VerifiedLcalcTests:irArts \
-            +VerifiedLcalcTests.Fixtures.LmfdbCI:irArts -o .lake/project-outputs.jsonl
+            RegressionTests:irArts +VerifiedLcalcTests.Fixtures.LmfdbCI:irArts \
+            -o .lake/project-outputs.jsonl
           rm -rf .lake/project-cache
           lake cache stage .lake/project-outputs.jsonl .lake/project-cache
           (cd .lake/project-cache && sha256sum -- *.ltar outputs.jsonl > checksums.sha256)

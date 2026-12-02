@@ -26,12 +26,14 @@ def jobs() -> int:
     return max(1, int(os.environ.get("VERIFIED_LCALC_JOBS", "2")))
 
 
-def environment() -> dict[str, str]:
-    """Cap Lean's thread pool, and so Lake's build parallelism, at the same number."""
-    return {
-        **os.environ,
-        "LEAN_NUM_THREADS": os.environ.get("LEAN_NUM_THREADS", str(jobs())),
-    }
+def thread_budget() -> int:
+    """Total Lean threads for this run: LEAN_NUM_THREADS if set, else the job count."""
+    return max(1, int(os.environ.get("LEAN_NUM_THREADS", str(jobs()))))
+
+
+def environment(threads: int | None = None) -> dict[str, str]:
+    """Give one Lean or Lake process `threads` threads, by default the whole budget."""
+    return {**os.environ, "LEAN_NUM_THREADS": str(threads or thread_budget())}
 
 
 def niceness(args: list[str]) -> list[str]:
@@ -45,14 +47,20 @@ def run(args: list[str]) -> None:
 
 
 def replay(commands: list[list[str]]) -> None:
-    """Run independent commands concurrently, printing each one's output in order."""
+    """Run independent commands concurrently, printing each one's output in order.
+
+    The concurrent children share the thread budget, so their Lean threads never
+    add up to more than `thread_budget()`.
+    """
+    workers = max(1, min(jobs(), thread_budget(), len(commands)))
+    threads = max(1, thread_budget() // workers)
 
     def one(args: list[str]) -> tuple[list[str], int, str, float]:
         start = time.monotonic()
         done = subprocess.run(
             niceness(args),
             cwd=ROOT,
-            env=environment(),
+            env=environment(threads),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -61,7 +69,7 @@ def replay(commands: list[list[str]]) -> None:
         return args, done.returncode, done.stdout, time.monotonic() - start
 
     failed = False
-    with ThreadPoolExecutor(max_workers=jobs()) as pool:
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         for args, code, output, seconds in pool.map(one, commands):
             print(f"{shlex.join(args)}  ({seconds:.0f}s)", flush=True)
             print(output, end="", flush=True)
@@ -94,7 +102,8 @@ def main() -> None:
                 ["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, text=True
             ).strip()
         )
-        run([sys.executable, "scripts/check_lean_style.py", base])
+        # Local runs check the working tree, so uncommitted edits are linted too.
+        run([sys.executable, "scripts/check_lean_style.py", "--working-tree", base])
     if not args.skip_build:
         run(["lake", "build"])
         run(
