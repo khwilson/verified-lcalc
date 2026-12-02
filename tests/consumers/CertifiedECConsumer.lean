@@ -32,7 +32,7 @@ theorem curve37_coefficients :
 theorem curve37_certificate_coefficients :
     (List.range 12).map (fun n => (Curve37.curve.baseChange ℚ).LFunction (n + 1)) =
       [1, -2, -3, 2, -2, 6, -1, 0, 6, 4, -5, -6] :=
-  (Curve37.certificate.arithmetic.dirichletCoefficients.get (by rfl)).property
+  (Curve37.certificate.arithmetic.dirichletCoefficients.get (by rfl)).correct
 
 example : (List.range 1).map (fun n => (Curve11.curve.baseChange ℚ).LFunction (n + 1)) =
     [1] :=

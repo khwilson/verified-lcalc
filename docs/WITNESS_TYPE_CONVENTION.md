@@ -51,6 +51,10 @@ below is the project's reading and is open to review.
 | `ec.conductor_valuation` | `ConductorValuationFact` | `conductor_valuation` | Pending. |
 | `ec.local_root_number` | `LocalRootNumberFact` | `root_number` | Pending rename. Already one structure. |
 | `ec.q.conductor` | `ConductorFact` | `conductor` | Pending. |
+| none | `SquarefreeDiscriminantFact` | `squarefree_disc` | Converted. No knowl on the curve page. |
+| none | `PotentialGoodReductionFact` | `potential_good_reduction` | Converted. No knowl on the curve page. |
+| none | `PrimeCoefficientsFact` | `aplist` | Converted. No knowl on the curve page. |
+| none | `DirichletCoefficientsFact` | `anlist` | Converted. No knowl on the curve page. |
 
 Rows for the Galois image, p-adic, torsion, period and class data are added as
 those witness files are converted. Columns without a knowl in the template, such

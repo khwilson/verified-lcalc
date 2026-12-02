@@ -315,7 +315,8 @@ private def stored : List Route :=
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "potential_good_reduction" vl[`EllipticWitness.potentialGoodReduction]
       `potential_good_reduction
-      [arith, vl[`ArithmeticFacts.potentialGoodReduction]]
+      [arith, vl[`ArithmeticFacts.potentialGoodReduction],
+        vl[`PotentialGoodReductionFact.correct]]
       "Boolean equivalence with potential good reduction at every prime."
       (verify := vl[`Certification.potential_good_reduction_iff_of_check]),
     flat ["curvedata"] "rank" vl[`EllipticWitness.algebraicRank] `algebraic_rank
@@ -354,7 +355,8 @@ private def stored : List Route :=
       "Sign of the discriminant of the supplied equation.",
     flat ["curvedata"] "squarefree_disc" vl[`EllipticWitness.squarefreeDiscriminant]
       `squarefree_discriminant
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.squarefreeDiscriminant]]
+      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.squarefreeDiscriminant],
+        vl[`SquarefreeDiscriminantFact.correct]]
       "Boolean equivalence with squarefree absolute minimal discriminant."
       [vl[`EllipticWitness.minimality]]
       (verify := vl[`Certification.squarefree_discriminant_iff_nodup]),
@@ -387,12 +389,14 @@ private def stored : List Route :=
       "Full cyclic or two-factor presentation with identified submitted generators."
       [vl[`EllipticWitness.torsionBound]],
     flat ["classdata"] "anlist" vl[`EllipticWitness.dirichletCoefficients] `dirichlet_coefficients
-      [arith, vl[`ArithmeticFacts.dirichletCoefficients]]
+      [arith, vl[`ArithmeticFacts.dirichletCoefficients],
+        vl[`DirichletCoefficientsFact.correct]]
       "Consecutive actual coefficients from a₁ after checking and removing native a₀."
       [vl[`EllipticWitness.minimality]]
       (verify := vl[`Certification.coefficients_of_minimal_witness]),
     flat ["classdata"] "aplist" vl[`EllipticWitness.primeCoefficients] `ap_correct
-      [arith, vl[`ArithmeticFacts.primeCoefficients]]
+      [arith, vl[`ArithmeticFacts.primeCoefficients],
+        vl[`PrimeCoefficientsFact.correct]]
       "Prime coefficients of the curve with checked local minimality at the given indices." (verify
       := vl[`EllipticWitness.primeCoefficientsValid_sound]),
     flat ["classdata"] "isogeny_matrix" vl[`EllipticWitness.isogenyMatrix] `isogeny_matrix
@@ -623,7 +627,8 @@ private def enclosureEvidence : List Path :=
 def extensions : List Path :=
   [
     checkedPath ["ap"] [vl[`EllipticWitness.primeCoefficients]] `ap_correct
-      [arith, vl[`ArithmeticFacts.primeCoefficients]]
+      [arith, vl[`ArithmeticFacts.primeCoefficients],
+        vl[`PrimeCoefficientsFact.correct]]
       "Explicit prime-indexed coefficient pairs."
       (verify := vl[`EllipticWitness.primeCoefficientsValid_sound]),
     checkedPath ["algebraic_rank"] [vl[`EllipticWitness.algebraicRank]] `algebraic_rank

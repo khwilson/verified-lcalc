@@ -944,7 +944,7 @@
           "proof_line": 194,
           "scope": "All 25 stored prime-indexed coefficients for the 112.a2 equation.",
           "source": "tests/fixtures/lmfdb/112.a2.json",
-          "statement": "have facts := LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get ⋯;\n(↑facts).length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ ↑facts → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
+          "statement": "have facts := LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get ⋯;\nfacts.rows.length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ facts.rows → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
           "status": "unconditional",
           "theorem": "FixtureFieldCoverage.primeCoefficients112",
           "value_origin": "fixture_claim"

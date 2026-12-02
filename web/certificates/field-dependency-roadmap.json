@@ -1010,7 +1010,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.dirichletCoefficients",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 180,
+          "line": 230,
+          "role": "output",
+          "route": "ec_classdata.anlist#route:0"
+        },
+        {
+          "declaration": "VerifiedLcalc.DirichletCoefficientsFact.correct",
+          "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+          "line": 185,
           "role": "output",
           "route": "ec_classdata.anlist#route:0"
         },
@@ -1079,9 +1086,14 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 180,
+              "line": 230,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.dirichletCoefficients"
+            },
+            {
+              "line": 185,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.DirichletCoefficientsFact.correct"
             }
           ],
           "prerequisites": [
@@ -1107,9 +1119,15 @@
               "role": "output"
             },
             {
-              "line": 180,
+              "line": 230,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.dirichletCoefficients",
+              "role": "output"
+            },
+            {
+              "line": 185,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.DirichletCoefficientsFact.correct",
               "role": "output"
             },
             {
@@ -1263,7 +1281,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.primeCoefficients",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 177,
+          "line": 228,
+          "role": "output",
+          "route": "ec_classdata.aplist#route:0"
+        },
+        {
+          "declaration": "VerifiedLcalc.PrimeCoefficientsFact.correct",
+          "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+          "line": 176,
           "role": "output",
           "route": "ec_classdata.aplist#route:0"
         },
@@ -1281,7 +1306,7 @@
             "line": 194
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
-          "statement": "have facts := LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get ⋯;\n(↑facts).length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ ↑facts → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
+          "statement": "have facts := LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get ⋯;\nfacts.rows.length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ facts.rows → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
           "scope": "All 25 stored prime-indexed coefficients for the 112.a2 equation.",
           "status": "unconditional",
           "extent": "complete_for_sample",
@@ -1325,9 +1350,14 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 177,
+              "line": 228,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.primeCoefficients"
+            },
+            {
+              "line": 176,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.PrimeCoefficientsFact.correct"
             }
           ],
           "prerequisites": [],
@@ -1347,9 +1377,15 @@
               "role": "output"
             },
             {
-              "line": 177,
+              "line": 228,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.primeCoefficients",
+              "role": "output"
+            },
+            {
+              "line": 176,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.PrimeCoefficientsFact.correct",
               "role": "output"
             },
             {
@@ -1417,7 +1453,7 @@
             "proof_line": 194,
             "scope": "All 25 stored prime-indexed coefficients for the 112.a2 equation.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
-            "statement": "have facts := LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get ⋯;\n(↑facts).length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ ↑facts → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
+            "statement": "have facts := LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get ⋯;\nfacts.rows.length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ facts.rows → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
             "status": "unconditional",
             "theorem": "FixtureFieldCoverage.primeCoefficients112",
             "value_origin": "fixture_claim",
@@ -2035,7 +2071,7 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.modular",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 184,
+          "line": 232,
           "role": "output",
           "route": "ec_classdata.conductor#route:0"
         },
@@ -2104,7 +2140,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular"
             },
@@ -2142,7 +2178,7 @@
               "role": "output"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular",
               "role": "output"
@@ -3961,14 +3997,21 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_curvedata.absD#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.minimalDiscriminantAbs",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 141,
+          "line": 195,
+          "role": "output",
+          "route": "ec_curvedata.absD#route:0"
+        },
+        {
+          "declaration": "VerifiedLcalc.DiscriminantFact.correct",
+          "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+          "line": 142,
           "role": "output",
           "route": "ec_curvedata.absD#route:0"
         },
@@ -4023,14 +4066,19 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 141,
+              "line": 195,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.minimalDiscriminantAbs"
+            },
+            {
+              "line": 142,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.DiscriminantFact.correct"
             }
           ],
           "prerequisites": [
@@ -4056,15 +4104,21 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 141,
+              "line": 195,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.minimalDiscriminantAbs",
+              "role": "output"
+            },
+            {
+              "line": 142,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.DiscriminantFact.correct",
               "role": "output"
             },
             {
@@ -4203,21 +4257,21 @@
         {
           "declaration": "VerifiedLcalc.AdelicImageCertificate.facts",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 330,
+          "line": 378,
           "role": "output",
           "route": "ec_curvedata.adelic_genus#route:0"
         },
         {
           "declaration": "VerifiedLcalc.AdelicImageFact.genus",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 324,
+          "line": 372,
           "role": "output",
           "route": "ec_curvedata.adelic_genus#route:0"
         },
         {
           "declaration": "VerifiedLcalc.AdelicGenusFact.correct",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 298,
+          "line": 346,
           "role": "output",
           "route": "ec_curvedata.adelic_genus#route:0"
         },
@@ -4272,17 +4326,17 @@
               "name": "VerifiedLcalc.EllipticCertificate.adelicImage"
             },
             {
-              "line": 330,
+              "line": 378,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.facts"
             },
             {
-              "line": 324,
+              "line": 372,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageFact.genus"
             },
             {
-              "line": 298,
+              "line": 346,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicGenusFact.correct"
             }
@@ -4310,19 +4364,19 @@
               "role": "output"
             },
             {
-              "line": 330,
+              "line": 378,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.facts",
               "role": "output"
             },
             {
-              "line": 324,
+              "line": 372,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageFact.genus",
               "role": "output"
             },
             {
-              "line": 298,
+              "line": 346,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicGenusFact.correct",
               "role": "output"
@@ -4463,14 +4517,14 @@
         {
           "declaration": "VerifiedLcalc.AdelicImageCertificate.facts",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 330,
+          "line": 378,
           "role": "output",
           "route": "ec_curvedata.adelic_index#route:0"
         },
         {
           "declaration": "VerifiedLcalc.AdelicImageFact.index",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 322,
+          "line": 370,
           "role": "output",
           "route": "ec_curvedata.adelic_index#route:0"
         },
@@ -4525,12 +4579,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.adelicImage"
             },
             {
-              "line": 330,
+              "line": 378,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.facts"
             },
             {
-              "line": 322,
+              "line": 370,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageFact.index"
             }
@@ -4558,13 +4612,13 @@
               "role": "output"
             },
             {
-              "line": 330,
+              "line": 378,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.facts",
               "role": "output"
             },
             {
-              "line": 322,
+              "line": 370,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageFact.index",
               "role": "output"
@@ -4705,14 +4759,14 @@
         {
           "declaration": "VerifiedLcalc.AdelicImageCertificate.facts",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 330,
+          "line": 378,
           "role": "output",
           "route": "ec_curvedata.adelic_level#route:0"
         },
         {
           "declaration": "VerifiedLcalc.AdelicImageFact.level",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 320,
+          "line": 368,
           "role": "output",
           "route": "ec_curvedata.adelic_level#route:0"
         },
@@ -4767,12 +4821,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.adelicImage"
             },
             {
-              "line": 330,
+              "line": 378,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.facts"
             },
             {
-              "line": 320,
+              "line": 368,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageFact.level"
             }
@@ -4800,13 +4854,13 @@
               "role": "output"
             },
             {
-              "line": 330,
+              "line": 378,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.facts",
               "role": "output"
             },
             {
-              "line": 320,
+              "line": 368,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageFact.level",
               "role": "output"
@@ -5423,14 +5477,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_curvedata.bad_primes#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.badPrimes",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 149,
+          "line": 201,
           "role": "output",
           "route": "ec_curvedata.bad_primes#route:0"
         },
@@ -5485,12 +5539,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 149,
+              "line": 201,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.badPrimes"
             }
@@ -5518,13 +5572,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 149,
+              "line": 201,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.badPrimes",
               "role": "output"
@@ -6425,7 +6479,7 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.modular",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 184,
+          "line": 232,
           "role": "output",
           "route": "ec_curvedata.conductor#route:0"
         },
@@ -6510,7 +6564,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular"
             },
@@ -6548,7 +6602,7 @@
               "role": "output"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular",
               "role": "output"
@@ -6944,14 +6998,14 @@
         {
           "declaration": "VerifiedLcalc.PadicImageListFact.entries",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 457,
+          "line": 505,
           "role": "output",
           "route": "ec_curvedata.elladic_images#route:0"
         },
         {
           "declaration": "VerifiedLcalc.PadicImageLabelFact.correct",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 278,
+          "line": 326,
           "role": "output",
           "route": "ec_curvedata.elladic_images#route:0"
         },
@@ -7006,12 +7060,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.padicImages"
             },
             {
-              "line": 457,
+              "line": 505,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PadicImageListFact.entries"
             },
             {
-              "line": 278,
+              "line": 326,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PadicImageLabelFact.correct"
             }
@@ -7039,13 +7093,13 @@
               "role": "output"
             },
             {
-              "line": 457,
+              "line": 505,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PadicImageListFact.entries",
               "role": "output"
             },
             {
-              "line": 278,
+              "line": 326,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PadicImageLabelFact.correct",
               "role": "output"
@@ -10183,14 +10237,14 @@
         {
           "declaration": "VerifiedLcalc.ModPrimeImageListFact.images",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 242,
+          "line": 290,
           "role": "output",
           "route": "ec_curvedata.modell_images#route:0"
         },
         {
           "declaration": "VerifiedLcalc.ModPrimeImageFact.conjugate",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 219,
+          "line": 267,
           "role": "output",
           "route": "ec_curvedata.modell_images#route:0"
         },
@@ -10245,12 +10299,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.modPrimeImages"
             },
             {
-              "line": 242,
+              "line": 290,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModPrimeImageListFact.images"
             },
             {
-              "line": 219,
+              "line": 267,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModPrimeImageFact.conjugate"
             }
@@ -10278,13 +10332,13 @@
               "role": "output"
             },
             {
-              "line": 242,
+              "line": 290,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModPrimeImageListFact.images",
               "role": "output"
             },
             {
-              "line": 219,
+              "line": 267,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModPrimeImageFact.conjugate",
               "role": "output"
@@ -10425,14 +10479,14 @@
         {
           "declaration": "VerifiedLcalc.ModulusImageListFact.entries",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 364,
+          "line": 412,
           "role": "output",
           "route": "ec_curvedata.modm_images#route:0"
         },
         {
           "declaration": "VerifiedLcalc.ModulusImageLabelFact.correct",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 346,
+          "line": 394,
           "role": "output",
           "route": "ec_curvedata.modm_images#route:0"
         },
@@ -10487,12 +10541,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.modulusImages"
             },
             {
-              "line": 364,
+              "line": 412,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModulusImageListFact.entries"
             },
             {
-              "line": 346,
+              "line": 394,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModulusImageLabelFact.correct"
             }
@@ -10520,13 +10574,13 @@
               "role": "output"
             },
             {
-              "line": 364,
+              "line": 412,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModulusImageListFact.entries",
               "role": "output"
             },
             {
-              "line": 346,
+              "line": 394,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModulusImageLabelFact.correct",
               "role": "output"
@@ -10667,7 +10721,7 @@
         {
           "declaration": "VerifiedLcalc.NonmaxPrimeSupportFact.complete",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 449,
+          "line": 497,
           "role": "output",
           "route": "ec_curvedata.nonmax_primes#route:0"
         },
@@ -10722,7 +10776,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.nonmaxPrimes"
             },
             {
-              "line": 449,
+              "line": 497,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.NonmaxPrimeSupportFact.complete"
             }
@@ -10750,7 +10804,7 @@
               "role": "output"
             },
             {
-              "line": 449,
+              "line": 497,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.NonmaxPrimeSupportFact.complete",
               "role": "output"
@@ -10891,7 +10945,7 @@
         {
           "declaration": "VerifiedLcalc.NonmaxPrimeSupportFact.primes",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 446,
+          "line": 494,
           "role": "output",
           "route": "ec_curvedata.nonmax_rad#route:0"
         },
@@ -10946,7 +11000,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.nonmaxPrimes"
             },
             {
-              "line": 446,
+              "line": 494,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.NonmaxPrimeSupportFact.primes"
             }
@@ -10974,7 +11028,7 @@
               "role": "output"
             },
             {
-              "line": 446,
+              "line": 494,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.NonmaxPrimeSupportFact.primes",
               "role": "output"
@@ -11113,14 +11167,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_curvedata.num_bad_primes#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.numBadPrimes",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 154,
+          "line": 206,
           "role": "output",
           "route": "ec_curvedata.num_bad_primes#route:0"
         },
@@ -11175,12 +11229,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 154,
+              "line": 206,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.numBadPrimes"
             }
@@ -11208,13 +11262,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 154,
+              "line": 206,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.numBadPrimes",
               "role": "output"
@@ -11819,7 +11873,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.potentialGoodReduction",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 174,
+          "line": 226,
+          "role": "output",
+          "route": "ec_curvedata.potential_good_reduction#route:0"
+        },
+        {
+          "declaration": "VerifiedLcalc.PotentialGoodReductionFact.correct",
+          "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+          "line": 167,
           "role": "output",
           "route": "ec_curvedata.potential_good_reduction#route:0"
         },
@@ -11867,9 +11928,14 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 174,
+              "line": 226,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.potentialGoodReduction"
+            },
+            {
+              "line": 167,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.PotentialGoodReductionFact.correct"
             }
           ],
           "prerequisites": [],
@@ -11889,9 +11955,15 @@
               "role": "output"
             },
             {
-              "line": 174,
+              "line": 226,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.potentialGoodReduction",
+              "role": "output"
+            },
+            {
+              "line": 167,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.PotentialGoodReductionFact.correct",
               "role": "output"
             },
             {
@@ -12547,14 +12619,21 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_curvedata.semistable#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.semistable",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 144,
+          "line": 197,
+          "role": "output",
+          "route": "ec_curvedata.semistable#route:0"
+        },
+        {
+          "declaration": "VerifiedLcalc.SemistableFact.correct",
+          "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+          "line": 150,
           "role": "output",
           "route": "ec_curvedata.semistable#route:0"
         },
@@ -12609,14 +12688,19 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 144,
+              "line": 197,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.semistable"
+            },
+            {
+              "line": 150,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.SemistableFact.correct"
             }
           ],
           "prerequisites": [
@@ -12642,15 +12726,21 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 144,
+              "line": 197,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.semistable",
+              "role": "output"
+            },
+            {
+              "line": 150,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.SemistableFact.correct",
               "role": "output"
             },
             {
@@ -12787,7 +12877,7 @@
         {
           "declaration": "VerifiedLcalc.SemistableSerreRecipeFact.exactRows",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 438,
+          "line": 486,
           "role": "output",
           "route": "ec_curvedata.serre_invariants#route:0"
         },
@@ -12842,7 +12932,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.serreInvariants"
             },
             {
-              "line": 438,
+              "line": 486,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.SemistableSerreRecipeFact.exactRows"
             }
@@ -12870,7 +12960,7 @@
               "role": "output"
             },
             {
-              "line": 438,
+              "line": 486,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.SemistableSerreRecipeFact.exactRows",
               "role": "output"
@@ -13678,14 +13768,21 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_curvedata.squarefree_disc#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.squarefreeDiscriminant",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 147,
+          "line": 199,
+          "role": "output",
+          "route": "ec_curvedata.squarefree_disc#route:0"
+        },
+        {
+          "declaration": "VerifiedLcalc.SquarefreeDiscriminantFact.correct",
+          "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+          "line": 158,
           "role": "output",
           "route": "ec_curvedata.squarefree_disc#route:0"
         },
@@ -13740,14 +13837,19 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 147,
+              "line": 199,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.squarefreeDiscriminant"
+            },
+            {
+              "line": 158,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.SquarefreeDiscriminantFact.correct"
             }
           ],
           "prerequisites": [
@@ -13773,15 +13875,21 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 147,
+              "line": 199,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.squarefreeDiscriminant",
+              "role": "output"
+            },
+            {
+              "line": 158,
+              "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+              "name": "VerifiedLcalc.SquarefreeDiscriminantFact.correct",
               "role": "output"
             },
             {
@@ -15178,14 +15286,14 @@
         {
           "declaration": "VerifiedLcalc.FiniteGaloisImageFact.generators",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 196,
+          "line": 244,
           "role": "output",
           "route": "ec_galrep.adelic_gens#route:0"
         },
         {
           "declaration": "VerifiedLcalc.FiniteGaloisImageFact.correct",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 199,
+          "line": 247,
           "role": "output",
           "route": "ec_galrep.adelic_gens#route:0"
         },
@@ -15240,12 +15348,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.adelicGenerators"
             },
             {
-              "line": 196,
+              "line": 244,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.FiniteGaloisImageFact.generators"
             },
             {
-              "line": 199,
+              "line": 247,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.FiniteGaloisImageFact.correct"
             }
@@ -15273,13 +15381,13 @@
               "role": "output"
             },
             {
-              "line": 196,
+              "line": 244,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.FiniteGaloisImageFact.generators",
               "role": "output"
             },
             {
-              "line": 199,
+              "line": 247,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.FiniteGaloisImageFact.correct",
               "role": "output"
@@ -15431,7 +15539,7 @@
         {
           "declaration": "VerifiedLcalc.AdelicImageCertificate.partialLabel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 332,
+          "line": 380,
           "role": "output",
           "route": "ec_galrep.adelic_image#route:0"
         },
@@ -15486,7 +15594,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.adelicImage"
             },
             {
-              "line": 332,
+              "line": 380,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.partialLabel"
             }
@@ -15514,7 +15622,7 @@
               "role": "output"
             },
             {
-              "line": 332,
+              "line": 380,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.partialLabel",
               "role": "output"
@@ -15664,7 +15772,7 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.modular",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 184,
+          "line": 232,
           "role": "output",
           "route": "ec_galrep.conductor#route:0"
         },
@@ -15733,7 +15841,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular"
             },
@@ -15771,7 +15879,7 @@
               "role": "output"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular",
               "role": "output"
@@ -15940,7 +16048,7 @@
         {
           "declaration": "VerifiedLcalc.PadicImageLabelFact.correct",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 278,
+          "line": 326,
           "role": "output",
           "route": "ec_galrep.elladic_image#route:0"
         },
@@ -15995,7 +16103,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.padicImage"
             },
             {
-              "line": 278,
+              "line": 326,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PadicImageLabelFact.correct"
             }
@@ -16023,7 +16131,7 @@
               "role": "output"
             },
             {
-              "line": 278,
+              "line": 326,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PadicImageLabelFact.correct",
               "role": "output"
@@ -16432,7 +16540,7 @@
         {
           "declaration": "VerifiedLcalc.ModPrimeImageFact.conjugate",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 219,
+          "line": 267,
           "role": "output",
           "route": "ec_galrep.modell_image#route:0"
         },
@@ -16487,7 +16595,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.modPrimeImage"
             },
             {
-              "line": 219,
+              "line": 267,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModPrimeImageFact.conjugate"
             }
@@ -16515,7 +16623,7 @@
               "role": "output"
             },
             {
-              "line": 219,
+              "line": 267,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModPrimeImageFact.conjugate",
               "role": "output"
@@ -16674,7 +16782,7 @@
         {
           "declaration": "VerifiedLcalc.ModPrimeImageFact.prime",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 215,
+          "line": 263,
           "role": "output",
           "route": "ec_galrep.prime#route:0"
         },
@@ -16702,7 +16810,7 @@
         {
           "declaration": "VerifiedLcalc.PadicImageLabelFact.prime",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 272,
+          "line": 320,
           "role": "output",
           "route": "ec_galrep.prime#route:1"
         },
@@ -16730,14 +16838,14 @@
         {
           "declaration": "VerifiedLcalc.AdelicImageCertificate.partialLabel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 332,
+          "line": 380,
           "role": "output",
           "route": "ec_galrep.prime#route:2"
         },
         {
           "declaration": "VerifiedLcalc.PrimeGaloisImageClaim.prime",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 384,
+          "line": 432,
           "role": "claim",
           "route": "ec_galrep.prime#route:3"
         }
@@ -16783,7 +16891,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.modPrimeImage"
             },
             {
-              "line": 215,
+              "line": 263,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModPrimeImageFact.prime"
             }
@@ -16811,7 +16919,7 @@
               "role": "output"
             },
             {
-              "line": 215,
+              "line": 263,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ModPrimeImageFact.prime",
               "role": "output"
@@ -16859,7 +16967,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.padicImage"
             },
             {
-              "line": 272,
+              "line": 320,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PadicImageLabelFact.prime"
             }
@@ -16887,7 +16995,7 @@
               "role": "output"
             },
             {
-              "line": 272,
+              "line": 320,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PadicImageLabelFact.prime",
               "role": "output"
@@ -16935,7 +17043,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.adelicImage"
             },
             {
-              "line": 332,
+              "line": 380,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.partialLabel"
             }
@@ -16963,7 +17071,7 @@
               "role": "output"
             },
             {
-              "line": 332,
+              "line": 380,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.AdelicImageCertificate.partialLabel",
               "role": "output"
@@ -16986,7 +17094,7 @@
           ],
           "claim": [
             {
-              "line": 384,
+              "line": 432,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PrimeGaloisImageClaim.prime"
             }
@@ -16999,7 +17107,7 @@
           "fact": null,
           "declarations": [
             {
-              "line": 384,
+              "line": 432,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.PrimeGaloisImageClaim.prime",
               "role": "claim"
@@ -17865,7 +17973,7 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.modular",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 184,
+          "line": 232,
           "role": "output",
           "route": "ec_localdata.conductor#route:0"
         },
@@ -17934,7 +18042,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular"
             },
@@ -17972,7 +18080,7 @@
               "role": "output"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular",
               "role": "output"
@@ -18146,7 +18254,7 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.modular",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 184,
+          "line": 232,
           "role": "output",
           "route": "ec_localdata.conductor_valuation#route:0"
         },
@@ -18243,7 +18351,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular"
             },
@@ -18292,7 +18400,7 @@
               "role": "output"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular",
               "role": "output"
@@ -18365,7 +18473,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular"
             },
@@ -18414,7 +18522,7 @@
               "role": "output"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular",
               "role": "output"
@@ -18613,14 +18721,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_localdata.discriminant_valuation#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 156,
+          "line": 208,
           "role": "output",
           "route": "ec_localdata.discriminant_valuation#route:0"
         },
@@ -18687,12 +18795,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows"
             },
@@ -18731,13 +18839,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
               "role": "output"
@@ -18798,12 +18906,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows"
             },
@@ -18842,13 +18950,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
               "role": "output"
@@ -19016,14 +19124,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_localdata.j_denominator_valuation#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 156,
+          "line": 208,
           "role": "output",
           "route": "ec_localdata.j_denominator_valuation#route:0"
         },
@@ -19090,12 +19198,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows"
             },
@@ -19134,13 +19242,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
               "role": "output"
@@ -19201,12 +19309,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows"
             },
@@ -19245,13 +19353,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
               "role": "output"
@@ -19419,14 +19527,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_localdata.kodaira_symbol#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.kodaira",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 160,
+          "line": 212,
           "role": "output",
           "route": "ec_localdata.kodaira_symbol#route:0"
         },
@@ -19493,12 +19601,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 160,
+              "line": 212,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.kodaira"
             },
@@ -19537,13 +19645,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 160,
+              "line": 212,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.kodaira",
               "role": "output"
@@ -19604,12 +19712,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 160,
+              "line": 212,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.kodaira"
             },
@@ -19648,13 +19756,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 160,
+              "line": 212,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.kodaira",
               "role": "output"
@@ -20079,14 +20187,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_localdata.prime#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 156,
+          "line": 208,
           "role": "output",
           "route": "ec_localdata.prime#route:0"
         },
@@ -20153,12 +20261,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows"
             },
@@ -20197,13 +20305,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
               "role": "output"
@@ -20264,12 +20372,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows"
             },
@@ -20308,13 +20416,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
               "role": "output"
@@ -20482,14 +20590,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_localdata.reduction_type#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 156,
+          "line": 208,
           "role": "output",
           "route": "ec_localdata.reduction_type#route:0"
         },
@@ -20556,12 +20664,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows"
             },
@@ -20600,13 +20708,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
               "role": "output"
@@ -20667,12 +20775,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows"
             },
@@ -20711,13 +20819,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 156,
+              "line": 208,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
               "role": "output"
@@ -20885,14 +20993,14 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 168,
+          "line": 220,
           "role": "output",
           "route": "ec_localdata.root_number#route:0"
         },
         {
           "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.localRootNumbers",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 162,
+          "line": 214,
           "role": "output",
           "route": "ec_localdata.root_number#route:0"
         },
@@ -20966,12 +21074,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 162,
+              "line": 214,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRootNumbers"
             },
@@ -21015,13 +21123,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 162,
+              "line": 214,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRootNumbers",
               "role": "output"
@@ -21088,12 +21196,12 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel"
             },
             {
-              "line": 162,
+              "line": 214,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRootNumbers"
             },
@@ -21137,13 +21245,13 @@
               "role": "output"
             },
             {
-              "line": 168,
+              "line": 220,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.minimalModel",
               "role": "output"
             },
             {
-              "line": 162,
+              "line": 214,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.MinimalModelArithmeticFacts.localRootNumbers",
               "role": "output"
@@ -21338,7 +21446,7 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.tamagawa",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 170,
+          "line": 222,
           "role": "output",
           "route": "ec_localdata.tamagawa_number#route:0"
         },
@@ -21413,7 +21521,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 170,
+              "line": 222,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.tamagawa"
             },
@@ -21464,7 +21572,7 @@
               "role": "output"
             },
             {
-              "line": 170,
+              "line": 222,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.tamagawa",
               "role": "output"
@@ -21534,7 +21642,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 170,
+              "line": 222,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.tamagawa"
             },
@@ -21585,7 +21693,7 @@
               "role": "output"
             },
             {
-              "line": 170,
+              "line": 222,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.tamagawa",
               "role": "output"
@@ -21982,7 +22090,7 @@
         {
           "declaration": "VerifiedLcalc.ArithmeticFacts.modular",
           "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-          "line": 184,
+          "line": 232,
           "role": "output",
           "route": "ec_mwbsd.conductor#route:0"
         },
@@ -22051,7 +22159,7 @@
               "name": "VerifiedLcalc.EllipticCertificate.arithmetic"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular"
             },
@@ -22089,7 +22197,7 @@
               "role": "output"
             },
             {
-              "line": 184,
+              "line": 232,
               "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
               "name": "VerifiedLcalc.ArithmeticFacts.modular",
               "role": "output"
@@ -31890,7 +31998,7 @@
       "label": "VerifiedLcalc.ArithmeticFacts.minimalModel",
       "declaration": "VerifiedLcalc.ArithmeticFacts.minimalModel",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 168,
+      "line": 220,
       "dependency_layer": 0
     },
     {
@@ -31899,7 +32007,16 @@
       "label": "VerifiedLcalc.MinimalModelArithmeticFacts.minimalDiscriminantAbs",
       "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.minimalDiscriminantAbs",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 141,
+      "line": 195,
+      "dependency_layer": 0
+    },
+    {
+      "id": "lean:VerifiedLcalc.DiscriminantFact.correct",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLcalc.DiscriminantFact.correct",
+      "declaration": "VerifiedLcalc.DiscriminantFact.correct",
+      "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+      "line": 142,
       "dependency_layer": 0
     },
     {
@@ -31944,7 +32061,7 @@
       "label": "VerifiedLcalc.AdelicImageCertificate.facts",
       "declaration": "VerifiedLcalc.AdelicImageCertificate.facts",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 330,
+      "line": 378,
       "dependency_layer": 0
     },
     {
@@ -31953,7 +32070,7 @@
       "label": "VerifiedLcalc.AdelicImageFact.genus",
       "declaration": "VerifiedLcalc.AdelicImageFact.genus",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 324,
+      "line": 372,
       "dependency_layer": 0
     },
     {
@@ -31962,7 +32079,7 @@
       "label": "VerifiedLcalc.AdelicGenusFact.correct",
       "declaration": "VerifiedLcalc.AdelicGenusFact.correct",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 298,
+      "line": 346,
       "dependency_layer": 0
     },
     {
@@ -31998,7 +32115,7 @@
       "label": "VerifiedLcalc.AdelicImageFact.index",
       "declaration": "VerifiedLcalc.AdelicImageFact.index",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 322,
+      "line": 370,
       "dependency_layer": 0
     },
     {
@@ -32016,7 +32133,7 @@
       "label": "VerifiedLcalc.AdelicImageFact.level",
       "declaration": "VerifiedLcalc.AdelicImageFact.level",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 320,
+      "line": 368,
       "dependency_layer": 0
     },
     {
@@ -32115,7 +32232,7 @@
       "label": "VerifiedLcalc.MinimalModelArithmeticFacts.badPrimes",
       "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.badPrimes",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 149,
+      "line": 201,
       "dependency_layer": 0
     },
     {
@@ -32286,7 +32403,7 @@
       "label": "VerifiedLcalc.ArithmeticFacts.modular",
       "declaration": "VerifiedLcalc.ArithmeticFacts.modular",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 184,
+      "line": 232,
       "dependency_layer": 0
     },
     {
@@ -32367,7 +32484,7 @@
       "label": "VerifiedLcalc.PadicImageListFact.entries",
       "declaration": "VerifiedLcalc.PadicImageListFact.entries",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 457,
+      "line": 505,
       "dependency_layer": 0
     },
     {
@@ -32376,7 +32493,7 @@
       "label": "VerifiedLcalc.PadicImageLabelFact.correct",
       "declaration": "VerifiedLcalc.PadicImageLabelFact.correct",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 278,
+      "line": 326,
       "dependency_layer": 0
     },
     {
@@ -32790,7 +32907,7 @@
       "label": "VerifiedLcalc.ModPrimeImageListFact.images",
       "declaration": "VerifiedLcalc.ModPrimeImageListFact.images",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 242,
+      "line": 290,
       "dependency_layer": 0
     },
     {
@@ -32799,7 +32916,7 @@
       "label": "VerifiedLcalc.ModPrimeImageFact.conjugate",
       "declaration": "VerifiedLcalc.ModPrimeImageFact.conjugate",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 219,
+      "line": 267,
       "dependency_layer": 0
     },
     {
@@ -32835,7 +32952,7 @@
       "label": "VerifiedLcalc.ModulusImageListFact.entries",
       "declaration": "VerifiedLcalc.ModulusImageListFact.entries",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 364,
+      "line": 412,
       "dependency_layer": 0
     },
     {
@@ -32844,7 +32961,7 @@
       "label": "VerifiedLcalc.ModulusImageLabelFact.correct",
       "declaration": "VerifiedLcalc.ModulusImageLabelFact.correct",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 346,
+      "line": 394,
       "dependency_layer": 0
     },
     {
@@ -32880,7 +32997,7 @@
       "label": "VerifiedLcalc.NonmaxPrimeSupportFact.complete",
       "declaration": "VerifiedLcalc.NonmaxPrimeSupportFact.complete",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 449,
+      "line": 497,
       "dependency_layer": 0
     },
     {
@@ -32907,7 +33024,7 @@
       "label": "VerifiedLcalc.NonmaxPrimeSupportFact.primes",
       "declaration": "VerifiedLcalc.NonmaxPrimeSupportFact.primes",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 446,
+      "line": 494,
       "dependency_layer": 0
     },
     {
@@ -32925,7 +33042,7 @@
       "label": "VerifiedLcalc.MinimalModelArithmeticFacts.numBadPrimes",
       "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.numBadPrimes",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 154,
+      "line": 206,
       "dependency_layer": 0
     },
     {
@@ -33015,7 +33132,16 @@
       "label": "VerifiedLcalc.ArithmeticFacts.potentialGoodReduction",
       "declaration": "VerifiedLcalc.ArithmeticFacts.potentialGoodReduction",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 174,
+      "line": 226,
+      "dependency_layer": 0
+    },
+    {
+      "id": "lean:VerifiedLcalc.PotentialGoodReductionFact.correct",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLcalc.PotentialGoodReductionFact.correct",
+      "declaration": "VerifiedLcalc.PotentialGoodReductionFact.correct",
+      "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+      "line": 167,
       "dependency_layer": 0
     },
     {
@@ -33114,7 +33240,16 @@
       "label": "VerifiedLcalc.MinimalModelArithmeticFacts.semistable",
       "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.semistable",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 144,
+      "line": 197,
+      "dependency_layer": 0
+    },
+    {
+      "id": "lean:VerifiedLcalc.SemistableFact.correct",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLcalc.SemistableFact.correct",
+      "declaration": "VerifiedLcalc.SemistableFact.correct",
+      "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+      "line": 150,
       "dependency_layer": 0
     },
     {
@@ -33150,7 +33285,7 @@
       "label": "VerifiedLcalc.SemistableSerreRecipeFact.exactRows",
       "declaration": "VerifiedLcalc.SemistableSerreRecipeFact.exactRows",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 438,
+      "line": 486,
       "dependency_layer": 0
     },
     {
@@ -33249,7 +33384,16 @@
       "label": "VerifiedLcalc.MinimalModelArithmeticFacts.squarefreeDiscriminant",
       "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.squarefreeDiscriminant",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 147,
+      "line": 199,
+      "dependency_layer": 0
+    },
+    {
+      "id": "lean:VerifiedLcalc.SquarefreeDiscriminantFact.correct",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLcalc.SquarefreeDiscriminantFact.correct",
+      "declaration": "VerifiedLcalc.SquarefreeDiscriminantFact.correct",
+      "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+      "line": 158,
       "dependency_layer": 0
     },
     {
@@ -33429,7 +33573,16 @@
       "label": "VerifiedLcalc.ArithmeticFacts.dirichletCoefficients",
       "declaration": "VerifiedLcalc.ArithmeticFacts.dirichletCoefficients",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 180,
+      "line": 230,
+      "dependency_layer": 0
+    },
+    {
+      "id": "lean:VerifiedLcalc.DirichletCoefficientsFact.correct",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLcalc.DirichletCoefficientsFact.correct",
+      "declaration": "VerifiedLcalc.DirichletCoefficientsFact.correct",
+      "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+      "line": 185,
       "dependency_layer": 0
     },
     {
@@ -33456,7 +33609,16 @@
       "label": "VerifiedLcalc.ArithmeticFacts.primeCoefficients",
       "declaration": "VerifiedLcalc.ArithmeticFacts.primeCoefficients",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 177,
+      "line": 228,
+      "dependency_layer": 0
+    },
+    {
+      "id": "lean:VerifiedLcalc.PrimeCoefficientsFact.correct",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLcalc.PrimeCoefficientsFact.correct",
+      "declaration": "VerifiedLcalc.PrimeCoefficientsFact.correct",
+      "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
+      "line": 176,
       "dependency_layer": 0
     },
     {
@@ -33906,7 +34068,7 @@
       "label": "VerifiedLcalc.FiniteGaloisImageFact.generators",
       "declaration": "VerifiedLcalc.FiniteGaloisImageFact.generators",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 196,
+      "line": 244,
       "dependency_layer": 0
     },
     {
@@ -33915,7 +34077,7 @@
       "label": "VerifiedLcalc.FiniteGaloisImageFact.correct",
       "declaration": "VerifiedLcalc.FiniteGaloisImageFact.correct",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 199,
+      "line": 247,
       "dependency_layer": 0
     },
     {
@@ -33942,7 +34104,7 @@
       "label": "VerifiedLcalc.AdelicImageCertificate.partialLabel",
       "declaration": "VerifiedLcalc.AdelicImageCertificate.partialLabel",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 332,
+      "line": 380,
       "dependency_layer": 0
     },
     {
@@ -34104,7 +34266,7 @@
       "label": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
       "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.localRows",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 156,
+      "line": 208,
       "dependency_layer": 0
     },
     {
@@ -34194,7 +34356,7 @@
       "label": "VerifiedLcalc.MinimalModelArithmeticFacts.kodaira",
       "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.kodaira",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 160,
+      "line": 212,
       "dependency_layer": 0
     },
     {
@@ -34257,7 +34419,7 @@
       "label": "VerifiedLcalc.ArithmeticFacts.tamagawa",
       "declaration": "VerifiedLcalc.ArithmeticFacts.tamagawa",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 170,
+      "line": 222,
       "dependency_layer": 0
     },
     {
@@ -34293,7 +34455,7 @@
       "label": "VerifiedLcalc.MinimalModelArithmeticFacts.localRootNumbers",
       "declaration": "VerifiedLcalc.MinimalModelArithmeticFacts.localRootNumbers",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 162,
+      "line": 214,
       "dependency_layer": 0
     },
     {
@@ -34581,7 +34743,7 @@
       "label": "VerifiedLcalc.ModPrimeImageFact.prime",
       "declaration": "VerifiedLcalc.ModPrimeImageFact.prime",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 215,
+      "line": 263,
       "dependency_layer": 0
     },
     {
@@ -34590,7 +34752,7 @@
       "label": "VerifiedLcalc.PadicImageLabelFact.prime",
       "declaration": "VerifiedLcalc.PadicImageLabelFact.prime",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 272,
+      "line": 320,
       "dependency_layer": 0
     },
     {
@@ -34599,7 +34761,7 @@
       "label": "VerifiedLcalc.PrimeGaloisImageClaim.prime",
       "declaration": "VerifiedLcalc.PrimeGaloisImageClaim.prime",
       "module": "VerifiedLcalc.Certificate.Witnesses.FinitePrimes",
-      "line": 384,
+      "line": 432,
       "dependency_layer": 0
     },
     {
