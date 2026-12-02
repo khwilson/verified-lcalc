@@ -67,6 +67,11 @@ fixture audit, and published curve catalogues together from `main`.
 
 ## Verify and replay a signed release
 
+The batch workflow that signed these releases and the replay script have been removed
+from `main`. The releases and their attestations remain. The commands below check out
+the release's own revision before replaying, and that revision still contains
+`scripts/replay_ec_batch.py`.
+
 New releases contain `catalog.json` and `witnesses.jsonl.gz`, both signed by
 the certificate batch workflow on GitHub-hosted runners. The catalog records
 the selected input and checked facts, the pinned source and dependency

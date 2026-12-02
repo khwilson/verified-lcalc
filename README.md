@@ -113,12 +113,12 @@ has been installed. See [NUMERICAL_RANK.md](docs/NUMERICAL_RANK.md) and
 The [Tau Ceti roadmap](docs/TAUCETI_ROADMAP.md) separates reusable upstream theory
 from project-specific certificate machinery. The
 [performance report](docs/CERTIFY_EC_PERFORMANCE.md) records kernel validation
-timings and historical experiments. A [1,000-curve run](docs/CERTIFY_EC_DATASET_BENCHMARK.md)
+timings and historical experiments. A [1,000-curve run](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/docs/CERTIFY_EC_DATASET_BENCHMARK.md)
 produced 952 certificates in 915 seconds of active validation time, averaging
 0.96 seconds per successful certificate in batches of 20. The other 48 inputs
 hit insufficient minimality criteria.
-You can [run a fresh batch on GitHub](benchmarks/README.md#run-on-github)
-and download per-curve timings and outcomes from the run page.
+The batch workflow that produced it has been removed. A new way to batch over generated
+witnesses will follow once witnesses can be recorded (see `benchmarks/README.md`).
 The [curve certificate companion](https://khwilson.github.io/verified-lcalc/)
 lists the exact facts published for each curve. See
 [how to verify a batch, replay its witnesses or import a compiled proof](docs/CERTIFIED_ARTIFACTS.md).
