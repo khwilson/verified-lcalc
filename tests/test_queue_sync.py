@@ -152,10 +152,23 @@ class PlanTests(unittest.TestCase):
         plan = plan_changes(issues, [Pull(21, "queue/other", "Use `Closes #8`.")])
         self.assertEqual((plan.changes, plan.warnings), ([], []))
 
-    def test_in_review_without_a_pr_warns_but_keeps_the_label(self) -> None:
+    def test_in_review_without_a_pr_returns_to_ready_with_a_warning(self) -> None:
         plan = plan_changes([issue(9, {"status:in-review"})], [])
-        self.assertEqual(plan.changes, [])
+        change = by_number(plan.changes)[9]
+        self.assertEqual(
+            (change.add, change.remove), (("status:ready",), ("status:in-review",))
+        )
         self.assertTrue(any("no open PR" in w for w in plan.warnings))
+
+    def test_in_review_without_a_pr_returns_to_blocked_when_a_blocker_is_open(
+        self,
+    ) -> None:
+        issues = [
+            issue(1, {"status:ready"}),
+            issue(9, {"status:in-review"}, "Blocked by: #1"),
+        ]
+        change = by_number(plan_changes(issues, []).changes)[9]
+        self.assertEqual(change.add, ("status:blocked",))
 
     def test_blocker_outside_the_queue_is_looked_up(self) -> None:
         issues = [issue(10, {"status:blocked"}, "Blocked by: #999")]
@@ -376,6 +389,54 @@ class ClientTests(unittest.TestCase):
                 self.assertEqual(self.api.labels(2), labels_after_change)
                 self.assertNotIn("status:ready", self.api.labels(2))
                 self.assertIn("status:blocked", before)
+
+    def test_a_pull_request_that_goes_away_before_apply_is_not_trusted(self) -> None:
+        def pull(links: list[dict]) -> dict:
+            return {
+                "number": 20,
+                "baseRefName": "main",
+                "body": "Closes #7",
+                "closingIssuesReferences": {"nodes": links},
+            }
+
+        cases = {
+            "pull request closed": lambda: setattr(self.api, "pulls", []),
+            "closing link dropped": lambda: setattr(self.api, "pulls", [pull([])]),
+        }
+        for name, change_pulls in cases.items():
+            with self.subTest(name):
+                self.api = FakeGitHub()
+                self.client = GhClient(REPO, self.api)
+                self.api.add(7, {"status:ready"})
+                self.api.pulls = [pull([ref(7)])]
+                plan = plan_changes(
+                    self.client.issues(), self.client.pulls(), self.client.issue_state
+                )
+                self.assertEqual(by_number(plan.changes)[7].add, ("status:in-review",))
+                change_pulls()
+                results = [self.client.apply(c) for c in plan.changes]
+                self.assertEqual(results, [False])
+                self.assertEqual(
+                    self.api.labels(7) & queue_sync.STATUS_LABELS, {"status:ready"}
+                )
+
+    def test_a_new_pull_request_before_apply_is_not_missed(self) -> None:
+        self.api.add(7, {"status:in-progress"})
+        plan = plan_changes(self.client.issues(), self.client.pulls())
+        self.assertEqual(plan.changes, [])
+        self.api.add(8, {"status:blocked"})
+        plan = plan_changes(self.client.issues(), self.client.pulls())
+        self.api.pulls = [
+            {
+                "number": 21,
+                "baseRefName": "main",
+                "body": "Closes #8",
+                "closingIssuesReferences": {"nodes": [ref(8)]},
+            }
+        ]
+        results = [self.client.apply(c) for c in plan.changes]
+        self.assertEqual(results, [False])
+        self.assertIn("status:blocked", self.api.labels(8))
 
     def test_pull_requests_are_not_read_as_issues(self) -> None:
         self.api.add(1, set())

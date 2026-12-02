@@ -8,9 +8,8 @@ Labels follow claims, never the other way round: the claim authority is the acti
 claim found by replaying an issue's comments in order (see `AGENTS.md`). GitHub has no
 compare-and-set on labels, so `--apply` rereads what the plan was based on just before
 writing (the issue's state, queue and status labels, decision and action flags, and its
-blockers with their states) and skips the issue if any of it changed. The plan is
-also based on which open PR closes the issue, which is not reread. The script adds the
-new label before removing the old one. An interrupted update therefore leaves two status labels, and the next run
+blockers with their states, and the open PRs that close it) and skips the issue if any
+of it changed. The script adds the new label before removing the old one. An interrupted update therefore leaves two status labels, and the next run
 reduces them to one by the precedence in `STATUS_PRECEDENCE`.
 """
 
@@ -96,6 +95,7 @@ class Basis:
     state: str
     labels: frozenset[str]
     blockers: tuple[tuple[int, str], ...]
+    pulls: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -106,7 +106,7 @@ class Change:
     add: tuple[str, ...]
     remove: tuple[str, ...]
     reason: str
-    basis: Basis = Basis("", frozenset(), ())
+    basis: Basis = Basis("", frozenset(), (), ())
 
 
 @dataclass
@@ -128,6 +128,13 @@ def blockers(body: str) -> list[int]:
 def closing_targets(body: str) -> set[int]:
     """Return the issues a PR body closes with a directive, ignoring quoted code."""
     return {int(number) for number in DIRECTIVE.findall(CODE.sub(" ", body))}
+
+
+def closes(pull: Pull) -> set[int]:
+    """Return the issues an open PR closes, by GitHub's references when it has them."""
+    if pull.resolved is not None:
+        return set(pull.resolved)
+    return closing_targets(pull.body)
 
 
 def effective_status(labels: frozenset[str]) -> str | None:
@@ -164,8 +171,7 @@ def plan_changes(
     closed_by: dict[int, list[int]] = {}
     for pull in pulls:
         directives = closing_targets(pull.body)
-        targets = pull.resolved if pull.resolved is not None else directives
-        for number in sorted(targets & states.keys()):
+        for number in sorted(closes(pull) & states.keys()):
             closed_by.setdefault(number, []).append(pull.number)
         if pull.base != DEFAULT_BRANCH:
             for number in sorted(directives & states.keys()):
@@ -195,7 +201,12 @@ def plan_changes(
         current = effective_status(issue.labels)
         named = blockers(issue.body)
         waiting = [n for n in named if state_of(n) != "closed"]
-        basis = Basis(issue.state, labels, tuple((n, state_of(n) or "") for n in named))
+        basis = Basis(
+            issue.state,
+            labels,
+            tuple((n, state_of(n) or "") for n in named),
+            tuple(sorted(closed_by.get(issue.number, []))),
+        )
         if issue.number in closed_by:
             prs = ", ".join(f"#{n}" for n in closed_by[issue.number])
             _relabel(issue, IN_REVIEW, f"open PR {prs} closes it", plan, basis)
@@ -204,7 +215,11 @@ def plan_changes(
         elif waiting:
             blocked_on = ", ".join(f"#{n}" for n in waiting)
             _relabel(issue, BLOCKED, f"blocked by open {blocked_on}", plan, basis)
-        elif current in (None, BLOCKED):
+        elif current in (None, BLOCKED, IN_REVIEW):
+            if current == IN_REVIEW:
+                plan.warnings.append(
+                    f"#{issue.number} was in review but no open PR closes it"
+                )
             if NEEDS_DECISION in issue.labels:
                 plan.warnings.append(
                     f"#{issue.number} has no open blockers but needs a decision; "
@@ -213,11 +228,6 @@ def plan_changes(
                 _relabel(issue, current, "needs a decision", plan, basis)
             else:
                 _relabel(issue, READY, "no open blockers", plan, basis)
-        elif current == IN_REVIEW:
-            plan.warnings.append(
-                f"#{issue.number} is marked in review but no open PR closes it"
-            )
-            _relabel(issue, IN_REVIEW, "marked in review", plan, basis)
         else:
             _relabel(issue, current, "ready", plan, basis)
     return plan
@@ -308,6 +318,9 @@ class GhClient:
             issue["state"],
             labels & WATCHED_LABELS,
             tuple((n, self.issue_state(n) or "") for n in named),
+            ()
+            if issue["state"] != "open"
+            else tuple(sorted(p.number for p in self.pulls() if number in closes(p))),
         )
 
     def apply(self, change: Change) -> bool:

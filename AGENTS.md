@@ -146,8 +146,10 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   marks an issue `status:in-review` while an open PR closes it, `status:blocked`
   while a `Blocked by:` issue is open, and `status:ready` once they are closed, and
   it clears the labels of closed issues. Each issue ends with one status label, by
-  the precedence review, progress, blocked, ready. It is a dry run until `--apply`.
-  `--apply` rereads an issue's labels before writing and skips it if they changed.
+  the precedence review, progress, blocked, ready. An issue marked in review that no
+  open PR closes any more returns to blocked or ready. It is a dry run until
+  `--apply`. `--apply` rereads what the plan was based on, including the open PRs
+  that close the issue, before writing, and skips the issue if it changed.
   A label is never a claim, see the claim rule below.
 - Python tooling is one Typer command line, not loose scripts. The scripts in
   `scripts/` are moving into the package as subcommands (#127), including
