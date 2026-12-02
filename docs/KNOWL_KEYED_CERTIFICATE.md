@@ -26,44 +26,58 @@ The witness type convention (`docs/WITNESS_TYPE_CONVENTION.md`, introduced in
 PR #115) already gives each knowl one structure. This design finishes the job by making the knowl the only
 organizing principle.
 
+## Terminology
+
+* A **Fact** is a checked output: a structure holding data and one `correct`
+  field that states the conclusion about the actual curve.
+* A **Witness** is the evidence a caller supplies for one knowl: the claimed value
+  and whatever proofs or transcripts the checker needs. A checker turns a Witness
+  into a Fact.
+
+Today both are called "witness" and share a directory. This design separates them.
+
 ## Proposal
 
-1. **Flat, knowl-keyed certificate.** `EllipticCertificate` keeps `nonsingular`
-   and the equation facts, and otherwise has one field per knowl:
+1. **One Fact per knowl, all in one file.** Every Fact structure lives in a single
+   module, `Facts.lean`. There is no per-knowl file and no per-subject file. The
+   subject-named files `Algebraic`, `Analytic`, `FinitePrimes` and `Invariants` are
+   deleted.
+2. **One Witness per knowl, and nothing else in `Witnesses/`.** Each Fact has a
+   matching Witness, `DiscriminantFact` and `DiscriminantWitness` for
+   `ec.discriminant`. The `Witnesses/` directory contains only these per-knowl
+   witnesses. The certificate, the Facts and shared input records live elsewhere.
+3. **Flat, knowl-keyed certificate.** `EllipticCertificate` keeps `nonsingular`
+   and otherwise has one field per knowl, holding the Fact:
 
    ```lean
    structure EllipticCertificate (curve : WeierstrassCurve ℤ) ... where
      nonsingular : curve.Δ ≠ 0
-     discriminant : Option (DiscriminantFact curve) := none      -- ec.discriminant
-     semistable   : Option (SemistableFact curve) := none        -- ec.semistable
-     kodairaSymbol : Option (KodairaSymbolFact curve) := none    -- ec.q.kodaira_symbol
+     discriminant : Option (DiscriminantFact curve)      -- ec.discriminant
+     semistable   : Option (SemistableFact curve)        -- ec.semistable
+     kodairaSymbol : Option (KodairaSymbolFact curve)    -- ec.q.kodaira_symbol
      ...
    ```
 
    The field name is the knowl id in lower camel case without the `ec.` or
    `ec.q.` prefix. The access path becomes `E.certificate.<knowl>`, with at most
    one projection to reach the fact's own fields.
-2. **One type per knowl, as in the convention.** Columns that share a knowl are
-   fields of one structure. A column with no knowl keeps a column-named field.
-3. **Delete the aggregates.** `RationalInvariantFacts`, `AlgebraicFacts`,
+4. **One type per knowl, as in the convention.** Columns that share a knowl are
+   fields of one structure, in both the Fact and its Witness. A column with no
+   knowl keeps a column-named type.
+5. **Delete the aggregates.** `RationalInvariantFacts`, `AlgebraicFacts`,
    `ArithmeticFacts`, `MinimalModelArithmeticFacts`, `AnalyticFacts` and
    `TorsionWitness` go away once every field they hold has a knowl-keyed home.
-4. **All knowl types in one file.** Every knowl witness structure lives in a single
-   module, `Witnesses/Knowl.lean`, and the umbrella re-exports it. There is no
-   per-knowl file and no per-subject file. The subject-named files `Algebraic`,
-   `Analytic`, `FinitePrimes` and `Invariants` are deleted. The AGENTS rule that
-   witness structures are data and proof fields with documentation, while
-   predicates and proofs live elsewhere, is unchanged. The one exception is the
-   existing AGENTS requirement that a witness mentioning an opt-in assumption
-   stays in a separately importable module, so those types sit outside this file.
-5. **Catalogue simplification.** A `Column` gains a `knowl` field. Its `output`
-   chain shrinks to `[EllipticCertificate.<knowl>, <Type>.correct]`, and the field
-   table in the README and the contract snapshot are generated from the knowl.
+   `EllipticWitness` becomes one optional field per knowl witness, and the
+   caller-supplied proof attachments in `IntegralCurveProofs` move into the
+   witness of the knowl they support.
+6. **Catalogue simplification.** A `Column` gains a `knowl` field. Its `output`
+   chain shrinks to `[EllipticCertificate.<knowl>, <Type>Fact.correct]`, and the
+   field table in the README and the contract snapshot are generated from the knowl.
 
 ## What does not change
 
-* The input record `EllipticWitness` stays keyed by LMFDB column name, since the
-  JSON input follows the LMFDB schema.
+* The JSON input stays keyed by LMFDB column name, since it follows the LMFDB
+  schema. Only the Lean record that receives it is reorganized.
 * The generated `Name.<check>` theorems and their statements.
 * What each fact proves. Only where it lives changes.
 
@@ -88,7 +102,13 @@ These need a decision before implementation.
 4. **One knowl, several tables.** `ec.galois_rep_modell_image` covers both
    `modell_image` and `modell_images`. Proposal: one type with the single prime
    row and the list as two fields.
-5. **Knowl source coverage.** The mapping comes from the curve page template at
+5. **AGENTS.md.** It currently places certificate witness structures in
+   `VerifiedLcalc/Certificate/Witnesses/` and requires opt-in assumption witnesses
+   to be separately importable. Moving Facts out of that directory and into one
+   file changes those rules, so this design needs an agreed `AGENTS.md` edit.
+6. **Witness file layout.** The Facts share one file. Whether the Witnesses are
+   one module or one module each is not decided here.
+7. **Knowl source coverage.** The mapping comes from the curve page template at
    one LMFDB revision. The class page, search page and data page have to be
    scanned before the mapping is final.
 
@@ -162,7 +182,7 @@ the full test suite.
    files.
 
 Steps 2 to 4 can proceed one group of knowl types at a time, moving each group
-into `Witnesses/Knowl.lean`. Each step is its own PR.
+into `Facts.lean` together with its Witness. Each step is its own PR.
 
 ## Risks
 
@@ -171,9 +191,9 @@ into `Witnesses/Knowl.lean`. Each step is its own PR.
   and global Tamagawa facts, which have separate knowls here and stay separate.
 * Knowl ids can change upstream. The catalogue should record the LMFDB revision
   it was read from and the audit should fail on an unknown id.
-* One module holding every witness structure is large and every edit rebuilds
-  everything that imports it. The structures are data and proof fields only, so
-  the file should stay cheap to compile. The build time of the module is checked
+* One module holding every Fact is large and every edit rebuilds everything that
+  imports it. The structures are data and proof fields only, so the file should
+  stay cheap to compile. The build time of the module is checked
   after each migration step.
 * The change is large and mechanical. The staged plan above is meant to keep each
   review small.
