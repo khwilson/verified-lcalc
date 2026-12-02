@@ -134,6 +134,11 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
 - Status is a label: `status:ready`, `status:in-progress`, `status:blocked` or
   `status:in-review`. `needs-decision` and `user-action` mark items that wait on the
   maintainer. `mechanical` marks a scripted change that touches many files.
+- `python scripts/queue_sync.py` brings the status labels in line with GitHub. It
+  marks an issue `status:in-review` while an open PR closes it, `status:blocked`
+  while a `Blocked by:` issue is open, and `status:ready` once they are closed, and
+  it clears the labels of closed issues. It is a dry run until `--apply`. It becomes
+  a subcommand of the Python package (#127).
 - An agent claims an issue by setting `status:in-progress` and commenting its
   branch and the checkout it builds in. It sets `status:in-review` when the PR is
   open, and the PR body says `Closes #N`. Every comment that waits on something
