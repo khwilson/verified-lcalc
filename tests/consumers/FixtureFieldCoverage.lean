@@ -4,7 +4,7 @@ Part of verified-lcalc.
 Authors: Kevin Wilson
 -/
 import CertifiedCurves.Json
-import VerifiedLcalc.Certificate.FieldCatalogue
+import VerifiedLcalc.Tactic.FieldCatalogue
 import VerifiedLcalcTests.Fixtures.LmfdbCI
 import VerifiedLcalcTests.Fixtures.TraceHash
 import Lean

@@ -1,7 +1,7 @@
 module
 
-public import VerifiedLcalc.Certificate.Json
-public meta import VerifiedLcalc.Certificate.FieldCatalogue
+public import VerifiedLcalc.Tactic.Json
+public meta import VerifiedLcalc.Tactic.FieldCatalogue
 public meta import Lean
 public meta import Mathlib.Tactic.ToExpr
 

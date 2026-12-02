@@ -5,7 +5,7 @@ public import VerifiedLcalc.Verification.TorsionBoundFacts
 public import VerifiedLcalc.Tactic.CertifyECCommon
 public import VerifiedLcalc.Tactic.CertifyECArithmeticFacts
 public import VerifiedLcalc.Tactic.CertifyECAnalyticFacts
-public meta import VerifiedLcalc.Certificate.FieldCatalogue
+public meta import VerifiedLcalc.Tactic.FieldCatalogue
 public meta import Lean
 
 /-! Assemble the public certificate from the facts the command has already audited. -/

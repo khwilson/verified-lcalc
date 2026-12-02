@@ -1,8 +1,8 @@
 module
 
-public import VerifiedLcalc.Certificate.CurveDataJson
+public import VerifiedLcalc.Tactic.CurveDataJson
 public import VerifiedLcalc.Tactic.CertifyECCommon
-public meta import VerifiedLcalc.Certificate.CurveDataJson
+public meta import VerifiedLcalc.Tactic.CurveDataJson
 
 /-!
 # Certifying stored prime coefficients and point membership

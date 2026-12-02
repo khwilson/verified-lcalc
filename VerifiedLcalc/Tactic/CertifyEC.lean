@@ -11,7 +11,7 @@ public import VerifiedLcalc.Tactic.CertifyECCremona
 public import VerifiedLcalc.Tactic.CertifyECRecord
 public import VerifiedLcalc.Tactic.CertifyECCatalogueRank
 public import VerifiedLcalc.Tactic.CertifyECMordellWeil
-public meta import VerifiedLcalc.Certificate.FieldCatalogue
+public meta import VerifiedLcalc.Tactic.FieldCatalogue
 public meta import Lean
 
 /-!

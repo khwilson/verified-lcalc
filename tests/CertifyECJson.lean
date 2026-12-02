@@ -1,5 +1,5 @@
-import VerifiedLcalc.Certificate.Json
-import VerifiedLcalc.Certificate.CurveDataJson
+import VerifiedLcalc.Tactic.Json
+import VerifiedLcalc.Tactic.CurveDataJson
 
 /-! # Validate the supported elliptic-curve JSON schema
 
