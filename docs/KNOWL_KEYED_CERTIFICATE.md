@@ -1,0 +1,171 @@
+# Design: a certificate keyed only by LMFDB knowl
+
+Status: proposal for review. Nothing here is implemented. This document asks for
+agreement on the shape before any breaking change.
+
+## Problem
+
+`EllipticCertificate` is organized by the history of the project, not by what the
+facts mean:
+
+* five aggregate records, `rational`, `algebraic`, `arithmetic`, `analytic` and
+  `torsion`, each holding unrelated optional facts;
+* about thirty further flat fields, such as `traceHash`, `iwasawa` and
+  `periodGeometry`;
+* nesting that exists only for implementation reasons, for example
+  `arithmetic.minimalModel.localRows`, or `isogenyClass : Option (Σ facts, …)`.
+
+A consumer has to know this history to find a fact. The path to the absolute
+minimal discriminant is `E.certificate.arithmetic.minimalModel.minimalDiscriminantAbs`.
+The path to the same kind of fact for the conductor is
+`E.certificate.arithmetic.modular.conductor`. Neither path says which LMFDB
+concept it carries, and a witness file such as `FinitePrimes.lean` collects
+unrelated types ranging from Tamagawa numbers to adelic images.
+
+The witness type convention (`docs/WITNESS_TYPE_CONVENTION.md`, introduced in
+PR #115) already gives each knowl one structure. This design finishes the job by making the knowl the only
+organizing principle.
+
+## Proposal
+
+1. **Flat, knowl-keyed certificate.** `EllipticCertificate` keeps `nonsingular`
+   and the equation facts, and otherwise has one field per knowl:
+
+   ```lean
+   structure EllipticCertificate (curve : WeierstrassCurve ℤ) ... where
+     nonsingular : curve.Δ ≠ 0
+     discriminant : Option (DiscriminantFact curve) := none      -- ec.discriminant
+     semistable   : Option (SemistableFact curve) := none        -- ec.semistable
+     kodairaSymbol : Option (KodairaSymbolFact curve) := none    -- ec.q.kodaira_symbol
+     ...
+   ```
+
+   The field name is the knowl id in lower camel case without the `ec.` or
+   `ec.q.` prefix. The access path becomes `E.certificate.<knowl>`, with at most
+   one projection to reach the fact's own fields.
+2. **One type per knowl, as in the convention.** Columns that share a knowl are
+   fields of one structure. A column with no knowl keeps a column-named field.
+3. **Delete the aggregates.** `RationalInvariantFacts`, `AlgebraicFacts`,
+   `ArithmeticFacts`, `MinimalModelArithmeticFacts`, `AnalyticFacts` and
+   `TorsionWitness` go away once every field they hold has a knowl-keyed home.
+4. **One file per knowl type.** The witness directory holds one module per
+   structure under `Witnesses/Knowl/`, re-exported by the existing umbrella. The
+   subject-named files `Algebraic`, `Analytic`, `FinitePrimes` and `Invariants` are
+   deleted. The AGENTS rule that witness structures are data and proof fields
+   with documentation, while predicates and proofs live elsewhere, is unchanged.
+5. **Catalogue simplification.** A `Column` gains a `knowl` field. Its `output`
+   chain shrinks to `[EllipticCertificate.<knowl>, <Type>.correct]`, and the field
+   table in the README and the contract snapshot are generated from the knowl.
+
+## What does not change
+
+* The input record `EllipticWitness` stays keyed by LMFDB column name, since the
+  JSON input follows the LMFDB schema.
+* The generated `Name.<check>` theorems and their statements.
+* What each fact proves. Only where it lives changes.
+
+## Open questions
+
+These need a decision before implementation.
+
+1. **Row-indexed knowls.** The local-data knowls (`ec.q.tamagawa_numbers`,
+   `ec.q.kodaira_symbol`, `ec.local_root_number`, the valuations and reduction
+   type) describe one value per bad prime. Proposal: the knowl type holds
+   `rows : List Row`, each row carrying its prime and its own `correct`, so one
+   field per knowl still holds.
+2. **Shared prerequisites.** Many facts need global minimality, and the current
+   code threads one `MinimalityWitness` through `MinimalModelArithmeticFacts`.
+   Proposal: `ec.q.minimal_weierstrass_equation` is a knowl type of its own, and
+   dependent facts state their conclusion about the curve and do not embed the
+   minimality proof. Dependencies stay in the generated theorems.
+3. **Project facts without a knowl.** `equationFacts`, `intrinsicTorsion`,
+   `torsionGrowthField`, `isogeny` (degree two), and several checks that combine
+   LMFDB columns have no knowl. Proposal: keep them as flat, column- or
+   purpose-named fields and list them under a clearly marked section.
+4. **One knowl, several tables.** `ec.galois_rep_modell_image` covers both
+   `modell_image` and `modell_images`. Proposal: one type with the single prime
+   row and the list as two fields.
+5. **Knowl source coverage.** The mapping comes from the curve page template at
+   one LMFDB revision. The class page, search page and data page have to be
+   scanned before the mapping is final.
+
+## Proposed destinations
+
+Candidate knowl for each current top-level field. Rows marked with `?` have no
+knowl on the curve page or an uncertain match and are part of the open questions.
+
+| Current field | Proposed knowl field |
+| --- | --- |
+| `rational.jInvariant` | `jInvariant` (`ec.j_invariant`) |
+| `arithmetic.minimalModel.minimalDiscriminantAbs` | `discriminant` (`ec.discriminant`) |
+| `arithmetic.minimalModel.semistable` | `semistable` (`ec.semistable`) |
+| `arithmetic.minimalModel.badPrimes`, `numBadPrimes` | `badReduction` (`ec.bad_reduction`) |
+| `arithmetic.minimalModel.kodaira` | `kodairaSymbol` (`ec.q.kodaira_symbol`) |
+| `arithmetic.minimalModel.localRows` | `reductionType`, `discriminantValuation`, `jInvariantDenominatorValuation` |
+| `arithmetic.minimalModel.localRootNumbers` | `localRootNumber` (`ec.local_root_number`) |
+| `arithmetic.tamagawa` | `tamagawaNumbers` (`ec.q.tamagawa_numbers`) |
+| `arithmetic.modular.conductor` | `conductor` (`ec.q.conductor`) |
+| `arithmetic.modular.conductorValuations` | `conductorValuation` (`ec.conductor_valuation`) |
+| `arithmetic.potentialGoodReduction` | `potentialGoodReduction` (`?`) |
+| `arithmetic.primeCoefficients`, `dirichletCoefficients` | `primeCoefficients`, `dirichletCoefficients` (`?`) |
+| `algebraic.rank`, `rankBounds` | `rank` (`ec.rank`) |
+| `algebraic.generators` | `mwGenerators` (`ec.mw_generators`) |
+| `algebraic.regulator` | `regulator` (`ec.regulator`) |
+| `algebraic.heights` | `canonicalHeight` (`ec.canonical_height`) |
+| `algebraic.completeIntegralPoints`, `integralYFibers` | `integralPoints` (`ec.q.integral_points`) |
+| `torsion` | `torsionOrder` (`ec.torsion_order`) |
+| `analytic.rank` | `analyticRank` (`ec.q.analytic_rank`) |
+| `analytic.specialValue` | `specialValue` (`ec.special_value`) |
+| `complexMultiplication` | `complexMultiplication` (`ec.complex_multiplication`) |
+| `minimumQuadraticTwist` | `minimalTwist` (`ec.q.minimal_twist`) |
+| `modifiedSzpiroRatio` | `szpiroRatio` (`ec.q.szpiro_ratio`) |
+| `serreInvariants` | `serreInvariants` (`ec.q.serre_invariants`) |
+| `torsionGrowth` | `torsionGrowth` (`ec.q.torsion_growth`) |
+| `modularParametrization` | `modularDegree`, `maninConstant`, `optimal` (`ec.q.modular_degree`, `ec.q.manin_constant`, `ec.q.optimal`) |
+| `periodGeometry` | `faltingsHeight` (`ec.q.faltings_height`), area (`?`) |
+| `realPeriod` | `realPeriod` (`ec.q.real_period`) |
+| `tamagawaProduct` | `tamagawaNumber` (`ec.tamagawa_number`) |
+| `analyticSha`, `roundedAnalyticSha` | `analyticShaOrder` (`ec.analytic_sha_order`), `analyticShaValue` (`ec.q.analytic_sha_value`) |
+| `adelicImage`, `adelicGenerators` | `galoisRepAdelicImage` (`ec.galois_rep_adelic_image`) |
+| `padicImage`, `padicImages` | `galoisRepElladicImage` (`ec.galois_rep_elladic_image`) |
+| `modPrimeImage`, `modPrimeImages`, `modulusImages` | `galoisRepModellImage` (`ec.galois_rep_modell_image`) |
+| `nonmaxPrimes` | `maximalElladicGaloisRep` (`ec.maximal_elladic_galois_rep`) |
+| `iwasawa` | `iwasawaInvariants` (`ec.iwasawa_invariants`) |
+| `intrinsicTorsion` | `intrinsicTorsion` (`ec.intrinsic_torsion`) |
+| `lmfdbCatalogue` | `lmfdbLabel` (`ec.q.lmfdb_label`) |
+| `cremonaCatalogue` | `cremonaLabel` (`ec.q.cremona_label`) |
+| `isogenyClass`, `faltingsIndex` | `isogeny` (`ec.isogeny`), `?` |
+| `traceHash`, `torsionGrowthField`, `isogeny` (degree two), `equationFacts` | `?` |
+
+Knowl ids are those found in the LMFDB curve page template at the revision
+named in the [EC/Q roadmap](roadmaps/LMFDB_Q_CERTIFICATION.md). A destination in
+this table is a proposal. Several rows merge what are today separate types, and
+each merge needs the evidence for it reviewed.
+
+## Migration
+
+The change breaks every `E.certificate.…` path, the README field table, the
+contract snapshot, the compiled JSON-tracked certificates and the import audit in
+`tests/consumers/CertificateContracts.lean`. It is staged so that each step passes
+the full test suite.
+
+1. Finish converting every bare subtype and merge duplicate types per knowl
+   (PR #115).
+2. Add the knowl-keyed fields to `EllipticCertificate` next to the existing
+   ones, filled by the same checks, with the old fields kept as projections.
+3. Switch the catalogue, snapshot, field table and test consumers to the new
+   paths.
+4. Delete the aggregate records, the old fields and the subject-named witness
+   files.
+
+Steps 2 to 4 can proceed one witness file at a time. Each step is its own PR.
+
+## Risks
+
+* A knowl is LMFDB's grouping, not a mathematical boundary. Merging types under
+  one knowl can hide that two columns need different evidence, as with the local
+  and global Tamagawa facts, which have separate knowls here and stay separate.
+* Knowl ids can change upstream. The catalogue should record the LMFDB revision
+  it was read from and the audit should fail on an unknown id.
+* The change is large and mechanical. The staged plan above is meant to keep each
+  review small.
