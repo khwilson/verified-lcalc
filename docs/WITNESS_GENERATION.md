@@ -48,9 +48,9 @@ grouping is mine, from reading those sentences, and I have not audited each colu
 | Class | Evidence needed | LMFDB keeps | LMFDB discards | Example knowls |
 | --- | --- | --- | --- | --- |
 | 1. Recomputable from the equation | Exact arithmetic transcripts | The claim (Kodaira symbol, `c_p`, `ord_p(Δ)`, `a_p`, torsion) | The Tate substitution and chain, the minimality witness, the point orders | discriminant, minimal model, bad primes, Kodaira, Tamagawa, local root number, `a_p` / `a_n`, torsion |
-| 2. Recomputable with a numerical recipe | Interval enclosures at chosen precision | A decimal to some digits | Truncation, quadrature and precision parameters, and the enclosure | real period, special value, analytic rank, Faltings height, abc quality, Szpiro ratio, regulator given a basis |
+| 2. Recomputable with a numerical recipe | Interval enclosures at chosen precision | A decimal to some digits | Truncation, quadrature and precision parameters, and the enclosure | real period, special value, analytic rank, Faltings height, abc quality, Szpiro ratio, regulator given a basis, the analytic BSD quotient `sha_an` with its rounded value and prime support |
 | 3. Claim and data stored, proof discarded | Exhaustion, independence, transport | The generators, the points, the class matrix, image labels | Saturation, abscissa exhaustion, explicit isogenies, image generators in `GL₂(ℤ/m)`, exhaustion theorems | `gens`, `integral_points`, `isogeny_matrix`, `class_size`, Galois images, modular degree |
-| 4. Needs a search with no stored hint | A bound proved by an independent algorithm | The value only | Everything | exact rank upper bound (descent), minimal twist optimality, CM exclusion, Sha |
+| 4. Needs a search with no stored hint | A bound proved by an independent algorithm | The value only | Everything | exact rank upper bound (descent), minimal twist optimality, CM exclusion, the order of the Tate–Shafarevich group |
 
 The class decides how generation works, and what we can promise.
 
@@ -59,8 +59,10 @@ The class decides how generation works, and what we can promise.
 1. Capture and replay: unchanged.
 2. Join and validate rows: unchanged.
 3. Plan. Order the knowls by the prerequisite graph in
-   `web/certificates/field-dependency-roadmap.json`. Minimality comes before local data,
-   local data before conductor, conductor before `a_p`.
+   `web/certificates/field-dependency-roadmap.json`. Minimality comes before local data.
+   The `a_p` route needs local minimality and the coefficient evidence. It does not need a
+   global conductor certificate. The conductor claim is a separate route that needs the
+   local reduction transcripts and a modular realization.
 4. Generate. One Python generator per knowl, from the row and the witnesses of its
    prerequisites to either a JSON witness or a failure with a reason. The JSON is the
    encoding of that knowl's Witness structure from the knowl-keyed design
@@ -69,8 +71,24 @@ The class decides how generation works, and what we can promise.
    `decide +kernel`, so a witness is small finite data plus a decidable check.
 5. Verify with `certify_ec`. Unchanged.
 6. Report. Each knowl ends in exactly one status: `verified`, `generation_failed` (with a
-   reason), `rejected_by_checker`, `not_attempted` (missing prerequisite or no generator
-   yet) or `claim_only` (class 4 with no certificate theory).
+   reason), `rejected_by_checker`, `not_attempted` (missing prerequisite, no generator
+   yet, or a route that needs a Lean proof attachment, see below) or `claim_only` (no
+   certificate theory yet: class 4, and the class 3 cases listed there).
+
+`verified` means the typed per-knowl certificate field is present in the `certify_ec`
+output. A command that succeeds while omitting the field is not `verified`.
+
+### JSON-only routes and routes that need Lean proof attachments
+
+A JSON-only generator can feed only the routes the checker accepts from JSON. Some
+routes currently require a Lean proof attached with `with_proofs`. For example, the trace
+hash needs `IntegralCurveProofs.traceHashCoefficients`, which identifies the complete
+coefficient list at the prescribed primes
+([CERTIFY_EC.md](CERTIFY_EC.md#check-a-rational-trace-fingerprint)). The Cremona singleton
+labels need `IntegralCurveProofs.cremonaSingleton` in the same way. Such a route is
+`not_attempted` with the reason `needs_lean_proof_attachment`, until a finite witness
+format and a soundness theorem exist. The first step of phase 2 is to list which class 1
+routes are JSON-only today.
 
 A partial result is a valid certificate: the failed knowls are absent optional fields.
 
@@ -96,9 +114,19 @@ track the rejection rate, and every rejection is triaged as a bug in one side.
   The repo currently reflects Mathlib's decidable primality predicate
   (`EllipticCurve/Arithmetic.lean`), and I found no Pratt-style certificate code, so I
   do not know how large a prime it can handle. See the open decisions.
-- `a_p` and `a_n`: find a point, compute its order, then isolate the Hasse count
-  (`SparsePointCount.lean`). Cost is cheap per prime, and the checker's kernel time for
-  hundreds of primes is the real cost.
+- `a_p` and `a_n` at good primes: find points, compute their orders, then isolate the
+  Hasse count (`SparsePointCount.lean`). A single point order may fail to isolate the
+  count even at a good prime. For `y² = x³ − x` over `F₃` there are four points, the
+  Hasse interval contains the counts 1 to 7, and every affine point has order two, so
+  2, 4 and 6 all remain possible. The generator then tries more points. If no order
+  isolates the count, it falls back to a direct count. A direct-count route needs a
+  checker format, and I have not confirmed that one exists, so until it does a failed
+  isolation is `generation_failed`. The kernel cost of the fallback grows with the
+  prime. Per-prime cost is cheap otherwise, and the checker's kernel time for hundreds
+  of primes is the real cost.
+- `a_p` at bad primes is a separate case: the value comes from the reduction type and
+  the Tate transcript (zero for additive reduction, plus or minus one for multiplicative
+  reduction), not from a point count.
 - Additive primes need the full residue tests. These are the dense part of the
   transcripts.
 
@@ -129,8 +157,13 @@ choose the enclosure.
 
 The data is there and the proof is not. Some of it is regenerable:
 
-- Isogenies: build the explicit maps with Vélu from the rational torsion subgroups.
-  Proving the class is exhausted needs a bound on isogeny degrees plus a check for each
+- Isogenies: build the explicit maps with Vélu. The kernel must be Galois stable, but it
+  need not consist of rational points. On `y² = x³ − 2` the conjugate points
+  `(0, ±√−2)` generate a stable subgroup of order three that gives a rational
+  isogeny and contains no rational point. So the generator works from kernel
+  polynomials (factors of the division polynomials, which `ellisomat` supplies), not
+  from rational torsion points. Generation from rational points alone is only partial
+  and must be labelled that way. Proving the class is exhausted needs a bound on isogeny degrees plus a check for each
   prime. That is heavy, so class size and the matrix stay `claim_only` until the
   exhaustion theorem exists.
 - Generators: the checker already proves each submitted point is on the curve. Saturation
@@ -142,7 +175,11 @@ The data is there and the proof is not. Some of it is regenerable:
 
 ### Class 4: independent search
 
-Descent, twist minimality and CM exclusion have no stored hint. These are not
+Descent, twist minimality, CM exclusion and the order of the Tate–Shafarevich group have
+no stored hint. The analytic BSD quotient is different: existing certificates cover
+`sha_an`, its rounded value and its prime support when the inputs justify them (a proved
+basis, period and regulator enclosures, and exact analytic order), so those are class 2.
+Only the claim that the group order equals that rounded value is class 4. These are not
 generation problems until the corresponding theory exists. They stay `claim_only`.
 Their data is still useful as a comparison after the fact.
 
@@ -155,8 +192,12 @@ Their data is still useful as a comparison after the fact.
 - Each witness records provenance: `row` (derived from a named column), `computed` (our
   Python code), or `oracle` (an external tool such as PARI, with its name, version and
   command).
-- Mutation tests: corrupt one LMFDB value and run the producer. The knowl must end as
-  `generation_failed` or `rejected_by_checker`, never `verified`.
+- Two kinds of mutation test, which test different things:
+  1. Mutate a reference value, for example the LMFDB rank. The independently generated
+     evidence must be unchanged, and the comparison against the reference must report a
+     mismatch. The witness never depends on the reference.
+  2. Mutate the evidence in a generated witness. The checker must reject it, or the
+     certificate must not contain the claimed fact.
 
 ## Where the code lives
 
@@ -192,14 +233,16 @@ Each phase is its own PR, and each leaves `certify_ec` unchanged.
 ## Acceptance
 
 - Per-knowl coverage on the 10,000-curve dataset snapshot: the fraction `verified`,
-  `generation_failed`, `not_attempted` and `claim_only`, as a report.
+  `generation_failed`, `rejected_by_checker`, `not_attempted` and `claim_only`, as a
+  report. Rejected witnesses count in the denominator, so a generator cannot raise its
+  rate by being rejected.
 - Time per curve and per knowl, so regressions show up.
 - The ten CI curves generate end to end in CI, with no witness derived from its own
   claim.
 - Checker rejection rate on generator output over the dataset, per knowl. Zero is the
   target, and each rejection is triaged as a generator bug, a checker bug, or a
   genuinely wrong LMFDB value.
-- The mutation test above passes for every knowl that has a generator.
+- Both mutation tests above pass for every knowl that has a generator.
 
 ## Decisions
 
@@ -210,10 +253,8 @@ Settled by the user on 2026-12-02:
   `decide +kernel`.
 - Duplicating algorithms such as Tate's is acceptable.
 
-`AGENTS.md` currently says Python may download data and orchestrate, and that the
-mathematical implementation stays in Lean. Generators propose and certify nothing, so the
-checker and theorems stay in Lean, but the wording should say Python also hosts
-untrusted generators. I have not changed `AGENTS.md`.
+This PR updates `AGENTS.md` to say that Python also hosts the untrusted generators.
+Generators propose and certify nothing, so the checker and theorems stay in Lean.
 
 ## Open decisions
 
