@@ -72,8 +72,8 @@ from `main`. The releases and their attestations remain. The commands below chec
 the release's own revision before replaying, and that revision still contains
 `scripts/replay_ec_batch.py`.
 
-New releases contain `catalog.json` and `witnesses.jsonl.gz`, both signed by
-the certificate batch workflow on GitHub-hosted runners. The catalog records
+Releases made by the removed batch workflow contain `catalog.json` and
+`witnesses.jsonl.gz`, both signed by that workflow on GitHub-hosted runners. The catalog records
 the selected input and checked facts, the pinned source and dependency
 revisions, and the archive digest. The compressed JSON Lines archive supplies
 the exact `certify_ec` witnesses for checked curves. The raw benchmark report
@@ -84,7 +84,7 @@ the ten aligned 1,000-curve slices have display labels
 `lmfdb-2026-11-18-batch001` through `lmfdb-2026-11-18-batch010`.
 The companion derives the label from the catalog's snapshot SHA-256, offset,
 and count and displays the exact Lean version recorded in the catalog.
-New releases of these slices use the label and Lean version in their titles.
+Releases of these slices use the label and Lean version in their titles.
 Use the immutable `ec-certificates-RUN_ID-ATTEMPT` release tag when downloading
 or verifying artifacts.
 
@@ -142,9 +142,11 @@ Older releases published before signing began remain available for compiled
 proof import and checksum verification. Their catalogs predate the signed
 replay records and may lack a witness archive.
 
-The manual workflow publishes the signed catalog and witnesses by default.
-Enable `publish_modules` to include compiled modules and ZIP bundles for
-immediate import. The replay command works for either kind of release.
+The removed workflow published the signed catalog and witnesses by default, and some
+releases also include compiled modules and ZIP bundles for immediate import. A release
+has them when the catalog's checked entries link to a batch `.olean` and a ZIP, as
+described above. The replay command works for either kind of release. No workflow on
+`main` publishes new releases.
 
 ## Import the existing local certificates
 
