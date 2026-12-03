@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-import VerifiedLmfdb.Certificate.Analytic.EvidencePredicates
+public import VerifiedLmfdb.Certificate.Analytic.EvidencePredicates
 
 /-! Proof companion for `VerifiedLmfdb.Certificate.Analytic.EvidencePredicates` (#130 G3). -/
 

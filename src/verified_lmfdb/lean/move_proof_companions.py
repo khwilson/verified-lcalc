@@ -70,7 +70,13 @@ def migrate(root: Path) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
             HEADER
-            + f"module\n\nimport {old_module}\n\n"
+            + f"module\n\npublic import {old_module}\n\n"
+            + (
+                "public import Mathlib.Data.Nat.Factorization.Basic\n"
+                "import Mathlib.Data.List.Sort\n\n"
+                if old_module.endswith("SerreInvariantSpecs")
+                else ""
+            )
             + f"/-! Proof companion for `{old_module}` (#130 G3). -/\n\n"
             + f"@[expose] public section\n\nnamespace {namespace}\n\n"
             + "".join(proofs)

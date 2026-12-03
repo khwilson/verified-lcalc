@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-import VerifiedLmfdb.Certificate.Artifacts.Contracts
+public import VerifiedLmfdb.Certificate.Artifacts.Contracts
 
 /-! Proof companion for `VerifiedLmfdb.Certificate.Artifacts.Contracts` (#130 G3). -/
 

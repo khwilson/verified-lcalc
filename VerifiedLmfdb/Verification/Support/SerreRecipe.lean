@@ -5,7 +5,10 @@ Authors: Kevin Wilson
 -/
 module
 
-import VerifiedLmfdb.Certificate.SerreInvariantSpecs
+public import VerifiedLmfdb.Certificate.SerreInvariantSpecs
+
+public import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.List.Sort
 
 /-! Proof companion for `VerifiedLmfdb.Certificate.SerreInvariantSpecs` (#130 G3). -/
 
