@@ -3,6 +3,7 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
+import VerifiedLmfdb.Numerics.BoxSound
 import VerifiedLmfdb.Verification.Support.Enclosures
 import VerifiedLmfdb.Verification.Support.Evidence
 import VerifiedLmfdb.Verification.Support.ArtifactContracts

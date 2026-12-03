@@ -5,6 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
+public import VerifiedLmfdb.Numerics.InputData
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
 public import VerifiedLmfdb.Certificate.Support.WeierstrassInstances
 
@@ -20,7 +21,8 @@ public import VerifiedLmfdb.Certificate.Support.WeierstrassInstances
   `EllipticCurve.MinimalityWitness` supplies discriminant factors,
   `EllipticCurve.TateWitness` supplies a local Tate transcript, and `EllipticCurve.WildData`
   bundles the optional transcripts at 2 and 3.
-* `Box` records a rational rectangle, `PrecisionPolicy` fixes binary precision, and
+* Re-exported `Numerics.InputData` types `Box` and `PrecisionPolicy` record a rational
+  rectangle and binary precision;
   `SpecialLValueClaim` reports a Taylor leading coefficient and absolute error radius.
   `EllipticCurve.CentralResult` and `EllipticCurve.DerivativeResult` carry the finite central
   and first-derivative evaluator outputs. `Assumptions.CurvePrecisionClaim` specifies
@@ -256,24 +258,6 @@ end VerifiedLmfdb.EllipticCurve
 /-! ## Numerical reports and precision -/
 
 namespace VerifiedLmfdb
-
-/-- Closed rational rectangle in the real and imaginary coordinates. -/
-structure Box where
-  /-- Lower real endpoint. -/
-  reLo : Rat
-  /-- Upper real endpoint. -/
-  reHi : Rat
-  /-- Lower imaginary endpoint. -/
-  imLo : Rat
-  /-- Upper imaginary endpoint. -/
-  imHi : Rat
-  deriving Repr, DecidableEq
-
-/-- Immutable precision settings recorded in numerical evidence. -/
-structure PrecisionPolicy where
-  /-- Number of binary precision bits requested by the exact evaluator. -/
-  precisionBits : Nat
-  deriving Repr, DecidableEq
 
 /-- An exact rational interpretation of a reported Taylor leading coefficient
 and its explicit absolute-error radius. -/

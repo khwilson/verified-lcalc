@@ -7,8 +7,8 @@ module
 
 public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
 public import VerifiedLmfdb.Certificate.Support.Regulator
-public import VerifiedLmfdb.Certificate.Numerical.Intervals
-public import VerifiedLmfdb.Certificate.Numerical.Precision
+public import VerifiedLmfdb.Numerics.Intervals
+public import VerifiedLmfdb.Numerics.Precision
 public import VerifiedLmfdb.Certificate.Support.Transcripts
 public import VerifiedLmfdb.Certificate.Numerical.Outputs
 public import VerifiedLmfdb.Certificate.Numerical.Payloads

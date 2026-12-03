@@ -1,7 +1,7 @@
 module
 
-public import VerifiedLmfdb.Certificate.Numerical.Intervals
-public import VerifiedLmfdb.Certificate.Numerical.Precision
+public import VerifiedLmfdb.Numerics.Intervals
+public import VerifiedLmfdb.Numerics.Precision
 public import VerifiedLmfdb.Scan
 
 /-! # Precision cutoffs for exact rational boxes -/

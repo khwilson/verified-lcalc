@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.InputData
+public import VerifiedLmfdb.Numerics.InputData
 
 /-! Immutable precision configuration shared by numerical certificates. -/
 

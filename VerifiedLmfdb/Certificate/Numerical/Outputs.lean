@@ -6,8 +6,8 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Certificate.Witnesses.InputData
-public import VerifiedLmfdb.Certificate.Numerical.Intervals
-public import VerifiedLmfdb.Certificate.Numerical.Precision
+public import VerifiedLmfdb.Numerics.Intervals
+public import VerifiedLmfdb.Numerics.Precision
 public import VerifiedLmfdb.Certificate.Support.WeierstrassInstances
 
 /-! Compatibility imports for numerical output records. -/

@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Numerical.Intervals
+public import VerifiedLmfdb.Numerics.Intervals
 public import VerifiedLmfdb.Upstream.LedvinkaExponentialCore
 
 /-! # Exact rational enclosures for the exponential -/

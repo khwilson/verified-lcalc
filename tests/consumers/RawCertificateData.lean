@@ -1,5 +1,5 @@
-import VerifiedLmfdb.Certificate.Numerical.Intervals
-import VerifiedLmfdb.Certificate.Numerical.Precision
+import VerifiedLmfdb.Numerics.Intervals
+import VerifiedLmfdb.Numerics.Precision
 import VerifiedLmfdb.Certificate.Support.Transcripts
 import VerifiedLmfdb.Certificate.Numerical.Outputs
 import Lean

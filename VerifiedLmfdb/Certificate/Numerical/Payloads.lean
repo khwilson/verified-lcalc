@@ -1,7 +1,7 @@
 module
 
-public import VerifiedLmfdb.Certificate.Numerical.CoefficientDefinitions
-public import VerifiedLmfdb.Certificate.Numerical.Intervals
+public import VerifiedLmfdb.Numerics.CoefficientDefinitions
+public import VerifiedLmfdb.Numerics.Intervals
 public import VerifiedLmfdb.EllipticCurve.CentralDefinitions
 public import VerifiedLmfdb.EllipticCurve.DerivativeDefinitions
 

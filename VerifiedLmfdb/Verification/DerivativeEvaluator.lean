@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-import VerifiedLmfdb.Verification.Support.Enclosures
+import VerifiedLmfdb.Numerics.BoxSound
 public import VerifiedLmfdb.EllipticCurve.Modularity.FirstDerivative
 public import VerifiedLmfdb.EllipticCurve.Derivative
 public import VerifiedLmfdb.EllipticCurve.GlobalBounds
