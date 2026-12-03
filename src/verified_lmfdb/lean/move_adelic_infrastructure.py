@@ -57,6 +57,13 @@ def migrate(root: Path) -> None:
     adelic = module_path(root, "VerifiedLmfdb.Certificate.AdelicImageSpecs")
     catalogue = module_path(root, "VerifiedLmfdb.Certificate.ImageCatalogue")
     old_facts, facts = module_path(root, OLD_FACTS), module_path(root, FACTS)
+    if target.exists() and (
+        "/-- Give the padic ring" in adelic.read_text()
+        or "/-- Integral-prime matrix reduction" in catalogue.read_text()
+    ):
+        raise SystemExit(
+            "Both original and moved adelic definitions exist; reconcile first"
+        )
     if old_facts.exists() and facts.exists():
         raise SystemExit(
             "Both Galois proof companions exist; reconcile before migrating"
