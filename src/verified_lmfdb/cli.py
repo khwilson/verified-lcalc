@@ -6,6 +6,7 @@ the group it belongs to, not as a standalone script.
 
 import typer
 
+from verified_lmfdb.bench import certify_ec
 from verified_lmfdb.lean import cache_roots, check, style
 from verified_lmfdb.lmfdb import capture, download_sql
 from verified_lmfdb.maintenance import rename
@@ -19,12 +20,13 @@ app = typer.Typer(
     no_args_is_help=True,
     pretty_exceptions_enable=False,
     add_completion=False,
+    rich_markup_mode="markdown",
 )
 
 
 def group(name: str, help: str) -> typer.Typer:
     """Add and return a command group of the main application."""
-    commands = typer.Typer(help=help, no_args_is_help=True)
+    commands = typer.Typer(help=help, no_args_is_help=True, rich_markup_mode="markdown")
     app.add_typer(commands, name=name)
     return commands
 
@@ -51,6 +53,9 @@ reports.command("ledger")(ledger.main)
 reports.command("roadmap")(roadmap.main)
 reports.command("fixture-coverage")(fixture_coverage.main)
 reports.command("contracts")(contracts.main)
+
+bench = group("bench", "Benchmark the Lean certificate checker.")
+bench.command("certify-ec")(certify_ec.main)
 
 maintenance = group("maintenance", "One-off repository maintenance.")
 maintenance.command("rename")(rename.main)
