@@ -6,6 +6,8 @@ Authors: Kevin Wilson
 import VerifiedLmfdb.Numerics.EllipticCurve.CoefficientCore
 import VerifiedLmfdb.Numerics.Tate.TameCore
 
+/-! # Kernel checks for reused arithmetic interfaces -/
+
 -- Retain the former valuation routine's zero, unit, and composite-base behavior.
 example : padicValNat 0 72 = 0 ∧ padicValNat 1 72 = 0 ∧ padicValNat 2 0 = 0 := by
   decide +kernel

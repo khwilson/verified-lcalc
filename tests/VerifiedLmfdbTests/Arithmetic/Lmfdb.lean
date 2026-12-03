@@ -118,8 +118,8 @@ def cases : List Regression.Case := [
   ⟨⟨"5077.a1", 5077, ⟨0, 0, 1, (-7), 6⟩⟩, 3⟩
 ]
 
- theorem has_100_cases : cases.length = 100 := by decide
- theorem distinct_labels : (cases.map (fun c => c.input.label)).eraseDups.length = 100 := by decide
+theorem has_100_cases : cases.length = 100 := by decide
+theorem distinct_labels : (cases.map (fun c => c.input.label)).eraseDups.length = 100 := by decide
 theorem ranks_covered :
     [0, 1, 2, 3].all (fun r => cases.any (fun c => c.expectedRank == r)) = true := by decide
 

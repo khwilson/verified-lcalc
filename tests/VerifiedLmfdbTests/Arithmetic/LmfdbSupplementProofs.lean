@@ -21,8 +21,8 @@ def labelKey (s : String) : Nat :=
 def sortedAllLabels : List Nat := allCases.map (fun c => labelKey c.input.label)
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 10000000
 
+set_option maxHeartbeats 10000000 in
 /-- Adjacent comparisons give a small kernel certificate of global uniqueness. -/
 theorem labels_strictly_sorted : sortedAllLabels.IsChain (· < ·) := by
   unfold sortedAllLabels

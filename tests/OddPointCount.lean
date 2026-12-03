@@ -6,6 +6,8 @@ Authors: Kevin Wilson
 import VerifiedLmfdb.Verification.EllipticCurve.Correctness
 import Lean
 
+/-! # Examples of optimized point counts at odd primes -/
+
 open VerifiedLmfdb.EllipticCurve
 
 instance : Fact (Nat.Prime 3) := ⟨by decide⟩

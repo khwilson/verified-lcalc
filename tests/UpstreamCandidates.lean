@@ -10,6 +10,8 @@ import VerifiedLmfdb.Upstream.TauCeti.PointCountOdd
 import VerifiedLmfdb.Upstream.TauCeti.LocalModel
 import Lean
 
+/-! # Axiom audit for the extracted upstream candidates -/
+
 open Lean Elab Command
 
 -- All extracted results must remain independent of project assumptions.

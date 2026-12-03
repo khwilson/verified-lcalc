@@ -5,12 +5,14 @@ Authors: Kevin Wilson
 -/
 module
 
-import VerifiedLmfdb.Upstream.TauCeti.PointCount
+public import VerifiedLmfdb.Upstream.TauCeti.PointCount
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Field.ZMod
 import Lean
 
 /-! # Exact finite point counts and standard axiom dependencies -/
+
+@[expose] public section
 
 /-- Supplied finite/infinite classification makes the `Nat.card` convention
 computable; classification itself is not inferred by classical choice. -/
@@ -26,6 +28,8 @@ theorem cardinalityFrom_eq_card (α : Type*) (data : Fintype α ⊕' Infinite α
   | inr infinite =>
     let _ := infinite
     exact Nat.card_eq_zero_of_infinite.symm
+
+end
 
 example : cardinalityFrom (Fin 7) (.inl inferInstance) = 7 := by decide +kernel
 example : cardinalityFrom ℕ (.inr inferInstance) = 0 := by decide +kernel
