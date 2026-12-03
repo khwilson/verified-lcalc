@@ -1,5 +1,12 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
+-- Generated Serre certificates use this theorem in the caller's environment.
+public import VerifiedLmfdb.Verification.Support.SerreRecipe
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Regulator
 public import VerifiedLmfdb.EllipticCurve.TorsionBound

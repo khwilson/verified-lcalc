@@ -147,6 +147,16 @@ The [import audit](../tests/consumers/CertificateContracts.lean) exercises the
 lightweight compatibility API, and the [projection tests](../tests/consumers/CertificateCompatibility.lean)
 check existing downstream proofs.
 
+The G3 proof companions now live in `Verification.Support`: `Enclosures`,
+`Evidence`, `ArtifactContracts` and `SerreRecipe`. Specification terms stay in
+`Certificate.Analytic.EvidencePredicates`, `Certificate.Artifacts.Contracts` and
+`Certificate.SerreInvariantSpecs`. The contract umbrella exports the enclosure
+predicates and scan witness, while callers of the soundness theorems import the
+proof companions explicitly. The [companion consumer](../tests/consumers/CertificateProofCompanions.lean)
+checks these interfaces, and the contract import audit excludes all four companions.
+After rebasing an open branch, run `verified-lmfdb lean move-proof-companions`
+to repeat the split and import updates; edited split boundaries require reconciliation.
+
 ## Companion imports
 
 The strict witness audit kept the nine subject files and all 123 witness

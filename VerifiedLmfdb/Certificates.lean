@@ -12,7 +12,8 @@ public import VerifiedLmfdb.Certificate.Numerical.Precision
 public import VerifiedLmfdb.Certificate.Support.Transcripts
 public import VerifiedLmfdb.Certificate.Numerical.Outputs
 public import VerifiedLmfdb.Certificate.Numerical.Payloads
-public import VerifiedLmfdb.Certificate.Analytic.Enclosures
+public import VerifiedLmfdb.Certificate.Artifacts.ScanWitness
+public import VerifiedLmfdb.Certificate.Analytic.EnclosurePredicates
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 public import VerifiedLmfdb.Certificate.Artifacts.Data
 public import VerifiedLmfdb.Certificate.Numerical.RankData

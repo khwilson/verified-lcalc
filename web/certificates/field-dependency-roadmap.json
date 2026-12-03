@@ -7875,7 +7875,7 @@
           "scope": "The cardinality is one when the entire rational torsion subgroup is trivial.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 720
+            "line": 727
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -7917,7 +7917,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 720,
+          "line": 727,
           "role": "verify",
           "route": "ec_curvedata.intrinsic_torsion#route:0"
         }
@@ -7946,7 +7946,7 @@
           "check_id": "intrinsic_torsion_fact",
           "verify": [
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -7986,7 +7986,7 @@
               "role": "output"
             },
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -11078,7 +11078,7 @@
           "scope": "Number of distinct prime divisors of the minimal discriminant.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 720
+            "line": 727
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -11134,7 +11134,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 720,
+          "line": 727,
           "role": "verify",
           "route": "ec_curvedata.num_bad_primes#route:0"
         }
@@ -11163,7 +11163,7 @@
           "check_id": "num_bad_primes",
           "verify": [
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -11226,7 +11226,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -12752,7 +12752,7 @@
           "scope": "Serre's exact exceptional triples for semistable curves with good reduction at two.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 720
+            "line": 727
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -12801,7 +12801,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 720,
+          "line": 727,
           "role": "verify",
           "route": "ec_curvedata.serre_invariants#route:0"
         }
@@ -12830,7 +12830,7 @@
           "check_id": "serre_invariants",
           "verify": [
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -12882,7 +12882,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -13440,7 +13440,7 @@
           "scope": "Sign of the discriminant of the supplied equation.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 720
+            "line": 727
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -13482,7 +13482,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 720,
+          "line": 727,
           "role": "verify",
           "route": "ec_curvedata.signD#route:0"
         }
@@ -13511,7 +13511,7 @@
           "check_id": "discriminant_sign",
           "verify": [
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -13551,7 +13551,7 @@
               "role": "output"
             },
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -14346,7 +14346,7 @@
           "scope": "Exact order of rational torsion when proved. Larger bounds alone give divisibility.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 720
+            "line": 727
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -14395,7 +14395,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 720,
+          "line": 727,
           "role": "verify",
           "route": "ec_curvedata.torsion#route:0"
         },
@@ -14438,7 +14438,7 @@
           "check_id": "torsion",
           "verify": [
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -14490,7 +14490,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -14870,7 +14870,7 @@
           "scope": "Full cyclic or two-factor presentation with identified submitted generators.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 720
+            "line": 727
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -14926,7 +14926,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 720,
+          "line": 727,
           "role": "verify",
           "route": "ec_curvedata.torsion_structure#route:0"
         },
@@ -14969,7 +14969,7 @@
           "check_id": "torsion_presentation",
           "verify": [
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -15032,7 +15032,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -16709,7 +16709,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 720,
+          "line": 727,
           "role": "verify",
           "route": "ec_galrep.prime#route:1"
         },
@@ -16847,7 +16847,7 @@
           "check_id": "elladic_image_prime",
           "verify": [
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -16893,7 +16893,7 @@
               "role": "output"
             },
             {
-              "line": 720,
+              "line": 727,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -32538,7 +32538,7 @@
       "label": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
       "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
       "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-      "line": 720,
+      "line": 727,
       "dependency_layer": 0
     },
     {
