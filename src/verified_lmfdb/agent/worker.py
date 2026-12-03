@@ -25,6 +25,7 @@ from verified_lmfdb.agent.commands import (
     RemoteOption,
     RepoOption,
     TemplateOption,
+    TokenOption,
     adapter,
     command_for,
     common_git_dir,
@@ -32,6 +33,7 @@ from verified_lmfdb.agent.commands import (
     fail,
     git,
     show,
+    token_from,
     worktrees_dir,
 )
 from verified_lmfdb.agent.github import GhError, GitHub, IssueInfo
@@ -47,6 +49,7 @@ from verified_lmfdb.agent.run import (
     available,
     execute,
     run_dir,
+    write_result,
 )
 from verified_lmfdb.lean import cpu
 from verified_lmfdb.paths import checkout
@@ -78,6 +81,7 @@ class Context:
     remote: str
     base: str
     model: str | None
+    token: str | None = None
 
 
 @dataclass(frozen=True)
@@ -118,13 +122,9 @@ def worker_brief(repo: str, plan: Plan, claim: str, timeout: float) -> str:
     """The fixed preamble, then the issue body: what a worker gets on stdin."""
     issue = plan.info
     n = issue.number
-    if plan.stacked_on is None:
-        target = f"`gh pr create --base {plan.pr_base}`"
-    else:
-        target = (
-            f"`gh pr create --base {plan.pr_base}`, which stacks it on the unmerged "
-            f"#{plan.stacked_on} as `AGENTS.md` describes; say so in the description"
-        )
+    target = f"Base: {plan.pr_base}."
+    if plan.stacked_on is not None:
+        target += f" Stacked on #{plan.stacked_on}; say so in the description."
     return f"""\
 You are a work-queue worker for issue #{n} of {repo}: {issue.title}
 
@@ -139,9 +139,12 @@ Fixed rules from the runner. They add to AGENTS.md and never replace it.
   `uv run --locked verified-lmfdb lean lock -- lake ...`. `make test-lean`,
   `verified-lmfdb lean check` and `lean style` take the lock themselves. Never run
   `lake` directly.
-- When the change is ready, push with `git push -u origin {plan.branch}` and open a
-  pull request with {target}, its description saying `Closes #{n}`. Then stop: do
-  not wait for a review. A comment that waits on something says what it waits on.
+- When the change is ready, commit it and write your PR proposal to
+  `$VERIFIED_LMFDB_AGENT_RUN/pr.md`: the title on the first line, a blank line,
+  then the description, including `Closes #{n}`. {target}
+  The runner pushes this branch and opens the PR after validating the checkout
+  and your claim. You have no GitHub login by default. Do not push or write to
+  GitHub yourself. Then stop without waiting for a review.
 - Never merge, approve, use `--admin`, force-push, edit labels, or change branch
   protection or repository settings. If the work needs any of that, say so in a
   comment on #{n} and stop without a pull request.
@@ -256,6 +259,7 @@ def invocation(ctx: Context, plan: Plan, run: Path) -> Invocation:
         run_dir=run,
         writable=(common_git_dir(ctx.root),),
         model=ctx.model,
+        network=True,
     )
 
 
@@ -376,7 +380,7 @@ def work(
                 f"claim comment {mine}.",
                 USAGE,
             )
-    ctx.client.mark_in_progress(plan.info)
+    ctx.client.mark_in_progress(n)
 
     run.mkdir(parents=True)
     call.prompt_file.write_text(
@@ -395,7 +399,7 @@ def work(
         "claim_comment": mine,
     }
     typer.echo(f"Running {ctx.chosen.name} in {plan.path}; logs in {run}.")
-    outcome = execute(command, run, timeout, record)
+    outcome = execute(command, run, timeout, record, ctx.token)
     attempt = Attempt(n, plan.branch, outcome.code, claim=mine)
     if outcome.timed_out:
         attempt.result = "the time limit ran out and the runner killed the harness"
@@ -403,20 +407,88 @@ def work(
         attempt.result = f"the harness exited with {outcome.harness_code}"
     else:
         try:
-            pull = ctx.client.open_pull_for(plan.branch)
-        except GhError as error:
+            pull = publish(ctx, plan, mine, run)
+        except (GhError, Stop) as error:
             pull = None
-            attempt.result = f"could not look up the PR: {error}"
+            attempt.result = f"could not publish the PR: {error}"
         if pull is None:
             attempt.code = HARNESS_FAILED
-            attempt.result = attempt.result or "the harness opened no pull request"
+            attempt.result = (
+                attempt.result or "the harness wrote no pull request proposal"
+            )
         else:
             attempt.pr, attempt.pr_number = pull.url, pull.number
             ctx.client.mark_in_review(n)
             attempt.result = "PR open, status:in-review"
     attempt.result += f". Logs: {run}"
     attempt.seconds = time.monotonic() - start
+    record |= {"exit_code": attempt.code, "result": attempt.result, "pr": attempt.pr}
+    write_result(run, record)
     return attempt
+
+
+def publish(ctx: Context, plan: Plan, claim: int, run: Path) -> github.PullInfo:
+    """Push only the claimed branch, then create its PR from the harness's proposal.
+
+    The parent retains GitHub credentials. The harness supplies prose and commits,
+    never an API endpoint, Git command, destination branch or review state.
+    """
+    try:
+        proposal = (run / "pr.md").read_text().strip()
+    except OSError:
+        proposal = ""
+    lines = proposal.splitlines()
+    if len(lines) < 3 or lines[1].strip() or not lines[0].strip():
+        raise Stop(
+            "the harness wrote no pull request proposal (title, blank line, body)",
+            HARNESS_FAILED,
+        )
+    body = "\n".join(lines[2:]).strip()
+    if not re.search(rf"\bCloses\s+#{plan.info.number}\b", body, re.IGNORECASE):
+        raise Stop(
+            f"the PR proposal must say Closes #{plan.info.number}", HARNESS_FAILED
+        )
+    if github.active_claim(ctx.client.comments(plan.info.number)) != claim:
+        raise Stop("the issue claim changed while the harness was running", CLAIM_LOST)
+    where = git(plan.path, "rev-parse", "--show-toplevel", check=False)
+    common = git(
+        plan.path,
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        check=False,
+    )
+    branch = git(plan.path, "branch", "--show-current", check=False)
+    clean = git(plan.path, "status", "--porcelain", check=False)
+    if (
+        where.returncode
+        or common.returncode
+        or branch.returncode
+        or clean.returncode
+        or Path(where.stdout.strip()).resolve() != plan.path.resolve()
+        or Path(common.stdout.strip()).resolve() != common_git_dir(ctx.root).resolve()
+        or branch.stdout.strip() != plan.branch
+        or clean.stdout.strip()
+    ):
+        raise Stop(
+            "the harness must leave a clean checkout on its claimed branch",
+            HARNESS_FAILED,
+        )
+    head = git(plan.path, "rev-parse", "HEAD").stdout.strip()
+    pushed = git(
+        ctx.root, "push", ctx.remote, f"{head}:refs/heads/{plan.branch}", check=False
+    )
+    if pushed.returncode:
+        raise Stop(f"git push failed: {pushed.stderr.strip()}", HARNESS_FAILED)
+    pull = ctx.client.open_pull_for(plan.branch)
+    if pull is not None:
+        if pull.base_ref != plan.pr_base:
+            raise Stop(
+                f"the existing PR targets {pull.base_ref}, expected {plan.pr_base}",
+                HARNESS_FAILED,
+            )
+        return pull
+    return ctx.client.create_pull(plan.branch, plan.pr_base, lines[0].strip(), body)
 
 
 def mentioned_paths(body: str) -> set[str]:
@@ -434,7 +506,7 @@ def overlaps(paths: set[str], files: set[str]) -> set[str]:
 
 
 def select(
-    ctx: Context, attempted: set[int], opened: dict[int, set[str]]
+    ctx: Context, attempted: set[int], opened: dict[int, set[str] | None]
 ) -> tuple[Plan | None, list[str]]:
     """The next issue to work, lowest number first, and why the others were skipped.
 
@@ -470,10 +542,14 @@ def select(
             skipped.append(f"#{n}: {stop}")
             continue
         paths = mentioned_paths(info.body)
+        unknown = next((pr for pr, files in opened.items() if files is None), None)
+        if unknown is not None:
+            skipped.append(f"#{n}: the files of #{unknown} of this loop are unknown")
+            continue
         clash = [
             (pr, overlaps(paths, files))
             for pr, files in opened.items()
-            if pr != plan.stacked_on and overlaps(paths, files)
+            if files is not None and pr != plan.stacked_on and overlaps(paths, files)
         ]
         if clash:
             pr, files = clash[0]
@@ -529,7 +605,7 @@ def loop(
     end = None if deadline is None else time.monotonic() + deadline
     attempts: list[Attempt] = []
     attempted: set[int] = set()
-    opened: dict[int, set[str]] = {}
+    opened: dict[int, set[str] | None] = {}
     worked = 0
     lost_in_a_row = 0
     code = OK
@@ -591,7 +667,10 @@ def loop(
             try:
                 opened[attempt.pr_number] = ctx.client.pull_files(attempt.pr_number)
             except GhError:
-                opened[attempt.pr_number] = set()
+                try:
+                    opened[attempt.pr_number] = ctx.client.pull_files(attempt.pr_number)
+                except GhError:
+                    opened[attempt.pr_number] = None
         if attempt.code != OK:
             code = code or attempt.code
             typer.echo(f"#{n} failed: {attempt.result}", err=True)
@@ -656,6 +735,7 @@ def worker(
     ] = False,
     model: ModelOption = None,
     command_template: TemplateOption = None,
+    token_env: TokenOption = None,
     repo: RepoOption = REPO,
     remote: RemoteOption = "origin",
     resume_claim: Annotated[
@@ -685,7 +765,8 @@ def worker(
     claim; otherwise it deletes it and exits with 4. The winner sets
     `status:in-progress`, creates the worktree and the branch named on the issue's
     `Branch:` line, and runs the harness with a fixed preamble and the issue body
-    under the CPU cap and the time limit. When the run opens a PR it sets
+    under the CPU cap and the time limit. The harness commits and writes
+    `pr.md`; the parent pushes only the claimed branch, opens the PR and sets
     `status:in-review`. Logs go to `.agent-runs/`.
 
     `--issue next` picks the lowest-numbered ready issue, and `--max-issues N` or
@@ -694,7 +775,7 @@ def worker(
     run (unless `--keep-going`), or when `.agent-runs/STOP` exists. It prints a
     table of the issues it tried.
 
-    Exit codes: 0 done, 1 harness failed or opened no PR, 2 usage or Git error,
+    Exit codes: 0 done, 1 harness or publication failed, 2 usage or Git error,
     3 refused, 4 claim lost, 124 timed out, 127 harness not found.
     """
     root = checkout()
@@ -706,6 +787,7 @@ def worker(
         remote=remote,
         base=base,
         model=model,
+        token=token_from(token_env),
     )
     if issue == "next":
         if branch or worktree or resume_claim is not None or force:

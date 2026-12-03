@@ -7,17 +7,21 @@ The flags were checked against the installed tools on 2026-12-02:
   (tools run only when an allow rule names them; everything else is denied without
   a prompt), `--permission-prompts none` (nothing answers a prompt, so anything that
   would prompt is denied), explicit `--allowedTools` and `--disallowedTools` rules,
-  and `--output-format stream-json --verbose` for the log.
+  `--add-dir` for the run directory (where it writes `pr.md` or `review.md`), and
+  `--output-format stream-json --verbose` for the log.
 - Codex CLI 0.172.0 (`codex exec --help`). The adapter runs `codex exec` with the
   brief on stdin (`-`), `--sandbox workspace-write` confined to the working
-  directory (`--cd`) plus the checkout's Git directory for a worker (`--add-dir`),
-  network access for `gh` through `-c sandbox_workspace_write.network_access=true`,
-  `--json` events for the log and `--output-last-message`. `codex exec` never asks
-  for approval: a command the sandbox refuses fails and the failure goes back to
-  the model.
+  directory (`--cd`) plus the run directory and, for a worker, the checkout's Git
+  directory (`--add-dir`), `--json` events for the log and `--output-last-message`.
+  A worker's commands get network access (`-c
+  sandbox_workspace_write.network_access=true`) for dependency downloads; a
+  reviewer's do not. `codex exec` never asks for approval: a command the sandbox
+  refuses fails and the failure goes back to the model.
 
 No adapter ever passes a permission-bypass flag. `refuse_bypass` checks every command
-line before it runs, including the ones a `command` template builds.
+line before it runs, including the ones a `command` template builds. Independently of
+the adapter, `verified_lmfdb.agent.run.environment` gives the harness no GitHub or Git
+credentials, and the runner itself pushes, opens the PR and posts the review.
 """
 
 import shlex
@@ -78,8 +82,9 @@ class Invocation:
 
     `workdir` is where the harness runs. `prompt_file` holds the brief, which the
     harness also gets on stdin. `writable` lists further directories a sandboxed
-    harness may write, such as the checkout's Git directory that a worktree commits
-    to. `number` is the issue of a worker or the pull request of a reviewer.
+    harness may write besides `run_dir`, such as the checkout's Git directory that a
+    worktree commits to. `number` is the issue of a worker or the pull request of a
+    reviewer. `network` lets a sandboxed harness's commands reach the network.
     """
 
     role: Role
@@ -89,6 +94,7 @@ class Invocation:
     run_dir: Path
     writable: tuple[Path, ...] = ()
     model: str | None = None
+    network: bool = False
 
 
 @dataclass(frozen=True)
@@ -117,13 +123,11 @@ CLAUDE_WORKER_ALLOW = (
     "Write",
     "TodoWrite",
     "Bash(git *)",
+    # Reads; they work only with a `--token-env` token, as the harness has no login.
     "Bash(gh issue view *)",
-    "Bash(gh issue comment *)",
-    "Bash(gh pr create *)",
     "Bash(gh pr view *)",
     "Bash(gh pr diff *)",
     "Bash(gh pr checks *)",
-    "Bash(gh pr comment *)",
     "Bash(gh run list *)",
     "Bash(gh run view *)",
     "Bash(uv run --locked *)",
@@ -150,12 +154,17 @@ CLAUDE_COMMON_DENY = (
     "Bash(git push * -f*)",
     "Bash(git push * +*)",
     "Bash(git config *)",
+    # The runner pushes, opens the PR and posts the review; the harness never does.
+    "Bash(git push *)",
+    "Bash(gh pr create *)",
+    "Bash(gh pr review *)",
+    "Bash(gh pr comment *)",
+    "Bash(gh issue comment *)",
 )
 CLAUDE_WORKER_DENY = (
     *CLAUDE_COMMON_DENY,
     # Every Lake command goes through `verified-lmfdb lean lock`.
     "Bash(lake *)",
-    "Bash(gh pr review *)",
     "Bash(gh issue close *)",
     "Bash(gh issue delete *)",
     "Bash(gh issue edit *)",
@@ -164,7 +173,8 @@ CLAUDE_WORKER_DENY = (
 
 
 def claude_reviewer_allow(number: int) -> tuple[str, ...]:
-    """The tools a Claude reviewer of PR `number` may use: reading, and one review."""
+    """The tools a Claude reviewer of PR `number` may use: reading, and writing its
+    findings to `review.md` in the run directory."""
     return (
         "Read",
         "Glob",
@@ -176,19 +186,13 @@ def claude_reviewer_allow(number: int) -> tuple[str, ...]:
         f"Bash(gh pr view {number} *)",
         f"Bash(gh pr view {number})",
         f"Bash(gh pr diff {number} *)",
-        f"Bash(gh pr review {number} --comment *)",
     )
 
 
 CLAUDE_REVIEWER_DENY = (
     *CLAUDE_COMMON_DENY,
     "Edit",
-    "Bash(git push *)",
     "Bash(git commit *)",
-    "Bash(gh pr review * --approve*)",
-    "Bash(gh pr review * -a*)",
-    "Bash(gh pr review * --request-changes*)",
-    "Bash(gh pr review * -r*)",
     "Bash(lake *)",
 )
 
@@ -216,13 +220,14 @@ class Claude:
         ]
         if run.model:
             argv += ["--model", run.model]
+        argv += ["--add-dir", str(run.run_dir)]
         # Each rule is one argument, so rules with spaces need no quoting.
         argv += ["--allowedTools", *allow, "--disallowedTools", *deny]
         return Command(argv, run.workdir, run.prompt_file)
 
 
 class Codex:
-    """`codex exec` in the `workspace-write` sandbox with network access for `gh`."""
+    """`codex exec` in the `workspace-write` sandbox."""
 
     name = "codex"
 
@@ -232,12 +237,11 @@ class Codex:
             "exec",
             "--sandbox",
             "workspace-write",
-            "-c",
-            "sandbox_workspace_write.network_access=true",
-            "--cd",
-            str(run.workdir),
         ]
-        for directory in run.writable:
+        if run.network:
+            argv += ["-c", "sandbox_workspace_write.network_access=true"]
+        argv += ["--cd", str(run.workdir)]
+        for directory in (*run.writable, run.run_dir):
             argv += ["--add-dir", str(directory)]
         if run.model:
             argv += ["--model", run.model]

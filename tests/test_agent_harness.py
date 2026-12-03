@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 import pytest
+import typer
 
 from verified_lmfdb.agent import github, harness
 from verified_lmfdb.agent.github import Comment, active_claim, branch_of
@@ -26,17 +27,32 @@ from verified_lmfdb.paths import MARKERS
 REPO = "owner/repo"
 
 # A stand-in for `gh api`. FAKE_GH_STATE holds the repository; FAKE_GH_LOG gets one
-# JSON line per call. `race` maps an issue to comments posted just before the next
-# comment on it, as if another agent had claimed first. `pr_files` maps a branch to the
-# files of the PR that the fake agent opens for it.
+# JSON line per call, FAKE_GH_ENV_LOG the credentials the caller could see. Like the
+# real `gh`, it refuses to run unless GH_TOKEN, GITHUB_TOKEN or a `hosts.yml` in
+# GH_CONFIG_DIR authenticates it. `race` maps an issue to comments posted just before
+# the next comment on it, as if another agent had claimed first. `pr_files` maps a
+# branch to the files of its PR, and `fail_files` makes that many file listings fail.
+# `push_after_diff` maps a PR to a head that replaces its head once its diff is read.
 FAKE_GH = f"""#!{sys.executable}
 import base64, json, os, sys
 from urllib.parse import parse_qs, unquote
 state_path = os.environ["FAKE_GH_STATE"]
 state = json.load(open(state_path))
 args = sys.argv[1:]
+config = os.environ.get("GH_CONFIG_DIR", "")
+token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+authenticated = bool(token) or os.path.exists(os.path.join(config, "hosts.yml"))
 with open(os.environ["FAKE_GH_LOG"], "a") as log:
     log.write(json.dumps(args) + "\\n")
+with open(os.environ["FAKE_GH_ENV_LOG"], "a") as log:
+    log.write(json.dumps({{
+        "args": args, "GH_TOKEN": os.environ.get("GH_TOKEN"),
+        "GITHUB_TOKEN": os.environ.get("GITHUB_TOKEN"), "GH_CONFIG_DIR": config,
+        "authenticated": authenticated,
+    }}) + "\\n")
+if not authenticated:
+    print("To get started with GitHub CLI, please run:  gh auth login", file=sys.stderr)
+    sys.exit(4)
 assert args[0] == "api", args
 args = args[1:]
 method, fields, headers, path, slurp = "GET", {{}}, [], None, False
@@ -44,7 +60,11 @@ i = 0
 while i < len(args):
     a = args[i]
     if a == "-X": method = args[i + 1]; i += 2; continue
-    if a == "-f": k, v = args[i + 1].split("=", 1); fields[k] = v; i += 2; continue
+    if a in ("-f", "-F"):
+        k, v = args[i + 1].split("=", 1)
+        if a == "-F" and v.startswith("@"):
+            v = open(v[1:]).read()
+        fields[k] = v; i += 2; continue
     if a == "-H": headers.append(args[i + 1]); i += 2; continue
     if a == "--paginate": i += 1; continue
     if a == "--slurp": slurp = True; i += 1; continue
@@ -56,11 +76,15 @@ def save():
     json.dump(state, open(state_path, "w"))
 def out(value):
     print(json.dumps([value] if slurp else value))
+def fail(message):
+    print(message, file=sys.stderr); sys.exit(1)
 def issue(n):
     item = state["issues"].get(str(n))
     if item is None:
-        print("HTTP 404", file=sys.stderr); sys.exit(1)
+        fail("HTTP 404")
     return item
+def public(pull):
+    return {{k: v for k, v in pull.items() if k not in ("diff", "reviews", "files")}}
 repo = parts[1] + "/" + parts[2]
 rest = parts[3:]
 if repo == "TauCetiProject/TauCetiReview":
@@ -107,38 +131,63 @@ elif rest[0] == "issues" and rest[2] == "labels" and method == "DELETE":
     name = unquote(rest[3])
     item["labels"] = [l for l in item["labels"] if l["name"] != name]
     save(); out([])
+elif rest[0] == "compare":
+    base, head = rest[1].split("...")
+    pulls = [p for p in state["pulls"].values() if p["head"]["sha"] == head]
+    if not pulls:
+        fail("HTTP 404 no such commit pair")
+    pull = pulls[0]
+    print(pull["diff"], end="")
+    newer = state.get("push_after_diff", {{}}).pop(str(pull["number"]), None)
+    if newer:
+        pull["head"]["sha"] = newer
+        save()
 elif rest[0] == "pulls" and len(rest) == 1 and method == "POST":
     state["next_pr"] = state.get("next_pr", 100) + 1
     number = state["next_pr"]
     pull = {{
         "number": number, "title": fields["title"], "state": "open",
         "merged": False, "head": {{"sha": "0" * 40, "ref": fields["head"]}},
-        "base": {{"ref": "main"}}, "body": fields["body"],
+        "base": {{"ref": fields["base"], "sha": "1" * 40}}, "body": fields["body"],
         "html_url": f"https://github.com/{{repo}}/pull/{{number}}",
         "diff": "", "reviews": [],
         "files": state.get("pr_files", {{}}).get(fields["head"], []),
     }}
     state["pulls"][str(number)] = pull
-    save(); out(pull)
+    save(); out(public(pull))
 elif rest[0] == "pulls" and len(rest) == 1:
     branch = query["head"].split(":", 1)[1]
-    out([
-        {{k: v for k, v in p.items() if k not in ("diff", "reviews", "files")}}
-        for p in state["pulls"].values()
-        if p["state"] == "open" and p["head"]["ref"] == branch
-    ])
+    wanted = query.get("state", "open")
+    found = [
+        public(p) for p in state["pulls"].values()
+        if p["head"]["ref"] == branch and (wanted == "all" or p["state"] == wanted)
+    ]
+    out(sorted(found, key=lambda p: -p["number"]))
 elif rest[0] == "pulls" and rest[2:] == ["files"]:
+    if state.get("fail_files", 0) > 0:
+        state["fail_files"] -= 1
+        save()
+        fail("HTTP 502")
     out([{{"filename": f}} for f in state["pulls"][rest[1]].get("files", [])])
 elif rest[0] == "pulls" and len(rest) == 2:
     pull = state["pulls"][rest[1]]
     if any("diff" in h for h in headers):
         print(pull["diff"], end="")
     else:
-        out({{k: v for k, v in pull.items() if k not in ("diff", "reviews", "files")}})
+        out(public(pull))
+elif rest[0] == "pulls" and rest[2] == "reviews" and method == "POST":
+    pull = state["pulls"][rest[1]]
+    state["next_id"] += 1
+    review = {{
+        "id": state["next_id"], "commit_id": fields["commit_id"],
+        "body": fields["body"], "state": "COMMENTED", "event": fields["event"],
+    }}
+    pull["reviews"].append(review)
+    save(); out(review)
 elif rest[0] == "pulls" and rest[2] == "reviews":
     out(state["pulls"][rest[1]]["reviews"])
 else:
-    print("unexpected call " + " ".join(sys.argv), file=sys.stderr); sys.exit(1)
+    fail("unexpected call " + " ".join(sys.argv))
 """
 
 
@@ -171,12 +220,22 @@ class Sandbox:
         self.git("add", ".")
         self.git("commit", "-q", "-m", "start")
         self.head = self.git("rev-parse", "HEAD").strip()
+        # A local stand-in for the GitHub remote, which the runner pushes to.
+        self.origin = tmp_path / "origin.git"
+        subprocess.run(["git", "init", "-q", "--bare", str(self.origin)], check=True)
+        self.git("remote", "add", "origin", str(self.origin))
+        self.git("push", "-q", "origin", "main")
+        # The caller's own GitHub login: a token and a gh config with a host.
+        self.caller_config = tmp_path / "caller-gh"
+        self.caller_config.mkdir()
+        (self.caller_config / "hosts.yml").write_text("github.com:\n  user: me\n")
         bin_dir = tmp_path / "bin"
         bin_dir.mkdir()
         (bin_dir / "gh").write_text(FAKE_GH)
         (bin_dir / "gh").chmod(0o755)
         self.state_path = tmp_path / "gh-state.json"
         self.log_path = tmp_path / "gh-log.jsonl"
+        self.env_log_path = tmp_path / "gh-env.jsonl"
         self.state: dict = {
             "issues": {
                 "7": issue_data(7, BODY, labels=("status:ready",)),
@@ -200,12 +259,16 @@ class Sandbox:
             "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
             "FAKE_GH_STATE": str(self.state_path),
             "FAKE_GH_LOG": str(self.log_path),
+            "FAKE_GH_ENV_LOG": str(self.env_log_path),
+            "GH_TOKEN": "caller-secret",
+            "GITHUB_TOKEN": "caller-secret-2",
+            "GH_CONFIG_DIR": str(self.caller_config),
             "GIT_AUTHOR_NAME": "t",
             "GIT_AUTHOR_EMAIL": "t@example.com",
             "GIT_COMMITTER_NAME": "t",
             "GIT_COMMITTER_EMAIL": "t@example.com",
             "CI": "1",
-            "VERIFIED_LMFDB_FAKE_AGENT_PR_REPO": REPO,
+            "VERIFIED_LMFDB_FAKE_AGENT_GH_REPO": REPO,
         }
 
     def git(self, *args: str) -> str:
@@ -233,6 +296,13 @@ class Sandbox:
         if not self.log_path.exists():
             return []
         return [json.loads(line) for line in self.log_path.read_text().splitlines()]
+
+    def child_gh(self) -> list[dict]:
+        """The `gh` calls the fake agent made, with the credentials it could see."""
+        if not self.env_log_path.exists():
+            return []
+        entries = [json.loads(x) for x in self.env_log_path.read_text().splitlines()]
+        return [e for e in entries if any("from=fake-agent" in a for a in e["args"])]
 
     def writes(self) -> list[list[str]]:
         return [call for call in self.calls() if "-X" in call]
@@ -320,6 +390,7 @@ def invocation(
         run_dir=tmp_path / "run",
         writable=(tmp_path / "git",),
         model=model,
+        network=role == "worker",
     )
 
 
@@ -348,14 +419,14 @@ def test_claude_worker_command(tmp_path: Path) -> None:
     assert command.stdin == tmp_path / "run" / "brief.md"
 
 
-def test_claude_reviewer_may_only_post_a_comment_review(tmp_path: Path) -> None:
+def test_claude_reviewer_writes_findings_without_github_writes(tmp_path: Path) -> None:
     argv = build(harness.Claude(), invocation(tmp_path, role="reviewer")).argv
     allow = argv[argv.index("--allowedTools") + 1 : argv.index("--disallowedTools")]
     deny = argv[argv.index("--disallowedTools") + 1 :]
-    assert "Bash(gh pr review 12 --comment *)" in allow
+    assert not any("gh pr review" in rule for rule in allow)
     assert "Edit" not in allow and "Edit" in deny
     assert not any(rule.startswith("Bash(uv") for rule in allow)
-    assert "Bash(gh pr review * --approve*)" in deny
+    assert "Bash(gh pr review *)" in deny
     assert "Bash(git push *)" in deny
 
 
@@ -372,6 +443,8 @@ def test_codex_command(tmp_path: Path) -> None:
         str(tmp_path / "wt"),
         "--add-dir",
         str(tmp_path / "git"),
+        "--add-dir",
+        str(tmp_path / "run"),
         "--model",
         "gpt-x",
         "--json",
@@ -479,6 +552,10 @@ def test_worker_claims_creates_the_worktree_and_runs(box: Sandbox) -> None:
     assert box.git("-C", str(box.worktree()), "branch", "--show-current").strip() == (
         "queue/7-the-thing"
     )
+    assert box.git("ls-remote", "origin", "refs/heads/main").split()[0] == box.head
+    assert box.git("ls-remote", "origin", "refs/heads/queue/7-the-thing").split()[
+        0
+    ] == (box.git("-C", str(box.worktree()), "rev-parse", "HEAD").strip())
     (run,) = box.runs()
     stdout = (run / "stdout.log").read_text()
     assert f"cwd: {box.worktree().resolve()}" in stdout or (
@@ -495,7 +572,7 @@ def test_worker_claims_creates_the_worktree_and_runs(box: Sandbox) -> None:
     record = json.loads((run / "result.json").read_text())
     assert record["exit_code"] == 0 and record["claim_comment"] == claim["id"]
     assert not record["timed_out"]
-    # The runner wrote only the claim and the status labels; the fake agent the PR.
+    # The parent wrote the claim, status labels and PR; the harness had no login.
     for call in box.writes():
         joined = " ".join(call)
         assert "comments" in joined or "labels" in joined or "pulls -f head=" in joined
@@ -697,9 +774,9 @@ def test_review_dry_run(box: Sandbox) -> None:
     assert "COMMON PROTOCOL" in out and "CORRECTNESS RUBRIC" in out
     assert out.index("COMMON PROTOCOL") < out.index("CORRECTNESS RUBRIC")
     assert "not a rubric" not in out
-    assert "gh pr review 9 --comment --body-file" in out
+    assert f"COMMENT review on {box.head}" in out
     assert github.REVIEW_MARKER.format(head=box.head) in out
-    assert "Never approve" in out
+    assert "do not try to post, comment, approve, merge" in out
     assert box.writes() == []
     assert box.runs() == []
 
@@ -711,12 +788,16 @@ def test_review_runs_once_per_head(box: Sandbox) -> None:
     (run,) = box.runs()
     stdout = (run / "stdout.log").read_text()
     assert "+added line" in stdout and "CORRECTNESS RUBRIC" in stdout
-    assert box.writes() == []
+    writes = box.writes()
+    assert len(writes) == 1
+    assert "/reviews" in " ".join(writes[0])
+    assert "event=COMMENT" in writes[0]
+    assert f"commit_id={box.head}" in writes[0]
     worktree = box.root.parent / "checkout-worktrees" / f"review-9-{box.head[:12]}"
     assert box.git("-C", str(worktree), "rev-parse", "HEAD").strip() == box.head
     again = box.run("review", "--pr", "9", "--harness", "fake")
     assert again.returncode == 3
-    assert "already ran" in again.stderr
+    assert "already has an agent review" in again.stderr
 
 
 def test_a_head_with_an_agent_review_on_github_is_refused(box: Sandbox) -> None:
@@ -740,7 +821,9 @@ def test_the_runner_never_calls_merge_or_admin(box: Sandbox) -> None:
     for call in box.calls():
         joined = shlex.join(call)
         assert "merge" not in joined and "--admin" not in joined
-        assert "/reviews" not in joined or "-X" not in call
+        if "/reviews" in joined and "-X" in call:
+            assert "event=COMMENT" in call
+            assert f"commit_id={box.head}" in call
 
 
 # Loop mode: `--issue next`.
@@ -868,9 +951,9 @@ def test_a_failed_run_stops_the_loop_unless_keep_going(box: Sandbox) -> None:
 def test_a_run_without_a_pull_request_counts_as_failed(box: Sandbox) -> None:
     box.state["issues"] = {"3": ready(3), "7": ready(7)}
     box.save()
-    result = next_run(box, "--until-idle", VERIFIED_LMFDB_FAKE_AGENT_PR_REPO="")
+    result = next_run(box, "--until-idle", VERIFIED_LMFDB_FAKE_AGENT_NO_PR="1")
     assert result.returncode == 1
-    assert "opened no pull request" in result.stdout
+    assert "wrote no pull request proposal" in result.stdout
     assert worked(box) == [3]
 
 
@@ -932,7 +1015,7 @@ def test_an_issue_stacks_only_on_a_pr_its_blocked_by_line_names(box: Sandbox) ->
     assert "Would pick #3" in dry.stdout
     assert "Stacks on: #20; its PR is based on queue/2-base" in dry.stdout
     assert "new branch queue/3-w from origin/queue/2-base" in dry.stdout
-    assert "gh pr create --base queue/2-base" in dry.stdout
+    assert "Base: queue/2-base. Stacked on #20" in dry.stdout
     # Blocked by an issue (whose PR is open) is not a stack: it waits.
     box.state["issues"]["3"]["body"] = "Work 3.\n\nBranch: queue/3-w\nBlocked by: #9\n"
     box.state["issues"]["9"] = issue_data(9, "", labels=("status:in-review",))
@@ -957,3 +1040,365 @@ def test_loop_and_single_issue_options_do_not_mix(
     result = box.run("worker", *args, "--harness", "fake", "--dry-run")
     assert result.returncode == 2, result.stdout
     assert box.writes() == []
+
+
+# Regression tests for the review of 06b0606.
+
+
+def review_worktree(box: Sandbox) -> Path:
+    return box.root.parent / "checkout-worktrees" / f"review-9-{box.head[:12]}"
+
+
+def test_review_refuses_a_reused_path_that_is_not_the_head_checkout(
+    box: Sandbox,
+) -> None:
+    add_pull(box)
+    empty = box.tmp / "empty"
+    empty.mkdir()
+    result = box.run(
+        "review", "--pr", "9", "--harness", "fake", "--worktree", str(empty)
+    )
+    assert result.returncode == 2, result.stdout
+    assert "not a worktree of this repository" in result.stderr
+    # A worktree of this repository at another revision.
+    (box.root / "later.txt").write_text("later\n")
+    box.git("add", "later.txt")
+    box.git("commit", "-q", "-m", "later")
+    other = box.tmp / "other"
+    box.git("worktree", "add", "-q", "--detach", str(other), "HEAD")
+    result = box.run(
+        "review", "--pr", "9", "--harness", "fake", "--worktree", str(other)
+    )
+    assert result.returncode == 2
+    assert f"not at {box.head}" in result.stderr
+    # The right revision, but on a branch or with local changes.
+    box.git("-C", str(other), "checkout", "-q", "--detach", box.head)
+    (other / "AGENTS.md").write_text("changed\n")
+    result = box.run(
+        "review", "--pr", "9", "--harness", "fake", "--worktree", str(other)
+    )
+    assert result.returncode == 2
+    assert "local changes" in result.stderr
+    box.git("-C", str(other), "checkout", "-q", "--", "AGENTS.md")
+    box.git("-C", str(other), "checkout", "-q", "-b", "some-branch")
+    result = box.run(
+        "review", "--pr", "9", "--harness", "fake", "--worktree", str(other)
+    )
+    assert result.returncode == 2
+    assert "not detached" in result.stderr
+    box.git("-C", str(other), "checkout", "-q", "--detach", box.head)
+    result = box.run(
+        "review", "--pr", "9", "--harness", "fake", "--worktree", str(other)
+    )
+    assert result.returncode == 0, result.stderr
+    assert box.runs()
+
+
+def test_the_review_is_pinned_to_the_captured_head(box: Sandbox) -> None:
+    add_pull(box)
+    pushed = "f" * 40
+    box.state["push_after_diff"] = {"9": pushed}
+    box.save()
+    result = box.run("review", "--pr", "9", "--harness", "fake")
+    assert result.returncode == 0, result.stderr
+    pull = box.load()["pulls"]["9"]
+    assert pull["head"]["sha"] == pushed
+    (review,) = pull["reviews"]
+    assert review["commit_id"] == box.head and review["event"] == "COMMENT"
+    assert review["body"].splitlines()[0] == github.REVIEW_MARKER.format(head=box.head)
+    assert "Fake findings: none." in review["body"]
+    # The diff came from the captured pair, not the moving PR.
+    assert any(
+        call[-1].startswith(f"repos/{REPO}/compare/") and call[-1].endswith(box.head)
+        for call in box.calls()
+    )
+    # The new head has no review yet, so a reviewer runs for it.
+    dry = box.run("review", "--pr", "9", "--harness", "fake", "--dry-run")
+    assert dry.returncode == 0, dry.stderr
+    assert f"at {pushed}" in dry.stdout
+
+
+def test_a_marker_for_another_head_does_not_count(box: Sandbox) -> None:
+    old = "e" * 40
+    marker = github.REVIEW_MARKER.format(head=old)
+    add_pull(box, reviews=[{"commit_id": box.head, "body": marker + "\nOld."}])
+    result = box.run("review", "--pr", "9", "--harness", "fake", "--dry-run")
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("role", ["worker", "review"])
+def test_the_harness_gets_no_github_credentials(box: Sandbox, role: str) -> None:
+    add_pull(box)
+    if role == "worker":
+        result = box.run(
+            "worker", "--issue", "7", "--harness", "fake", "--base", "main"
+        )
+    else:
+        result = box.run("review", "--pr", "9", "--harness", "fake")
+    assert result.returncode == 0, result.stderr
+    (call,) = box.child_gh()
+    assert not call["authenticated"]
+    assert call["GH_TOKEN"] is None and call["GITHUB_TOKEN"] is None
+    assert call["GH_CONFIG_DIR"] != str(box.caller_config)
+    (run,) = box.runs()
+    stdout = (run / "stdout.log").read_text()
+    assert "caller-secret" not in stdout
+    assert "gh as the agent: exit 4" in stdout
+
+
+def test_token_env_passes_only_the_named_token(box: Sandbox) -> None:
+    result = box.run(
+        "worker",
+        "--issue",
+        "7",
+        "--harness",
+        "fake",
+        "--base",
+        "main",
+        "--token-env",
+        "WORKER_TOKEN",
+        environment={"WORKER_TOKEN": "role-token"},
+    )
+    assert result.returncode == 0, result.stderr
+    (call,) = box.child_gh()
+    assert call["GH_TOKEN"] == "role-token" and call["GITHUB_TOKEN"] is None
+    missing = box.run(
+        "worker",
+        "--issue",
+        "7",
+        "--harness",
+        "fake",
+        "--token-env",
+        "NOPE",
+        "--dry-run",
+    )
+    assert missing.returncode == 2
+
+
+def test_the_child_environment_has_no_credentials(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from verified_lmfdb.agent import run as agent_run
+
+    for name in ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "SSH_AUTH_SOCK"):
+        monkeypatch.setenv(name, "secret")
+    monkeypatch.setenv("GH_CONFIG_DIR", "/caller/gh")
+    env = agent_run.environment(tmp_path)
+    assert not {"GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "SSH_AUTH_SOCK"} & (
+        env.keys()
+    )
+    assert env["GH_CONFIG_DIR"] == str(tmp_path / "gh-config")
+    assert "secret" not in json.dumps(env)
+    # Git's credential helpers are reset, so a push cannot use the keychain.
+    count = int(env["GIT_CONFIG_COUNT"])
+    pairs = {
+        env[f"GIT_CONFIG_KEY_{i}"]: env[f"GIT_CONFIG_VALUE_{i}"] for i in range(count)
+    }
+    assert pairs["credential.helper"] == ""
+    assert env["GIT_TERMINAL_PROMPT"] == "0"
+
+
+def closed_pull(box: Sandbox, number: int, merged: bool) -> None:
+    box.state["issues"][str(number)] = issue_data(number, "", state="closed") | {
+        "pull_request": {}
+    }
+    box.state["pulls"][str(number)] = {
+        "number": number,
+        "title": "Prerequisite",
+        "state": "closed",
+        "merged": merged,
+        "head": {"sha": box.head, "ref": f"queue/{number}-pre"},
+        "base": {"ref": "main", "sha": box.head},
+        "body": "",
+        "html_url": f"https://github.com/owner/repo/pull/{number}",
+    }
+
+
+def test_a_closed_unmerged_prerequisite_blocks(box: Sandbox) -> None:
+    box.state["issues"] = {"3": ready(3, extra="Blocked by: #20\n")}
+    closed_pull(box, 20, merged=False)
+    box.save()
+    dry = next_run(box, "--dry-run")
+    assert "No ready issue to pick." in dry.stdout
+    assert "#20 was closed without merging" in dry.stdout
+    single = box.run("worker", "--issue", "3", "--harness", "fake", "--dry-run")
+    assert single.returncode == 3
+    assert "#20 was closed without merging" in single.stderr
+    # By branch name too.
+    box.state["issues"]["3"]["body"] = (
+        "Work 3.\n\nBranch: queue/3-w\nBlocked by: queue/20-pre\n"
+    )
+    box.save()
+    single = box.run("worker", "--issue", "3", "--harness", "fake", "--dry-run")
+    assert single.returncode == 3
+    assert "#20 was closed without merging" in single.stderr
+
+
+def test_a_merged_prerequisite_does_not_block(box: Sandbox) -> None:
+    box.state["issues"] = {"3": ready(3, extra="Blocked by: #20, queue/20-pre\n")}
+    closed_pull(box, 20, merged=True)
+    box.save()
+    dry = next_run(box, "--dry-run")
+    assert "Would pick #3" in dry.stdout
+    assert "new branch queue/3-w from main" in dry.stdout
+
+
+def test_a_failed_review_can_be_retried(box: Sandbox) -> None:
+    add_pull(box)
+    failed = box.run(
+        "review",
+        "--pr",
+        "9",
+        "--harness",
+        "fake",
+        environment={"VERIFIED_LMFDB_FAKE_AGENT_EXIT": "1"},
+    )
+    assert failed.returncode == 1
+    assert box.load()["pulls"]["9"]["reviews"] == []
+    again = box.run("review", "--pr", "9", "--harness", "fake")
+    assert again.returncode == 0, again.stderr
+    assert len(box.load()["pulls"]["9"]["reviews"]) == 1
+    # Once the review exists on the head, the head is done.
+    third = box.run("review", "--pr", "9", "--harness", "fake")
+    assert third.returncode == 3
+
+
+def test_a_review_that_writes_no_findings_posts_nothing_and_can_retry(
+    box: Sandbox,
+) -> None:
+    add_pull(box)
+    result = box.run(
+        "review",
+        "--pr",
+        "9",
+        "--harness",
+        "fake",
+        environment={"VERIFIED_LMFDB_FAKE_AGENT_NO_REVIEW": "1"},
+    )
+    assert result.returncode == 1
+    assert "wrote no review" in result.stderr
+    assert box.load()["pulls"]["9"]["reviews"] == []
+    assert box.run("review", "--pr", "9", "--harness", "fake").returncode == 0
+
+
+def test_a_reservation_of_a_dead_run_is_recovered(box: Sandbox) -> None:
+    add_pull(box)
+    reservation = box.root / ".agent-runs" / "reviews" / f"9-{box.head}.json"
+    reservation.parent.mkdir(parents=True)
+    reservation.write_text(json.dumps({"status": "running", "pid": 999999}))
+    result = box.run("review", "--pr", "9", "--harness", "fake")
+    assert result.returncode == 0, result.stderr
+    live = box.run("review", "--pr", "9", "--harness", "fake", "--force", "--dry-run")
+    assert live.returncode == 0
+    reservation.write_text(json.dumps({"status": "running", "pid": os.getpid()}))
+    busy = box.run("review", "--pr", "9", "--harness", "fake", "--force")
+    assert busy.returncode == 3
+    assert "is running" in busy.stderr
+
+
+def test_review_reservation_rechecks_ownership_after_preflight(box: Sandbox) -> None:
+    from verified_lmfdb.agent.commands import Reservation
+
+    first = Reservation(box.root, 9, box.head)
+    second = Reservation(box.root, 9, box.head)
+    assert first.problem() is None and second.problem() is None
+    first.take(box.tmp / "first")
+    # Both passed preflight, but only the first may reserve the head. Even
+    # --force must not displace an active run.
+    with pytest.raises(typer.Exit) as refused:
+        second.take(box.tmp / "second", force=True)
+    assert refused.value.exit_code == 3
+    first.release()
+    second.take(box.tmp / "second")
+    second.complete(123)
+    with pytest.raises(typer.Exit):
+        first.take(box.tmp / "first")
+    first.take(box.tmp / "first", force=True)
+    first.release()
+
+
+def test_the_time_limit_kills_children_that_outlive_the_leader(box: Sandbox) -> None:
+    pidfile = box.tmp / "child.pid"
+    result = box.run(
+        "worker",
+        "--issue",
+        "7",
+        "--harness",
+        "fake",
+        "--base",
+        "main",
+        "--timeout",
+        "1",
+        environment={
+            "VERIFIED_LMFDB_FAKE_AGENT_SECONDS": "60",
+            "VERIFIED_LMFDB_FAKE_AGENT_CHILD": str(pidfile),
+            "VERIFIED_LMFDB_AGENT_KILL_GRACE": "1",
+        },
+    )
+    assert result.returncode == 124, result.stderr
+    child = int(pidfile.read_text())
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        try:
+            os.kill(child, 0)
+        except ProcessLookupError:
+            break
+        time.sleep(0.05)
+    else:
+        os.kill(child, 9)
+        pytest.fail("the child outlived the time limit")
+
+
+def test_unknown_files_of_an_open_pr_count_as_overlapping(box: Sandbox) -> None:
+    box.state["issues"] = {
+        "3": ready(3, extra="Touches `src/pkg/a.py`.\n"),
+        "7": ready(7, extra="Edits `docs/other.md`.\n"),
+    }
+    box.state["fail_files"] = 10
+    box.save()
+    result = next_run(box, "--until-idle")
+    assert result.returncode == 0, result.stderr
+    assert worked(box) == [3]
+    assert "skip #7: the files of #101 of this loop are unknown" in result.stdout
+
+
+def test_a_failed_file_listing_is_retried(box: Sandbox) -> None:
+    box.state["issues"] = {
+        "3": ready(3, extra="Touches `src/pkg/a.py`.\n"),
+        "7": ready(7, extra="Edits `docs/other.md`.\n"),
+    }
+    box.state["fail_files"] = 1
+    box.save()
+    result = next_run(box, "--until-idle")
+    assert result.returncode == 0, result.stderr
+    assert worked(box) == [3, 7]
+
+
+def push_branch(box: Sandbox, branch: str) -> None:
+    box.git("push", "-q", "origin", f"main:refs/heads/{branch}")
+
+
+def test_a_stacked_run_ends_with_one_status_label(box: Sandbox) -> None:
+    push_branch(box, "queue/2-base")
+    box.state["issues"] = {
+        "3": ready(3, "status:blocked", extra="Blocked by: #20\n"),
+        "20": issue_data(20, "", labels=()) | {"pull_request": {}},
+    }
+    box.state["pulls"]["20"] = {
+        "number": 20,
+        "title": "Base",
+        "state": "open",
+        "merged": False,
+        "head": {"sha": box.head, "ref": "queue/2-base"},
+        "base": {"ref": "main", "sha": box.head},
+        "body": "",
+        "html_url": "https://github.com/owner/repo/pull/20",
+    }
+    box.save()
+    result = next_run(box)
+    assert result.returncode == 0, result.stderr
+    labels = {label["name"] for label in box.load()["issues"]["3"]["labels"]}
+    assert labels == {"queue", "status:in-review"}
+    pull = box.load()["pulls"]["101"]
+    assert pull["base"]["ref"] == "queue/2-base"
+    assert pull["head"]["ref"] == "queue/3-w"

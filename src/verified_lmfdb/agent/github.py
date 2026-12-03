@@ -12,13 +12,14 @@ import re
 import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 from verified_lmfdb.queue.sync import (
     BLOCKED_BY,
     IN_PROGRESS,
     IN_REVIEW,
     NEEDS_DECISION,
-    READY,
+    STATUS_LABELS,
     USER_ACTION,
     blockers,
 )
@@ -32,6 +33,7 @@ BRANCH_LINE = re.compile(r"(?m)^Branch:\s*(queue/\S+)")
 BRANCH_NAME = re.compile(r"queue/[A-Za-z0-9._/-]*[A-Za-z0-9]")
 REVIEW_MARKER = "<!-- verified-lmfdb agent review head={head} -->"
 """The first line of every agent review; one review per head carries it."""
+MARKER = re.compile(r"^<!-- verified-lmfdb agent review head=([0-9a-f]{40}) -->$")
 
 RUBRICS_REPO = "TauCetiProject/TauCetiReview"
 RUBRICS_PATH = "rubrics"
@@ -127,6 +129,7 @@ class PullInfo:
     base_ref: str
     body: str
     url: str = ""
+    base_sha: str = ""
 
 
 @dataclass(frozen=True)
@@ -135,11 +138,15 @@ class Blocking:
 
     `open_issues` are issues (or unreadable references) that are not closed: they
     block. `stack` are open pull requests named by number or by branch: the issue may
-    stack on one of them, with its PR based on that branch.
+    stack on one of them, with its PR based on that branch. A named PR that was closed
+    without merging, or a named branch with no PR, is `unresolved` and blocks until a
+    person resolves the dependency. Only a merged PR is satisfied.
     """
 
     open_issues: tuple[int, ...] = ()
     stack: tuple[PullInfo, ...] = ()
+    unresolved: tuple[str, ...] = ()
+    """Named prerequisites that were abandoned or cannot be found; they block."""
 
 
 def issue_info(data: dict) -> IssueInfo:
@@ -164,6 +171,7 @@ def pull_info(data: dict) -> PullInfo:
         base_ref=data["base"]["ref"],
         body=data.get("body") or "",
         url=data.get("html_url") or "",
+        base_sha=data["base"].get("sha") or "",
     )
 
 
@@ -197,6 +205,14 @@ class GitHub:
         """Read the state of everything the issue's `Blocked by:` lines name."""
         open_issues: list[int] = []
         stack: dict[int, PullInfo] = {}
+        unresolved: list[str] = []
+
+        def prerequisite(pull: PullInfo) -> None:
+            if pull.state == "open":
+                stack.setdefault(pull.number, pull)
+            elif not pull.merged:
+                unresolved.append(f"#{pull.number} was closed without merging")
+
         for number in blockers(issue.body):
             try:
                 other = self.issue(number)
@@ -204,23 +220,81 @@ class GitHub:
                 open_issues.append(number)
                 continue
             if other.is_pull:
-                if other.state == "open":
-                    stack[number] = self.pull(number)
+                prerequisite(self.pull(number))
             elif other.state != "closed":
                 open_issues.append(number)
         for branch in blocked_branches(issue.body):
-            # A named branch without an open PR has merged or gone: it blocks nothing.
-            if (pull := self.open_pull_for(branch)) is not None:
-                stack.setdefault(pull.number, pull)
-        return Blocking(tuple(open_issues), tuple(stack.values()))
+            pull = self.latest_pull_for(branch)
+            if pull is None:
+                unresolved.append(f"`{branch}` has no pull request")
+            else:
+                prerequisite(pull)
+        return Blocking(tuple(open_issues), tuple(stack.values()), tuple(unresolved))
+
+    def _pulls_for(self, branch: str, state: str) -> list[PullInfo]:
+        owner = self.repo.split("/")[0]
+        path = (
+            f"repos/{self.repo}/pulls?head={owner}:{branch}&state={state}&per_page=100"
+        )
+        data = self._json([path])
+        assert isinstance(data, list)
+        return sorted(map(pull_info, data), key=lambda p: -p.number)
 
     def open_pull_for(self, branch: str) -> PullInfo | None:
         """The open pull request whose head is `branch` in this repository, if any."""
-        owner = self.repo.split("/")[0]
-        path = f"repos/{self.repo}/pulls?head={owner}:{branch}&state=open&per_page=100"
-        data = self._json([path])
-        assert isinstance(data, list)
-        return pull_info(data[0]) if data else None
+        found = self._pulls_for(branch, "open")
+        return found[0] if found else None
+
+    def latest_pull_for(self, branch: str) -> PullInfo | None:
+        """The newest pull request, in any state, whose head is `branch`."""
+        found = self._pulls_for(branch, "all")
+        if not found:
+            return None
+        # The list does not say whether a closed PR merged; the PR itself does.
+        return found[0] if found[0].state == "open" else self.pull(found[0].number)
+
+    def create_pull(self, head: str, base: str, title: str, body: str) -> PullInfo:
+        """Open a pull request; the runner does this, never the harness."""
+        data = self._json(
+            [
+                "-X",
+                "POST",
+                f"repos/{self.repo}/pulls",
+                "-f",
+                f"head={head}",
+                "-f",
+                f"base={base}",
+                "-f",
+                f"title={title}",
+                "-f",
+                f"body={body}",
+            ]
+        )
+        assert isinstance(data, dict)
+        return pull_info(data)
+
+    def post_review(self, number: int, commit: str, body_file: Path) -> int:
+        """Post a comment review of `commit` with the body in `body_file`.
+
+        The review names its commit explicitly, so a push after the diff was read
+        cannot attach the findings to a newer head. It is always `COMMENT`: the
+        runner never approves or requests changes.
+        """
+        data = self._json(
+            [
+                "-X",
+                "POST",
+                f"repos/{self.repo}/pulls/{number}/reviews",
+                "-f",
+                f"commit_id={commit}",
+                "-f",
+                "event=COMMENT",
+                "-F",
+                f"body=@{body_file}",
+            ]
+        )
+        assert isinstance(data, dict)
+        return int(data["id"])
 
     def pull_files(self, number: int) -> set[str]:
         path = f"repos/{self.repo}/pulls/{number}/files?per_page=100"
@@ -252,49 +326,61 @@ class GitHub:
     def delete_comment(self, comment: int) -> None:
         self.runner(["-X", "DELETE", f"repos/{self.repo}/issues/comments/{comment}"])
 
-    def mark_in_progress(self, issue: IssueInfo) -> None:
-        """Set `status:in-progress`, as the claim holder does, and drop `ready`."""
-        base = f"repos/{self.repo}/issues/{issue.number}/labels"
-        if IN_PROGRESS not in issue.labels:
-            self.runner(["-X", "POST", base, "-f", f"labels[]={IN_PROGRESS}"])
-        if READY in issue.labels:
-            self.runner(["-X", "DELETE", f"{base}/{READY.replace(':', '%3A')}"])
+    def set_status(self, number: int, status: str) -> None:
+        """Leave `status` as the issue's one status label.
 
-    def mark_in_review(self, number: int) -> None:
-        """Set `status:in-review` once the holder's PR is open, as `AGENTS.md` asks."""
+        It rereads the labels, adds `status` first and then removes every other
+        `status:*` label, as `queue sync` orders its writes.
+        """
         labels = self.issue(number).labels
         base = f"repos/{self.repo}/issues/{number}/labels"
-        if IN_REVIEW not in labels:
-            self.runner(["-X", "POST", base, "-f", f"labels[]={IN_REVIEW}"])
-        for label in (IN_PROGRESS, READY):
-            if label in labels:
-                self.runner(["-X", "DELETE", f"{base}/{label.replace(':', '%3A')}"])
+        if status not in labels:
+            self.runner(["-X", "POST", base, "-f", f"labels[]={status}"])
+        for label in sorted((labels & STATUS_LABELS) - {status}):
+            self.runner(["-X", "DELETE", f"{base}/{label.replace(':', '%3A')}"])
+
+    def mark_in_progress(self, number: int) -> None:
+        """The claim holder's status: `status:in-progress` alone."""
+        self.set_status(number, IN_PROGRESS)
+
+    def mark_in_review(self, number: int) -> None:
+        """Once the holder's PR is open: `status:in-review` alone."""
+        self.set_status(number, IN_REVIEW)
 
     def pull(self, number: int) -> PullInfo:
         data = self._json([f"repos/{self.repo}/pulls/{number}"])
         assert isinstance(data, dict)
         return pull_info(data)
 
-    def diff(self, number: int) -> str:
+    def compare_diff(self, base: str, head: str) -> str:
+        """The diff of `head` against its merge base with `base`, as a PR shows it.
+
+        It is read for the commit pair, so it cannot change under a later push.
+        """
         return self.runner(
             [
                 "-H",
                 "Accept: application/vnd.github.diff",
-                f"repos/{self.repo}/pulls/{number}",
+                f"repos/{self.repo}/compare/{base}...{head}",
             ]
         )
 
     def reviewed_heads(self, number: int) -> set[str]:
-        """The heads that already carry an agent review on PR `number`."""
+        """The heads that carry an agent review on PR `number`.
+
+        A review counts for a head only if its marker names that head and GitHub
+        recorded the review on that same commit.
+        """
         path = f"repos/{self.repo}/pulls/{number}/reviews?per_page=100"
         pages = self._json(["--paginate", "--slurp", path])
         assert isinstance(pages, list)
-        return {
-            review.get("commit_id") or ""
-            for page in pages
-            for review in page
-            if (review.get("body") or "").startswith(REVIEW_MARKER.split("{head}")[0])
-        }
+        heads = set()
+        for page in pages:
+            for review in page:
+                marker = MARKER.match(first_line(review.get("body") or ""))
+                if marker and marker.group(1) == review.get("commit_id"):
+                    heads.add(marker.group(1))
+        return heads
 
     def rubrics(self, ref: str) -> list[tuple[str, str]]:
         """The review rubrics as (file name, text): `_common.md` first, then by name."""
@@ -336,6 +422,8 @@ def refusals(issue: IssueInfo, blocking: Blocking) -> list[str]:
     if blocking.open_issues:
         named = ", ".join(f"#{n}" for n in blocking.open_issues)
         reasons.append(f"#{issue.number} is blocked by open {named}")
+    for problem in blocking.unresolved:
+        reasons.append(f"#{issue.number} is blocked: {problem}")
     if len(blocking.stack) > 1:
         named = ", ".join(f"#{p.number}" for p in blocking.stack)
         reasons.append(f"#{issue.number} would stack on several open PRs ({named})")
