@@ -81,7 +81,7 @@ Columns with no dedicated knowl use their table-qualified native names.
 | ec_mwbsd | `sha_an` | [`ec.q.analytic_sha_value`](https://www.lmfdb.org/knowledge/show/ec.q.analytic_sha_value) | `E.certificate.analyticSha` |
 | ec_mwbsd | `special_value` | [`ec.special_value`](https://www.lmfdb.org/knowledge/show/ec.special_value) | `E.certificate.specialValue` |
 | ec_mwbsd | `tamagawa_product` | [`ec.tamagawa_number`](https://www.lmfdb.org/knowledge/show/ec.tamagawa_number) | `E.certificate.tamagawaProduct` |
-| ec_mwbsd | `torsion_generators` | [`ec.mw_generators`](https://www.lmfdb.org/knowledge/show/ec.mw_generators) | `E.certificate.torsionGenerators` |
+| ec_mwbsd | `torsion_generators` | [`ec.mw_generators`](https://www.lmfdb.org/knowledge/show/ec.mw_generators) | `E.certificate.mwGenerators` |
 | ec_mwbsd | `xcoord_integral_points` | [`ec.q.integral_points`](https://www.lmfdb.org/knowledge/show/ec.q.integral_points) | `E.certificate.integralPoints` |
 | ec_galrep | `adelic_gens` | [`ec.galois_rep_adelic_image`](https://www.lmfdb.org/knowledge/show/ec.galois_rep_adelic_image) | `E.certificate.galoisRepAdelicImage` |
 | ec_galrep | `adelic_image` | [`ec.galois_rep_adelic_image`](https://www.lmfdb.org/knowledge/show/ec.galois_rep_adelic_image) | `E.certificate.galoisRepAdelicImage` |
