@@ -140,6 +140,15 @@ def migrate(root: Path) -> None:
                 "public import VerifiedLmfdb.Analytic",
                 "import Mathlib.Data.Rat.Cast.Order",
             )
+            if (
+                "# Correctness bounds for exact rational exponential intervals"
+                not in text
+            ):
+                text = text.replace(
+                    "\n@[expose] public section",
+                    "\n/-! # Correctness bounds for exact rational exponential intervals -/\n\n"
+                    "@[expose] public section",
+                )
             text = text.replace(
                 "\n\ntheorem rationalExpBounds_correct",
                 "\n\n/-- The rational exponential endpoints enclose every real argument between the bounds. -/\n"

@@ -10,6 +10,8 @@ import Mathlib.Data.Rat.Cast.Order
 public import VerifiedLmfdb.Upstream.LedvinkaExponential
 public import Mathlib.Tactic.Linarith
 
+/-! # Correctness bounds for exact rational exponential intervals -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.Numerics
