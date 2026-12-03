@@ -19,7 +19,8 @@ test("normal Pages assembly publishes the roadmap with its data and source revis
     mode: 0o700,
   });
   const revision = "a".repeat(40);
-  const result = spawnSync("bash", ["tools/publish_ec_catalog.sh", "site", "", site], {
+  const command = ["run", "--locked", "verified-lmfdb", "reports", "publish-catalog", "site"];
+  const result = spawnSync("uv", [...command, "", site], {
     cwd: repo,
     env: {
       ...process.env,

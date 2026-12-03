@@ -155,7 +155,8 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   `verified_lmfdb` package in `src/` (#127), with the groups `lean`, `lmfdb`,
   `produce`, `reports`, `bench`, `queue` and `maintenance`. There are no loose
   scripts: add new tooling as a subcommand of the package, and its tests import the
-  package. Non-Python helpers used only by CI live in `tools/`.
+  package. `tools/` holds only the TauCeti Lake cache configuration that CI loads
+  through `LAKE_CONFIG`.
 - The claim authority is the issue's comments, because GitHub orders them by comment
   ID. Replay the comments in order to find the active claim. The issue starts with no
   active claim. A comment whose first line is `Claim: <branch> <checkout>` becomes the

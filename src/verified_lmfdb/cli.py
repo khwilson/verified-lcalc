@@ -12,7 +12,13 @@ from verified_lmfdb.lmfdb import capture, download_sql
 from verified_lmfdb.maintenance import rename
 from verified_lmfdb.produce import ec_witness, example
 from verified_lmfdb.queue import sync
-from verified_lmfdb.reports import contracts, fixture_coverage, ledger, roadmap
+from verified_lmfdb.reports import (
+    contracts,
+    fixture_coverage,
+    ledger,
+    publish_catalog,
+    roadmap,
+)
 
 # Uncaught errors print a plain traceback, as the scripts this replaces did.
 app = typer.Typer(
@@ -24,10 +30,10 @@ app = typer.Typer(
 )
 
 
-def group(name: str, help: str) -> typer.Typer:
-    """Add and return a command group of the main application."""
+def group(name: str, help: str, parent: typer.Typer = app) -> typer.Typer:
+    """Add and return a command group of `parent`, by default the main application."""
     commands = typer.Typer(help=help, no_args_is_help=True, rich_markup_mode="markdown")
-    app.add_typer(commands, name=name)
+    parent.add_typer(commands, name=name)
     return commands
 
 
@@ -53,6 +59,13 @@ reports.command("ledger")(ledger.main)
 reports.command("roadmap")(roadmap.main)
 reports.command("fixture-coverage")(fixture_coverage.main)
 reports.command("contracts")(contracts.main)
+publish = group(
+    "publish-catalog",
+    "Publish batch releases and assemble the Pages companion.",
+    parent=reports,
+)
+publish.command("release")(publish_catalog.release)
+publish.command("site")(publish_catalog.site)
 
 bench = group("bench", "Benchmark the Lean certificate checker.")
 bench.command("certify-ec")(certify_ec.main)

@@ -23,10 +23,14 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.12"
+          python-version: "3.15"
       - name: Assemble site from existing published catalogs
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash tools/publish_ec_catalog.sh site "" "$RUNNER_TEMP/ec-site"
+        run: uv run --locked verified-lmfdb reports publish-catalog site "" "$RUNNER_TEMP/ec-site"
       - name: Upload Pages site
         id: pages-artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
