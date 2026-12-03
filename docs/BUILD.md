@@ -31,6 +31,55 @@ $lock lake build
 Keep those environment variables set for subsequent Lake commands so direct
 Lean replays can read the restored files.
 
+## CI dependency archives
+
+The setup action restores a dependency cache before Mathlib hydration. It keeps
+Mathlib's compressed `.ltar` archives in `MATHLIB_CACHE_DIR` and Lake's artifact
+cache in `.lake/cache`. The project cache in `.lake/project-cache` remains a
+separate source-validated restore. Only successful main pushes save the normal
+dependency cache; pull requests only read it.
+
+Keys include OS/architecture, the exact toolchain, manifest and both Lake
+configurations, the TauCeti service configuration, and the targeted Mathlib and
+reachable TauCeti module sets. Restore prefixes never cross dependency pins.
+An import-identical proof edit reuses the same key; a new root can restore the
+same-pin cache and download only its missing artifacts.
+
+`verified-lmfdb lean hydrate-cache` first builds the upstream cache tool and
+locally hydrates restored archives, then runs targeted `cache get-` for misses,
+then locally hydrates the new files. It uses upstream compatibility checks,
+source/dependency hashes and leantar corruption detection. A corrupt local
+archive is deleted by leantar and fetched once more in normal mode; failure of
+the final hydration fails setup. Missing upstream artifacts still use Lake's
+ordinary source-build fallback. No acceptance or mathematical axiom is added.
+
+The thin local adapter uses `Cache.Hashing.getHashMemo` and
+`Cache.IO.unpackCache` at the pinned Mathlib revision
+`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, matching its
+`Cache/Main.lean` setup. It takes explicit roots because the upstream CLI's
+argument-free `unpack` defaults to the Mathlib umbrella, which need not import
+every tooling module this project uses.
+
+Each job writes `.lake/dependency-cache-metrics.json` and a step summary with
+bootstrap, local hydration, missing-file fetch and final hydration wall times.
+The byte counters measure restored/new archive payload sizes, not HTTP headers
+or retransmissions. GitHub's restore step separately reports transfer size/time.
+These artifacts are build inputs, not a generated mathematical proof store.
+
+For a controlled cold/warm comparison, dispatch Lean verification with
+`dependency_cache_benchmark=true`, or put
+`<!-- dependency-cache-benchmark -->` in a test PR description before a push.
+The cold job skips dependency restoration and saves only an isolated
+`probe-RUN_ID-...` key after its checks pass. A second runner restores exactly
+that key and uses `hydrate-cache --local-only`: no downloader is invoked and a
+missing/corrupt targeted archive fails. Both jobs run the mathematical regressions
+and ten-curve suite. Probe keys never match the normal cache prefix. Remove the
+PR marker after collecting the comparison to avoid repeating the extra job.
+
+GitHub caches are immutable. If a saved archive repeatedly fails hydration,
+remove that affected Actions cache or bump the dependency-cache format version;
+normal-mode fallback still fails closed rather than trusting a corrupt file.
+
 ## The build lock
 
 Only one Lake run at a time may write a dependency directory: the checkout's

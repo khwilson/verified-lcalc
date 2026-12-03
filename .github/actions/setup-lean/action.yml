@@ -1,6 +1,16 @@
 name: Set up verified-lmfdb Lean
 description: Install the pinned toolchain and restore the project's Lean dependencies and artifacts.
+inputs:
+  dependency-cache-mode:
+    description: normal, or the cold/warm pair of an isolated validation dispatch
+    default: normal
 outputs:
+  dependency-cache-key:
+    description: Exact dependency revisions, platform and targeted-root cache key.
+    value: ${{ steps.dependency-key.outputs.key }}
+  dependency-cache-hit:
+    description: Whether the exact dependency cache key was restored.
+    value: ${{ steps.dependency-cache.outputs.cache-hit }}
   project-cache-key:
     description: Cache key for saving this job's project Lean artifacts.
     value: ${{ steps.project-cache-key.outputs.key }}
@@ -15,6 +25,7 @@ runs:
           echo "LAKE_CACHE_DIR=$GITHUB_WORKSPACE/verified-lcalc/.lake/cache"
           echo "LAKE_ARTIFACT_CACHE=true"
           echo "LAKE_RESTORE_ARTIFACTS=true"
+          echo "MATHLIB_CACHE_DIR=$RUNNER_TEMP/mathlib-cache"
         } >> "$GITHUB_ENV"
     - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       with:
@@ -51,17 +62,38 @@ runs:
             --repo=TauCetiProject/TauCeti --rev="$revision" --mappings-only; then
           echo "::warning::TauCeti cache mappings unavailable; Lake will build needed modules from source"
         fi
-    - name: Fetch targeted Mathlib cache
-      env:
-        MATHLIB_CACHE_DIR: ${{ runner.temp }}/mathlib-cache
+    - name: Compute dependency cache key
+      id: dependency-key
       shell: bash
       working-directory: verified-lcalc
+      env:
+        CACHE_MODE: ${{ inputs.dependency-cache-mode }}
       run: |
-        roots="$(uv run --locked verified-lmfdb lean cache-roots)"
-        test -n "$roots"
-        mapfile -t modules <<< "$roots"
-        lake exe cache get "${modules[@]}"
-        lake exe cache clean!
+        uv run --locked verified-lmfdb lean dependency-cache-plan --mode "$CACHE_MODE" >> "$GITHUB_OUTPUT"
+    - name: Restore dependency archives before hydration
+      id: dependency-cache
+      if: inputs.dependency-cache-mode != 'cold'
+      continue-on-error: ${{ inputs.dependency-cache-mode != 'warm' }}
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: |
+          ${{ runner.temp }}/mathlib-cache
+          verified-lcalc/.lake/cache
+        key: ${{ steps.dependency-key.outputs.key }}
+        restore-keys: ${{ steps.dependency-key.outputs.restore-prefix }}
+        fail-on-cache-miss: ${{ inputs.dependency-cache-mode == 'warm' }}
+    - name: Hydrate locally and fetch only missing Mathlib archives
+      shell: bash
+      working-directory: verified-lcalc
+      env:
+        LEAN_NUM_THREADS: "4"
+        CACHE_MODE: ${{ inputs.dependency-cache-mode }}
+      run: |
+        if [[ "$CACHE_MODE" == warm ]]; then
+          uv run --locked verified-lmfdb lean hydrate-cache --local-only
+        else
+          uv run --locked verified-lmfdb lean hydrate-cache
+        fi
     - name: Compute project artifact cache key
       id: project-cache-key
       env:
