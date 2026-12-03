@@ -158,6 +158,7 @@ lean_lib RegressionTests where
     .one `audits.AuditTame,
     .one `audits.AuditWild,
     .one `consumers.Additive,
+    .one `consumers.AdelicInfrastructure,
     .one `consumers.BSDFields,
     .one `consumers.CatalogueAnalyticRank,
     .one `consumers.CertificateCompatibility,

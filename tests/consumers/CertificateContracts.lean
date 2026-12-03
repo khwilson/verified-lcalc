@@ -164,7 +164,7 @@ run_cmd do
     `VerifiedLmfdb.Verification.DegreeTwoIsogenyRaw,
     `VerifiedLmfdb.Verification.IsogenyClass,
     `VerifiedLmfdb.Verification.LmfdbCatalogue,
-    `VerifiedLmfdb.Certificate.Support.GaloisImage,
+    `VerifiedLmfdb.Verification.Support.GaloisImage,
     `VerifiedLmfdb.Verification.Support.AlgebraicRank,
     `VerifiedLmfdb.Verification.Support.CurveProofs,
     `VerifiedLmfdb.Verification.Support.ExtensionData,

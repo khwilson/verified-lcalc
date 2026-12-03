@@ -5,8 +5,10 @@ Authors: Kevin Wilson
 -/
 module
 
+-- Generated Galois certificates use these reduction theorems in the caller.
+public import VerifiedLmfdb.Upstream.AdelicImages
 public import VerifiedLmfdb.Tactic.CertifyECCommon
-public import VerifiedLmfdb.Certificate.Support.GaloisImage
+public import VerifiedLmfdb.Verification.Support.GaloisImage
 public import VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate
 public meta import Lean
 

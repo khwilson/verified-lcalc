@@ -168,6 +168,17 @@ checks type provenance, axiom dependencies and the absence of Certificate from
 these numerical import closures. Reapply this stage with
 `verified-lmfdb lean move-numerical-primitives` after rebasing an open branch.
 
+G5 places the general integral adelic group, reductions and their proofs in
+`Upstream.AdelicImages`, and curve-equation representation/equality instances in
+`Upstream.WeierstrassInstances`. Their original project MIT license is explicit
+at the file level. Catalogue formatters/reference tables remain in Certificate;
+Fact projections now live in `Verification.Support.GaloisImage`. Ordinary witness
+signatures import the general mathematics directly, and generated Galois proofs
+intentionally re-export its reduction API. The
+[adelic consumer](../tests/consumers/AdelicInfrastructure.lean) checks provenance,
+standard axiom dependencies and independence from Certificate/Verification/Tactic.
+Reapply this stage with `verified-lmfdb lean move-adelic-infrastructure` after rebasing.
+
 ## Companion imports
 
 The strict witness audit kept the nine subject files and all 123 witness

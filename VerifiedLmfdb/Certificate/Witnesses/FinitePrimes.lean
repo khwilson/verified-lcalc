@@ -5,6 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
+public import VerifiedLmfdb.Upstream.AdelicImages
 public import VerifiedLmfdb.Certificate.Witnesses.Invariants
 public import VerifiedLmfdb.Certificate.AdelicImageSpecs
 public import VerifiedLmfdb.Certificate.ImageCatalogue

@@ -24,7 +24,7 @@ run_cmd do
   -- The pinned Mathlib equation has no Repr or DecidableEq. Inline derivation for
   -- the raw equation record needs the isolated adapter for these two instances.
   -- Shared rectangle/precision inputs are also an isolated data-only adapter.
-  let dataAdapters := #[`VerifiedLmfdb.Certificate.Support.WeierstrassInstances,
+  let dataAdapters := #[`VerifiedLmfdb.Upstream.WeierstrassInstances,
     `VerifiedLmfdb.Numerics.InputData]
   for mod in modules do
     if (`VerifiedLmfdb).isPrefixOf mod && !witnesses.isPrefixOf mod &&

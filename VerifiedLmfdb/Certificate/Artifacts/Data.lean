@@ -9,7 +9,7 @@ public import VerifiedLmfdb.Certificate.Artifacts.Primitives
 public import VerifiedLmfdb.Certificate.Witnesses.ArtifactData
 public import VerifiedLmfdb.Certificate.Artifacts.Contracts
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
-public import VerifiedLmfdb.Certificate.Support.WeierstrassInstances
+public import VerifiedLmfdb.Upstream.WeierstrassInstances
 
 /-! Compatibility imports for exact artifact records. -/
 
