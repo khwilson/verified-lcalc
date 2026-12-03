@@ -26,7 +26,7 @@ jobs:
       - name: Assemble site from existing published catalogs
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/publish_ec_catalog.sh site "" "$RUNNER_TEMP/ec-site"
+        run: bash tools/publish_ec_catalog.sh site "" "$RUNNER_TEMP/ec-site"
       - name: Upload Pages site
         id: pages-artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
