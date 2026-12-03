@@ -1,11 +1,17 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.EllipticCurve.Tate.TameCore
-public import VerifiedLmfdb.Certificate.Support.Transcripts
+public import VerifiedLmfdb.Certificate.Witnesses.InputData
 
 /-! # Integer witnesses for additive Tate reduction at the wild primes -/
 
 @[expose] public section
+
 namespace VerifiedLmfdb.EllipticCurve
 
 /-- Check the specified prime-power divisibilities of the Weierstrass coefficients. -/

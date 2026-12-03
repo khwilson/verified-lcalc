@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.Certificate.Support.Regulator
+public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
 import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
 
 /-! # Rank-zero regulator verification -/

@@ -6,7 +6,11 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Scan
-public import VerifiedLmfdb.Certificate.Artifacts.Data
+public import VerifiedLmfdb.Certificate.Artifacts.Primitives
+public import VerifiedLmfdb.Certificate.Witnesses.ArtifactData
+public import VerifiedLmfdb.Certificate.Artifacts.Contracts
+public import VerifiedLmfdb.Certificate.Witnesses.Analytic
+public import VerifiedLmfdb.Upstream.WeierstrassInstances
 
 /-! # Structural checks for numerical certificate artifacts -/
 

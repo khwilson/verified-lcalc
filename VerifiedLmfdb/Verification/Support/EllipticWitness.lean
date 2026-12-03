@@ -7,11 +7,11 @@ module
 
 public import VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate
 public import VerifiedLmfdb.Verification.Support.CurveProofs
-public import VerifiedLmfdb.Certificate.Support.SpecialValue
+public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 public import VerifiedLmfdb.Certificate.Witnesses.EllipticWitness
 public import VerifiedLmfdb.Verification.Support.Torsion
 public import VerifiedLmfdb.Verification.Support.AlgebraicRank
-public import VerifiedLmfdb.Certificate.Support.Regulator
+public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
 public import VerifiedLmfdb.EllipticCurve.AlgebraicRank
 public import VerifiedLmfdb.EllipticCurve.DerivativeCore
 public import VerifiedLmfdb.EllipticCurve.Tate.WildRootCore

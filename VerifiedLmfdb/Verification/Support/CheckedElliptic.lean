@@ -16,7 +16,7 @@ public import VerifiedLmfdb.Verification.Support.Points
 public import VerifiedLmfdb.Verification.Support.Torsion
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Support.Analytic
-public import VerifiedLmfdb.Certificate.Support.Regulator
+public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
 public import VerifiedLmfdb.Verification.Support.AlgebraicRank
 public import VerifiedLmfdb.EllipticCurve.PointIndependence
 public import Mathlib.GroupTheory.Torsion

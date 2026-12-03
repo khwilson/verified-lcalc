@@ -8,7 +8,6 @@ module
 public import VerifiedLmfdb.Verification.GeneralCertification
 public import VerifiedLmfdb.Verification.DerivativeEvaluator
 public import VerifiedLmfdb.Verification.Precision
-public import VerifiedLmfdb.Certificate.Support.SpecialValue
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 
 /-!

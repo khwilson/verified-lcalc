@@ -7,7 +7,7 @@ import VerifiedLmfdb.Analytic
 import VerifiedLmfdb.Verification.ArtifactCheck
 import VerifiedLmfdb.NumericalRank
 
-/-! Compatibility projections remain available from the established imports. -/
+/-! Existing checker projections and canonical data instances survive shim deletion. -/
 
 open VerifiedLmfdb
 
@@ -29,8 +29,17 @@ variable {numericalRequest : NumericalRanks.Request}
 
 example : NumericalRanks.check numericalRequest n.artifact = true := n.accepted
 
-example : DecidableEq Artifacts.Request := instDecidableEqRequest
+example : DecidableEq Artifacts.Request := Artifacts.instDecidableEqRequest
 
-example : Repr NumericalRanks.Artifact := instReprArtifact_1
+example : Repr NumericalRanks.Artifact := NumericalRanks.instReprArtifact
 
-example : DecidableEq EllipticCurve.CentralResult := instDecidableEqCentralResult
+example : DecidableEq EllipticCurve.CentralResult := EllipticCurve.instDecidableEqCentralResult
+
+example : Repr NumericalRanks.Request := NumericalRanks.instReprRequest
+example : DecidableEq NumericalRanks.Artifact := NumericalRanks.instDecidableEqArtifact
+example : Repr EllipticCurve.DerivativeResult := inferInstance
+example : DecidableEq EllipticCurve.MinimalityWitness := inferInstance
+example : Repr EllipticCurve.TateWitness := inferInstance
+example : DecidableEq EllipticCurve.WildData := inferInstance
+example : Repr RegulatorClaim := inferInstance
+example : DecidableEq SpecialLValueClaim := inferInstance

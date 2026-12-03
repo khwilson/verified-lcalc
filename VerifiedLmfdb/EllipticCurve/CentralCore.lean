@@ -1,6 +1,14 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.Certificate.Numerical.Outputs
+public import VerifiedLmfdb.Certificate.Witnesses.InputData
+public import VerifiedLmfdb.Numerics.Intervals
+public import VerifiedLmfdb.Numerics.Precision
+public import VerifiedLmfdb.Upstream.WeierstrassInstances
 public import VerifiedLmfdb.EllipticCurve.CentralDefinitions
 public import VerifiedLmfdb.Certificate.Numerical.Payloads
 
