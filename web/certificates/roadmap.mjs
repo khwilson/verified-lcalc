@@ -651,7 +651,7 @@ function renderMilestones(node) {
       const source = milestone.stage.source;
       artifactLinks.append(source?.path
         ? sourceLink("Generator route", source.path, source.line)
-        : sourceLink("Producer source", "scripts/produce_ec_witness.py"));
+        : sourceLink("Producer source", "src/verified_lmfdb/produce/ec_witness.py"));
     }
     if (artifactLinks.childElementCount) section.append(artifactLinks);
     target.append(section);
