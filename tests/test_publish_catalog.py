@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tracemalloc
 from pathlib import Path
 from typing import Any
 
@@ -202,3 +203,48 @@ def test_release_rejects_a_missing_asset(tmp_path: Path) -> None:
     (directory / "provenance.sigstore.json").write_text("")
     with pytest.raises(SystemExit):
         publish_release(TAG, directory, FakeGitHub([]))
+
+
+def test_asset_digests_are_streamed(tmp_path: Path) -> None:
+    large = 24 << 20
+    for name in REPLAY_ASSETS:
+        (tmp_path / name).write_bytes(b"x" * (large if name.endswith(".gz") else 10))
+    assets = [
+        {
+            "name": name,
+            "state": "uploaded",
+            "digest": "sha256:"
+            + hashlib.sha256((tmp_path / name).read_bytes()).hexdigest(),
+        }
+        for name in REPLAY_ASSETS
+    ]
+    releases = Releases(REPO, lambda _args: json.dumps([assets]))
+    tracemalloc.start()
+    try:
+        releases.verify_replay_assets(41, tmp_path)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < large // 8
+
+
+@pytest.mark.parametrize("inside", ["", "preview", "preview/nested"])
+def test_site_refuses_a_destination_inside_the_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inside: str
+) -> None:
+    source = tmp_path / "checkout/web/certificates"
+    source.mkdir(parents=True)
+    (source / "index.html").write_text("page\n")
+    monkeypatch.setattr(publish_catalog, "ROOT", tmp_path / "checkout")
+    site = source / inside if inside else source
+    with pytest.raises(SystemExit, match="must be outside"):
+        assemble_site("", site, FakeGitHub([]))
+    assert sorted(p.name for p in source.iterdir()) == ["index.html"]
+
+
+def test_site_accepts_a_destination_beside_the_checkout(tmp_path: Path) -> None:
+    # As in the Pages workflow, which assembles into $RUNNER_TEMP.
+    site = tmp_path / "runner-temp/ec-site"
+    assemble_site("", site, FakeGitHub([]))
+    assert (site / "index.html").is_file()
+    assert (site / "catalogs/index.json").read_text() == "[]\n"

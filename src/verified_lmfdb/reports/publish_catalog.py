@@ -84,6 +84,12 @@ def retry[T](read: Callable[[], T]) -> T:
         raise SystemExit(1) from error
 
 
+def file_sha256(path: Path) -> str:
+    """Hash a file in chunks, so a large witness archive is never held in memory."""
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 class Releases:
     """The releases of one repository, read and written with `gh`."""
 
@@ -120,9 +126,7 @@ class Releases:
             f"repos/{self.repository}/releases/{release_id}/assets?per_page=100"
         )
         for name in REPLAY_ASSETS:
-            digest = (
-                "sha256:" + hashlib.sha256((export_dir / name).read_bytes()).hexdigest()
-            )
+            digest = "sha256:" + file_sha256(export_dir / name)
             if not any(
                 asset["name"] == name
                 and asset["state"] == "uploaded"
@@ -282,10 +286,13 @@ def assemble_site(tag: str, site_dir: Path, gh: Runner = run_gh) -> None:
     """Assemble the Pages companion with the catalogues of published batch releases."""
     revision = environment("GITHUB_SHA")
     repository = environment("GITHUB_REPOSITORY")
+    source = (ROOT / "web/certificates").resolve()
+    # A destination inside the source would be copied into itself, one level deeper
+    # on every run. Check before anything is created.
+    if site_dir.resolve().is_relative_to(source):
+        raise SystemExit(f"The site directory {site_dir} must be outside {source}")
     (site_dir / "catalogs").mkdir(parents=True, exist_ok=True)
-    shutil.copytree(
-        ROOT / "web/certificates", site_dir, symlinks=True, dirs_exist_ok=True
-    )
+    shutil.copytree(source, site_dir, symlinks=True, dirs_exist_ok=True)
     if not REVISION.fullmatch(revision):
         raise SystemExit("Invalid companion source revision")
     for name in STAMPED_REPORTS:
