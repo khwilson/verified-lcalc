@@ -154,7 +154,7 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   A label is never a claim, see the claim rule below.
 - Python tooling is one Typer command line, `verified-lmfdb`, from the
   `verified_lmfdb` package in `src/` (#127), with the groups `lean`, `lmfdb`,
-  `produce`, `reports`, `bench` and `queue`. There are no loose scripts: add new
+  `produce`, `reports`, `bench`, `queue` and `agent`. There are no loose scripts: add new
   tooling as a subcommand of the package, and its tests import the package.
   `tools/` holds only the TauCeti Lake cache configuration that CI loads through
   `LAKE_CONFIG`.
@@ -196,6 +196,13 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
 - Astra reviews PRs from #119 on. Before changing anything for a finding, check the
   claim against the repository. Say a revision exists only after it is pushed, and
   then reply on the PR with its commit.
-- A command to start coding agents as issue workers and PR reviewers is queued in
-  #129.
+- `uv run --locked verified-lmfdb agent worker --harness claude --issue N` starts a
+  coding agent as the worker of a queue issue: it follows the claim rule above
+  (posts the claim, replays the comments, withdraws if it lost), refuses closed,
+  blocked and maintainer-labelled issues, works in its own worktree and branch, and
+  gives the agent the issue body, `AGENTS.md`, the CPU cap and the build lock.
+  `agent review --harness codex --pr N` runs one reviewer per PR head with the diff
+  and the review rubrics; it posts a comment review only. Run either with `--dry-run`
+  first. Neither passes a permission-bypass flag to a harness. See
+  [the agent harness runner](docs/AGENT_HARNESS.md).
 

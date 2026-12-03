@@ -17,3 +17,6 @@ volunteer/
 
 # Generated run output is not tracked.
 /output/
+
+# Coding-agent run logs (verified-lmfdb agent).
+/.agent-runs/
