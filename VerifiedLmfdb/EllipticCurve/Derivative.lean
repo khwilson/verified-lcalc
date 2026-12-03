@@ -18,9 +18,9 @@ open Numerics MeasureTheory Set
 /-- A successful tail evaluation returns its exact positivity constraints and formula. -/
 theorem derivativeInfiniteTail_correct (al : Rat) (bits cutoff : Nat) (tail : Rat)
     (h : derivativeInfiniteTail al bits cutoff = some tail) :
-    let q := (rationalExpBounds (-al*cutoff) (-al*cutoff) bits).2
-    0 < al ∧ 1 ≤ cutoff ∧ 2 ≤ al*cutoff ∧ 0 ≤ q ∧ 8*q < 1 ∧
-      tail = 2*cutoff/al*q/(1-8*q) := by
+    let q := (rationalExpBounds (-al * cutoff) (-al * cutoff) bits).2
+    0 < al ∧ 1 ≤ cutoff ∧ 2 ≤ al * cutoff ∧ 0 ≤ q ∧ 8 * q < 1 ∧
+      tail = 2 * cutoff / al * q / (1 - 8 * q) := by
   unfold derivativeInfiniteTail at h
   dsimp only at h ⊢
   split at h
@@ -31,12 +31,13 @@ theorem derivativeInfiniteTail_correct (al : Rat) (bits cutoff : Nat) (tail : Ra
 both the Fourier truncation inside every cell and the infinite integration tail. -/
 theorem derivativePayload_contains (r : DerivativeResult) (hr : DerivativePayloadCorrect r)
     (a : Nat → Int) (f : ℝ → ℝ)
-    (hc : r.coefficients = (List.range r.termLimit).map (fun j => a (j+1)))
-    (hb : ∀ j, |(a (j+1) : ℝ)| ≤ ((j+1 : Nat) : ℝ)^3)
+    (hc : r.coefficients = (List.range r.termLimit).map (fun j => a (j + 1)))
+    (hb : ∀ j, |(a (j + 1) : ℝ)| ≤ ((j + 1 : Nat) : ℝ) ^ 3)
     (hf : ∀ t, 0 < t → HasSum
-      (fun j => (a (j+1) : ℝ)*Real.exp (-(2*Real.pi/Real.sqrt r.conductor)*t)^(j+1)) (f t))
-    (hi : IntegrableOn (fun t => Real.log t*f t) (Ioi 0)) :
-    r.box.Contains (Complex.ofReal (∫ t : ℝ in Ioi 1, Real.log t*f t)) := by
+      (fun j => (a (j + 1) : ℝ) *
+        Real.exp (-(2 * Real.pi / Real.sqrt r.conductor) * t) ^ (j + 1)) (f t))
+    (hi : IntegrableOn (fun t => Real.log t * f t) (Ioi 0)) :
+    r.box.Contains (Complex.ofReal (∫ t : ℝ in Ioi 1, Real.log t * f t)) := by
   obtain ⟨hn,hs,hcut,_,hal,hah,htail,hfinite,hbox⟩ := hr
   let alpha := 2*Real.pi/Real.sqrt r.conductor
   have ha := alphaBounds_correct r.conductor r.policy.precisionBits hn
@@ -47,9 +48,11 @@ theorem derivativePayload_contains (r : DerivativeResult) (hr : DerivativePayloa
   have hc' : r.coefficients = (List.range r.coefficients.length).map (fun j => a (j+1)) := by
     rw [hclen]; exact hc
   have hfinite' := derivativeFiniteBounds_sound a r.coefficients r.alphaLo r.alphaHi
-    r.policy.precisionBits r.stepsPerUnit r.cutoff r.finite alpha f hs ha ha0 hc' hb hf hi hcut.le hfinite
+    r.policy.precisionBits r.stepsPerUnit r.cutoff r.finite alpha f hs ha ha0 hc'
+    hb hf hi hcut.le hfinite
   obtain ⟨hal0,hT,hstart,hQ0,hQ,htailval⟩ := derivativeInfiniteTail_correct _ _ _ _ htail
-  let Q : Rat := (rationalExpBounds (-r.alphaLo*r.cutoff) (-r.alphaLo*r.cutoff) r.policy.precisionBits).2
+  let Q : Rat :=
+    (rationalExpBounds (-r.alphaLo*r.cutoff) (-r.alphaLo*r.cutoff) r.policy.precisionBits).2
   have hal0' : (0 : ℝ) < (r.alphaLo : ℝ) := by exact_mod_cast hal0
   have hT' : (1 : ℝ) ≤ (r.cutoff : ℝ) := by exact_mod_cast hT
   have hstart' : (2 : ℝ) ≤ (r.alphaLo : ℝ)*(r.cutoff : ℝ) := by exact_mod_cast hstart

@@ -63,6 +63,26 @@ def add_import(root: Path, name: str, module: str, public: bool = False) -> None
     path.write_text(text)
 
 
+def format_derivative_headers(text: str) -> str:
+    """Normalize two existing arithmetic statements without editing proof tokens."""
+    for name in ("derivativeInfiniteTail_correct", "derivativePayload_contains"):
+        first = text.index("theorem " + name)
+        last = text.index(":= by", first)
+        header = text[first:last]
+        if '"' in header:
+            raise SystemExit(
+                "Reconcile the edited derivative statement before formatting"
+            )
+        header = re.sub(r"(?<=[\w).'])\s*([+*/^\-])\s*(?=[\w(])", r" \1 ", header)
+        header = re.sub(r",(?!\s)", ", ", header)
+        header = header.replace(
+            "      (fun j => (a (j + 1) : ℝ) * Real.exp",
+            "      (fun j => (a (j + 1) : ℝ) *\n        Real.exp",
+        )
+        text = text[:first] + header + text[last:]
+    return text
+
+
 def migrate(root: Path) -> None:
     """Move numerical computation and split generic data/proofs from certificates."""
     split(
@@ -173,6 +193,16 @@ def migrate(root: Path) -> None:
                 "\n\n/-- A successful tail evaluation returns its exact positivity constraints and formula. -/\n"
                 "theorem derivativeInfiniteTail_correct",
             ).replace("simp [Set.mem_Icc]", "simp")
+            text = text.replace(
+                "    r.policy.precisionBits r.stepsPerUnit r.cutoff r.finite alpha f hs ha ha0 hc' hb hf hi hcut.le hfinite",
+                "    r.policy.precisionBits r.stepsPerUnit r.cutoff r.finite alpha f hs ha ha0 hc'\n"
+                "    hb hf hi hcut.le hfinite",
+            ).replace(
+                "  let Q : Rat := (rationalExpBounds (-r.alphaLo*r.cutoff) (-r.alphaLo*r.cutoff) r.policy.precisionBits).2",
+                "  let Q : Rat :=\n"
+                "    (rationalExpBounds (-r.alphaLo*r.cutoff) (-r.alphaLo*r.cutoff) r.policy.precisionBits).2",
+            )
+            text = format_derivative_headers(text)
         if path == root / "VerifiedLmfdb/Verification/Support/Enclosures.lean":
             text = text.replace("import Mathlib.Data.Rat.Cast.Order\n", "")
         if path in {
