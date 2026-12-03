@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Tactic.CertifyECCommon
-public import VerifiedLmfdb.Certificate.Support.ExtensionData
+public import VerifiedLmfdb.Verification.Support.ExtensionData
 import Mathlib.Data.List.OfFn
 
 /-! Check number-field presentations, extension torsion and ordered height enclosures. -/

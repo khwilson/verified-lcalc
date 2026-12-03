@@ -3,7 +3,7 @@ module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.GroupTheory.OrderOfElement
-public import VerifiedLmfdb.Certificate.Support.AlgebraicRank
+public import VerifiedLmfdb.Verification.Support.AlgebraicRank
 import TauCeti.AlgebraicGeometry.EllipticCurve.MordellWeil.FinitelyGenerated
 
 /-!

@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Support.Torsion
+public import VerifiedLmfdb.Verification.Support.Torsion
 public import VerifiedLmfdb.EllipticCurve.TorsionBound
 
 /-! # Finite torsion bounds and intrinsic torsion for the trivial group -/

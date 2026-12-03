@@ -7,12 +7,12 @@ public import VerifiedLmfdb.Verification.IntegralPointCount
 public import VerifiedLmfdb.Verification.TorsionBoundFacts
 public import VerifiedLmfdb.Certificate.ArithmeticFacts
 public import VerifiedLmfdb.Certificate.Witnesses.Invariants
-public import VerifiedLmfdb.Certificate.Support.Points
-public import VerifiedLmfdb.Certificate.Support.Torsion
+public import VerifiedLmfdb.Verification.Support.Points
+public import VerifiedLmfdb.Verification.Support.Torsion
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Certificate.AnalyticFacts
 public import VerifiedLmfdb.Certificate.Support.Regulator
-public import VerifiedLmfdb.Certificate.Support.AlgebraicRank
+public import VerifiedLmfdb.Verification.Support.AlgebraicRank
 public import VerifiedLmfdb.EllipticCurve.PointIndependence
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Data.Nat.Factors

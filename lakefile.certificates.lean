@@ -196,6 +196,7 @@ lean_lib RegressionTests where
     .one `consumers.TorsionBoundCompatibility,
     .one `consumers.TorsionFacts,
     .one `consumers.TwoFactorTorsion,
+    .one `consumers.VerificationSupportHelpers,
     .one `consumers.Wild]
   needs := #[
     `@/witness_data_witnesses_11a1,

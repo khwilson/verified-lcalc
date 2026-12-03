@@ -5,8 +5,8 @@ public import VerifiedLmfdb.Verification.Regulator
 public import VerifiedLmfdb.EllipticCurve.TorsionBound
 public import VerifiedLmfdb.EllipticCurve.TorsionStructure
 public import VerifiedLmfdb.EllipticCurve.TwoFactorTorsion
-public import VerifiedLmfdb.Certificate.Support.Torsion
-public import VerifiedLmfdb.Certificate.Support.TorsionPresentation
+public import VerifiedLmfdb.Verification.Support.Torsion
+public import VerifiedLmfdb.Verification.Support.TorsionPresentation
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 public import VerifiedLmfdb.Verification.PadicRegulator
 public import VerifiedLmfdb.Tactic.CertifyECLmfdbCatalogue
