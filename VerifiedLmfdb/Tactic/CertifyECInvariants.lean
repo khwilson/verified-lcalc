@@ -1,5 +1,6 @@
 module
 
+import VerifiedLmfdb.Verification.Support.SerreRecipe
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Regulator
 public import VerifiedLmfdb.EllipticCurve.TorsionBound

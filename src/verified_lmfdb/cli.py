@@ -14,6 +14,7 @@ from verified_lmfdb.lean import (
     check,
     lock,
     move_certificate_builders,
+    move_proof_companions,
     style,
 )
 from verified_lmfdb.lmfdb import capture, download_sql
@@ -59,6 +60,7 @@ lean.command("check")(check.main)
 lean.command("style")(style.main)
 lean.command("cache-roots")(cache_roots.main)
 lean.command("move-certificate-builders")(move_certificate_builders.main)
+lean.command("move-proof-companions")(move_proof_companions.main)
 # The wrapped command's own options pass through: `lean lock lake -f FILE build`.
 lean.command(
     "lock",
