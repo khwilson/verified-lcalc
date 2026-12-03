@@ -10,6 +10,8 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Field.ZMod
 import Lean
 
+/-! # Exact finite point counts and standard axiom dependencies -/
+
 /-- Supplied finite/infinite classification makes the `Nat.card` convention
 computable; classification itself is not inferred by classical choice. -/
 def cardinalityFrom (α : Type*) (data : Fintype α ⊕' Infinite α) : ℕ :=
