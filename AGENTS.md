@@ -153,10 +153,10 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   A label is never a claim, see the claim rule below.
 - Python tooling is one Typer command line, `verified-lmfdb`, from the
   `verified_lmfdb` package in `src/` (#127), with the groups `lean`, `lmfdb`,
-  `produce`, `reports`, `bench`, `queue` and `maintenance`. There are no loose
-  scripts: add new tooling as a subcommand of the package, and its tests import the
-  package. `tools/` holds only the TauCeti Lake cache configuration that CI loads
-  through `LAKE_CONFIG`.
+  `produce`, `reports`, `bench` and `queue`. There are no loose scripts: add new
+  tooling as a subcommand of the package, and its tests import the package.
+  `tools/` holds only the TauCeti Lake cache configuration that CI loads through
+  `LAKE_CONFIG`.
 - The claim authority is the issue's comments, because GitHub orders them by comment
   ID. Replay the comments in order to find the active claim. The issue starts with no
   active claim. A comment whose first line is `Claim: <branch> <checkout>` becomes the

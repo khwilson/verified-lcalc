@@ -7,8 +7,6 @@ from typing import Annotated
 
 import typer
 
-from verified_lmfdb.maintenance import rename
-
 # Runs Mathlib's text linters on the files named on its command line.
 TEXT_STYLE = Path(__file__).with_name("LeanTextStyle.lean")
 CERTIFICATE_LAKE = ["lake", "-f", "lakefile.certificates.lean"]
@@ -64,37 +62,8 @@ def changed_lean_files(
     return {
         file
         for file in changed.split("\0")
-        if file
-        and not file.startswith("lakefile.")
-        # Temporary exception for the verified-lmfdb rename; remove it together with
-        # the rename tool, `verified-lmfdb maintenance rename`.
-        and not only_renamed(base, file, working_tree, cwd)
+        if file and not file.startswith("lakefile.")
     }
-
-
-def only_renamed(base: str, file: str, working_tree: bool, cwd: Path | None) -> bool:
-    """Whether `file` differs from `base` only by the verified-lmfdb rename (#126).
-
-    The rename touches every Lean source. Without this, the gate would lint all of
-    them against rules they predate. Remove this function and its caller together
-    with the rename tool, `verified_lmfdb.maintenance.rename`.
-    """
-    old = file
-    for before_name, after_name in rename.PATH_RENAMES:
-        old = old.replace(after_name, before_name)
-    before = subprocess.run(
-        ["git", "show", f"{base}:{old}"], cwd=cwd, capture_output=True, check=False
-    )
-    if before.returncode:
-        return False
-    if working_tree:
-        after = (Path(cwd or ".") / file).read_bytes()
-    else:
-        after = subprocess.check_output(["git", "show", f"HEAD:{file}"], cwd=cwd)
-    try:
-        return rename.rewrite(before.stdout.decode(), file) == after.decode()
-    except UnicodeDecodeError:
-        return False
 
 
 def main(

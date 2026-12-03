@@ -9,7 +9,6 @@ import typer
 from verified_lmfdb.bench import certify_ec
 from verified_lmfdb.lean import cache_roots, check, style
 from verified_lmfdb.lmfdb import capture, download_sql
-from verified_lmfdb.maintenance import rename
 from verified_lmfdb.produce import ec_witness, example
 from verified_lmfdb.queue import sync
 from verified_lmfdb.reports import (
@@ -69,6 +68,3 @@ publish.command("site")(publish_catalog.site)
 
 bench = group("bench", "Benchmark the Lean certificate checker.")
 bench.command("certify-ec")(certify_ec.main)
-
-maintenance = group("maintenance", "One-off repository maintenance.")
-maintenance.command("rename")(rename.main)
