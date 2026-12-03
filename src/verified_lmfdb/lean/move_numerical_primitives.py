@@ -135,6 +135,22 @@ def migrate(root: Path) -> None:
             )
             if not text.startswith("/-"):
                 text = HEADER + text
+        if path == root / "VerifiedLmfdb/Numerics/RationalExp.lean":
+            text = text.replace(
+                "public import VerifiedLmfdb.Analytic",
+                "import Mathlib.Data.Rat.Cast.Order",
+            )
+            text = text.replace(
+                "\n\ntheorem rationalExpBounds_correct",
+                "\n\n/-- The rational exponential endpoints enclose every real argument between the bounds. -/\n"
+                "theorem rationalExpBounds_correct",
+            ).replace(
+                "\n\ntheorem rationalWeightedBounds_correct",
+                "\n\n/-- Multiplication by a signed rational coefficient preserves the outward enclosure. -/\n"
+                "theorem rationalWeightedBounds_correct",
+            )
+            if not text.startswith("/-"):
+                text = HEADER + text
         if path == root / "VerifiedLmfdb/Verification/Support/Enclosures.lean":
             text = text.replace("import Mathlib.Data.Rat.Cast.Order\n", "")
         if path in {
