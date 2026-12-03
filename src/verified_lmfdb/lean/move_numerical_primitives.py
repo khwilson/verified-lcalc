@@ -13,7 +13,7 @@ MOVES = {
     for name in ("Intervals", "Precision", "CoefficientDefinitions")
 }
 PATTERN = re.compile(
-    r"(?<![\w.])(" + "|".join(re.escape(old) for old in MOVES) + r")(?![\w.])"
+    r"(?<![\w'.])(" + "|".join(re.escape(old) for old in MOVES) + r")(?![\w'.])"
 )
 
 
