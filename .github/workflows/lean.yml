@@ -3,6 +3,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      dependency_cache_benchmark:
+        description: Run a cold/warm dependency-cache pair in an isolated cache namespace
+        type: boolean
+        default: false
 concurrency:
   # PR updates share their merge ref. Give each main push its own group.
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
@@ -12,6 +18,8 @@ permissions:
 jobs:
   lean:
     name: Lean certificates and lint
+    outputs:
+      dependency-cache-benchmark: ${{ steps.dependency-benchmark.outputs.enabled }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     defaults:
@@ -23,9 +31,16 @@ jobs:
           path: verified-lcalc
           fetch-depth: 0
           persist-credentials: false
+      - name: Select dependency cache validation
+        id: dependency-benchmark
+        env:
+          CACHE_BENCHMARK: ${{ github.event_name == 'workflow_dispatch' && inputs.dependency_cache_benchmark || github.event_name == 'pull_request' && contains(github.event.pull_request.body, '<!-- dependency-cache-benchmark -->') }}
+        run: echo "enabled=$CACHE_BENCHMARK" >> "$GITHUB_OUTPUT"
       - name: Set up Lean and restore cached artifacts
         id: setup-lean
         uses: ./verified-lcalc/.github/actions/setup-lean
+        with:
+          dependency-cache-mode: ${{ steps.dependency-benchmark.outputs.enabled == 'true' && 'cold' || 'normal' }}
       # Style runs first so a lint failure costs minutes; it builds only the imports
       # of the changed files and the LmfdbCI matrix sources.
       - name: Check Mathlib style and Lean declaration docstrings
@@ -67,3 +82,44 @@ jobs:
         with:
           path: verified-lcalc/.lake/project-cache
           key: ${{ steps.setup-lean.outputs.project-cache-key }}
+      - name: Save dependency archives from main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.setup-lean.outputs.dependency-cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/mathlib-cache
+            verified-lcalc/.lake/cache/artifacts/*.ltar
+          key: ${{ steps.setup-lean.outputs.dependency-cache-key }}
+      - name: Save isolated dependency archives for warm validation
+        if: steps.dependency-benchmark.outputs.enabled == 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/mathlib-cache
+            verified-lcalc/.lake/cache/artifacts/*.ltar
+          key: ${{ steps.setup-lean.outputs.dependency-cache-key }}
+  warm-dependencies:
+    name: Warm dependency hydration and certificates
+    if: needs.lean.outputs.dependency-cache-benchmark == 'true'
+    needs: lean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: verified-lcalc
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: verified-lcalc
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Restore the cold job's exact dependency archives and hydrate without downloading
+        uses: ./verified-lcalc/.github/actions/setup-lean
+        with:
+          dependency-cache-mode: warm
+      - name: Verify mathematical regressions with warm dependencies
+        env:
+          VERIFIED_LMFDB_JOBS: "4"
+        run: make test-lean CHECK_LEAN_ARGS=--skip-style
+      - name: Verify ten curves with warm dependencies
+        run: make test-lmfdb-ci

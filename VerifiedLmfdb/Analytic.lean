@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.Scan
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
-public import VerifiedLmfdb.Certificate.Analytic.Enclosures
+import VerifiedLmfdb.Verification.Support.Enclosures
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Rat.Cast.Order
