@@ -138,21 +138,23 @@ example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] :
 example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] :
     Type := IntegralYFiberFacts curve
 example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
-    (hn : curve.Δ ≠ 0) {n : ℕ}
-    (points : Fin n → (curve.baseChange ℚ).toAffine.Point) (order : Fin n → ℕ)
-    (positive : ∀ i, 0 < order i) (exactOrder : ∀ i, addOrderOf (points i) = order i) :
+    (hn : curve.Δ ≠ 0) (generators : MwGeneratorsFact curve)
+    (order : Fin generators.family.1 → ℕ) (positive : ∀ i, 0 < order i)
+    (exactOrder : ∀ i, addOrderOf (generators.family.2 i) = order i) :
     EllipticCertificate curve :=
   { nonsingular := hn
     equationFacts := {}
-    torsionGenerators := some ⟨n, points⟩
+    torsionGenerators := some generators
     torsionGeneratorOrders := some (fun i => ⟨⟨order i, positive i⟩, exactOrder i⟩) }
 
 example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
-    (hn : curve.Δ ≠ 0) : EllipticCertificate curve :=
+    (hn : curve.Δ ≠ 0) (x y : ℚ) (h : (curve.baseChange ℚ).toAffine.Equation x y)
+    (m : ℕ+) (exactOrder : addOrderOf (WeierstrassCurve.Affine.Point.mk h) = (m : ℕ)) :
+    EllipticCertificate curve :=
   { nonsingular := hn
     equationFacts := {}
-    torsionGenerators := some ⟨1, fun _ => 0⟩,
-    torsionGeneratorOrders := some (fun _ => ⟨1, addOrderOf_zero⟩) }
+    torsionGenerators := some ⟨⟨1, fun _ => .mk h⟩, fun _ => (x, y), fun _ => ⟨h, rfl⟩⟩
+    torsionGeneratorOrders := some (fun _ => ⟨m, exactOrder⟩) }
 
 example (curve : WeierstrassCurve ℚ) [curve.IsElliptic] {n : Nat}
     (source : Fin n → curve.toAffine.Point) : Type := IndependentPointFacts source
