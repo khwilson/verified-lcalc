@@ -1,6 +1,6 @@
 # Certificate interface, version 1
 
-The certificate interface is implemented in `VerifiedLcalc/Certificate.lean` and
+The certificate interface is implemented in `VerifiedLmfdb/Certificate.lean` and
 its analytic soundness theorem in `CertificateSoundness.lean`. It separates an
 expensive producer, a finite data checker, and proved mathematical evidence.
 This format is provisional until a real elliptic-curve evaluation is available.
@@ -77,8 +77,8 @@ and measured generation/checking costs remain part of the first real case.
 Generate the demo as a proper importable Lean module:
 
 ```sh
-lake exe verified-lcalc tests/VerifiedLcalcTests/Fixtures/Cubic.lean
-lake build VerifiedLcalcTests.Fixtures.Cubic
+lake exe verified-lmfdb tests/VerifiedLmfdbTests/Fixtures/Cubic.lean
+lake build VerifiedLmfdbTests.Fixtures.Cubic
 lake env lean tests/consumers/Cubic.lean
 ```
 
@@ -94,8 +94,8 @@ source; this is not a stable canonical interchange encoding or cache hash.
 The compiled theorem is available as:
 
 ```lean
-import VerifiedLcalcTests.Fixtures.Cubic
-#check VerifiedLcalcTests.Fixtures.Cubic.certified_analytic_order
+import VerifiedLmfdbTests.Fixtures.Cubic
+#check VerifiedLmfdbTests.Fixtures.Cubic.certified_analytic_order
 ```
 
 Lake caches the generated module's `.olean` artifacts in `.lake/build/lib/lean`.
@@ -108,7 +108,7 @@ consumer, demonstrating this reuse rather than repeating the numerical check.
 For a fresh source verification, run:
 
 ```sh
-lake env lean tests/VerifiedLcalcTests/Fixtures/Cubic.lean
+lake env lean tests/VerifiedLmfdbTests/Fixtures/Cubic.lean
 ```
 
 This checks the saved witness and analytic evidence again, not the expensive
@@ -143,7 +143,7 @@ See [precision policy and replay instructions](NUMERICAL_RANK.md).
 
 ## First conditional elliptic rank certificate
 
-`tests/VerifiedLcalcTests/Fixtures/AssumedCurve11Central.lean` pairs the saved
+`tests/VerifiedLmfdbTests/Fixtures/AssumedCurve11Central.lean` pairs the saved
 53-bit/eight-term payload with a proved actual coefficient prefix, the actual
 L-function's global tail bound, and the modularity-dependent continuation.
 `analytic_rank_zero` has no remaining proof parameters. Its executable

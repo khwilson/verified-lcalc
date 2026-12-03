@@ -1,15 +1,15 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalc.Certificates
-import VerifiedLcalc.Certificate.Witnesses
+import VerifiedLmfdb.Certificates
+import VerifiedLmfdb.Certificate.Witnesses
 import Lean
 
 /-! This consumer checks the public data contracts without importing certification backends. -/
 
-open VerifiedLcalc Lean Elab Command
+open VerifiedLmfdb Lean Elab Command
 
 #check RealPeriodFact
 #check TamagawaProductFact
@@ -168,30 +168,30 @@ end MordellWeilInstance
 
 run_cmd do
   let imported := (← getEnv).allImportedModuleNames
-  for backend in [`VerifiedLcalc.Verification.CurveData,
-    `VerifiedLcalc.Verification.PadicRegulator,
-    `VerifiedLcalc.Verification.IntegralPointCount,
-    `VerifiedLcalc.Verification.DegreeTwoIsogeny,
-    `VerifiedLcalc.Verification.DegreeTwoIsogenyRaw,
-    `VerifiedLcalc.Verification.IsogenyClass,
-    `VerifiedLcalc.Verification.LmfdbCatalogue,
-    `VerifiedLcalc.Certificate.Support.GaloisImage,
-    `VerifiedLcalc.Tactic.CertifyECGalois,
-    `VerifiedLcalc.Verification.ModifiedSzpiroRatio,
-    `VerifiedLcalc.Verification.PeriodGeometry,
-    `VerifiedLcalc.Analytic,
-    `VerifiedLcalc.Verification.TorsionBoundFacts,
-    `VerifiedLcalc.EllipticCurve.TorsionBound,
-    `VerifiedLcalc.Scan,
-    `VerifiedLcalc.CertificateSoundness,
-    `VerifiedLcalc.NumericalRankSoundness,
-    `VerifiedLcalc.Precision,
-    `VerifiedLcalc.Certificate,
-    `VerifiedLcalc.EllipticCurve.CentralCore,
-    `VerifiedLcalc.EllipticCurve.DerivativeCore,
-    `VerifiedLcalc.Verification.CentralEvaluator,
-    `VerifiedLcalc.Verification.AbcQuality,
-    `VerifiedLcalc.Verification.StoredInvariants,
-    `VerifiedLcalc.Verification.DerivativeEvaluator] do
+  for backend in [`VerifiedLmfdb.Verification.CurveData,
+    `VerifiedLmfdb.Verification.PadicRegulator,
+    `VerifiedLmfdb.Verification.IntegralPointCount,
+    `VerifiedLmfdb.Verification.DegreeTwoIsogeny,
+    `VerifiedLmfdb.Verification.DegreeTwoIsogenyRaw,
+    `VerifiedLmfdb.Verification.IsogenyClass,
+    `VerifiedLmfdb.Verification.LmfdbCatalogue,
+    `VerifiedLmfdb.Certificate.Support.GaloisImage,
+    `VerifiedLmfdb.Tactic.CertifyECGalois,
+    `VerifiedLmfdb.Verification.ModifiedSzpiroRatio,
+    `VerifiedLmfdb.Verification.PeriodGeometry,
+    `VerifiedLmfdb.Analytic,
+    `VerifiedLmfdb.Verification.TorsionBoundFacts,
+    `VerifiedLmfdb.EllipticCurve.TorsionBound,
+    `VerifiedLmfdb.Scan,
+    `VerifiedLmfdb.CertificateSoundness,
+    `VerifiedLmfdb.NumericalRankSoundness,
+    `VerifiedLmfdb.Precision,
+    `VerifiedLmfdb.Certificate,
+    `VerifiedLmfdb.EllipticCurve.CentralCore,
+    `VerifiedLmfdb.EllipticCurve.DerivativeCore,
+    `VerifiedLmfdb.Verification.CentralEvaluator,
+    `VerifiedLmfdb.Verification.AbcQuality,
+    `VerifiedLmfdb.Verification.StoredInvariants,
+    `VerifiedLmfdb.Verification.DerivativeEvaluator] do
     if imported.contains backend then
       throwError m!"contract umbrella imported backend module {backend}"

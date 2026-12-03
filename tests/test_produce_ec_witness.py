@@ -186,7 +186,7 @@ class JoinChecks(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    os.environ.get("VERIFIED_LCALC_PRODUCER_LEAN") == "1", "Lean CI only"
+    os.environ.get("VERIFIED_LMFDB_PRODUCER_LEAN") == "1", "Lean CI only"
 )
 class KernelReplay(unittest.TestCase):
     def test_native_i2_tamagawa_projection_and_corruption(self) -> None:
@@ -572,8 +572,8 @@ class KernelReplay(unittest.TestCase):
             # types and the scope of the aggregate independently of the report.
             replay = directory / "Replay.lean"
             replay.write_text(
-                """import VerifiedLcalc.Tactic.CertifyEC
-open VerifiedLcalc
+                """import VerifiedLmfdb.Tactic.CertifyEC
+open VerifiedLmfdb
 certify_ec Produced from_json "witness.json"
 
 example : Produced.curve.Δ = -7168 := by decide +kernel

@@ -1,14 +1,14 @@
 import Lake
 open Lake DSL
 
-package «verified-lcalc»
+package «verified-lmfdb»
 
 require mathlib from git "https://github.com/leanprover-community/mathlib4" @
   "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
 require TauCeti from git "https://github.com/TauCetiProject/TauCeti" @
   "e0e414ce57522ba17560057ad0d7f2edab91bf0c"
 
-lean_lib VerifiedLcalc
+lean_lib VerifiedLmfdb
 
 -- Keep the matrix inputs in sync with lakefile.toml.
 input_file witness_tests_fixtures_lmfdb_112_a2 where
@@ -63,7 +63,7 @@ input_file torsionFixture120b4 where
   path := "tests/fixtures/torsion/120.b4.json"
   text := true
 
-lean_lib VerifiedLcalcTests where
+lean_lib VerifiedLmfdbTests where
   srcDir := "tests"
   needs := #[
     `@/witness_tests_fixtures_lmfdb_112_a2,
@@ -121,7 +121,7 @@ expected messages such as `#print axioms` output are pinned with `#guard_msgs`.
 test only when its source, its imports or a `needs` input changes. The `needs`
 list covers every file these tests read while elaborating.
 
-`scripts/check_lean.py` still replays `tests/VerifiedLcalcTests/Fixtures/Cubic.lean`
+`scripts/check_lean.py` still replays `tests/VerifiedLmfdbTests/Fixtures/Cubic.lean`
 (a deliberate fresh source check of a compiled fixture) and
 `tests/consumers/WitnessLayout.lean` (it lists a source directory, which Lake cannot
 track) in fresh processes.

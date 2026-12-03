@@ -22,8 +22,8 @@ test-certificates: certificates
 	lake -f lakefile.certificates.lean env lean tests/CertifyECJson.lean
 	lake -f lakefile.certificates.lean env lean tests/CertifyECData.lean
 	lake -f lakefile.certificates.lean env lean tests/CertifyECInvariants.lean
-	lake -f lakefile.certificates.lean build VerifiedLcalcTests VerifiedLcalc.Verification.Precision VerifiedLcalc.UpstreamCandidates.TauCeti.PointCount \
-		VerifiedLcalc.Certificate.SerreInvariants
+	lake -f lakefile.certificates.lean build VerifiedLmfdbTests VerifiedLmfdb.Verification.Precision VerifiedLmfdb.UpstreamCandidates.TauCeti.PointCount \
+		VerifiedLmfdb.Certificate.SerreInvariants
 	lake -f lakefile.certificates.lean env lean tests/CertifyECPoints.lean
 	lake -f lakefile.certificates.lean env lean tests/CurveHypotheses.lean
 	lake -f lakefile.certificates.lean env lean tests/FinitePointCount.lean
@@ -54,9 +54,9 @@ test-lean:
 
 .PHONY: test-lmfdb-ci
 test-lmfdb-ci:
-	lake -f lakefile.certificates.lean build CertifiedCurves.Json VerifiedLcalcTests.Fixtures.LmfdbCI
+	lake -f lakefile.certificates.lean build CertifiedCurves.Json VerifiedLmfdbTests.Fixtures.LmfdbCI
 	lake -f lakefile.certificates.lean env lean tests/consumers/LmfdbCI.lean
 	python3 scripts/check_fixture_coverage.py
 	python3 scripts/check_lmfdb_dependency_contracts.py
 	python3 scripts/check_lmfdb_producer_example.py
-	VERIFIED_LCALC_PRODUCER_LEAN=1 python3 tests/test_produce_ec_witness.py
+	VERIFIED_LMFDB_PRODUCER_LEAN=1 python3 tests/test_produce_ec_witness.py

@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.Geometry
-import VerifiedLcalc.UpstreamCandidates.TauCeti.ConductorDenominator
+import VerifiedLmfdbTests.Fixtures.Geometry
+import VerifiedLmfdb.UpstreamCandidates.TauCeti.ConductorDenominator
 
 /-! Import the normalized twist, geometric-endomorphism, and Szpiro contracts. -/
 
-open VerifiedLcalc VerifiedLcalcTests.Geometry Lean Elab Command
+open VerifiedLmfdb VerifiedLmfdbTests.Geometry Lean Elab Command
 
 example : Geometry37.certificate.minimumQuadraticTwist = some { minimum := twist37 } := rfl
 

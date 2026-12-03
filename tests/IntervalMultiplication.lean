@@ -1,6 +1,6 @@
-import VerifiedLcalc.Numerics.RealInterval
+import VerifiedLmfdb.Numerics.RealInterval
 
-open VerifiedLcalc.Numerics
+open VerifiedLmfdb.Numerics
 
 -- Exhaustively compare with the four-corner formula on ordered integer intervals
 -- across every sign pattern, including zero and singleton endpoints.

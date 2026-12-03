@@ -1,10 +1,10 @@
-import VerifiedLcalc.Verification.Precision
-import VerifiedLcalcTests.Fixtures.NumericalQuartic
+import VerifiedLmfdb.Verification.Precision
+import VerifiedLmfdbTests.Fixtures.NumericalQuartic
 import Lean
 
 /-! # Exact analytic rank under explicit derivative-gap hypotheses -/
 
-open Lean Elab Command VerifiedLcalc VerifiedLcalc.NumericalRanks
+open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.NumericalRanks
 
 /-- This conclusion explicitly requires the named additional gap hypothesis.
 The example is a polynomial, not a fabricated elliptic rank-four certificate. -/
@@ -13,7 +13,7 @@ theorem quartic_rank_from_explicit_gap
     analyticOrderAt (fun z : ℂ => z ^ 4) 0 = 4 := by
   apply rank_eq_of_small_gap
     (show AnalyticAt ℂ (fun z : ℂ => z ^ 4) 0 from by fun_prop)
-    VerifiedLcalcTests.Fixtures.NumericalQuartic.certified_small_derivatives gap
+    VerifiedLmfdbTests.Fixtures.NumericalQuartic.certified_small_derivatives gap
     (show (1 / 33554432 : Rat) < 1 / 16777216 from by decide +kernel)
   norm_num [iteratedDeriv_fun_pow_zero]
 

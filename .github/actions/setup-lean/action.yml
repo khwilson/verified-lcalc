@@ -1,4 +1,4 @@
-name: Set up verified-lcalc Lean
+name: Set up verified-lmfdb Lean
 description: Install the pinned toolchain and restore the project's Lean dependencies and artifacts.
 outputs:
   project-cache-key:
@@ -70,7 +70,7 @@ runs:
       working-directory: verified-lcalc
       run: |
         test -n "$DEPENDENCY_FINGERPRINT"
-        prefix="lean-project-v1-ubuntu24.04-$RUNNER_OS-$RUNNER_ARCH-$DEPENDENCY_FINGERPRINT-"
+        prefix="lean-project-v2-ubuntu24.04-$RUNNER_OS-$RUNNER_ARCH-$DEPENDENCY_FINGERPRINT-"
         echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
         echo "key=${prefix}$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
     - name: Restore project Lean artifacts

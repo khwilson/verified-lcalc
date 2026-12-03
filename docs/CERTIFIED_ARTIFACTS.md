@@ -8,7 +8,7 @@ LMFDB label to see the checked facts, their Lean names and project-specific
 assumptions. The link to LMFDB opens the corresponding curve record.
 
 Checked rows identify the nonsingular, globally minimal integral equation and
-give its exact analytic rank under `VerifiedLcalc.Assumptions.ellipticModularity`.
+give its exact analytic rank under `VerifiedLmfdb.Assumptions.ellipticModularity`.
 Schema 2 catalogs also expose the existing arithmetic checks from the same rank
 witness.
 
@@ -32,7 +32,7 @@ When a release includes compiled modules, each checked entry links to its
 batch's `.olean` and to a ZIP with the module's companion files. Several
 curves can share one download. To use the bundle, check out the project's
 linked commit, install its pinned Lean toolchain and build
-`VerifiedLcalc.Tactic.CertifyEC`. Extract the ZIP into an empty directory and
+`VerifiedLmfdb.Tactic.CertifyEC`. Extract the ZIP into an empty directory and
 verify the bundle hash against the catalog. Create a Lean file that imports
 the displayed module and uses `#check` on the displayed theorem name. From
 the repository checkout, run the file with the extracted module directory on
@@ -163,8 +163,8 @@ import Batch0000
 Run it with the local artifacts and pinned dependencies on the search path:
 
 ```sh
-lcalc_library_path="$(lake -f lakefile.certificates.lean env printenv LEAN_PATH)"
-LEAN_PATH="$PWD/.lake/ec-dataset-f93eaf54653e8a2f:$lcalc_library_path" \
+lmfdb_library_path="$(lake -f lakefile.certificates.lean env printenv LEAN_PATH)"
+LEAN_PATH="$PWD/.lake/ec-dataset-f93eaf54653e8a2f:$lmfdb_library_path" \
   lean UseCertificate.lean
 ```
 

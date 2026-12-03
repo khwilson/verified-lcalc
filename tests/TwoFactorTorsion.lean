@@ -1,6 +1,6 @@
-import VerifiedLcalc.Verification.CurveData
-import VerifiedLcalc.EllipticCurve.TorsionBound
-import VerifiedLcalc.EllipticCurve.TwoFactorTorsion
+import VerifiedLmfdb.Verification.CurveData
+import VerifiedLmfdb.EllipticCurve.TorsionBound
+import VerifiedLmfdb.EllipticCurve.TwoFactorTorsion
 import Lean
 
 /-!
@@ -11,7 +11,7 @@ The equation and generator coordinates come from
 double of the supplied point of order four.
 -/
 
-open Lean Elab Command VerifiedLcalc VerifiedLcalc.EllipticCurve
+open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 private def curve120 : WeierstrassCurve ℤ := ⟨0, 1, 0, -20, 0⟩
 

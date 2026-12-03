@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.TraceHash
-import VerifiedLcalc.EllipticCurve.SparsePointCount
+import VerifiedLmfdbTests.Fixtures.TraceHash
+import VerifiedLmfdb.EllipticCurve.SparsePointCount
 
 /-! # Imported trace-hash evidence and full-vector dispatch -/
 
-open VerifiedLcalc EllipticCurve VerifiedLcalcTests.TraceHash37 Lean Elab Command
+open VerifiedLmfdb EllipticCurve VerifiedLmfdbTests.TraceHash37 Lean Elab Command
 
 example : lmfdbTraceHashWeights.length = 464 := by decide +kernel
 example : coefficients.length = 464 := by decide +kernel
@@ -66,7 +66,7 @@ certify_ec MissingVector from_json_string
 example : MissingVector.certificate.traceHash.isNone = true := rfl
 
 run_cmd do
-  let modularity := ``VerifiedLcalc.Assumptions.ellipticModularity
+  let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity
   unless (← liftTermElabM <| Lean.collectAxioms ``Checked.conductor).contains modularity do
     throwError "Expected the mixed certificate's conductor to depend on modularity"
   for declaration in [``Checked.certificate, ``imported_trace_hash, ``first_trace_coefficient,

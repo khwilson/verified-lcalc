@@ -7,7 +7,7 @@ from tempfile import NamedTemporaryFile
 
 CERTIFICATE_LAKE = ["lake", "-f", "lakefile.certificates.lean"]
 MATRIX_SOURCES = [
-    "tests/VerifiedLcalcTests/Fixtures/LmfdbCI.lean",
+    "tests/VerifiedLmfdbTests/Fixtures/LmfdbCI.lean",
     "tests/consumers/LmfdbCI.lean",
 ]
 DOC_SCAN = """
@@ -28,8 +28,8 @@ run_meta do
 def header_options(file: str) -> list[str]:
     """Recognize the project header while keeping the default for other notices."""
     lines = Path(file).read_text().splitlines()
-    if lines[:1] == ["/-"] and lines[2:3] == ["Part of verified-lcalc."]:
-        return ["-Dweak.linter.style.header.license=Part of verified-lcalc."]
+    if lines[:1] == ["/-"] and lines[2:3] == ["Part of verified-lmfdb."]:
+        return ["-Dweak.linter.style.header.license=Part of verified-lmfdb."]
     return []
 
 
@@ -109,7 +109,7 @@ def main() -> None:
     modules = [
         ".".join(Path(file).with_suffix("").parts)
         for file in files
-        if file == "VerifiedLcalc.lean" or file.startswith("VerifiedLcalc/")
+        if file == "VerifiedLmfdb.lean" or file.startswith("VerifiedLmfdb/")
     ]
     if modules:
         subprocess.run(["lake", "build", *modules], check=True)

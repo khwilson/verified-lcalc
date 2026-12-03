@@ -1,11 +1,11 @@
 module
-public import VerifiedLcalc.Tactic.CertifyEC
+public import VerifiedLmfdb.Tactic.CertifyEC
 
 /-! # Invariant certificates for 37.a1 -/
 
 @[expose] public section
 
-open VerifiedLcalc VerifiedLcalc.EllipticCurve
+open VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 -- Exact LMFDB 37.a1 data, with supplied arithmetic evidence but no rank search.
 certify_ec Invariants37 from

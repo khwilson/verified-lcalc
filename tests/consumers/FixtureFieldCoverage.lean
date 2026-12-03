@@ -1,11 +1,11 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
 import CertifiedCurves.Json
-import VerifiedLcalc.Tactic.FieldCatalogue
-import VerifiedLcalcTests.Fixtures.LmfdbCI
+import VerifiedLmfdb.Tactic.FieldCatalogue
+import VerifiedLmfdbTests.Fixtures.LmfdbCI
 import Lean
 
 /-! # Table-qualified evidence from imported LMFDB fixtures
@@ -14,7 +14,7 @@ The named propositions pin the represented curve and the statement actually
 proved. The report joins these examples to the production field catalogue.
 -/
 
-open Lean Elab Command VerifiedLcalc VerifiedLcalc.EllipticCurve
+open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 namespace FixtureFieldCoverage
 
@@ -403,7 +403,7 @@ run_cmd do
       ("evidence", toJson evidence), ("checker_scopes", toJson checkerScopes),
       ("report_only_scopes", toJson reports),
       ("metadata_scopes", toJson metadata)]
-  if (← IO.getEnv "VERIFIED_LCALC_FIXTURE_COVERAGE") == some "1" then
+  if (← IO.getEnv "VERIFIED_LMFDB_FIXTURE_COVERAGE") == some "1" then
     IO.println (Json.mkObj [
       ("schema", toJson "lcalc.fixture-field-coverage.v1"),
       ("proof_source", toJson "tests/consumers/FixtureFieldCoverage.lean"),

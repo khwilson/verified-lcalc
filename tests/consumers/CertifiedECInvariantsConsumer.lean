@@ -19,18 +19,18 @@ theorem imported_semistability : WeierstrassCurve.IsSemistable (NumberField.Ring
 theorem imported_squarefree_discriminant : Squarefree Invariants37.curve.Δ.natAbs :=
   Invariants37.squarefree_discriminant.mpr rfl
 
-theorem imported_local_invariants (row : VerifiedLcalc.LocalReductionClaim)
+theorem imported_local_invariants (row : VerifiedLmfdb.LocalReductionClaim)
     (h : row ∈ Invariants37.claimed_local_invariants) :
     row.Spec Invariants37.curve := Invariants37.local_invariants row h
 
-example : VerifiedLcalc.DiscriminantWitness ℤ := ProofCarrying37.discriminant_witness
+example : VerifiedLmfdb.DiscriminantWitness ℤ := ProofCarrying37.discriminant_witness
 
 example : ProofCarrying37.discriminant_witness.curve.Δ = 37 :=
   ProofCarrying37.discriminant_witness.discriminant_eq
 
 example : FileProofCarrying37.curve.Δ = 37 := FileProofCarrying37.discriminant
 
-example : VerifiedLcalc.EllipticProofs ProofCarrying37.curve := ProofCarrying37.checked_facts
+example : VerifiedLmfdb.EllipticProofs ProofCarrying37.curve := ProofCarrying37.checked_facts
 
 example : ProofCarrying37.checked_facts.bInvariants.map Subtype.val = some (0, -2, 1, -1) := rfl
 example : ProofCarrying37.checked_facts.cInvariants.map Subtype.val = some (48, -216) := rfl
@@ -48,12 +48,12 @@ theorem imported_aggregate_discriminant :
 
 /-- The conductor projection takes an explicit realization of the same curve. -/
 theorem imported_aggregate_conductor
-    (model : VerifiedLcalc.Modularity.ArithmeticModularRealization Invariants37.curve) :
+    (model : VerifiedLmfdb.Modularity.ArithmeticModularRealization Invariants37.curve) :
     model.level = 37 :=
   (Invariants37.certificate.arithmetic.modular.conductor.get (by decide +kernel)).property model
 
 /-- The finite local data carry only the fields covered by their finite proof. -/
-theorem imported_aggregate_finite_local_row (row : VerifiedLcalc.LocalReductionClaim)
+theorem imported_aggregate_finite_local_row (row : VerifiedLmfdb.LocalReductionClaim)
     (h : row ∈ ((Invariants37.certificate.arithmetic.minimalModel.get
       (by decide +kernel)).localRows.get (by decide +kernel)).val) :
     row.conductorValuation = none ∧ row.kodairaSymbol = none ∧
@@ -63,14 +63,14 @@ theorem imported_aggregate_finite_local_row (row : VerifiedLcalc.LocalReductionC
 
 /-- The supplied local exponent is accessible through the conditional family. -/
 theorem imported_aggregate_conductor_valuation
-    (model : VerifiedLcalc.Modularity.ArithmeticModularRealization Invariants37.curve) :
+    (model : VerifiedLmfdb.Modularity.ArithmeticModularRealization Invariants37.curve) :
     model.level.factorization 37 = 1 :=
   ((Invariants37.certificate.arithmetic.modular.conductorValuations.get
     (by decide +kernel)).property model (37, 1) (by decide +kernel)).2
 
 open Lean Elab Command in
 run_cmd do
-  let modularity := ``VerifiedLcalc.Assumptions.ellipticModularity
+  let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity
   let conductorAxioms ← liftTermElabM <| Lean.collectAxioms ``Invariants37.conductor
   unless conductorAxioms.contains modularity do
     throwError "The mixed certificate lacks its expected modularity-dependent conductor"

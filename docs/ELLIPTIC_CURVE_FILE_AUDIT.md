@@ -3,8 +3,8 @@
 Audit baseline: local commit `9f7b5e9`; Mathlib
 `3440367ed1804626334f13a3a534a9cbb3385a59`; complete TauCeti checkout
 `d01c9825761c7e6168457c383458afa8668196a7`, with the selected newer LFunction
-ports documented in `VerifiedLcalc/Upstream/TauCeti/PROVENANCE.json`.
-This covers every Lean source in `VerifiedLcalc/EllipticCurve/`, recursively.
+ports documented in `VerifiedLmfdb/Upstream/TauCeti/PROVENANCE.json`.
+This covers every Lean source in `VerifiedLmfdb/EllipticCurve/`, recursively.
 Findings concern these pins, not uninspected branches or future library work.
 
 The rows below were recorded before applying the queue. A mathematical API's

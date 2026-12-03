@@ -63,7 +63,7 @@ than state a proposition.
 
 ## Target directory layout
 
-`VerifiedLcalc/` has exactly six folders and no loose modules:
+`VerifiedLmfdb/` has exactly six folders and no loose modules:
 
 | Folder | Holds |
 | --- | --- |

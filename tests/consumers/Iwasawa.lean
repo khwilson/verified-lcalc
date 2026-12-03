@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.Iwasawa
+import VerifiedLmfdbTests.Fixtures.Iwasawa
 import Lean
 
 /-! Reuse selected Iwasawa rows and the universal good-prime threshold from compiled proofs. -/
 
-open VerifiedLcalc VerifiedLcalc.Modularity VerifiedLcalcTests.Iwasawa11
+open VerifiedLmfdb VerifiedLmfdb.Modularity VerifiedLmfdbTests.Iwasawa11
 open TauCeti.WorkedExamples Lean Elab Command
 
 section

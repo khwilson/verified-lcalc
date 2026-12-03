@@ -1,5 +1,5 @@
-import VerifiedLcalc.EllipticCurve.DerivativeCore
-open VerifiedLcalc VerifiedLcalc.EllipticCurve VerifiedLcalc.Numerics
+import VerifiedLmfdb.EllipticCurve.DerivativeCore
+open VerifiedLmfdb VerifiedLmfdb.EllipticCurve VerifiedLmfdb.Numerics
 
 -- Invalid inputs must remain failures, without producing evidence.
 example : evaluateDerivative ⟨0,0,1,-1,0⟩ 0 8 1 8 = none := by decide +kernel

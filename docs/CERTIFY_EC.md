@@ -20,7 +20,7 @@ python3 scripts/capture_lmfdb_fixture.py capture 112.a2 \
   --output 112.a2-native.json --manifest-output 112.a2-native.provenance.json
 python3 scripts/capture_lmfdb_fixture.py replay 112.a2-native.json \
   --manifest 112.a2-native.provenance.json --output 112.a2-replayed.json
-lake build VerifiedLcalc.Tactic.CertifyEC
+lake build VerifiedLmfdb.Tactic.CertifyEC
 python3 scripts/produce_ec_witness.py 112.a2-replayed.json --output witness.json
 ```
 
@@ -103,7 +103,7 @@ witness, see [arithmetic data certificates](#arithmetic-data-certificates) below
 
 ```lean
 module
-public import VerifiedLcalc.Tactic.CertifyEC
+public import VerifiedLmfdb.Tactic.CertifyEC
 @[expose] public section
 
 set_option maxRecDepth 100000
@@ -141,11 +141,11 @@ For supplied Lean data use an `EllipticWitness` expression:
 
 ```lean
 certify_ec MyCurve from
-  VerifiedLcalc.EllipticWitness.central result minimality localData
+  VerifiedLmfdb.EllipticWitness.central result minimality localData
 
 -- Or, for a first-derivative witness:
 certify_ec AnotherCurve from
-  VerifiedLcalc.EllipticWitness.derivative result minimality localData
+  VerifiedLmfdb.EllipticWitness.derivative result minimality localData
 ```
 
 Here `result`, `minimality`, and `localData` stand for supplied definitions or
@@ -161,7 +161,7 @@ An ordinary Lean caller can build a `DiscriminantWitness R` over a commutative
 ring. The record carries the equation, the proposed value, and its proof.
 
 ```lean
-open VerifiedLcalc
+open VerifiedLmfdb
 
 def exampleDelta : DiscriminantWitness ℤ where
   curve := ⟨0, 0, 1, -1, 0⟩
@@ -204,19 +204,19 @@ first field to the current command.
 
 Each successful command exports `Name.certificate` indexed by its integral
 Weierstrass equation. Its input and output structures are declared in
-[`Certificate/Witnesses/`](../VerifiedLcalc/Certificate/Witnesses).
+[`Certificate/Witnesses/`](../VerifiedLmfdb/Certificate/Witnesses).
 Choose the import for the value you are constructing or reading.
 
 ```lean
 -- Construct an input record.
-import VerifiedLcalc.Certificate.Witnesses.EllipticWitness
+import VerifiedLmfdb.Certificate.Witnesses.EllipticWitness
 ```
 
 For the checked output type, import
-`VerifiedLcalc.Certificate.Witnesses.EllipticCertificate`. For just the
+`VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate`. For just the
 Mordell–Weil rank bounds, import
-`VerifiedLcalc.Certificate.Witnesses.Algebraic`.
-The `VerifiedLcalc.Certificate.Witnesses` umbrella makes all ordinary structures available.
+`VerifiedLmfdb.Certificate.Witnesses.Algebraic`.
+The `VerifiedLmfdb.Certificate.Witnesses` umbrella makes all ordinary structures available.
 The raw input contains optional supplied claims; checked rank bounds are part of
 `IntegralCurveProofs`.
 The [import regression](../tests/consumers/RawWitnessImports.lean) checks
@@ -470,7 +470,7 @@ After compiling, another file simply imports the module:
 ```lean
 import CertifiedCurves.Json
 
-open VerifiedLcalc VerifiedLcalc.Modularity
+open VerifiedLmfdb VerifiedLmfdb.Modularity
 
 theorem rank_of_curve37 :
     analyticOrderAt (modularWitness Curve37.curve Curve37.nonsingular).formL
@@ -499,7 +499,7 @@ independently of the analytic-rank command:
 
 ```lean
 module
-public import VerifiedLcalc.Tactic.CertifyEC
+public import VerifiedLmfdb.Tactic.CertifyEC
 @[expose] public section
 
 certify_ec MyData from
@@ -588,7 +588,7 @@ example : Nat.card Counted.curve.integralPoints =
 
 Here `support` proves every affine integral solution's x-coordinate occurs in
 the listed fibers; the result stores the exact distinct-point count. A complete
-compiled example is `VerifiedLcalcTests.Fixtures.Curve27a3`; it proves the
+compiled example is `VerifiedLmfdbTests.Fixtures.Curve27a3`; it proves the
 count two using Fermat's theorem for cubes. The count-zero consumer uses a
 separate congruence proof.
 
@@ -668,7 +668,7 @@ certify_ec Combined from
 ```
 
 The combined example assumes `import CertifiedCurves.Json`. There is one
-aggregate input type, `VerifiedLcalc.EllipticWitness`: a required
+aggregate input type, `VerifiedLmfdb.EllipticWitness`: a required
 `equation : WeierstrassCurve ℤ` and optional `primeCoefficients`,
 `integralCoordinates`, `centralResult`, `derivativeResult`, `minimality`, and
 `localData`, plus point-index lists `infiniteOrderPoints`, `independentPoints`, and `independentGeneratorPoints`.
@@ -728,7 +728,7 @@ partially admitted certificate in the environment.
 
 The command audits every generated proof. Finite component proofs may use only
 standard Lean/mathlib axioms. Analytic-rank proofs may additionally use the single
-user-authorized `VerifiedLcalc.Assumptions.ellipticModularity` package, including
+user-authorized `VerifiedLmfdb.Assumptions.ellipticModularity` package, including
 its documented arithmetic compatibility assumptions. They remain conditional
 on that package. Successful elaboration is logged only after all checks pass.
 
@@ -758,12 +758,12 @@ remove the documented modularity assumptions.
 The current command proves exact rank zero or one using nonvanishing; those
 results are not rounded rank observations. For higher-order smallness data, use
 `Assumptions.CurvePrecisionClaim` and its indexed `Hypotheses` proposition in
-`VerifiedLcalc/Assumptions/Precision.lean`. These record the exact equation,
+`VerifiedLmfdb/Assumptions/Precision.lean`. These record the exact equation,
 precision policy, derivative prefix and assumed nonzero gap. Their conditional
 lower-bound/rank theorems retain the separation assumption as an argument.
 Actual higher derivative enclosures are still required and are not supplied by
 the assumption record. See [NUMERICAL_RANK.md](NUMERICAL_RANK.md) and the opt-in
-[explicit assumptions](../VerifiedLcalc/Assumptions/README.md).
+[explicit assumptions](../VerifiedLmfdb/Assumptions/README.md).
 
 The reusable-theorem extraction plan is in [TAUCETI_ROADMAP.md](TAUCETI_ROADMAP.md),
 with separate arithmetic and analytic roadmaps. Certificate metadata and

@@ -1,5 +1,5 @@
-import VerifiedLcalcTests.Fixtures.AssumedCurve11
+import VerifiedLmfdbTests.Fixtures.AssumedCurve11
 
-#check VerifiedLcalcTests.Fixtures.AssumedCurve11.continuedL_matches_euler_series
-#print axioms VerifiedLcalcTests.Fixtures.AssumedCurve11.continuedL_entire
-#print axioms VerifiedLcalcTests.Fixtures.AssumedCurve11.continuedL_matches_euler_series
+#check VerifiedLmfdbTests.Fixtures.AssumedCurve11.continuedL_matches_euler_series
+#print axioms VerifiedLmfdbTests.Fixtures.AssumedCurve11.continuedL_entire
+#print axioms VerifiedLmfdbTests.Fixtures.AssumedCurve11.continuedL_matches_euler_series

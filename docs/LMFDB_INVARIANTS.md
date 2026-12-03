@@ -12,7 +12,7 @@ they do not themselves assert that its value is correct.
 
 ## What counts as a field
 
-The [field-to-witness index](../VerifiedLcalc/Certificate/Witnesses/README.md) maps each column name to its Lean structure and distinguishes checked evidence, standalone proof obligations, and reported data.
+The [field-to-witness index](../VerifiedLmfdb/Certificate/Witnesses/README.md) maps each column name to its Lean structure and distinguishes checked evidence, standalone proof obligations, and reported data.
 
 On 2026-11-22 the eight schema tables on the 37.a1 data page displayed **101
 table-qualified columns and 85 distinct column names**. This corrects the count
@@ -47,7 +47,7 @@ are outside the stored-column count.
 
 The [fixture audit](../tests/consumers/FixtureFieldCoverage.lean) tracks
 table-qualified examples separately from checker availability. Its denominator
-comes from the same [field catalogue](../VerifiedLcalc/Tactic/FieldCatalogue.lean)
+comes from the same [field catalogue](../VerifiedLmfdb/Tactic/FieldCatalogue.lean)
 and includes all 101 table-qualified columns. The audit verifies that each
 listed example names a Lean theorem and checks its axiom dependencies. The
 propositions bind the values and their scope to compiled fixture equations.
@@ -55,7 +55,7 @@ propositions bind the values and their scope to compiled fixture equations.
 Run the following after `make test-lmfdb-ci` to print a JSON report.
 
 ```sh
-VERIFIED_LCALC_FIXTURE_COVERAGE=1 lake -f lakefile.certificates.lean env lean tests/consumers/FixtureFieldCoverage.lean
+VERIFIED_LMFDB_FIXTURE_COVERAGE=1 lake -f lakefile.certificates.lean env lean tests/consumers/FixtureFieldCoverage.lean
 ```
 
 The companion's fixture view includes the Lean statements and their source

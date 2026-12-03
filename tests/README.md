@@ -1,15 +1,15 @@
 # Lean and downloader regression tests
 
-`VerifiedLcalcTests/Fixtures/` contains the small hand-written mathematical
+`VerifiedLmfdbTests/Fixtures/` contains the small hand-written mathematical
 fixtures, separate from the certificate structures in
-`VerifiedLcalc/Certificate/Witnesses/`. The separate
-`VerifiedLcalcTests` Lake library has `srcDir := "tests"`. Production modules
+`VerifiedLmfdb/Certificate/Witnesses/`. The separate
+`VerifiedLmfdbTests` Lake library has `srcDir := "tests"`. Production modules
 must not import it. `consumers/` checks reuse of compiled fixture theorems.
 
 The generated batch corpora and old standalone source installers are retired.
 The supported certificate interface is `certify_ec`, with its example library
 under `examples/certify_ec/` and three small JSON witnesses under `data/witnesses/`.
-Generic request/checker types remain under `VerifiedLcalc/Certificate*`; those
+Generic request/checker types remain under `VerifiedLmfdb/Certificate*`; those
 are library code, not a collection of curve certificates.
 
 The regression tests here, in `consumers/` and in `audits/` form the
@@ -25,10 +25,10 @@ finite cardinalities and compiled proof reuse. Run `make test-lean` for the full
 project build, certificate tests and arithmetic/axiom audits. Python only
 orchestrates those commands; all mathematics and mathematical checks are Lean.
 
-The 37.a1 trace-hash fixture (`VerifiedLcalcTests/Fixtures/TraceHash.lean`) and
+The 37.a1 trace-hash fixture (`VerifiedLmfdbTests/Fixtures/TraceHash.lean`) and
 its consumer (`consumers/TraceHash.lean`) are opt-in examples outside both gates,
 because the fixture alone takes about twelve minutes to elaborate. Run them with
-`lake -f lakefile.certificates.lean build VerifiedLcalcTests.Fixtures.TraceHash` and
+`lake -f lakefile.certificates.lean build VerifiedLmfdbTests.Fixtures.TraceHash` and
 `lake -f lakefile.certificates.lean env lean tests/consumers/TraceHash.lean`. The
 production `trace_hash` check in `certify_ec` is unchanged.
 

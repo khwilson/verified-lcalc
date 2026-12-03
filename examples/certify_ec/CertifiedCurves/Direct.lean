@@ -1,11 +1,11 @@
 module
-public import VerifiedLcalc.Tactic.CertifyEC
+public import VerifiedLmfdb.Tactic.CertifyEC
 
 /-! # Direct examples of the shared elliptic certifier -/
 
 @[expose] public section
 
-open VerifiedLcalc VerifiedLcalc.EllipticCurve
+open VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 -- Partial input: verify only the supplied coefficients and integer points.
 -- Omitted Option fields default to none; no analytic-rank theorem is requested.

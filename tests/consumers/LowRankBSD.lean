@@ -1,23 +1,23 @@
-import VerifiedLcalc.Verification.LowRankBSD
-import VerifiedLcalcTests.Fixtures.AssumedCurve11Central
+import VerifiedLmfdb.Verification.LowRankBSD
+import VerifiedLmfdbTests.Fixtures.AssumedCurve11Central
 import CertifiedCurves
 
 /-! # Opt-in low-rank implication consumer -/
 
-open VerifiedLcalc
-open VerifiedLcalc.EllipticCurve
-open VerifiedLcalc.Modularity
-open VerifiedLcalcTests.Fixtures
+open VerifiedLmfdb
+open VerifiedLmfdb.EllipticCurve
+open VerifiedLmfdb.Modularity
+open VerifiedLmfdbTests.Fixtures
 
 namespace LowRankBSDConsumer
 
 noncomputable def curve11Realization : ArithmeticModularRealization
-    VerifiedLcalc.EllipticCurve.Examples.curve11 :=
-  arithmeticModularWitness VerifiedLcalc.EllipticCurve.Examples.curve11 (by decide)
+    VerifiedLmfdb.EllipticCurve.Examples.curve11 :=
+  arithmeticModularWitness VerifiedLmfdb.EllipticCurve.Examples.curve11 (by decide)
 
 /-- The exact central certificate supplies the analytic-order premise. -/
 noncomputable def curve11RankFact : ConditionalAnalyticRank
-    VerifiedLcalc.EllipticCurve.Examples.curve11 where
+    VerifiedLmfdb.EllipticCurve.Examples.curve11 where
   val := 0
   correct := by
     intro m
@@ -26,7 +26,7 @@ noncomputable def curve11RankFact : ConditionalAnalyticRank
 
 theorem curve11_algebraic_rank_zero :
     Module.finrank ℤ
-        (VerifiedLcalc.EllipticCurve.Examples.curve11.baseChange ℚ).toAffine.Point = 0 :=
+        (VerifiedLmfdb.EllipticCurve.Examples.curve11.baseChange ℚ).toAffine.Point = 0 :=
   Certification.algebraic_finrank_eq_zero_of_analytic_rank_zero
     (by decide) curve11RankFact curve11Realization rfl
 

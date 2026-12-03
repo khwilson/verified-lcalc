@@ -1,10 +1,10 @@
-import VerifiedLcalcTests.Fixtures.DegreeTwoIsogeny
-import VerifiedLcalc.Tactic.CertifyEC
+import VerifiedLmfdbTests.Fixtures.DegreeTwoIsogeny
+import VerifiedLmfdb.Tactic.CertifyEC
 import Lean
 
 /-! # Compiled reuse and axiom audit of the minimum rational isogeny degree -/
 
-open Lean Elab Command TauCeti VerifiedLcalc VerifiedLcalcTests.Isogeny112
+open Lean Elab Command TauCeti VerifiedLmfdb VerifiedLmfdbTests.Isogeny112
 
 example : edge.isogeny.degree = 2 :=
   edge.degree_eq

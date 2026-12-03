@@ -50,7 +50,7 @@ supply another realization directly.
 
 ## Validation and remaining work
 
-`tests/VerifiedLcalcTests/Fixtures/GeneralModularityExamples.lean` checks applicability to the
+`tests/VerifiedLmfdbTests/Fixtures/GeneralModularityExamples.lean` checks applicability to the
 non-semistable curve y^2=x^3+1, independence for any two of its realizations,
 and replay of the existing 11.a2 rank-zero and 37.a1 lower-bound certificates
 through the unrestricted interfaces. `tests/audits/AuditGeneralModularity.lean` guards the

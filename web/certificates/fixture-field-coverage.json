@@ -148,7 +148,7 @@
           "curve": "112.a2",
           "extent": "complete_for_sample",
           "project_axioms": [
-            "VerifiedLcalc.Assumptions.ellipticModularity"
+            "VerifiedLmfdb.Assumptions.ellipticModularity"
           ],
           "proof_line": 242,
           "scope": "Exact order at 1 of the modular realization.",
@@ -265,7 +265,7 @@
           "curve": "112.a2",
           "extent": "complete_for_sample",
           "project_axioms": [
-            "VerifiedLcalc.Assumptions.ellipticModularity"
+            "VerifiedLmfdb.Assumptions.ellipticModularity"
           ],
           "proof_line": 170,
           "scope": "Level of the modular realization.",
@@ -1322,7 +1322,7 @@
           "curve": "112.a2",
           "extent": "complete_for_sample",
           "project_axioms": [
-            "VerifiedLcalc.Assumptions.ellipticModularity"
+            "VerifiedLmfdb.Assumptions.ellipticModularity"
           ],
           "proof_line": 175,
           "scope": "Exponent of 2 in the level of the modular realization.",

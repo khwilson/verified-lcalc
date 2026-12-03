@@ -1,7 +1,7 @@
 import CertifiedCurves
 import Lean
 
-open Lean Elab Command VerifiedLcalc VerifiedLcalc.EllipticCurve
+open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 10000000

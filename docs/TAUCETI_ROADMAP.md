@@ -14,8 +14,8 @@ TauCeti declaration review.
 | verified-lcalc | implementation commit `8f5205e`, plus the current per-curve precision interface | Existing proof sources; this audit did not run Lean or Lake. |
 | mathlib | `3440367ed1804626334f13a3a534a9cbb3385a59` | Local `../mathlib4`; project Lean `v4.36.0-rc2`. |
 | TauCeti | `d01c9825761c7e6168457c383458afa8668196a7` | Clean local checkout `../Igusa/memory/upstream/TauCeti`; Lean `v4.35.0-rc3`. An older pinned snapshot, not a current-HEAD audit. |
-| Selected TauCeti multiplicativity port | `0642eae29e0a59ef798d04de325386445906e755` | See [port provenance](../VerifiedLcalc/Upstream/TauCeti/PROVENANCE.json). This newer source used mathlib `048fffa1dbcd080d3058fab41d8c188168595c22`; a full integration of that dependency graph was not verified. |
-| Ledvinka exponential port | mathlib PR 45193, head `9c80a26d5b6a5b4ec14d6db0aba596463c6b281f` | [Local port](../VerifiedLcalc/Upstream/LedvinkaExponential.lean). The earlier Nov. 17 audit reported closed/unmerged; live PR status was not rechecked for this roadmap. |
+| Selected TauCeti multiplicativity port | `0642eae29e0a59ef798d04de325386445906e755` | See [port provenance](../VerifiedLmfdb/Upstream/TauCeti/PROVENANCE.json). This newer source used mathlib `048fffa1dbcd080d3058fab41d8c188168595c22`; a full integration of that dependency graph was not verified. |
+| Ledvinka exponential port | mathlib PR 45193, head `9c80a26d5b6a5b4ec14d6db0aba596463c6b281f` | [Local port](../VerifiedLmfdb/Upstream/LedvinkaExponential.lean). The earlier Nov. 17 audit reported closed/unmerged; live PR status was not rechecked for this roadmap. |
 
 The public [TauCeti roadmap](https://github.com/TauCetiProject/TauCetiRoadmap) was consulted on the audit date. Its `main` pages are moving documents, not pinned proof evidence. No claim here that a theorem is absent from every current branch or PR follows from a search of the older local snapshot. Before opening an upstream PR, repeat the declaration search and compile against the target revision. The local `tauceti-framework` directory contains automation infrastructure, not the elliptic-curve theorem library. Earlier LeanBridge reconnaissance was partial and is not evidence of an integrated dependency.
 
@@ -64,11 +64,11 @@ the global sign product.
 
 ## Assumption boundary
 
-The current custom axiom is `VerifiedLcalc.Assumptions.ellipticModularity`. Its type, [GeneralEllipticModularity](../VerifiedLcalc/EllipticCurve/Modularity/ArithmeticRealization.lean), supplies an `ArithmeticModularRealization` for every nonsingular input equation over Q. This includes modular-form existence, coefficient matching and arithmetic normalization; it is not merely semistable FLT-era modularity.
+The current custom axiom is `VerifiedLmfdb.Assumptions.ellipticModularity`. Its type, [GeneralEllipticModularity](../VerifiedLmfdb/EllipticCurve/Modularity/ArithmeticRealization.lean), supplies an `ArithmeticModularRealization` for every nonsingular input equation over Q. This includes modular-form existence, coefficient matching and arithmetic normalization; it is not merely semistable FLT-era modularity.
 
 In particular `wildLevel_eq` and `wildSign_eq` identify the level and global sign with computations from a valid wild transcript. Proving that transcript follows integer arithmetic rules does not prove those fields. T2, T3 and the global normalization part of T4 are the missing bridges. Tame compatibility is also an explicit field of the package. M1–M5 improve reusable unconditional arithmetic, but do not by themselves remove this axiom.
 
-The new [curve-specific precision interface](../VerifiedLcalc/Assumptions/Precision.lean) addresses a different issue. A fixed cutoff, derivative convention and a checked enclosure can support a numerical observation. A lower bound on analytic rank additionally needs exact vanishing, or a proved/assumed nonzero-derivative gap exceeding the cutoff. Those hypotheses belong to exactly that curve and claim; they do not follow from general modularity. See V1 in the analytic plan. Exact rank-zero and rank-one certificates use nonvanishing and the functional equation, without a tolerance-to-zero inference.
+The new [curve-specific precision interface](../VerifiedLmfdb/Assumptions/Precision.lean) addresses a different issue. A fixed cutoff, derivative convention and a checked enclosure can support a numerical observation. A lower bound on analytic rank additionally needs exact vanishing, or a proved/assumed nonzero-derivative gap exceeding the cutoff. Those hypotheses belong to exactly that curve and claim; they do not follow from general modularity. See V1 in the analytic plan. Exact rank-zero and rank-one certificates use nonvanishing and the functional equation, without a tolerance-to-zero inference.
 
 ## Proposed delivery sequence
 
@@ -90,7 +90,7 @@ should use the existing Weierstrass-curve type. JSON can remain an external wire
 format; it does not require another public mathematical record. Migration build
 results are reported separately from this pinned-source audit.
 
-## What stays in verified-lcalc
+## What stays in verified-lmfdb
 
 `certify_ec`, witness JSON, command elaboration, stable theorem names, certificate manifests, optional search, `.olean` packaging and validation benchmarks are project infrastructure. They should consume upstream mathematics. An imported `.olean` is tied to a compatible Lean/dependency environment; this roadmap does not claim cross-version binary proof portability or a kernel attestation from a file hash.
 

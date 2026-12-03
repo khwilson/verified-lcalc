@@ -1,7 +1,7 @@
-import VerifiedLcalc.EllipticCurve.Correctness
+import VerifiedLmfdb.EllipticCurve.Correctness
 import Lean
 
-open VerifiedLcalc.EllipticCurve
+open VerifiedLmfdb.EllipticCurve
 
 instance : Fact (Nat.Prime 3) := ⟨by decide⟩
 instance : Fact (Nat.Prime 5) := ⟨by decide⟩

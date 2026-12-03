@@ -27,7 +27,7 @@ replays from the project pin.
 ## TC-01 — extracted generic minimality criteria
 
 Status: proved source, extracted into
-[`Minimality.lean`](../VerifiedLcalc/UpstreamCandidates/TauCeti/Minimality.lean).
+[`Minimality.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/Minimality.lean).
 
 Declarations: `WeierstrassCurve.minimal_of_small_discriminant`,
 `isMinimal_of_small_c4`, `isMinimal_of_small_c6`. They apply over a general DVR
@@ -44,7 +44,7 @@ equivalent lemmas before opening a PR.
 ## TC-02 — extracted special criterion at two
 
 Status: proved source, extracted into
-[`TwoAdicMinimality.lean`](../VerifiedLcalc/UpstreamCandidates/TauCeti/TwoAdicMinimality.lean).
+[`TwoAdicMinimality.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/TwoAdicMinimality.lean).
 
 Declarations: `WeierstrassCurve.integral_c4_two_adic_gap` and
 `isMinimal_of_two_adic_c4_six`. An integral c4 is a unit or has valuation at most
@@ -58,7 +58,7 @@ the criterion. Keep the integer divisibility/witness dispatcher in this project.
 ## TC-03 — extracted computable point counts and transport
 
 Status: proved source in
-[`PointCount.lean`](../VerifiedLcalc/UpstreamCandidates/TauCeti/PointCount.lean).
+[`PointCount.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/PointCount.lean).
 
 Declarations: `WeierstrassCurve.pointCountFinite`,
 `pointCountFinite_eq_pointCount`, `pointCount_map_equiv`, and
@@ -158,7 +158,7 @@ moving their implementation into an Apache project.
 ## TC-08 — supplied minimal-model bridges
 
 Status: proved source in
-[`LocalModel.lean`](../VerifiedLcalc/UpstreamCandidates/TauCeti/LocalModel.lean).
+[`LocalModel.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/LocalModel.lean).
 
 Four generic bridges remain: `isMinimal_of_unit_discriminant`,
 `isMinimal_of_unit_invariants`, `reduction_eq_variableChange`, and
@@ -176,7 +176,7 @@ localization/completion bridge in TC-04.
 ## TC-09 — full torsion reduction at odd rational primes
 
 Status: specialization proved in
-[`TorsionBound.lean`](../VerifiedLcalc/EllipticCurve/TorsionBound.lean).
+[`TorsionBound.lean`](../VerifiedLmfdb/EllipticCurve/TorsionBound.lean).
 Candidate upstream API: for an odd prime `p` and any prime `q`, the integer
 `q` lies outside the ideal power `(p)^(q - 1)` in ℤ. Consequently, at
 good reduction of an integral rational model at `p`, the order of the entire
@@ -255,7 +255,7 @@ and proving completeness of the prime roster.
 ## TC-11 — explicit zero-y Vélu quotient equation
 
 Status: proved locally in
-[`DegreeTwoIsogenyRaw.lean`](../VerifiedLcalc/Verification/DegreeTwoIsogenyRaw.lean).
+[`DegreeTwoIsogenyRaw.lean`](../VerifiedLmfdb/Verification/DegreeTwoIsogenyRaw.lean).
 The local `zeroYVelu_eq` calculation identifies TauCeti's general affine
 `veluCurve` with the explicit equation below when the rational source is
 nonsingular, `a₁ = a₃ = 0`, and `r` is a root of its cubic:
@@ -279,7 +279,7 @@ of target variables.
 ## TC-12 — minimum degree from distinct j-invariants
 
 Status: proved locally in
-[`DegreeTwoIsogeny.lean`](../VerifiedLcalc/Verification/DegreeTwoIsogeny.lean).
+[`DegreeTwoIsogeny.lean`](../VerifiedLmfdb/Verification/DegreeTwoIsogeny.lean).
 For elliptic Weierstrass curves over `ℚ` with unequal j-invariants, every
 rational isogeny between their affine models has degree at least two: degree
 one implies variable-change isomorphism, which preserves j. Combined with
@@ -294,7 +294,7 @@ assumptions explicit, and do not claim a lower bound without the j-inequality.
 ## TC-13 — full rational torsion as two independent cyclic factors
 
 Status: proved in the generic additive-group theorem
-[`TwoFactorTorsion.lean`](../VerifiedLcalc/EllipticCurve/TwoFactorTorsion.lean)
+[`TwoFactorTorsion.lean`](../VerifiedLmfdb/EllipticCurve/TwoFactorTorsion.lean)
 and used by `certify_ec` for exact rational two-factor structures. For an
 additive commutative group `A`, a point `P` of exact order two, a point `Q` of
 positive exact order `n`, `P ∉ AddSubgroup.zmultiples Q`, and
@@ -332,7 +332,7 @@ arithmetic results. The broader extraction roadmap is
 
 ## Iterated Mellin derivatives and log moments
 
-[The log-moment theorem](../VerifiedLcalc/Numerics/MellinLogMoments.lean) uses
+[The log-moment theorem](../VerifiedLmfdb/Numerics/MellinLogMoments.lean) uses
 Mathlib’s `mellin_hasDerivAt_of_isBigO_rpow` and log-weighted decay in an
 induction on derivative order. Pinned Mathlib `31ce06e` and TauCeti `e0e414c`
 supply the first derivative and the Fricke functional equation. Their generic
@@ -411,7 +411,7 @@ a proved AGM enclosure for its supplied decimal.
 Status: geometric endomorphism ring and minimum-conductor witnesses are accepted
 by the certificate verifier. The proof of the conductor lower bound from the
 denominator of j is in
-[`ConductorDenominator.lean`](../VerifiedLcalc/UpstreamCandidates/TauCeti/ConductorDenominator.lean).
+[`ConductorDenominator.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/ConductorDenominator.lean).
 The reduced equation of 37.a1 attains this bound across its quadratic twists.
 
 Target: TauCeti `Isogeny/Hom/ComplexMultiplication.lean` for the geometric
@@ -690,14 +690,14 @@ for dyadic interval evaluation, Horner arithmetic, and integral adelic
 images. These are targets for human upstream planning.
 
 - **Mathlib inclusion arithmetic.** The local
-  `VerifiedLcalc.Numerics.dyadicPolynomialBounds` and
-  `VerifiedLcalc.Numerics.dyadicPolynomialBounds_toRat` compute Horner bounds
+  `VerifiedLmfdb.Numerics.dyadicPolynomialBounds` and
+  `VerifiedLmfdb.Numerics.dyadicPolynomialBounds_toRat` compute Horner bounds
   for integer coefficients on a fixed dyadic grid. For equality with the
   rational recurrence, the lower argument endpoint must be nonnegative.
   To derive polynomial soundness, require a real evaluation point between
   the two endpoints and round outward at every step. The local
-  `VerifiedLcalc.Numerics.rationalExpDyadicBounds` and
-  `VerifiedLcalc.Numerics.rationalExpBounds_correct` are the corresponding
+  `VerifiedLmfdb.Numerics.rationalExpDyadicBounds` and
+  `VerifiedLmfdb.Numerics.rationalExpBounds_correct` are the corresponding
   rational-argument adapter for exponential enclosures. The latter requires
   the real argument to lie between the rational endpoints. The project
   specializes these operations to real Fourier quadrature. The low-level
@@ -705,26 +705,26 @@ images. These are targets for human upstream planning.
   [Pinned inclusion extensions](https://github.com/leanprover-community/mathlib4/tree/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Tactic/Inclusion/Extension/IntervalDyadicReal)
   · [Related direct dyadic division work](https://github.com/leanprover-community/mathlib4/pull/46315)
 - **Mathlib interval division.**
-  `VerifiedLcalc.Certification.ratioErrorValid_sound` uses enclosures of
+  `VerifiedLmfdb.Certification.ratioErrorValid_sound` uses enclosures of
   the real numerator and denominator, a strictly positive lower endpoint
   for the denominator, and a nonnegative rational error radius. It proves
   absolute error about the submitted center by comparing products, which
   avoids a division in the checker. A generic equivalent on an existing
   interval type would serve both the local abc and modified Szpiro checks.
 - **Mathlib matrix reduction and TauCeti adelic groups.** The private
-  `VerifiedLcalc.padicGL_map_surjective` lifts entries along
+  `VerifiedLmfdb.padicGL_map_surjective` lifts entries along
   `PadicInt.toZModPow` for a prime and positive exponent, then reflects
   invertibility of the determinant. The matrix lemma generalizes to any
   finite index type and a surjective local homomorphism of commutative
-  rings. The local `VerifiedLcalc.adelicCRT`,
-  `VerifiedLcalc.adelicReduction` and
-  `VerifiedLcalc.adelicReduction_surjective` use positive moduli and combine
+  rings. The local `VerifiedLmfdb.adelicCRT`,
+  `VerifiedLmfdb.adelicReduction` and
+  `VerifiedLmfdb.adelicReduction_surjective` use positive moduli and combine
   finite matrix lifts with the Chinese remainder decomposition. Coordinate
   these definitions with the upstream integral adelic group and level API.
   [Pinned reduction](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/NumberTheory/Padics/RingHoms.lean)
   · [TauCeti adelic images PR](https://github.com/TauCetiProject/TauCeti/pull/45304)
 - **TauCeti period covolume.**
-  `VerifiedLcalc.complexPeriodArea_eq_of_minimal_change` proves area
+  `VerifiedLmfdb.complexPeriodArea_eq_of_minimal_change` proves area
   invariance for two nonsingular globally minimal rational Weierstrass
   equations related by a rational admissible coordinate change. Factor out
   the general complex area scaling theorem for a nonsingular equation and
@@ -739,28 +739,28 @@ images. These are targets for human upstream planning.
 The weighted trace fingerprint, LMFDB and Cremona encodings, Faltings
 ordering, and partial adelic label formatter describe catalogue conventions
 and remain local. The trivial-group specialization
-`VerifiedLcalc.IntrinsicTorsionFact.card_radical` uses Mathlib cardinality
+`VerifiedLmfdb.IntrinsicTorsionFact.card_radical` uses Mathlib cardinality
 directly. The missing reusable result is the rational pairing in TC-25.
 
 ## TC-28 — rational modular maps and the optimal Jacobian quotient
 
-- Upstream candidate `VerifiedLcalc.Modularity.cuspDatumInftyGammaZero` and
+- Upstream candidate `VerifiedLmfdb.Modularity.cuspDatumInftyGammaZero` and
   its cusp, scaling and width lemmas use the effective image of Γ₀(N) for
   natural N. Translation by one lies in Γ₀(N) and every stabilizer element
   is projectively an integral translation. This complements the pinned
   Γ(N) result, with natural levels and no nonzero-level hypothesis for
   the width-one computation.
-- `VerifiedLcalc.Modularity.gammaZeroFunctionField` uses positive level
+- `VerifiedLmfdb.Modularity.gammaZeroFunctionField` uses positive level
   and rational Laurent coefficients on the compact Γ₀ quotient. Identify
   this field with the function field of the canonical algebraic model
   over ℚ, and prove that its nonconstant embeddings from elliptic function
   fields induce the pointed rational maps used by
-  `VerifiedLcalc.Modularity.ModularPullback`, with extension degree equal
+  `VerifiedLmfdb.Modularity.ModularPullback`, with extension degree equal
   to the geometric map degree. For an elliptic target with a globally
   minimal equation, identify `ModularPullback.PullsBackDifferential` with
   pullback of the invariant differential against the differential of a
   normalized weight-two cusp form at the same level.
-- `VerifiedLcalc.Modularity.gammaZeroDifferentialPeriods` uses the
+- `VerifiedLmfdb.Modularity.gammaZeroDifferentialPeriods` uses the
   normalized Eichler primitive at weight two and integral loops from a
   fixed point. Identify these generators with all closed-cycle periods
   and relate equality with the target lattice to connected kernel of the
@@ -786,7 +786,7 @@ directly. The missing reusable result is the rational pairing in TC-25.
 ## TC-29 — normalized cyclotomic distributions and Iwasawa thresholds
 
 - For weight-two forms on Γ₀(N) with rational coefficients, relate the
-  analytic integral in `VerifiedLcalc.Modularity.normalizedRealModularSymbol`
+  analytic integral in `VerifiedLmfdb.Modularity.normalizedRealModularSymbol`
   to TauCeti's integral modular-symbol period map after division by the
   full Néron real period of a globally minimal elliptic curve.
 - Prove existence and uniqueness in the integral Iwasawa algebra for
@@ -849,7 +849,7 @@ characteristic, including the dyadic exceptional convention. Prove Serre's
 good and multiplicative reduction formulas for a minimal semistable model
 with good reduction at two, using finite flatness in the good case and
 the Tate extension class in the multiplicative case. The arithmetic
-enumeration is `VerifiedLcalc.mem_semistableSerreInvariants_iff`.
+enumeration is `VerifiedLmfdb.mem_semistableSerreInvariants_iff`.
 The pinned Artin conductor construction is for multiplicative characters.
 The pinned `Nat.factorization` and `Nat.mem_primeFactors` provide the
 arithmetic indexing.

@@ -45,7 +45,7 @@ jobs:
           uv run --locked python scripts/check_lean_style.py "$base"
       - name: Verify mathematical regressions
         env:
-          VERIFIED_LCALC_JOBS: "4"
+          VERIFIED_LMFDB_JOBS: "4"
         # The previous step ran the style check against the PR or push base.
         run: make test-lean CHECK_LEAN_ARGS=--skip-style
       - name: Verify ten LMFDB curve certificates
@@ -55,8 +55,8 @@ jobs:
           # Export only root-package module artifacts. Lake materializes matches
           # into the clean build directory after checking current source inputs.
           lake -f lakefile.certificates.lean build \
-            VerifiedLcalc:irArts CertifiedCurves:irArts VerifiedLcalcTests:irArts \
-            RegressionTests:irArts +VerifiedLcalcTests.Fixtures.LmfdbCI:irArts \
+            VerifiedLmfdb:irArts CertifiedCurves:irArts VerifiedLmfdbTests:irArts \
+            RegressionTests:irArts +VerifiedLmfdbTests.Fixtures.LmfdbCI:irArts \
             -o .lake/project-outputs.jsonl
           rm -rf .lake/project-cache
           lake cache stage .lake/project-outputs.jsonl .lake/project-cache

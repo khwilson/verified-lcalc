@@ -1,15 +1,15 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.GaloisImage
+import VerifiedLmfdbTests.Fixtures.GaloisImage
 import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.MulByInt.Torsion.Structure
 import Lean
 
 /-! # Imported Galois image proofs, missing evidence and rollback -/
 
-open VerifiedLcalc VerifiedLcalcTests.GaloisImage Lean Elab Command
+open VerifiedLmfdb VerifiedLmfdbTests.GaloisImage Lean Elab Command
 open scoped Matrix
 
 attribute [local instance] Classical.decEq
@@ -311,7 +311,7 @@ run_cmd do
 
 
 run_cmd do
-  if (← getEnv).contains `VerifiedLcalcTests.GaloisImage.Modulus40.modm_images_all then
+  if (← getEnv).contains `VerifiedLmfdbTests.GaloisImage.Modulus40.modm_images_all then
     throwError "A partial finite image report asserted validity of every submitted entry"
   rejectGalois `BogusFiniteImageWithoutEntries (← `(certify_ec BogusFiniteImageWithoutEntries from
     { equation := splitModel, modulusImages := some ["bogus"] }
@@ -349,7 +349,7 @@ variable {exactImage : AdelicImageFact emptyListModel} [h : CatalogueAdelic37 ex
 
 run_cmd do
   let env ← getEnv
-  if env.contains `VerifiedLcalcTests.GaloisImage.UnsupportedAdelic37.adelic_image then
+  if env.contains `VerifiedLmfdbTests.GaloisImage.UnsupportedAdelic37.adelic_image then
     throwError "Unsupported adelic class suffix produced a checked label"
   rejectGalois `IncorrectAdelicPrefix (← `(certify_ec IncorrectAdelicPrefix from_json_string
     r#"{ "ainvs":[0,0,1,-1,0], "prime":0, "adelic_image":"74.3.0.?" }"#

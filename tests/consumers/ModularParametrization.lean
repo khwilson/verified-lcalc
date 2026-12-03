@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.ModularParametrization
+import VerifiedLmfdbTests.Fixtures.ModularParametrization
 import Lean
 
 /-! Reuse the minimum modular map and the exact verified producer values. -/
 
-open VerifiedLcalc VerifiedLcalc.Modularity VerifiedLcalcTests.ModularParametrization11
+open VerifiedLmfdb VerifiedLmfdb.Modularity VerifiedLmfdbTests.ModularParametrization11
 open TauCeti.WorkedExamples Lean Elab Command
 
 section

@@ -1,6 +1,6 @@
 # History of the temporary assumptions
 
-The [current assumptions guide](../VerifiedLcalc/Assumptions/README.md) summarizes
+The [current assumptions guide](../VerifiedLmfdb/Assumptions/README.md) summarizes
 the active declarations and audit commands. This page records the earlier
 statements and later changes. Batch, registry and cache installation counts
 refer to the retired implementation preserved at baseline `fcdc4f2`.
@@ -15,11 +15,11 @@ forward implication was authorized on 2026-11-22 below.
 The axiom is named:
 
 ```
-VerifiedLcalc.Assumptions.ellipticModularity
+VerifiedLmfdb.Assumptions.ellipticModularity
 ```
 
 The proposition at that stage was `EllipticModularity`, defined in
-`VerifiedLcalc/EllipticCurve/Modularity/Realization.lean`. For every integral
+`VerifiedLmfdb/EllipticCurve/Modularity/Realization.lean`. For every integral
 Weierstrass equation with nonzero discriminant it asserts the existence of a
 modular realization consisting of:
 
@@ -55,7 +55,7 @@ later without changing its consumers.
 ## Opt-in low-rank BSD implication
 
 On 2026-11-22 the user authorized a separate temporary assumption, isolated in
-`VerifiedLcalc.Assumptions.analyticOrder_le_one_implies_finrank`. It covers only
+`VerifiedLmfdb.Assumptions.analyticOrder_le_one_implies_finrank`. It covers only
 the forward implication for exact analytic order zero or one: for one
 nonsingular integral equation and an explicit `ArithmeticModularRealization`,
 the order of that realization's L-function at 1 equals the natural-valued
@@ -83,31 +83,31 @@ Actual derivative enclosures remain required proof arguments. The exact checker
 still requires exact earlier vanishing; numerical smallness remains a separate
 conclusion, with a separate explicit hypothesis for any upgrade to exact rank.
 
-`tests/VerifiedLcalcTests/Fixtures/AssumedCurve11.lean` is a worked assumption-dependent certificate:
+`tests/VerifiedLmfdbTests/Fixtures/AssumedCurve11.lean` is a worked assumption-dependent certificate:
 it obtains an entire continuation matching the actual Euler coefficient series
 for 11.a2, checks the realizing form's coefficient at 2 is -2, and identifies
 its level as 11 and sign as +1. `CentralIntegral.lean` derives the central
 split-Mellin integral from mathlib's Mellin representation and the Fricke field.
 This analytic implication itself uses no custom axiom.
 
-`tests/VerifiedLcalcTests/Fixtures/AssumedCurve37.lean` checks the integral model of 37.a1 satisfies
+`tests/VerifiedLmfdbTests/Fixtures/AssumedCurve37.lean` checks the integral model of 37.a1 satisfies
 the semistable criterion, computes level 37 and sign -1, and deduces exact
 central vanishing and `1 ≤ analyticOrderAt continuedL 1` using the proved
 split-Mellin identity. This is a conditional lower bound; it does not claim
 exact rank one or use the fixture's expected rank. The exponential-series formula is now derived from the supplied modular
 realization with an explicit arithmetic coefficient-bound input. The interval
 connection is proved given actual prime-power compatibility. The actual global coefficient bound and Euler-product extraction are now
-proved. `tests/VerifiedLcalcTests/Fixtures/AssumedCurve11Central.lean` supplies the eight actual
+proved. `tests/VerifiedLmfdbTests/Fixtures/AssumedCurve11Central.lean` supplies the eight actual
 coefficients and proves exact analytic rank zero, with no further hypotheses
 beyond the unchanged axiom. Derivative enclosures remain unfinished.
 
 ## Isolation and audit
 
-The default `VerifiedLcalc` import, runtime executables, original certificates
+The default `VerifiedLmfdb` import, runtime executables, original certificates
 and `tests/audits/Audit.lean` do not import the axiom module. Opt in explicitly:
 
 ```
-lake build VerifiedLcalc.Verification.NumericalCertification VerifiedLcalcTests.Fixtures.AssumedCurve11 VerifiedLcalcTests.Fixtures.AssumedCurve37
+lake build VerifiedLmfdb.Verification.NumericalCertification VerifiedLmfdbTests.Fixtures.AssumedCurve11 VerifiedLmfdbTests.Fixtures.AssumedCurve37
 lake env lean tests/audits/AuditAssumptions.lean
 lake env lean tests/consumers/AssumedCurve11.lean
 lake env lean tests/consumers/AssumedCurve37.lean

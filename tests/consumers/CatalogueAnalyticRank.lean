@@ -3,7 +3,7 @@ import Lean
 
 /-! # Check native ranks against independently certified curve orders -/
 
-open Lean Elab Command VerifiedLcalc Modularity
+open Lean Elab Command VerifiedLmfdb Modularity
 
 example (m : ArithmeticModularRealization Curve11.curve) :
     analyticOrderAt m.formL 1 = 0 :=

@@ -1,5 +1,5 @@
 import CertifiedCurves.Json
-import VerifiedLcalcTests.Fixtures.LmfdbCI
+import VerifiedLmfdbTests.Fixtures.LmfdbCI
 
 /-!
 # Reuse LMFDB arithmetic certificates
@@ -7,7 +7,7 @@ import VerifiedLcalcTests.Fixtures.LmfdbCI
 Check the exported theorem types and audit their dependencies after importing the compiled fixtures.
 -/
 
-open Lean Elab Command VerifiedLcalc VerifiedLcalc.EllipticCurve
+open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 example : LMFDB.C112a2.curve = (⟨0, 1, 0, 0, 4⟩ : WeierstrassCurve ℤ) := rfl
 

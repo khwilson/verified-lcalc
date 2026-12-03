@@ -1,13 +1,13 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.StoredPadicRegulator
+import VerifiedLmfdbTests.Fixtures.StoredPadicRegulator
 
 /-! # Imported positive-rank stored regulator checks and atomic rejection -/
 
-open VerifiedLcalc EllipticCurve VerifiedLcalcTests.StoredPadic37 Lean Elab Command
+open VerifiedLmfdb EllipticCurve VerifiedLmfdbTests.StoredPadic37 Lean Elab Command
 
 section
 
@@ -83,7 +83,7 @@ certify_ec NativePadicWithoutEvidence from_json_string
 example : NativePadicWithoutEvidence.certificate.analytic.storedPadicRegulator.isNone = true := rfl
 
 run_cmd do
-  let modularity := ``VerifiedLcalc.Assumptions.ellipticModularity
+  let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity
   unless (← liftTermElabM <| Lean.collectAxioms ``Checked.conductor).contains modularity do
     throwError "Expected the mixed certificate's conductor to depend on modularity"
   for declaration in [``Checked.certificate, ``importedStoredPadicCoordinates,

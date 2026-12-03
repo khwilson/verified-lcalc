@@ -37,7 +37,7 @@ while len(list(here.iterdir())) < 2:
 def test_concurrent_replays_share_the_thread_budget(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, jobs: str, budget: int
 ) -> None:
-    monkeypatch.setenv("VERIFIED_LCALC_JOBS", jobs)
+    monkeypatch.setenv("VERIFIED_LMFDB_JOBS", jobs)
     monkeypatch.delenv("LEAN_NUM_THREADS", raising=False)
     check_lean.replay(
         [[sys.executable, "-c", STAND_IN, str(tmp_path), name] for name in "ab"]
@@ -50,7 +50,7 @@ def test_concurrent_replays_share_the_thread_budget(
 def test_explicit_thread_count_caps_concurrent_replays(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("VERIFIED_LCALC_JOBS", "4")
+    monkeypatch.setenv("VERIFIED_LMFDB_JOBS", "4")
     monkeypatch.setenv("LEAN_NUM_THREADS", "2")
     check_lean.replay(
         [[sys.executable, "-c", STAND_IN, str(tmp_path), name] for name in "ab"]

@@ -1,6 +1,6 @@
 # Precision policy and numerical rank observations
 
-The global default is defined once in `VerifiedLcalc/Precision.lean`:
+The global default is defined once in `VerifiedLmfdb/Precision.lean`:
 
 ```
 precisionBits = 53
@@ -21,7 +21,7 @@ their original meaning. A numerical observation must have at least two bits
 and its requested working precision must match its stored policy.
 
 The current default is `globalPrecision` in
-`VerifiedLcalc/Certificate/Numerical/Precision.lean`; evaluate it with `#eval` to
+`VerifiedLmfdb/Certificate/Numerical/Precision.lean`; evaluate it with `#eval` to
 inspect it.
 
 ## Certificate meaning
@@ -63,7 +63,7 @@ alone cannot. The stored precision does not itself imply the hypothesis.
 
 ## Replay and regression
 
-`tests/VerifiedLcalcTests/Fixtures/NumericalQuartic.lean` saves a worked polynomial
+`tests/VerifiedLmfdbTests/Fixtures/NumericalQuartic.lean` saves a worked polynomial
 example with an immutable 53-bit policy and four non-singleton derivative boxes.
 It proves the numerical smallness statement and a separately named conditional
 analytic lower bound. It also kernel-checks rejection of changed precision,
@@ -73,7 +73,7 @@ smallness condition while its actual analytic order is zero.
 
 ```
 lake build
-lake env lean tests/VerifiedLcalcTests/Fixtures/NumericalQuartic.lean
+lake env lean tests/VerifiedLmfdbTests/Fixtures/NumericalQuartic.lean
 lake env lean tests/consumers/NumericalQuartic.lean
 lake env lean tests/audits/Audit.lean
 ```
@@ -111,7 +111,7 @@ the claim identity from checked numerical evidence, retaining actual enclosure
 proof obligations. It cannot replace those proofs with metadata or reference
 ranks.
 
-Use `VerifiedLcalc/Assumptions/Curves/` for explicitly opted-in per-curve
+Use `VerifiedLmfdb/Assumptions/Curves/` for explicitly opted-in per-curve
 assumption declarations. No blanket gap axiom or rank-four curve axiom has been
 added. Projects can carry a hypothesis parameter, prove an instance later, or
 postulate a separately named instance in their own opt-in module and accept that

@@ -1,6 +1,6 @@
-import VerifiedLcalcTests.Fixtures.GeneralModularityExamples
+import VerifiedLmfdbTests.Fixtures.GeneralModularityExamples
 
-#check VerifiedLcalcTests.Fixtures.GeneralModularityExamples.additive_modularity
-#check VerifiedLcalcTests.Fixtures.GeneralModularityExamples.curve37_via_general_interface
+#check VerifiedLmfdbTests.Fixtures.GeneralModularityExamples.additive_modularity
+#check VerifiedLmfdbTests.Fixtures.GeneralModularityExamples.curve37_via_general_interface
 
-#eval VerifiedLcalcTests.Fixtures.GeneralModularityExamples.certifiedLowerBound.val
+#eval VerifiedLmfdbTests.Fixtures.GeneralModularityExamples.certifiedLowerBound.val

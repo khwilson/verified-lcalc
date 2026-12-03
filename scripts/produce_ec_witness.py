@@ -305,7 +305,7 @@ def verifier_source(
     names = ", ".join(f"`WitnessCheck.{name}" for name in sorted(proofs))
     primes = ", ".join(map(str, tamagawa))
     codes = ", ".join(f"({prime}, {code})" for prime, code in kodaira)
-    return f"""import VerifiedLcalc.Tactic.CertifyEC
+    return f"""import VerifiedLmfdb.Tactic.CertifyEC
 
 open Lean Elab Command
 
@@ -332,7 +332,7 @@ run_cmd do
     facts := facts ++ [("tamagawa." ++ toString p, toJson (checked.isConstOf ``Bool.true))]
   for (p, code) in ([{codes}] : List (Nat × Int)) do
     let index ← liftTermElabM <| Lean.Meta.whnf
-      (mkApp (mkConst ``VerifiedLcalc.EllipticCurve.kodairaIIndex) (toExpr code))
+      (mkApp (mkConst ``VerifiedLmfdb.EllipticCurve.kodairaIIndex) (toExpr code))
     unless index.isAppOf ``Option.some || index.isAppOf ``Option.none do
       throwError "Could not reduce Kodaira support"
     facts := facts ++ [("kodaira." ++ toString p, toJson (index.isAppOf ``Option.some))]

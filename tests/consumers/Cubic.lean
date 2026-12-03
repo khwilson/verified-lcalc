@@ -1,4 +1,4 @@
-import VerifiedLcalcTests.Fixtures.Cubic
+import VerifiedLmfdbTests.Fixtures.Cubic
 
 /-! # Import-only consumer of the compiled cubic certificate -/
 
@@ -6,10 +6,10 @@ import VerifiedLcalcTests.Fixtures.Cubic
 set_option linter.hashCommand false
 
 -- Import-only consumer of the previously checked, compiled certificate.
-#check VerifiedLcalcTests.Fixtures.Cubic.certified_analytic_order
-/-- info: 'VerifiedLcalcTests.Fixtures.Cubic.certified_computation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#check VerifiedLmfdbTests.Fixtures.Cubic.certified_analytic_order
+/-- info: 'VerifiedLmfdbTests.Fixtures.Cubic.certified_computation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms VerifiedLcalcTests.Fixtures.Cubic.certified_computation
-/-- info: 'VerifiedLcalcTests.Fixtures.Cubic.certified_analytic_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#print axioms VerifiedLmfdbTests.Fixtures.Cubic.certified_computation
+/-- info: 'VerifiedLmfdbTests.Fixtures.Cubic.certified_analytic_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms VerifiedLcalcTests.Fixtures.Cubic.certified_analytic_order
+#print axioms VerifiedLmfdbTests.Fixtures.Cubic.certified_analytic_order

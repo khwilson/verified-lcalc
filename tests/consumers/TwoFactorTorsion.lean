@@ -1,8 +1,8 @@
-import VerifiedLcalcTests.Fixtures.TwoFactorTorsion
+import VerifiedLmfdbTests.Fixtures.TwoFactorTorsion
 
 /-! The compiled fixture exports the full structure and both generator images. -/
 
-open VerifiedLcalc Lean Elab Command
+open VerifiedLmfdb Lean Elab Command
 
 noncomputable section
 

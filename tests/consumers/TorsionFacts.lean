@@ -1,9 +1,9 @@
-import VerifiedLcalc.Certificate.Support.Torsion
+import VerifiedLmfdb.Certificate.Support.Torsion
 import Lean
 
 /-! The public torsion data import without the checker or proof adapter. -/
 
-open VerifiedLcalc Lean Elab Command
+open VerifiedLmfdb Lean Elab Command
 
 example : Type := TorsionBoundWitness
 example (curve : WeierstrassCurve ℤ) : Type := TorsionDivisorFacts curve
@@ -12,7 +12,7 @@ example (curve : WeierstrassCurve ℤ) : Type := TorsionWitness curve
 
 run_cmd do
   let imported := (← getEnv).allImportedModuleNames
-  for backend in [`VerifiedLcalc.Verification.TorsionBoundFacts,
-    `VerifiedLcalc.EllipticCurve.TorsionBound] do
+  for backend in [`VerifiedLmfdb.Verification.TorsionBoundFacts,
+    `VerifiedLmfdb.EllipticCurve.TorsionBound] do
     if imported.contains backend then
       throwError m!"torsion contract imported backend module {backend}"

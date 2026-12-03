@@ -1,13 +1,13 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.Curve27a3
+import VerifiedLmfdbTests.Fixtures.Curve27a3
 
 /-! # Consume the checked complete integral-point set. -/
 
-open VerifiedLcalc VerifiedLcalc.Examples.Curve27a3 Lean Elab Command
+open VerifiedLmfdb VerifiedLmfdb.Examples.Curve27a3 Lean Elab Command
 
 /-- Count distinct affine integral points even though the source lists the seed twice. -/
 theorem imported_complete_integer_count : Nat.card Checked.curve.integralPoints = 2 :=
@@ -112,7 +112,7 @@ theorem imported_padic_regulator_contains :
     let fact := Checked.certificate.analytic.padicRegulator.get (by rfl)
     letI := fact.elliptic
     letI : Fact (fact.report.p : ℕ).Prime := ⟨fact.report.p.property⟩
-    ‖VerifiedLcalc.EllipticCurve.rankZeroPadicRegulator (Checked.curve.baseChange ℚ)
+    ‖VerifiedLmfdb.EllipticCurve.rankZeroPadicRegulator (Checked.curve.baseChange ℚ)
         fact.rankZero fact.report.p -
       (fact.report.p : ℚ_[(fact.report.p : ℕ)]) ^ fact.report.val *
         (fact.report.unit : ℚ_[(fact.report.p : ℕ)])‖ ≤
@@ -120,7 +120,7 @@ theorem imported_padic_regulator_contains :
   (Checked.certificate.analytic.padicRegulator.get (by rfl)).contains
 
 run_cmd do
-  let modularity := ``VerifiedLcalc.Assumptions.ellipticModularity
+  let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity
   unless (← liftTermElabM <| Lean.collectAxioms ``Checked.conductor).contains modularity do
     throwError "Expected the mixed certificate's conductor to depend on modularity"
   for fact in [``Checked.certificate, ``imported_padic_regulator_coordinates,

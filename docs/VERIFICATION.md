@@ -111,7 +111,7 @@ not certify the authenticity of LMFDB data or unverified input ingestion.
 ## Explicit user-authorized modularity axiom
 
 The default proof boundary above is unchanged. The optional
-`VerifiedLcalc.Assumptions.Modularity` module now contains the single named
+`VerifiedLmfdb.Assumptions.Modularity` module now contains the single named
 axiom `ellipticModularity`, authorized by the user on 2026-11-17. Its exact
 statement, dependent certificates and separate audit are documented in
 [ASSUMPTIONS.md](ASSUMPTIONS.md). Those results are conditional; they must not
