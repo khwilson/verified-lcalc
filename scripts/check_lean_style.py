@@ -1,9 +1,12 @@
 """Run the Mathlib style and declaration documentation checks on a Git range."""
 
 import argparse
+import importlib.util
 import subprocess
+from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from types import ModuleType
 
 CERTIFICATE_LAKE = ["lake", "-f", "lakefile.certificates.lean"]
 MATRIX_SOURCES = [
@@ -58,8 +61,44 @@ def changed_lean_files(
     return {
         file
         for file in changed.split("\0")
-        if file and not file.startswith("lakefile.")
+        if file
+        and not file.startswith("lakefile.")
+        and not only_renamed(base, file, working_tree, cwd)
     }
+
+
+def only_renamed(base: str, file: str, working_tree: bool, cwd: Path | None) -> bool:
+    """Whether `file` differs from `base` only by the verified-lmfdb rename (#126).
+
+    The rename touches every Lean source. Without this, the gate would lint all of
+    them against rules they predate. Remove it together with the rename script.
+    """
+    old = file.replace("VerifiedLmfdb", "VerifiedLcalc")
+    before = subprocess.run(
+        ["git", "show", f"{base}:{old}"], cwd=cwd, capture_output=True, check=False
+    )
+    if before.returncode:
+        return False
+    if working_tree:
+        after = (Path(cwd or ".") / file).read_bytes()
+    else:
+        after = subprocess.check_output(["git", "show", f"HEAD:{file}"], cwd=cwd)
+    try:
+        return rename_script().rewrite(before.stdout.decode(), file) == after.decode()
+    except UnicodeDecodeError:
+        return False
+
+
+@cache
+def rename_script() -> ModuleType:
+    """Load the replayable rename script, whichever way this module was imported."""
+    path = Path(__file__).with_name("rename_to_verified_lmfdb.py")
+    spec = importlib.util.spec_from_file_location("rename_to_verified_lmfdb", path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"Cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def main() -> None:
