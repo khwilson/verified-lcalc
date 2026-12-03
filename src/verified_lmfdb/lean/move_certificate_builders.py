@@ -51,8 +51,8 @@ MODULE_REFERENCES = re.compile(
     r"(?<![\w.])(" + "|".join(re.escape(old) for old, _ in MOVES[:-1]) + r")(?![\w.])"
 )
 ROOT_IMPORT = re.compile(
-    r"(?m)^((?:public[ \t]+)?(?:meta[ \t]+)?import[ \t]+)"
-    r"VerifiedLmfdb\.Certificate(?=[ \t]*(?:--[^\n]*)?$)"
+    r"(?m)^([ \t]*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?)"
+    r"VerifiedLmfdb\.Certificate(?![\w'.])"
 )
 
 
