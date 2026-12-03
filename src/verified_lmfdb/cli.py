@@ -12,6 +12,7 @@ from verified_lmfdb.bench import certify_ec
 from verified_lmfdb.lean import (
     cache_roots,
     check,
+    dependency_cache,
     lock,
     move_certificate_builders,
     style,
@@ -58,6 +59,8 @@ lean = group("lean", "Build and check the Lean libraries.")
 lean.command("check")(check.main)
 lean.command("style")(style.main)
 lean.command("cache-roots")(cache_roots.main)
+lean.command("dependency-cache-plan")(dependency_cache.plan)
+lean.command("hydrate-cache")(dependency_cache.hydrate)
 lean.command("move-certificate-builders")(move_certificate_builders.main)
 # The wrapped command's own options pass through: `lean lock lake -f FILE build`.
 lean.command(
