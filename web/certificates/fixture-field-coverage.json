@@ -60,7 +60,8 @@
     },
     {
       "checker_scopes": [
-        "Absolute discriminant of the checked globally minimal equation."
+        "Absolute discriminant of the checked globally minimal equation.",
+        "The supplied global-minimality Fact belongs to the same indexed curve."
       ],
       "evidence": [
         {
@@ -711,7 +712,8 @@
     },
     {
       "checker_scopes": [
-        "Boolean equivalence with semistable reduction."
+        "Boolean equivalence with semistable reduction.",
+        "The supplied global-minimality Fact belongs to the same indexed curve."
       ],
       "evidence": [
         {
