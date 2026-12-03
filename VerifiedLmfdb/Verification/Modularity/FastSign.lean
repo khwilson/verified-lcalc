@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Verification.Modularity.Realization
 public import VerifiedLmfdb.Verification.EllipticCurve.BadPrime
 
+/-! # Executable sign computation for a semistable model -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Modularity
 open EllipticCurve

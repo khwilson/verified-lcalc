@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Verification.EllipticCurve.MinimalArithmetic
 public import Mathlib.RingTheory.Coprime.Lemmas
 
+/-! # Input-model Euler factors under the semistable criterion -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 open NumberField IsDedekindDomain

@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Verification.EllipticCurve.GlobalCoefficients
 
+/-! # Rational completion residue fields and integer quotients -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 open NumberField IsDedekindDomain

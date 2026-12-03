@@ -9,6 +9,8 @@ public import VerifiedLmfdb.Verification.EllipticCurve.Coefficients
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
+/-! # Elementary bounds for finite elliptic-curve coefficients -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.EllipticCurve

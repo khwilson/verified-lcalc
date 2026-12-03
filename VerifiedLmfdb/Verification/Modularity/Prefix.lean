@@ -9,6 +9,8 @@ public import VerifiedLmfdb.Verification.Modularity.Realization
 public import VerifiedLmfdb.Verification.EllipticCurve.GlobalBounds
 public import VerifiedLmfdb.Numerics.EllipticCurve.PrefixCore
 
+/-! # Comparing checked finite coefficient prefixes with the modular form -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Modularity
 open EllipticCurve

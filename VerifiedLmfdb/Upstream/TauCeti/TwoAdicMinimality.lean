@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Upstream.TauCeti.Minimality
 public import Mathlib.Tactic.Ring
 
+/-! # Two-adic minimality at invariant valuation six -/
+
 @[expose] public section
 namespace WeierstrassCurve
 open IsDedekindDomain.HeightOneSpectrum IsDiscreteValuationRing

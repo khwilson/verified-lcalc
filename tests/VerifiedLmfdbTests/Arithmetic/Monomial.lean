@@ -11,6 +11,8 @@ public import VerifiedLmfdbTests.Arithmetic.Demo
 public import VerifiedLmfdbTests.Arithmetic.CertificateDemo
 public import VerifiedLmfdb.Verification.CertificateSoundness
 
+/-! # Exact order and enclosure proofs for the cubic fixture -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.Examples

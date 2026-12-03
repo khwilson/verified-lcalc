@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Verification.EllipticCurve.SemistableArithmetic
 
+/-! # Finite arithmetic examples for curves of conductors 14 and 17 -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve.ArithmeticExamples
 

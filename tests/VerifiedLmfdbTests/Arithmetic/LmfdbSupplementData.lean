@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdbTests.Arithmetic.Lmfdb
 
+/-! # The 1,000 supplemental ecdata reference cases -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Lmfdb
 

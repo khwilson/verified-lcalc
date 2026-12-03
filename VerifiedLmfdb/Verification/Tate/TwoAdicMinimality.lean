@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Upstream.TauCeti.TwoAdicMinimality
 public import VerifiedLmfdb.Verification.Tate.AdditiveArithmetic
 
+/-! # Minimality at two of a rational input model -/
+
 @[expose] public section
 open WeierstrassCurve
 

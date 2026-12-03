@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Verification.NumericalRankSoundness
 public import VerifiedLmfdbTests.Arithmetic.Monomial
 
+/-! # Numerical order checks on exact quartic examples -/
+
 @[expose] public section
 open VerifiedLmfdb
 

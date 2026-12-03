@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Verification.EllipticCurve.GlobalCoefficients
 
+/-! # Bounds for coefficients of the rational elliptic L-function -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 open NumberField IsDedekindDomain

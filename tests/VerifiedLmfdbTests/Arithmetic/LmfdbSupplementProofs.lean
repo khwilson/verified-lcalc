@@ -9,6 +9,8 @@ public import VerifiedLmfdbTests.Arithmetic.LmfdbSupplement
 public import Mathlib.Data.String.Basic
 public import Mathlib.Data.List.Sort
 
+/-! # Kernel-checked label uniqueness for the full reference fixture -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Lmfdb
 

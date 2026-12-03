@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Numerics.EllipticCurve.ReductionCore
 
+/-! # Finite root tests and Frobenius traces for singular reductions -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 

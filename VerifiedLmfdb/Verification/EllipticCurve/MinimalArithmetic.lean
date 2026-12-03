@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Upstream.TauCeti.LocalModel
 public import VerifiedLmfdb.Verification.EllipticCurve.Residue
 
+/-! # Exact local factors on a supplied minimal input model -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 open NumberField IsDedekindDomain

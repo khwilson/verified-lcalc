@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Numerics.EllipticCurve.CoefficientCore
 
+/-! # Executable eligibility checks for coefficient prefixes -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 

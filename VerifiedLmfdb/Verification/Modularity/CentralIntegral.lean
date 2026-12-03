@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Verification.Modularity.Realization
 public import VerifiedLmfdb.Numerics.MellinSplit
 
+/-! # The central Mellin formula for a supplied modular realization -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.Modularity

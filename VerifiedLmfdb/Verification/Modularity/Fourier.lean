@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Verification.Modularity.CentralIntegral
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
+/-! # Fourier expansion on the imaginary axis of a modular realization -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Modularity
 

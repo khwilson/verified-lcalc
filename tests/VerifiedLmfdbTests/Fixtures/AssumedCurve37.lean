@@ -10,6 +10,8 @@ public import VerifiedLmfdb.Verification.Modularity.FastSign
 public import VerifiedLmfdb.Verification.Modularity.CentralIntegral
 public import VerifiedLmfdb.Verification.Analytic
 
+/-! # The modular realization of the conductor-37 fixture -/
+
 @[expose] public section
 open VerifiedLmfdb
 

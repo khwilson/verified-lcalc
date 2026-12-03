@@ -8,6 +8,8 @@ module
 public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
 public import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Norm
 
+/-! # Norms and rational prime places of the integer ring -/
+
 @[expose] public section
 namespace VerifiedLmfdb.RationalPrimes
 open NumberField IsDedekindDomain

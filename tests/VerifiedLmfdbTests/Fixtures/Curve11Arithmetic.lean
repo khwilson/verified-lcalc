@@ -9,6 +9,8 @@ public import VerifiedLmfdb.Verification.EllipticCurve.Correctness
 public import VerifiedLmfdb.Verification.EllipticCurve.Euler
 public import VerifiedLmfdbTests.Arithmetic.Examples
 
+/-! # Point, trace and local-factor checks for the conductor-11 fixture -/
+
 @[expose] public section
 open VerifiedLmfdb
 

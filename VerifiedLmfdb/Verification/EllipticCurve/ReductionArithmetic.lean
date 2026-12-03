@@ -9,6 +9,8 @@ public import VerifiedLmfdb.Verification.Tate.TwoAdicMinimality
 public import VerifiedLmfdb.Verification.Tate.InvariantMinimality
 public import Mathlib.Data.List.Prime
 
+/-! # Arithmetic soundness of local minimal-model checks -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 open NumberField IsDedekindDomain

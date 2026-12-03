@@ -5,6 +5,8 @@ Authors: Kevin Wilson
 -/
 module
 public import VerifiedLmfdb.Verification.Tate.TameArithmetic
+/-! # Tame conductor and root-number examples -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve.TameExamples
 set_option maxRecDepth 100000

@@ -10,6 +10,8 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 
+/-! # Error bounds for the tail of the central exponential series -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.EllipticCurve

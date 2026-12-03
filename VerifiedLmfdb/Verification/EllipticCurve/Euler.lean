@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Numerics.EllipticCurve.Arithmetic
 public import Mathlib.RingTheory.PowerSeries.Inverse
 
+/-! # Prime-power coefficient recurrences for the canonical local polynomial -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.EllipticCurve

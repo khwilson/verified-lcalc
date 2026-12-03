@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdbTests.Arithmetic.LmfdbSupplementData
 
+/-! # The complete set of fixed reference cases in label order -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Lmfdb
 

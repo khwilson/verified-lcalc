@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Assumptions.Modularity
 
+/-! # Chosen realizations from the authorized modularity assumption -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Modularity
 

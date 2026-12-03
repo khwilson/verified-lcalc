@@ -10,6 +10,8 @@ public import VerifiedLmfdb.Verification.Modularity.FastSign
 public import VerifiedLmfdb.Verification.Modularity.CentralIntegral
 public import VerifiedLmfdbTests.Arithmetic.Examples
 
+/-! # The modular realization of the conductor-11 fixture -/
+
 @[expose] public section
 open VerifiedLmfdb
 

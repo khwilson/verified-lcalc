@@ -8,6 +8,8 @@ module
 public import Mathlib.NumberTheory.ArithmeticFunction.LFunction
 public import Mathlib.Data.Nat.GCD.Basic
 
+/-! # Coprime coefficient extraction from formal Euler products -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EulerProduct
 open ArithmeticFunction Filter

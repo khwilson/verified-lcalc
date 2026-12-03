@@ -9,6 +9,8 @@ public import VerifiedLmfdb.Numerics.EllipticCurve.BadPrimeCore
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 
+/-! # Executable conductor and sign formulas for tame reduction -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 

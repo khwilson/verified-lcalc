@@ -10,6 +10,8 @@ public import VerifiedLmfdb.Verification.EllipticCurve.Correctness
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Tactic.Linarith
 
+/-! # Correctness of the finite Euler coefficient table -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.EllipticCurve

@@ -9,6 +9,8 @@ public import VerifiedLmfdb.Verification.Modularity.Fourier
 public import VerifiedLmfdb.Numerics.ExponentialIntegral
 public import VerifiedLmfdb.Verification.EllipticCurve.GlobalBounds
 
+/-! # Central exponential series and their elliptic-curve coefficients -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Modularity
 open MeasureTheory Set

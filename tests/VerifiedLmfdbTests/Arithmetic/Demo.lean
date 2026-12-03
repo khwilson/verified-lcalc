@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Numerics.Scan
 
+/-! # Exact interval boxes for the cubic demonstration -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.Examples

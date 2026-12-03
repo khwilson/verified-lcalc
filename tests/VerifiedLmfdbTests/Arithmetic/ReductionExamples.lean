@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Verification.EllipticCurve.ReductionArithmetic
 
+/-! # A two-adic minimality example on the conductor-32 curve -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve.ReductionExamples
 

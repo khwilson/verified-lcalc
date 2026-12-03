@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Verification.Tate.AdditiveArithmetic
 
+/-! # Soundness of discriminant and invariant minimality tests -/
+
 @[expose] public section
 open WeierstrassCurve
 namespace VerifiedLmfdb.EllipticCurve

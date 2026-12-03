@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Verification.EllipticCurve.BadPrime
 
+/-! # Computed traces at the bad primes of curves 389.a1 and 5077.a1 -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve.BadPrimeExamples
 set_option maxRecDepth 100000

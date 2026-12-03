@@ -9,6 +9,8 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
 public import Mathlib.Tactic.NormNum
 public meta import Lean.Elab.Tactic.Omega
 
+/-! # Minimality criteria from small invariant valuations -/
+
 @[expose] public section
 namespace WeierstrassCurve
 open IsDedekindDomain.HeightOneSpectrum IsDiscreteValuationRing

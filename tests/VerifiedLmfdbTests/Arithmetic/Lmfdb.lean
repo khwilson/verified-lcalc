@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdbTests.Arithmetic.Regression
 
+/-! # The first 100 fixed LMFDB reference cases -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.Lmfdb

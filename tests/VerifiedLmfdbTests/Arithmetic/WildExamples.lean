@@ -5,6 +5,8 @@ Authors: Kevin Wilson
 -/
 module
 public import VerifiedLmfdb.Verification.Tate.WildArithmetic
+/-! # Wild conductor and root-number fixtures and transcript rejections -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve.WildExamples
 set_option maxRecDepth 100000

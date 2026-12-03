@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Verification.EllipticCurve.Central
 
+/-! # An exact central-value payload for the conductor-11 fixture -/
+
 @[expose] public section
 open VerifiedLmfdb
 

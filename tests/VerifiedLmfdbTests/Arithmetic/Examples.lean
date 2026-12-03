@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Numerics.EllipticCurve.Arithmetic
 
+/-! # Discriminant and local arithmetic examples for the conductor-11 curve -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.EllipticCurve.Examples

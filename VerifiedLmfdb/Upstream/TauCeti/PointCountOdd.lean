@@ -10,6 +10,8 @@ public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Tactic.LinearCombination
 
+/-! # Finite point counts using Euler's criterion in odd characteristic -/
+
 @[expose] public section
 
 namespace WeierstrassCurve

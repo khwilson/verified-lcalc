@@ -9,6 +9,8 @@ public import VerifiedLmfdb.Verification.Modularity.Realization
 public import VerifiedLmfdb.Verification.Analytic
 public import Mathlib.Analysis.Analytic.Uniqueness
 
+/-! # Independence of the L-function from a supplied modular realization -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Modularity
 

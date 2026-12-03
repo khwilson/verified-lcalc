@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Numerics.EllipticCurve.Arithmetic
 public import Mathlib.Algebra.Field.ZMod
 
+/-! # Soundness of primality, reduction and finite point-count checks -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 
