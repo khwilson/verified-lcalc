@@ -215,10 +215,10 @@ private def certifySerreInvariants (base : Name) (curve : Ident)
       rw [($fact).exactRows, mem_semistableSerreInvariants_iff]))
 
 private def certifyReductionInvariants (base : Name) (curve hn m hm : Ident)
-    (hasMinimality hasLocalData : Bool) : CommandElabM Unit := do
+    (hasMinimality hasLocalData hasGlobalMinimality : Bool) : CommandElabM Unit := do
   let hglobal := rootIdent (base ++ `global_minimal)
   if let some claim ← bindStored base `semistable `semistable (← `(Bool)) then
-    if hasMinimality then
+    if hasGlobalMinimality then
       let hv := rootIdent (base ++ `semistable_value_valid)
       checked (base ++ `semistable_value_valid)
         (← `(decide (Int.gcd ($curve).Δ ($curve).c₄ = 1) = $claim)) (← `(by decide +kernel))
@@ -714,7 +714,7 @@ private def certifyProofFacts (base : Name) (curve : Ident)
     let witness := rootIdent (base ++ `discriminant_witness)
     let value := rootIdent (base ++ `claimed_discriminant)
     let equality := rootIdent (base ++ `discriminant)
-    emit (← `(def $witness : EquationDiscriminantWitness ℤ := ⟨$curve, $value, $equality⟩))
+    emit (← `(def $witness : DiscriminantWitness ℤ := ⟨$curve, $value, $equality⟩))
   unless b.isNone && c.isNone && d.isNone do
     let missing ← `(none)
     let combined := rootIdent (base ++ `checked_facts)
@@ -772,7 +772,8 @@ def certifyStoredInvariants (base : Name)
   let d := rootIdent (base ++ `localData)
   let hd := rootIdent (base ++ `local_data_valid)
   certifySerreInvariants base curve hasMinimality
-  certifyReductionInvariants base curve hn m hm hasMinimality hasLocalData
+  let hasGlobalMinimality := (← getEnv).contains (base ++ `global_minimality_fact)
+  certifyReductionInvariants base curve hn m hm hasMinimality hasLocalData hasGlobalMinimality
   if let some values ← bindStored base `badPrimes `bad_primes (← `(List Nat)) then
     if hasMinimality then
       let hv := rootIdent (base ++ `bad_primes_value_valid)
@@ -807,15 +808,14 @@ def certifyStoredInvariants (base : Name)
       logInfo m!"Unverified {base} num_bad_primes: supply minimality evidence"
   if let some a ← bindStored base `minimalDiscriminantAbs `minimal_discriminant_abs
       (← `(Nat)) then
-    if hasMinimality then
+    if hasGlobalMinimality then
       let hv := rootIdent (base ++ `abs_discriminant_value_valid)
       checked (base ++ `abs_discriminant_value_valid)
         (← `(($curve).Δ.natAbs = $a)) (← `(by decide +kernel))
-      let sound ← catalogueChecker `minimalDiscriminantAbs
       checked (base ++ `minimal_discriminant_abs)
         (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
           (($curve).baseChange ℚ) ∧ ($curve).Δ.natAbs = $a))
-        (← `($sound $curve $m $hm $a $hv))
+        (← `(⟨$(rootIdent (base ++ `global_minimal)), $hv⟩))
     else
       logInfo m!"Unverified {base} absD: supply minimality evidence"
   if let some values ← bindStored base `dirichletCoefficients `dirichlet_coefficients

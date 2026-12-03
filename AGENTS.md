@@ -66,22 +66,25 @@
   theorems. Add the raw field to the certificate coverage inventory and test
   an imported consumer. Use optional fields for absent evidence and a
   membership or bound type for partial evidence.
-- Organize certificate types by LMFDB knowl, as specified in
+- Organize checked Facts by LMFDB knowl, as specified in
   [the knowl-keyed certificate design](docs/KNOWL_KEYED_CERTIFICATE.md). Each knowl
-  has one Fact structure, which holds the data and a single `correct` field, and one
-  Witness structure holding the evidence a caller supplies. Columns sharing a knowl
-  are fields of one type; a column with no knowl keeps a column-named type. All
-  Facts live in one module and all Witnesses in another, and the certificate
-  holds one optional field per knowl. Per-prime knowls hold a list of rows, each
-  with its own `correct`, and state that the rows exhaust the bad primes.
-  Document structure data and proof fields and the constructors of inductives.
-  Keep witnesses that mention an opt-in assumption in separately importable
-  modules.
-- The first #131 migration group defines its six named Facts in
-  `Certificate/Facts.lean` and matching claim Witnesses in `Certificate/Witnesses.lean`.
-  The command retains its raw Lean/JSON input adapter during the staged migration.
-  Flat output fields and transitional aggregate fields use the same checked records;
-  do not add another Fact type for a migrated knowl.
+  has one Fact structure containing its data and a single `correct` field. Columns
+  sharing a knowl are fields of one Fact; columns with no knowl keep column-named
+  types. Facts live in one module and the certificate has one optional field per
+  knowl. Per-prime knowls hold rows with their own `correct` and exhaustive bad-prime
+  coverage. Document data/proof fields and inductive constructors.
+- Maintainer-approved constructor design (2026-12-03): parsing produces ordinary
+  untrusted data. Store curves/transcripts once, establish shared prerequisite
+  Facts during verification, and pass them to verification constructors. A Fact
+  may have several constructors accepting different data and proved prerequisites.
+  Do not require one Witness type per Fact or create value-only Witness wrappers.
+  `certify_ec` chooses deterministically from supplied evidence; missing prerequisites
+  leave a Fact unavailable and failed checks reject the supplied claim. Keep input
+  types and opt-in proof attachments separate from default verification assumptions.
+- The first #131 group defines six invariant/coefficient Facts plus a shared
+  `GlobalMinimalityFact`. The latter is exported as `minimalWeierstrassEquation`.
+  Constructors and their proofs live under `Verification/`. Transitional aggregate
+  and flat outputs use the same checked records. Do not duplicate a migrated knowl's Fact.
 - `VerifiedLmfdb/Certificate/` holds data and Props: structures, inductives,
   type/Prop-valued definitions, and the narrow specification terms approved in
   [#130 D1](https://github.com/khwilson/verified-lcalc/issues/130#issuecomment-7366379407).

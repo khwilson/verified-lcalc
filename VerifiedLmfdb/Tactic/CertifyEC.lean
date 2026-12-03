@@ -140,11 +140,19 @@ def certifyLocalData (base : Name) : CommandElabM Unit := do
     emit (← `(def $m : MinimalityWitness := $input))
     checked (base ++ `minimality_eq) (← `(($w).minimality = some $m)) (← `(by rfl))
     checked (base ++ `minimality_valid) (← `(($m).Valid $curve)) (← `(by decide +kernel))
-    let hm := rootIdent (base ++ `minimality_valid)
+  let attachment := if (← getEnv).contains (base ++ `integral_proofs) then
+    some (rootIdent (base ++ `integral_proofs)) else none
+  let fact := rootIdent (base ++ `global_minimality_fact)
+  if let some supplied ← attachedFact attachment `globalMinimality then
+    emit (← `(def $fact : GlobalMinimalityFact $curve := $supplied))
+  else if (← getEnv).contains (base ++ `minimality_valid) then
+    emit (← `(def $fact : GlobalMinimalityFact $curve :=
+      GlobalMinimalityFact.ofTranscript $(rootIdent (base ++ `minimality))
+        $(rootIdent (base ++ `minimality_valid))))
+  if (← getEnv).contains (base ++ `global_minimality_fact) then
     checked (base ++ `global_minimal)
       (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
-        (($curve).baseChange ℚ)))
-      (← `(globalMinimal_of_witness $curve $m $hm))
+        (($curve).baseChange ℚ))) (← `(($fact).correct))
   if let some input ← optionalInput (base ++ `witness) `localData then
     let d := rootIdent (base ++ `localData)
     emit (← `(def $d : WildData := $input))
@@ -293,6 +301,7 @@ def certifyFields (name : Name) (input : TSyntax `term)
   if central.isSome && derivative.isSome then
     throwError "Conflicting rank candidates: supply at most one central or derivative result"
   certifyPointFields name independence
+  let _ ← bindProofAttachment base proofs
   certifyLocalData base
   certifyStoredInvariants base (← certifyProofAttachment base proofs)
   certifyIsogenyEdge base isogeny

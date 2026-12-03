@@ -23,7 +23,7 @@ theorem imported_local_invariants (row : VerifiedLmfdb.LocalReductionClaim)
     (h : row ∈ Invariants37.claimed_local_invariants) :
     row.Spec Invariants37.curve := Invariants37.local_invariants row h
 
-example : VerifiedLmfdb.EquationDiscriminantWitness ℤ := ProofCarrying37.discriminant_witness
+example : VerifiedLmfdb.DiscriminantWitness ℤ := ProofCarrying37.discriminant_witness
 
 example : ProofCarrying37.discriminant_witness.curve.Δ = 37 :=
   ProofCarrying37.discriminant_witness.discriminant_eq
@@ -125,3 +125,74 @@ example : ReusedAggregateFacts.certificate.equationFacts.bInvariants.map Subtype
     some (0, -2, 1, -1) := rfl
 example : ReusedAggregateFacts.certificate.equationFacts.cInvariants.map Subtype.val =
     some (48, -216) := rfl
+
+namespace FactConstructors
+
+open VerifiedLmfdb
+
+private def minimality : GlobalMinimalityFact Invariants37.curve :=
+  (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl))
+
+example : (verifyDiscriminant minimality 37).toOption.isSome = true := by decide +kernel
+example : (verifyDiscriminant minimality 38).toOption.isNone = true := by decide +kernel
+example : (verifySemistable minimality true).toOption.isSome = true := by decide +kernel
+example : (verifySemistable minimality false).toOption.isNone = true := by decide +kernel
+example : (verifySquarefreeDiscriminant minimality Invariants37.minimality
+    Invariants37.minimality_valid true).toOption.isSome = true := by decide +kernel
+example : (verifySquarefreeDiscriminant minimality Invariants37.minimality
+    Invariants37.minimality_valid false).toOption.isNone = true := by decide +kernel
+example : (verifyPotentialGoodReduction (curve := Invariants37.curve) false).toOption.isSome =
+    true := by decide +kernel
+example : (verifyPotentialGoodReduction (curve := Invariants37.curve) true).toOption.isNone =
+    true := by decide +kernel
+example : (verifyPrimeCoefficients Invariants37.nonsingular [(2, -2), (3, -3)]).toOption.isSome =
+    true := by decide +kernel
+example : (verifyPrimeCoefficients Invariants37.nonsingular [(2, 99)]).toOption.isNone =
+    true := by decide +kernel
+example : (verifyDirichletCoefficients Invariants37.nonsingular Invariants37.minimality
+    Invariants37.minimality_valid [1, -2, -3]).toOption.isSome = true := by decide +kernel
+example : (verifyDirichletCoefficients Invariants37.nonsingular Invariants37.minimality
+    Invariants37.minimality_valid [1, 99]).toOption.isNone = true := by decide +kernel
+
+certify_ec ReusedMinimality from
+  { equation := Invariants37.curve, minimalDiscriminantAbs := some 37, semistable := some true }
+  with_proofs ({ globalMinimality := some minimality } : IntegralCurveProofs Invariants37.curve)
+
+certify_ec JsonReusedMinimality from_json_string
+  r#"{"ainvs":[0,0,1,-1,0],"absD":37,"semistable":true}"#
+  with_proofs ({ globalMinimality := some minimality } : IntegralCurveProofs Invariants37.curve)
+
+example : ReusedMinimality.witness.minimality = none := rfl
+example : ReusedMinimality.certificate.arithmetic.minimalModel = none := rfl
+example : ReusedMinimality.certificate.discriminant.map DiscriminantFact.value = some 37 := rfl
+example : JsonReusedMinimality.certificate.semistable.map SemistableFact.value = some true := rfl
+
+/-- The command can construct a new Fact from a supplied Fact without a raw transcript. -/
+theorem reused_prerequisite_discriminant : ReusedMinimality.curve.Δ.natAbs = 37 :=
+  (ReusedMinimality.certificate.discriminant.get (by rfl)).correct.2
+
+/-- One shared minimality Fact supplies several construction routes. -/
+theorem shared_minimality :
+    WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+      (Invariants37.curve.baseChange ℚ) :=
+  minimality.correct
+
+/-- The discriminant constructor proves its formula from a shared prerequisite. -/
+theorem constructed_discriminant : Invariants37.curve.Δ.natAbs = 37 :=
+  ((verifyDiscriminant minimality 37).toOption.get (by decide +kernel)).correct.2
+
+/-- A second constructor reuses the identical prerequisite Fact. -/
+theorem constructed_semistability :
+    WeierstrassCurve.IsSemistable (NumberField.RingOfIntegers ℚ)
+      (Invariants37.curve.baseChange ℚ) :=
+  ((verifySemistable minimality true).toOption.get (by decide +kernel)).correct.mpr rfl
+
+open Lean Elab Command in
+run_cmd do
+  for name in [``shared_minimality, ``constructed_discriminant, ``constructed_semistability,
+      ``reused_prerequisite_discriminant] do
+    for axiomName in ← liftTermElabM (Lean.collectAxioms name) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
+        throwError "Unexpected constructor axiom in {name}: {axiomName}"
+
+end FactConstructors

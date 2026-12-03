@@ -16,8 +16,7 @@ public import VerifiedLmfdb.Certificate.Witnesses.Invariants
 namespace VerifiedLmfdb
 
 /-- Attach a standalone discriminant witness to its own equation. -/
-def EquationDiscriminantWitness.toProofs {R : Type*} [CommRing R]
-    (w : EquationDiscriminantWitness R) :
+def DiscriminantWitness.toProofs {R : Type*} [CommRing R] (w : DiscriminantWitness R) :
     EllipticProofs w.curve :=
   { discriminant := some ⟨w.discriminant, w.discriminant_eq⟩ }
 

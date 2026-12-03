@@ -102,17 +102,25 @@ private def certifyRankClaims (base : Name) (curve : Ident) (attachment : Option
       have h : ($fact).lower = $n := by decide +kernel
       exact (($fact).rank_eq_of_equal (by decide +kernel)).trans h))
 
-/-- Elaborate and check the shared proof attachment, then pass the equation proofs on. -/
-def certifyProofAttachment (base : Name) (input : Option (TSyntax `term)) :
-    CommandElabM (Option (TSyntax `term)) := do
+/-- Bind supplied Lean prerequisites before choosing verification routes. -/
+def bindProofAttachment (base : Name) (input : Option (TSyntax `term)) :
+    CommandElabM (Option Ident) := do
   let curve := rootIdent (base ++ `curve)
-  let attachment ← input.mapM fun raw => do
+  input.mapM fun raw => do
     let name := rootIdent (base ++ `integral_proofs)
     emit (← `(def $name : IntegralCurveProofs $curve := by
       first
       | exact $raw
       | exact { toEllipticProofs := $raw }))
     pure name
+
+/-- Verify the supplied proof attachments after shared arithmetic prerequisites. -/
+def certifyProofAttachment (base : Name) (input : Option (TSyntax `term)) :
+    CommandElabM (Option (TSyntax `term)) := do
+  let curve := rootIdent (base ++ `curve)
+  let attachment ← if (← getEnv).contains (base ++ `integral_proofs) then
+    pure (some (rootIdent (base ++ `integral_proofs)))
+  else bindProofAttachment base input
   certifyBSDFacts base attachment
   certifyGeometryFacts base attachment
   certifyIwasawa base attachment

@@ -157,13 +157,13 @@ missing coefficients, precision, transcripts, or bounds.
 
 ## Attach an exact proof in Lean
 
-An ordinary Lean caller can build a `EquationDiscriminantWitness R` over a commutative
+An ordinary Lean caller can build a `DiscriminantWitness R` over a commutative
 ring. The record carries the equation, the proposed value, and its proof.
 
 ```lean
 open VerifiedLmfdb
 
-def exampleDelta : EquationDiscriminantWitness ℤ where
+def exampleDelta : DiscriminantWitness ℤ where
   curve := ⟨0, 0, 1, -1, 0⟩
   discriminant := 37
   discriminant_eq := by decide +kernel
@@ -912,3 +912,24 @@ The theorem at `Name.certificate.intrinsicTorsion` applies to every subgroup
 of the full rational torsion group and hence to the radical of the catalogue's
 divisor-evaluation pairing. Reports for other curves remain unverified.
 [LMFDB definition](https://www.lmfdb.org/knowledge/show/ec.intrinsic_torsion)
+
+## Reuse a checked prerequisite
+
+Facts are indexed by their curve. A previously established global-minimality Fact
+can be supplied through the existing Lean proof attachment, including with JSON input:
+
+```lean
+certify_ec Reused from
+  { equation := E.curve, minimalDiscriminantAbs := some 37, semistable := some true }
+  with_proofs ({ globalMinimality := E.certificate.minimalWeierstrassEquation } :
+    IntegralCurveProofs E.curve)
+```
+
+The command type-checks the supplied Fact against this curve, checks the proposed
+values through the appropriate constructors, and exports the new Facts. It does
+not reconstruct a transcript from a proof. Outputs that require additional evidence,
+such as the factorization used for squarefreeness, remain unavailable without it.
+JSON parsing still produces ordinary data; the Lean proof attachment is handled
+in verification. `verifyDiscriminant` also accepts the shared Fact directly and
+reports success or failure. `DiscriminantFact.ofMinimality` reuses an already proved
+formula evaluation when constructing the result.

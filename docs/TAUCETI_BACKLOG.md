@@ -933,3 +933,10 @@ semistability, potential good reduction and L-function coefficients found no
 replacement for these project-specific checked-output records. PR #46335
 (head `ac3d8f9e8161d571374d0ad962aa9b3a6e6108ae`) concerns the Legendre
 parameter criterion, which this data-packaging migration does not require.
+
+The constructor design reuses `globalMinimal_of_witness` to establish one shared
+`GlobalMinimalityFact`. Discriminant and semistability constructors consume that
+Fact; squarefreeness also consumes the already validated factorization. Consecutive
+coefficients reuse `coefficients_of_minimal_witness` and its proved local conditions;
+prime coefficients and potential reduction reuse their existing finite soundness APIs.
+No additional mathematical theorem or compatibility axiom is introduced by this routing.

@@ -1,18 +1,29 @@
 """The bulk type migration must be rerunnable and refuse edits before writes."""
 
-import shutil
 from pathlib import Path
 
 import pytest
 
-from verified_lmfdb.lean.first_knowl_facts import migrate
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.lean.first_knowl_facts import NEW_FILES, PATCHES, migrate
 
 
 @pytest.fixture
 def migrated(tmp_path: Path) -> Path:
-    for directory in ("VerifiedLmfdb", "tests", "examples"):
-        shutil.copytree(ROOT / directory, tmp_path / directory)
+    # Freeze this migration's own stage; later Fact groups may legitimately change
+    # the live source. Unit cases exercise edited regions in this canonical stage.
+    for relative, source in NEW_FILES.items():
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source)
+    grouped: dict[str, list[str]] = {}
+    for relative, _, after in PATCHES:
+        grouped.setdefault(relative, []).append(after)
+    for relative, regions in grouped.items():
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            "\n-- Unchanged source between migration regions.\n".join(regions)
+        )
     return tmp_path
 
 
@@ -74,8 +85,8 @@ def test_edited_region_is_refused_without_writes(
         ),
         (
             "VerifiedLmfdb/Tactic/CertifyECArithmeticFacts.lean",
-            "private def knowlArithmeticFact",
-            "private def editedHelper",
+            "let minimality := rootIdent (base ++ `global_minimality_fact)",
+            "let editedMinimality := rootIdent (base ++ `global_minimality_fact)",
         ),
         (
             "VerifiedLmfdb/Tactic/CertifyECRecord.lean",
@@ -83,9 +94,9 @@ def test_edited_region_is_refused_without_writes(
             "let editedArithmeticName :=",
         ),
         (
-            "VerifiedLmfdb/Certificate/Witnesses.lean",
-            "structure DiscriminantWitness where",
-            "structure EditedDiscriminantWitness where",
+            "VerifiedLmfdb/Tactic/CertifyEC.lean",
+            "GlobalMinimalityFact.ofTranscript",
+            "GlobalMinimalityFact.editedConstructor",
         ),
     ],
 )

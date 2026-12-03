@@ -253,12 +253,23 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   let catalogue ← if (← getEnv).contains catalogueName then
     `($(rootIdent catalogueName))
   else `({})
+  let env ← getEnv
+  let minimality := rootIdent (base ++ `global_minimality_fact)
+  let discriminant ← if env.contains (base ++ `minimal_discriminant_abs) then
+    `(some (DiscriminantFact.ofMinimality $minimality
+      $(rootIdent (base ++ `claimed_minimal_discriminant_abs))
+      $(rootIdent (base ++ `abs_discriminant_value_valid))))
+  else `(none)
+  let semistable ← if env.contains (base ++ `semistable) then
+    `(some (SemistableFact.ofMinimality $minimality $(rootIdent (base ++ `claimed_semistable))
+      $(rootIdent (base ++ `semistable_value_valid))))
+  else `(none)
   let arithmeticName := mkIdent (← liftCoreM <| mkFreshUserName `checkedArithmetic)
   let specialized : Array (Name × TSyntax `term) := #[
     (`nonsingular, ← `($nonsingular)), (`equationFacts, equationFacts),
     (`rational, rational), (`algebraic, algebraic), (`arithmetic, ← `($arithmeticName)),
-    (`discriminant, ← `(($arithmeticName).minimalModel.bind (·.minimalDiscriminantAbs))),
-    (`semistable, ← `(($arithmeticName).minimalModel.bind (·.semistable))),
+    (`discriminant, discriminant),
+    (`semistable, semistable),
     (`squarefreeDiscriminant, ←
       `(($arithmeticName).minimalModel.bind (·.squarefreeDiscriminant))),
     (`potentialGoodReduction, ← `(($arithmeticName).potentialGoodReduction)),
@@ -268,7 +279,6 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
     (`isogenyClass, isogenyClass), (`lmfdbCatalogue, catalogue)]
   let mut fields ← specialized.mapM fun (slot, value) =>
     `(structInstField| $(mkIdent slot):ident := $value)
-  let env ← getEnv
   let mut needsNoncomputable := env.contains edgeName || env.contains className
   for (slot, fact) in ← directFacts (specialized.map Prod.fst) do
     let decl := base ++ fact

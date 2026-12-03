@@ -29,6 +29,8 @@ open EllipticCurve
 /-- Lean proofs accepted alongside raw claims on an integral Weierstrass equation. -/
 structure IntegralCurveProofs (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] extends EllipticProofs curve where
+  /-- Previously established global minimality, reused without a new transcript. -/
+  globalMinimality : Option (GlobalMinimalityFact curve) := none
   /-- Proved endpoints of a Mordell–Weil rank interval on the rational curve. -/
   algebraicRank : Option (AlgebraicRankBounds (curve.baseChange ℚ)) := none
   /-- Exhaustive abscissa support for integral points on the supplied equation. -/
@@ -106,6 +108,8 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
   /-- Nonsingularity of the supplied integral equation. -/
   nonsingular : curve.Δ ≠ 0
+  /-- Checked global minimality (`ec.q.minimal_weierstrass_equation`). -/
+  minimalWeierstrassEquation : Option (GlobalMinimalityFact curve) := none
   /-- Absolute minimal discriminant (`ec.discriminant`). -/
   discriminant : Option (DiscriminantFact curve) := none
   /-- Intrinsic semistability (`ec.semistable`). -/

@@ -79,7 +79,7 @@ run_cmd do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
         throwError "Unexpected axiom in ordinary aggregate {name}: {axiomName}"
   -- Re-exporting the legacy declarations would leave their source in the old modules.
-  for decl in [``VerifiedLmfdb.EllipticWitness, ``VerifiedLmfdb.EquationDiscriminantWitness,
+  for decl in [``VerifiedLmfdb.EllipticWitness, ``VerifiedLmfdb.DiscriminantWitness,
       ``VerifiedLmfdb.EllipticCertificate, ``VerifiedLmfdb.ArithmeticFacts,
       ``VerifiedLmfdb.TypeIVTamagawaResidue,
       ``VerifiedLmfdb.AnalyticFacts, ``VerifiedLmfdb.EllipticCurve.AlgebraicRankBounds] do
@@ -108,15 +108,14 @@ run_cmd do
       (``VerifiedLmfdb.FaltingsRatioFact, `Algebraic),
       (``VerifiedLmfdb.FaltingsIndexFact, `Algebraic),
       (``VerifiedLmfdb.IntrinsicTorsionFact, `Algebraic),
-      (``VerifiedLmfdb.EquationDiscriminantWitness, `Invariants)] do
+      (``VerifiedLmfdb.DiscriminantWitness, `Invariants)] do
     let some idx := env.getModuleIdxFor? decl | throwError "missing witness {decl}"
     unless modules[idx.toNat]! == (root ++ subject) do
       throwError "{decl} belongs in {root ++ subject}"
   let dir : System.FilePath := "VerifiedLmfdb/Certificate/Witnesses"
   let files ← dir.walkDir
   for path in files.push "VerifiedLmfdb/Numerics/InputData.lean"
-      |>.push "VerifiedLmfdb/Certificate/Facts.lean"
-      |>.push "VerifiedLmfdb/Certificate/Witnesses.lean" do
+      |>.push "VerifiedLmfdb/Certificate/Facts.lean" do
     if path.extension != some "lean" then continue
     let mod := (path.withExtension "").components.foldl Name.str Name.anonymous
     let optIn := mod == (root ++ `Assumptions)

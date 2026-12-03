@@ -683,8 +683,9 @@ def extensions : List Path :=
       "Minimum isogeny degree two for the specified source and target."
       (verify := vl[`CertifyEC.certifyIsogenyEdge]),
     checkedPath ["minimality"] [vl[`EllipticWitness.minimality]] `global_minimal
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.minimality]]
-      "Global minimality from the complete discriminant factorization.",
+      [vl[`EllipticCertificate.minimalWeierstrassEquation], vl[`GlobalMinimalityFact.correct]]
+      "Global minimality from the shared validated transcript."
+      (verify := vl[`GlobalMinimalityFact.ofTranscript]) (fact := some `global_minimality_fact),
     checkedPath ["local_data"] [vl[`EllipticWitness.localData]] `local_data_valid
       [arith, vl[`ArithmeticFacts.localData]]
       "Validity of the supplied local transcripts."
@@ -734,7 +735,15 @@ def extensions : List Path :=
 
 /-- All 101 table-qualified EC/Q columns, with shared mappings expanded by table. -/
 def columns : List Column :=
-  stored.flatMap fun r => r.tables.map fun table => ⟨"ec_" ++ table, r.field, r.paths⟩
+  stored.flatMap fun r =>
+    let paths := if r.field == "absD" || r.field == "semistable" then
+      r.paths ++ r.paths.map fun path => { path with
+        prerequisites := [vl[`IntegralCurveProofs.globalMinimality]]
+        verify := some (if r.field == "absD" then vl[`DiscriminantFact.ofMinimality]
+          else vl[`SemistableFact.ofMinimality])
+        scope := "The supplied global-minimality Fact belongs to the same indexed curve." }
+    else r.paths
+    r.tables.map fun table => ⟨"ec_" ++ table, r.field, paths⟩
 
 private def allPaths : List Path := extensions ++ stored.flatMap (·.paths)
 

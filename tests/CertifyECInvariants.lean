@@ -381,7 +381,7 @@ run_cmd do
 
 example {R : Type*} [CommRing R] (curve : WeierstrassCurve R) (d : R)
     (h : curve.Δ = d) :
-    (EquationDiscriminantWitness.toProofs ⟨curve, d, h⟩).discriminant = some ⟨d, h⟩ := rfl
+    (DiscriminantWitness.toProofs ⟨curve, d, h⟩).discriminant = some ⟨d, h⟩ := rfl
 
 example {R : Type*} [CommRing R] (curve : WeierstrassCurve R) (d : R) (h : curve.Δ = d) :
     ({ discriminant := some ⟨d, h⟩ } : EllipticProofs curve).discriminant =
@@ -428,8 +428,9 @@ meta def invariantRejected (name : Name) (command : Syntax) : CommandElabM Unit 
   set { (← get) with messages }
   unless failed do throwError "Incorrect invariant accepted: {name}"
   for suffix in [`witness, `curve, `nonsingular, `j_invariant, `discriminant,
-      `proofs, `discriminant_witness, `checked_facts, `certificate,
-      `claimed_j_invariant, `claimed_j_integral, `j_integral, `j_integral_input_eq,
+      `proofs, `integral_proofs, `discriminant_witness, `checked_facts, `certificate,
+      `global_minimality_fact, `claimed_j_invariant, `claimed_j_integral,
+      `j_integral, `j_integral_input_eq,
       `j_integral_value_valid, `claimed_discriminant, `global_minimal,
       `claimed_abc_quality, `abc_quality_input_eq, `abc_quality_valid, `abc_quality_defined,
       `abc_quality,
@@ -456,6 +457,18 @@ meta def invariantRejected (name : Name) (command : Syntax) : CommandElabM Unit 
       `torsion_structure_first_image, `torsion_structure_second_image,
       `torsion_structure_cardinality, `torsion_generators.independence_valid] do
     if env.contains (name ++ suffix) then throwError "Rejected invariant leaked {name ++ suffix}"
+
+run_cmd do
+  invariantRejected `WrongSharedDiscriminant (← `(certify_ec WrongSharedDiscriminant from
+    { equation := Invariants37.curve, minimalDiscriminantAbs := some 38 }
+    with_proofs ({ globalMinimality := some
+      (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl)) } :
+        IntegralCurveProofs Invariants37.curve)))
+  invariantRejected `WrongSharedSemistability (← `(certify_ec WrongSharedSemistability from
+    { equation := Invariants37.curve, semistable := some false }
+    with_proofs ({ globalMinimality := some
+      (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl)) } :
+        IntegralCurveProofs Invariants37.curve)))
 
 run_cmd do
   invariantRejected `WrongLocalRootNumber (← `(certify_ec WrongLocalRootNumber from
@@ -847,12 +860,6 @@ run_cmd do
       some (Name.mkSimple declaration.getString!)
     else none
   cover ``EllipticWitness witnessFields.toArray
-  cover ``DiscriminantWitness #[`value]
-  cover ``SemistableWitness #[`value]
-  cover ``SquarefreeDiscriminantWitness #[`value]
-  cover ``PotentialGoodReductionWitness #[`value]
-  cover ``PrimeCoefficientsWitness #[`rows]
-  cover ``DirichletCoefficientsWitness #[`values]
   cover ``AdelicGeneratorsClaim #[`modulus, `rows]
   cover ``IsogenyEdgeClaim #[`target, `degree, `kernelX]
   cover ``LocalReductionClaim #[`prime, `discriminantValuation, `conductorValuation,

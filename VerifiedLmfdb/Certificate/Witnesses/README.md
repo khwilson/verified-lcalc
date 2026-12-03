@@ -11,10 +11,13 @@ and data-only inductives with documented constructors. Companion modules
 hold helper functions, computations and theorem proofs.
 
 The first knowl migration group is defined in [`Facts.lean`](../Facts.lean), with
-matching raw claims in [`Witnesses.lean`](../Witnesses.lean). Its output paths are
+constructors in [`KnowlFacts.lean`](../../Verification/KnowlFacts.lean). Its output paths are
 `certificate.discriminant`, `semistable`, `squarefreeDiscriminant`,
 `potentialGoodReduction`, `primeCoefficients` and `dirichletCoefficients`.
-Each optional Fact holds its data and a single `correct` proof. The original
+Each optional Fact holds its data and a single `correct` proof.
+`certificate.minimalWeierstrassEquation` exports the shared global-minimality Fact.
+Raw input stores the curve and its transcript once; verification constructs and
+reuses this prerequisite before checking the requested values. The original
 aggregate fields remain transitional views of the same command-checked records.
 The command still accepts the existing JSON keys and raw Lean input fields.
 

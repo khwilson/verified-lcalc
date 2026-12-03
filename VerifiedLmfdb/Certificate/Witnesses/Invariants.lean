@@ -15,7 +15,7 @@ public import TauCeti.AlgebraicGeometry.EllipticCurve.TateAlgorithm.Reduction.Co
 
 /-! # Global invariants of an elliptic curve
 
-* `EquationDiscriminantWitness` packages an equation with its exact discriminant.
+* `DiscriminantWitness` packages an equation with its exact discriminant.
   `EllipticProofs` provides optional proofs of discriminant, b-invariants and c-invariants for
   an indexed equation over a commutative ring.
 * `RationalInvariantFacts` records discriminant sign, rational j-invariant and its
@@ -38,7 +38,7 @@ namespace VerifiedLmfdb
 open EllipticCurve
 
 /-- A discriminant value together with the equation and its exact proof. -/
-structure EquationDiscriminantWitness (R : Type*) [CommRing R] where
+structure DiscriminantWitness (R : Type*) [CommRing R] where
   /-- The equation whose discriminant is certified. -/
   curve : WeierstrassCurve R
   /-- The value of the discriminant. -/

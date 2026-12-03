@@ -27,14 +27,6 @@ private def simpleArithmeticFact (base value proof : Name) : CommandElabM (TSynt
   else
     `(none)
 
-private def knowlArithmeticFact (base value proof : Name) (constructor : Name) :
-    CommandElabM (TSyntax `term) := do
-  if (← getEnv).contains (base ++ proof) then
-    `(some ($(rootIdent constructor) ⟨$(rootIdent (base ++ value))⟩
-      $(rootIdent (base ++ proof))))
-  else
-    `(none)
-
 private def modularFactsTerm (base : Name) (curve : Ident) : CommandElabM (TSyntax `term) := do
   let env ← getEnv
   let gm := rootIdent (base ++ `global_minimal)
@@ -70,18 +62,24 @@ private def modularFactsTerm (base : Name) (curve : Ident) : CommandElabM (TSynt
 
 private def minimalModelFactsTerm (base : Name) (curve : Ident) : CommandElabM (TSyntax `term) := do
   let env ← getEnv
-  unless env.contains (base ++ `global_minimal) do return ← `(none)
+  unless env.contains (base ++ `minimality_valid) do return ← `(none)
   let m := rootIdent (base ++ `minimality)
   let hm := rootIdent (base ++ `minimality_valid)
   let hglobal := rootIdent (base ++ `global_minimal)
-  let absD ← knowlArithmeticFact base `claimed_minimal_discriminant_abs `minimal_discriminant_abs
-    ``DiscriminantWitness.toFact
-  let semistable ← knowlArithmeticFact base `claimed_semistable `semistable
-    ``SemistableWitness.toFact
+  let minimality := rootIdent (base ++ `global_minimality_fact)
+  let absD ← if env.contains (base ++ `minimal_discriminant_abs) then
+    `(some (DiscriminantFact.ofMinimality $minimality
+      $(rootIdent (base ++ `claimed_minimal_discriminant_abs))
+      $(rootIdent (base ++ `abs_discriminant_value_valid))))
+  else `(none)
+  let semistable ← if env.contains (base ++ `semistable) then
+    `(some (SemistableFact.ofMinimality $minimality $(rootIdent (base ++ `claimed_semistable))
+      $(rootIdent (base ++ `semistable_value_valid))))
+  else `(none)
   let squarefree ← if env.contains (base ++ `squarefree_discriminant) then
-    `(some (SquarefreeDiscriminantWitness.toFact
-      ⟨$(rootIdent (base ++ `claimed_squarefree_discriminant))⟩
-      ⟨$hglobal, $(rootIdent (base ++ `squarefree_discriminant))⟩))
+    `(some (SquarefreeDiscriminantFact.ofFactorization $minimality $m $hm
+      $(rootIdent (base ++ `claimed_squarefree_discriminant))
+      $(rootIdent (base ++ `squarefree_discriminant_value_valid))))
   else `(none)
   let numBadPrimes ← simpleArithmeticFact base `claimed_num_bad_primes `num_bad_primes
   let badPrimes ← if env.contains (base ++ `bad_reduction_primes) then
@@ -132,19 +130,27 @@ def arithmeticFactsTerm (base : Name) (curve : Ident) : CommandElabM (TSyntax `t
       $(rootIdent (base ++ `tamagawa_numbers)))
   else `([])
   let localData ← simpleArithmeticFact base `localData `local_data_valid
-  let pgr ← knowlArithmeticFact base `claimed_potential_good_reduction `potential_good_reduction
-    ``PotentialGoodReductionWitness.toFact
-  let ap ← if (← optionalInput (base ++ `witness) `primeCoefficients).isSome then
-    `(some (PrimeCoefficientsWitness.toFact ⟨($witness).primeCoefficients.getD []⟩
-      $(rootIdent (base ++ `ap_correct))))
+  let pgr ← if env.contains (base ++ `potential_good_reduction) then
+    `(some (PotentialGoodReductionFact.ofDenominator (curve := $curve)
+      $(rootIdent (base ++ `claimed_potential_good_reduction))
+      $(rootIdent (base ++ `potential_good_reduction_value_valid))))
   else `(none)
+  let nonsingular := rootIdent (base ++ `nonsingular)
+  let ap ← if (← optionalInput (base ++ `witness) `primeCoefficients).isSome then
+    `(some (PrimeCoefficientsFact.ofTraceCheck $nonsingular
+      (($witness).primeCoefficients.getD []) $(rootIdent (base ++ `prime_coefficients_valid))))
+  else `(none)
+  let m := rootIdent (base ++ `minimality)
+  let hm := rootIdent (base ++ `minimality_valid)
   let an ← if env.contains (base ++ `l_function_coefficients) &&
       !env.contains (base ++ `dirichlet_coefficients) then
-    `(some (DirichletCoefficientsWitness.toFact ⟨($(rootIdent (base ++ `result))).coefficients⟩
-      $(rootIdent (base ++ `l_function_coefficients))))
-  else
-    knowlArithmeticFact base `claimed_dirichlet_coefficients `dirichlet_coefficients
-      ``DirichletCoefficientsWitness.toFact
+    `(some (DirichletCoefficientsFact.ofModelCoefficients $nonsingular $m $hm
+      ($(rootIdent (base ++ `result))).coefficients (by decide +kernel)))
+  else if env.contains (base ++ `dirichlet_coefficients) then
+    `(some (DirichletCoefficientsFact.ofModelCoefficients $nonsingular $m $hm
+      $(rootIdent (base ++ `claimed_dirichlet_coefficients))
+      $(rootIdent (base ++ `dirichlet_coefficients_value_valid))))
+  else `(none)
   let modular ← modularFactsTerm base curve
   `(({
     minimalModel := $minimalModel

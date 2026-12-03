@@ -1,8 +1,8 @@
 # Design: a certificate keyed only by LMFDB knowl
 
-Status: approved design; implementation is staged. The #130 source-boundary work has
-landed. The first #131 group introduces six named Facts and matching Witnesses, with
-flat certificate outputs alongside the transitional aggregate fields.
+Status: constructor-based design approved by the maintainer on 2026-12-03.
+Implementation is staged under #131. The knowl organization applies to checked
+Facts; input data and verification routes need not mirror the Fact structures.
 
 ## Problem
 
@@ -23,24 +23,28 @@ The path to the same kind of fact for the conductor is
 concept it carries, and a witness file such as `FinitePrimes.lean` collects
 unrelated types ranging from Tamagawa numbers to adelic images.
 
-The witness type convention (`docs/WITNESS_TYPE_CONVENTION.md`, introduced in
-PR #115) already gives each knowl one structure. This design finishes the job by making the knowl the only
-organizing principle.
+The knowl is the organizing principle for checked outputs. The earlier proposal
+for one matching Witness per knowl is superseded by the constructor design below.
 
 ## Terminology
 
-* A **Fact** is a checked output: a structure holding data and one `correct`
-  field that states the conclusion about the actual curve.
-* A **Witness** is the evidence a caller supplies for one knowl: the claimed value
-  and whatever proofs or transcripts the checker needs. A checker turns a Witness
-  into a Fact.
+* A **Fact** is a checked output: data and one `correct` field stating its
+  mathematical specification, indexed by the curve and any explicit realization.
+* **Raw input** contains proposed values, transcripts and references to shared
+  inputs. Parsing constructs this data without establishing mathematical claims.
+* A **verification constructor** constructs a Fact from supplied data and checked
+  prerequisites. A Fact can have several constructors with different prerequisites.
+* **Witness** is optional terminology for evidence used by a particular construction
+  route. There is no requirement for a Witness type parallel to each Fact.
 
-Today both are called "witness" and share a directory. This design separates them.
+The curve is a shared parameter, not an equation field repeated in each Fact.
+Transcripts are supplied once, checked once, and their named results are reused.
+Constructors consume already established Facts where appropriate.
 
 ## Layering rule: `Certificate` holds data, Props and approved specifications
 
 The `Certificate` directory holds structures, inductives and type/Prop-valued definitions, which are the
-Facts, the Witnesses, `EllipticCertificate` and the statements of what each
+Facts, raw input and proof-attachment structures, `EllipticCertificate`, and what each
 `correct` field asserts. The maintainer's [D1 decision on #130](https://github.com/khwilson/verified-lcalc/issues/130#issuecomment-7366379407)
 also permits a narrow set of proof-free specification terms used by those statements.
 The exact declaration/module allowlist in
@@ -51,7 +55,7 @@ and finite central expression. This allowance does not admit checkers, general
 helpers, numerical algorithms or proof implementations. Those live elsewhere, for example
 under `Verification/` and `Tactic/`:
 
-* checkers that turn a Witness into a Fact, and their soundness theorems;
+* verification constructors and their soundness proofs;
 * helper functions and decidable tests;
 * JSON decoding, the field catalogue and other tooling.
 
@@ -138,11 +142,11 @@ classified when it moves.
    module, `Facts.lean`. There is no per-knowl file and no per-subject file. The
    subject-named files `Algebraic`, `Analytic`, `FinitePrimes` and `Invariants` are
    deleted.
-2. **One Witness per knowl, all in one file.** Each Fact has a matching Witness,
-   `DiscriminantFact` and `DiscriminantWitness` for `ec.discriminant`. Every
-   Witness lives in a single module, `Witnesses.lean`, which contains only these
-   per-knowl witnesses. The certificate, the Facts and shared input records live
-   elsewhere.
+2. **Data-only parsing and several construction routes.** Raw input follows the
+   input format and stores shared data once. Verification functions live under
+   `Verification/` and may take raw data, checked Facts and explicit prerequisite
+   proofs. Their result is a Fact or a reported failure. Do not invent value-only
+   Witness wrappers or require one input structure for every output Fact.
 3. **Flat, knowl-keyed certificate.** `EllipticCertificate` keeps `nonsingular`
    and otherwise has one field per knowl, holding the Fact:
 
@@ -159,14 +163,14 @@ classified when it moves.
    `ec.q.` prefix. The access path becomes `E.certificate.<knowl>`, with at most
    one projection to reach the fact's own fields.
 4. **One type per knowl, as in the convention.** Columns that share a knowl are
-   fields of one structure, in both the Fact and its Witness. A column with no
+   fields of one Fact. A column with no
    knowl keeps a column-named type.
 5. **Delete the aggregates.** `RationalInvariantFacts`, `AlgebraicFacts`,
    `ArithmeticFacts`, `MinimalModelArithmeticFacts`, `AnalyticFacts` and
    `TorsionWitness` go away once every field they hold has a knowl-keyed home.
-   `EllipticWitness` becomes one optional field per knowl witness, and the
-   caller-supplied proof attachments in `IntegralCurveProofs` move into the
-   witness of the knowl they support.
+   Raw inputs and supplied Lean proof attachments are reorganized around shared
+   prerequisites and available construction routes, without copying the curve,
+   transcripts or checked prerequisites into every requested output.
 6. **Catalogue simplification.** A `Column` gains a `knowl` field. Its `output`
    chain shrinks to `[EllipticCertificate.<knowl>, <Type>Fact.correct]`, and the
    field table in the README and the contract snapshot are generated from the knowl.
@@ -189,21 +193,21 @@ Each question raised in the first draft is now settled.
    * For Tamagawa numbers, and for every other per-prime knowl, the Fact also
      states that the list is exhaustive of the bad primes: every bad prime of the
      curve has a row, and every row is at a bad prime.
-2. **Shared prerequisites.** `ec.q.minimal_weierstrass_equation` is a knowl type of
-   its own. Dependent facts state their conclusion about the curve and do not embed
-   the minimality proof. Verification code may depend on other Facts, so the
-   dependency is expressed in the checkers and their theorems.
+2. **Shared prerequisites.** `ec.q.minimal_weierstrass_equation` has a Fact for the
+   indexed equation's global minimality. Establish it once from supplied evidence,
+   then pass that Fact to constructors such as the discriminant constructor.
+   Dependent output records do not store copies of prerequisite objects; their
+   `correct` field states the resulting mathematical conclusion.
 3. **Project facts without a knowl.** `equationFacts`, `intrinsicTorsion`,
    `torsionGrowthField`, `isogeny` (degree two) and similar facts stay as flat,
    purpose-named fields in a clearly marked section.
 4. **One knowl, several columns.** One type per knowl. For
    `ec.galois_rep_modell_image` the single prime row and the list of rows are two
    fields of that type.
-5. **`AGENTS.md`.** It is edited to match this design: Facts in one file, Witnesses
-   in one file, and no constructive code in `Certificate/`. The edit is part of
-   the first implementation PR.
-6. **Witness file layout.** The Witnesses start as one module, possibly very large.
-   It can be split later if that becomes necessary.
+5. **`AGENTS.md`.** Facts live in one module; verification constructors live outside
+   `Certificate/`. No matching Witness type or single Witness module is required.
+6. **Input layout.** Keep parsing data-only. Existing raw records and legacy
+   Witness/proof-attachment modules can migrate independently of Fact groups.
 7. **Knowl source coverage.** The class, search and data page templates are scanned
    before the knowl mapping is final.
 
@@ -268,8 +272,8 @@ contract snapshot, the compiled JSON-tracked certificates and the import audit i
 the full test suite.
 
 0. Edit `AGENTS.md` to match this design.
-1. Finish converting every bare subtype and merge duplicate types per knowl
-   (PR #115).
+1. Convert bare checked-output subtypes to named Facts, starting with the six
+   outputs identified in stale PR #115.
 2. Add the knowl-keyed fields to `EllipticCertificate` next to the existing
    ones, filled by the same checks, with the old fields kept as projections.
 3. Switch the catalogue, snapshot, field table and test consumers to the new
@@ -277,9 +281,8 @@ the full test suite.
 4. Delete the aggregate records, the old fields and the subject-named witness
    files.
 
-Moving constructive code out of `Certificate/` is a separate step before step 2.
-Steps 2 to 4 can proceed one group of knowl types at a time, moving each group
-into `Facts.lean` together with its Witness. Each step is its own PR.
+Moving constructive code out of `Certificate/` precedes step 2. Steps 2 to 4
+proceed one group of Facts and their constructors at a time, with one PR per group.
 
 ## Risks
 
@@ -290,50 +293,59 @@ into `Facts.lean` together with its Witness. Each step is its own PR.
 * Knowl ids can change upstream. The catalogue should record the LMFDB revision it
   was read from and the audit should fail on an unknown id. Aligning this library's
   version number with the LMFDB version is deferred.
-* One module holding every Fact and one holding every Witness is large. The files
-  should rarely change, and keeping everything in one place and avoiding many small
-  imports outweigh the cost, since Lean import times are poor. The build time of the
-  modules is still checked after each migration step.
+* One module holding every Fact is large. Keep input and verification modules
+  separate, and check import boundaries and build times after each group.
 * The change is large and mechanical. The staged plan above keeps each review small.
+
+## Constructor workflow
+
+For the discriminant, the raw input contains the proposed absolute value and one
+shared minimality transcript. Parsing does not build a proof. Verification checks
+the transcript, establishes `GlobalMinimalityFact E`, and invokes:
+
+```lean
+verifyDiscriminant : GlobalMinimalityFact E → Nat → Except String (DiscriminantFact E)
+```
+
+The constructor checks the discriminant formula. Global minimality comes from the
+supplied prerequisite Fact. Other constructors can accept different sufficient
+prerequisites; their types make those dependencies explicit. `certify_ec` chooses
+deterministically from the supplied evidence, establishes prerequisites first,
+and assembles successful outputs. An unavailable prerequisite leaves a Fact
+absent; a failed check rejects the supplied claim. This introduces no proof search.
+
+JSON stores proposed values and evidence from which Facts can be reconstructed.
+A future compiled-proof reference is parsed as data, then resolved and type-checked
+against the required curve and specification during verification. This first group
+adds no reference syntax and preserves all existing JSON keys.
 
 ## First Fact group (#175)
 
-`Certificate/Facts.lean` now owns `DiscriminantFact` (`ec.discriminant`) and
-`SemistableFact` (`ec.semistable`), plus the column-named
-`SquarefreeDiscriminantFact`, `PotentialGoodReductionFact`, `PrimeCoefficientsFact`
-and `DirichletCoefficientsFact`. Each has its data and exactly one `correct` field.
-The corresponding input Witnesses are in `Certificate/Witnesses.lean`.
-The old ring-generic equation-discriminant attachment is named
-`EquationDiscriminantWitness`, distinguishing an equation's discriminant from
-`ec.discriminant`, the absolute discriminant of a globally minimal equation.
+`Certificate/Facts.lean` owns the six named invariant/coefficient Facts and the
+shared `GlobalMinimalityFact`. `Verification/KnowlFacts.lean` provides constructors
+from raw data and checked prerequisites. It does not add matching Witness wrappers.
+The existing ring-generic `DiscriminantWitness` proof attachment keeps its API.
 
-The command retains its current Lean/JSON input adapter and theorem statements.
-Verification-side constructors package the six per-knowl claims with the proofs
-already checked by that dispatch. The six optional flat output fields reuse those
-same checked records; the old aggregate paths remain during this migration stage.
-They will be removed after catalogue/input migration across all groups. The raw
-input record's migration into optional per-knowl Witness fields is still pending;
-this group does not claim that the entire Witness layout is finished.
+The input adapter checks the existing `MinimalityWitness` once and names its
+validation proof and global-minimality Fact. Alternatively, `with_proofs` can supply
+a previously checked `GlobalMinimalityFact` for the same indexed equation. The discriminant and semistability
+constructors consume that Fact. Squarefreeness also uses the validated factorization;
+consecutive coefficients use its proved completed-local minimality conditions.
+Potential good reduction uses the exact rational j-denominator. Prime coefficients
+use finite traces and sufficient local minimality at the supplied indices.
+The existing sufficient-minimality coverage remains unchanged.
 
-Both discriminant Facts include global minimality in `correct`; the squarefree
-Fact combines the two existing conclusions without assuming new mathematics.
-The coefficient Facts retain the previous supplied-index and consecutive-prefix
-statements, with no added completeness or prime-index claim. No local-data knowl
-is migrated in this group, so no partial row list is advertised as exhaustive of
-bad primes.
+The seven optional flat fields export their exact proofs. Transitional aggregates
+retain the same checked records. The generated check theorem statements and JSON
+input remain unchanged. Remaining knowls and aggregate removal stay under #131/#133.
 
-Reapply the mechanical type/projection change after a rebase with
-`uv run --locked verified-lmfdb lean first-knowl-facts`. The command checks all
-source regions before writing and is idempotent. Reports are regenerated separately
-from a clean committed source tree.
+The pinned curve/class/search/data renderers were inspected at LMFDB
+`a0c7fdc3b7ab1d7f11d324242e4707896c5b3529`. The curve page has
+`ec.discriminant`, `ec.semistable`, and `ec.q.minimal_weierstrass_equation`.
+Search associates `signD` and `absD` with `ec.discriminant`; grouping sign-only
+and absolute-value evidence remains #177. Search uses the broader `ec.reduction`
+for potential good reduction, which remains column-named pending #132's final mapping.
 
-The pinned LMFDB curve/class/search/data renderers were scanned at
-`a0c7fdc3b7ab1d7f11d324242e4707896c5b3529`. The curve page uses
-`ec.discriminant` and `ec.semistable`; search uses the broader `ec.reduction`
-for both semistability and potential good reduction. This first group uses the
-dedicated semistability knowl and leaves potential good reduction column-named
-pending the broader reduction grouping. Search also associates `signD` and `absD`
-with `ec.discriminant`. The current discriminant Fact certifies the absolute value;
-folding the existing independent sign-only evidence into that same Fact remains
-a later #131 extension, without creating another Fact for the knowl. The final
-catalogue knowl mapping remains part of #132.
+Reapply the guarded mechanical migration with
+`uv run --locked verified-lmfdb lean first-knowl-facts`.
+Regenerate source-location snapshots separately from clean committed sources.

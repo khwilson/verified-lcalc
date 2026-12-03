@@ -11,6 +11,8 @@ import Lean
 
 open VerifiedLmfdb Lean Elab Command
 
+#check GlobalMinimalityFact.correct
+#check EllipticCertificate.minimalWeierstrassEquation
 #check DiscriminantFact.correct
 #check SemistableFact.correct
 #check SquarefreeDiscriminantFact.correct
@@ -23,12 +25,6 @@ open VerifiedLmfdb Lean Elab Command
 #check EllipticCertificate.potentialGoodReduction
 #check EllipticCertificate.primeCoefficients
 #check EllipticCertificate.dirichletCoefficients
-#check DiscriminantWitness
-#check SemistableWitness
-#check SquarefreeDiscriminantWitness
-#check PotentialGoodReductionWitness
-#check PrimeCoefficientsWitness
-#check DirichletCoefficientsWitness
 #check RealPeriodFact
 #check TamagawaProductFact
 #check AnalyticShaFact
@@ -139,7 +135,7 @@ example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] :
     MinimalModelArithmeticFacts curve → List (LocalRootNumberFact curve) :=
   MinimalModelArithmeticFacts.localRootNumbers
 example : LocalReductionClaim → Option ℤ := LocalReductionClaim.rootNumber
-example {R : Type} [CommRing R] : Type := EquationDiscriminantWitness R
+example {R : Type} [CommRing R] : Type := DiscriminantWitness R
 example {R : Type} [CommRing R] (curve : WeierstrassCurve R) : Type := EllipticProofs curve
 example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] :
     Type := RationalInvariantFacts curve
@@ -234,21 +230,16 @@ run_cmd do
     if imported.contains backend then
       throwError m!"contract umbrella imported backend module {backend}"
 
--- The first migrated Facts and Witnesses have canonical, separate declaration homes.
+-- Every migrated Fact has its canonical declaration home and ordinary dependencies.
 run_cmd do
   let env ← getEnv
-  for (moduleName, names) in [
-      (`VerifiedLmfdb.Certificate.Facts,
-        [``DiscriminantFact, ``SemistableFact, ``SquarefreeDiscriminantFact,
-          ``PotentialGoodReductionFact, ``PrimeCoefficientsFact, ``DirichletCoefficientsFact]),
-      (`VerifiedLmfdb.Certificate.Witnesses,
-        [``DiscriminantWitness, ``SemistableWitness, ``SquarefreeDiscriminantWitness,
-          ``PotentialGoodReductionWitness, ``PrimeCoefficientsWitness,
-          ``DirichletCoefficientsWitness])] do
-    for name in names do
-      let some idx := env.getModuleIdxFor? name | throwError "Missing knowl type {name}"
-      unless env.allImportedModuleNames[idx.toNat]! == moduleName do
-        throwError "{name} must be declared in {moduleName}"
-      for axiomName in ← liftTermElabM (Lean.collectAxioms (name ++ `mk)) do
-        unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
-          throwError "Unexpected knowl constructor axiom: {name}: {axiomName}"
+  let moduleName := `VerifiedLmfdb.Certificate.Facts
+  for name in [``GlobalMinimalityFact, ``DiscriminantFact, ``SemistableFact,
+      ``SquarefreeDiscriminantFact, ``PotentialGoodReductionFact,
+      ``PrimeCoefficientsFact, ``DirichletCoefficientsFact] do
+    let some idx := env.getModuleIdxFor? name | throwError "Missing Fact {name}"
+    unless env.allImportedModuleNames[idx.toNat]! == moduleName do
+      throwError "{name} must be declared in {moduleName}"
+    for axiomName in ← liftTermElabM (Lean.collectAxioms (name ++ `mk)) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
+        throwError "Unexpected Fact constructor axiom: {name}: {axiomName}"

@@ -23,6 +23,13 @@ namespace VerifiedLmfdb
 
 open EllipticCurve NumberField WeierstrassCurve
 
+/-- Checked global minimality of the indexed integral equation
+(`ec.q.minimal_weierstrass_equation`). The equation is the indexed data. -/
+structure GlobalMinimalityFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] : Type where
+  /-- The equation is globally minimal over the rational integers. -/
+  correct : IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ)
+
 /-- The absolute discriminant of a checked globally minimal equation (`ec.discriminant`). -/
 structure DiscriminantFact (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
