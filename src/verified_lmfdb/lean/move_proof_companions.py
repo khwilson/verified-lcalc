@@ -129,6 +129,12 @@ def migrate(root: Path) -> None:
             + "".join(f"import {m}\n" for m in missing)
             + text[position:]
         )
+        if name == "VerifiedLmfdb/Tactic/CertifyECInvariants.lean":
+            text = text.replace(
+                "\nimport VerifiedLmfdb.Verification.Support.SerreRecipe",
+                "\n-- Generated Serre certificates use this theorem in the caller's environment.\n"
+                "public import VerifiedLmfdb.Verification.Support.SerreRecipe",
+            )
         if not text.startswith("/-"):
             text = HEADER + text
         path.write_text(text)

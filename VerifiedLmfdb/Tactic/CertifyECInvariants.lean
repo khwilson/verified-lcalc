@@ -5,7 +5,8 @@ Authors: Kevin Wilson
 -/
 module
 
-import VerifiedLmfdb.Verification.Support.SerreRecipe
+-- Generated Serre certificates use this theorem in the caller's environment.
+public import VerifiedLmfdb.Verification.Support.SerreRecipe
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Regulator
 public import VerifiedLmfdb.EllipticCurve.TorsionBound
