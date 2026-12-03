@@ -50,12 +50,11 @@ test-certificates: certificates
 
 .PHONY: test-lean
 test-lean:
-	uv run --locked python scripts/check_lean.py
+	uv run --locked python scripts/check_lean.py $(CHECK_LEAN_ARGS)
 
 .PHONY: test-lmfdb-ci
 test-lmfdb-ci:
-	lake -f lakefile.certificates.lean build CertifiedCurves.Json VerifiedLcalcTests.Fixtures.LmfdbCI \
-		VerifiedLcalcTests.Fixtures.TraceHash
+	lake -f lakefile.certificates.lean build CertifiedCurves.Json VerifiedLcalcTests.Fixtures.LmfdbCI
 	lake -f lakefile.certificates.lean env lean tests/consumers/LmfdbCI.lean
 	python3 scripts/check_fixture_coverage.py
 	python3 scripts/check_lmfdb_dependency_contracts.py

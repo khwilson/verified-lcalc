@@ -109,3 +109,97 @@ lean_lib CertifiedCurves where
     `@/witness_data_witnesses_112a2,
     `@/witness_data_curve_data_11a1,
     `@/witness_data_curve_data_37a1]
+
+input_file witness_tests_fixtures_lmfdb_49_a4_tamagawa where
+  path := "tests/fixtures/lmfdb/49.a4-tamagawa.json"
+  text := true
+
+/--
+Regression tests in the Mathlib style: a test passes when its module compiles, and
+expected messages such as `#print axioms` output are pinned with `#guard_msgs`.
+`lake -f lakefile.certificates.lean test` builds this library, so Lake reruns a
+test only when its source, its imports or a `needs` input changes. The `needs`
+list covers every file these tests read while elaborating.
+
+`scripts/check_lean.py` still replays `tests/VerifiedLcalcTests/Fixtures/Cubic.lean`
+(a deliberate fresh source check of a compiled fixture) and
+`tests/consumers/WitnessLayout.lean` (it lists a source directory, which Lake cannot
+track) in fresh processes.
+-/
+@[test_driver]
+lean_lib RegressionTests where
+  srcDir := "tests"
+  globs := #[
+    .one `CertifyEC,
+    .one `CertifyECData,
+    .one `CertifyECInvariants,
+    .one `CertifyECJson,
+    .one `CertifyECPoints,
+    .one `CertifyECSerialization,
+    .one `CurveHypotheses,
+    .one `CyclicTorsionStructure,
+    .one `FinitePointCount,
+    .one `GlobalMinimality,
+    .one `IntervalMultiplication,
+    .one `MathlibReuse,
+    .one `OddPointCount,
+    .one `OrderCheckGenerality,
+    .one `TwoFactorTorsion,
+    .one `UpstreamCandidates,
+    .one `audits.Audit,
+    .one `audits.AuditArithmetic,
+    .one `audits.AuditAssumptions,
+    .one `audits.AuditDerivative,
+    .one `audits.AuditExtended,
+    .one `audits.AuditGeneralModularity,
+    .one `audits.AuditIntegration,
+    .one `audits.AuditIntervalComponents,
+    .one `audits.AuditLowRankBSD,
+    .one `audits.AuditTame,
+    .one `audits.AuditWild,
+    .one `consumers.Additive,
+    .one `consumers.BSDFields,
+    .one `consumers.CatalogueAnalyticRank,
+    .one `consumers.CertificateCompatibility,
+    .one `consumers.CertificateContracts,
+    .one `consumers.CertifiedECConsumer,
+    .one `consumers.CertifiedECDataConsumer,
+    .one `consumers.CertifiedECInvariantsConsumer,
+    .one `consumers.CertifiedECPointsConsumer,
+    .one `consumers.CompleteIntegralPoints,
+    .one `consumers.CremonaLabels,
+    .one `consumers.Cubic,
+    .one `consumers.CurveWitnessCompatibility,
+    .one `consumers.DegreeTwoIsogeny,
+    .one `consumers.ExtensionData,
+    .one `consumers.FieldCatalogue,
+    .one `consumers.FixtureFieldCoverage,
+    .one `consumers.GaloisImage,
+    .one `consumers.Geometry,
+    .one `consumers.IntrinsicTorsionFaltingsIndex,
+    .one `consumers.IsogenyClass,
+    .one `consumers.Iwasawa,
+    .one `consumers.LmfdbCatalogue,
+    .one `consumers.LowRankBSD,
+    .one `consumers.LowRankBSDDefaultAbsent,
+    .one `consumers.ModularParametrization,
+    .one `consumers.MordellWeilRank,
+    .one `consumers.PeriodGeometry,
+    .one `consumers.RawCertificateData,
+    .one `consumers.RawWitnessImports,
+    .one `consumers.SecondMellinDerivative,
+    .one `consumers.SerreInvariants,
+    .one `consumers.SpecialLValue,
+    .one `consumers.SpecialValueContract,
+    .one `consumers.StoredPadicRegulator,
+    .one `consumers.TorsionBound,
+    .one `consumers.TorsionBoundCompatibility,
+    .one `consumers.TorsionFacts,
+    .one `consumers.TwoFactorTorsion,
+    .one `consumers.Wild]
+  needs := #[
+    `@/witness_data_witnesses_11a1,
+    `@/witness_data_witnesses_37a1,
+    `@/witness_data_curve_data_37a1,
+    `@/witness_tests_fixtures_lmfdb_49_a4_tamagawa,
+    `@/witness_tests_fixtures_lmfdb_107200_dh1_tamagawa]
