@@ -34,8 +34,10 @@ Lean replays can read the restored files.
 ## CI dependency archives
 
 The setup action restores a dependency cache before Mathlib hydration. It keeps
-Mathlib's compressed `.ltar` archives in `MATHLIB_CACHE_DIR` and Lake's artifact
-cache in `.lake/cache`. The project cache in `.lake/project-cache` remains a
+Mathlib's compressed `.ltar` archives in `MATHLIB_CACHE_DIR` and only Lake's
+compressed `.lake/cache/artifacts/*.ltar` archives. The setup reloads the pinned
+TauCeti mappings before restoration; raw native `.olean`/C outputs and root-package
+output mappings are excluded from the dependency store. The project cache in `.lake/project-cache` remains a
 separate source-validated restore. Only successful main pushes save the normal
 dependency cache; pull requests only read it.
 
@@ -46,14 +48,14 @@ An import-identical proof edit reuses the same key; a new root can restore the
 same-pin cache and download only its missing artifacts.
 
 `verified-lmfdb lean hydrate-cache` first builds the upstream cache tool and
-locally hydrates restored archives, then runs targeted `cache get-` for misses,
-then locally hydrates the new files. It uses upstream compatibility checks,
+locally hydrates restored archives. A complete targeted restore returns immediately;
+otherwise it runs targeted `cache get-` for misses and locally hydrates the new files. It uses upstream compatibility checks,
 source/dependency hashes and leantar corruption detection. A corrupt local
 archive is deleted by leantar and fetched once more in normal mode; failure of
 the final hydration fails setup. Missing upstream artifacts still use Lake's
 ordinary source-build fallback. No acceptance or mathematical axiom is added.
 
-The thin local adapter uses `Cache.Hashing.getHashMemo` and
+The thin local adapter uses `Cache.Hashing.getHashMemo`, `HashMemo.filterByRootModules` and
 `Cache.IO.unpackCache` at the pinned Mathlib revision
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, matching its
 `Cache/Main.lean` setup. It takes explicit roots because the upstream CLI's

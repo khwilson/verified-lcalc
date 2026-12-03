@@ -15,7 +15,7 @@ import typer
 from verified_lmfdb.lean import cache_roots, lock
 from verified_lmfdb.paths import checkout
 
-VERSION = "lean-dependencies-v1"
+VERSION = "lean-dependencies-v2"
 INPUTS = (
     "lean-toolchain",
     "lake-manifest.json",
@@ -125,6 +125,8 @@ def hydrate(
         "local_only": local_only,
         "restored_archives": len(before),
         "restored_archive_bytes": sum(size for size, _ in before.values()),
+        "downloaded_archives": 0,
+        "downloaded_archive_bytes": 0,
         "phases": [],
     }
     phases: list[dict[str, object]] = []
@@ -159,14 +161,13 @@ def hydrate(
         if code == 0:
             code = run(
                 "local-hydration",
-                unpack + (["--require-complete"] if local_only else []),
+                unpack + ["--require-complete"],
             )
-            if not local_only:
-                if code:
-                    print(
-                        "Local hydration failed; fetching misses before one final retry.",
-                        flush=True,
-                    )
+            if code and not local_only:
+                print(
+                    "Local artifacts incomplete; fetching misses before one final retry.",
+                    flush=True,
+                )
                 prefetch = archives(cache)
                 code = run("fetch-missing", ["lake", "exe", "cache", "get-", *mathlib])
                 afterfetch = archives(cache)

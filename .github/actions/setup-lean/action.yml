@@ -78,7 +78,7 @@ runs:
       with:
         path: |
           ${{ runner.temp }}/mathlib-cache
-          verified-lcalc/.lake/cache
+          verified-lcalc/.lake/cache/artifacts/*.ltar
         key: ${{ steps.dependency-key.outputs.key }}
         restore-keys: ${{ steps.dependency-key.outputs.restore-prefix }}
         fail-on-cache-miss: ${{ inputs.dependency-cache-mode == 'warm' }}

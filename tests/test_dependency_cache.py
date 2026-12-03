@@ -148,7 +148,8 @@ class Harness:
         )
 
 
-def test_cold_then_local_only_warm_hydration(project: Path) -> None:
+@pytest.mark.parametrize("warm_args", [(), ("--local-only",)])
+def test_cold_then_warm_hydration(project: Path, warm_args: tuple[str, ...]) -> None:
     harness = Harness(project)
     cold = harness.run()
     assert cold.returncode == 0, cold.stderr
@@ -158,7 +159,7 @@ def test_cold_then_local_only_warm_hydration(project: Path) -> None:
     # Simulate an empty hydrated tree with only the archive restored.
     (project / ".lake/hydrated").unlink()
     harness.calls.write_text("")
-    warm = harness.run("--local-only")
+    warm = harness.run(*warm_args)
     assert warm.returncode == 0, warm.stderr
     assert (project / ".lake/hydrated").read_text() == "restored locally"
     assert all(
