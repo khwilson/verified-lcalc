@@ -477,13 +477,11 @@ run_cmd do
     with_proofs forbiddenMinimalityFacts))
   invariantRejected `WrongSharedDiscriminant (← `(certify_ec WrongSharedDiscriminant from
     { equation := Invariants37.curve, minimalDiscriminantAbs := some 38 }
-    with_proofs ({ globalMinimality :=
-      some (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl)) } :
+    with_proofs ({ globalMinimality := some Invariants37.global_minimality_fact } :
         IntegralCurveProofs Invariants37.curve)))
   invariantRejected `WrongSharedSemistability (← `(certify_ec WrongSharedSemistability from
     { equation := Invariants37.curve, semistable := some false }
-    with_proofs ({ globalMinimality :=
-      some (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl)) } :
+    with_proofs ({ globalMinimality := some Invariants37.global_minimality_fact } :
         IntegralCurveProofs Invariants37.curve)))
 
 run_cmd do
