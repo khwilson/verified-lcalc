@@ -16,12 +16,12 @@ Download the native LMFDB response for a curve label, then replay it into the
 joined format accepted by the producer.
 
 ```sh
-python3 scripts/capture_lmfdb_fixture.py capture 112.a2 \
+uv run --locked verified-lmfdb lmfdb capture 112.a2 \
   --output 112.a2-native.json --manifest-output 112.a2-native.provenance.json
-python3 scripts/capture_lmfdb_fixture.py replay 112.a2-native.json \
+uv run --locked verified-lmfdb lmfdb replay 112.a2-native.json \
   --manifest 112.a2-native.provenance.json --output 112.a2-replayed.json
 lake build VerifiedLmfdb.Tactic.CertifyEC
-python3 scripts/produce_ec_witness.py 112.a2-replayed.json --output witness.json
+uv run --locked verified-lmfdb produce ec-witness 112.a2-replayed.json --output witness.json
 ```
 
 For offline replay, skip the capture command and use
@@ -73,7 +73,7 @@ Run the field ledger against the checked-in 112.a2 capture from the repository
 root.
 
 ```sh
-python3 scripts/report_lmfdb_field_ledger.py
+uv run --locked verified-lmfdb reports ledger
 ```
 
 Use `--native` and `--manifest` for another response and its sidecar. To add

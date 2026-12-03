@@ -82,16 +82,17 @@ The fixture supplies the full coefficient equality as a premise, which also
 places independent proof of those coefficients outside this measurement.
 
 Run the tracked benchmark once on baseline `b1490ff` and once on the optimized
-revision (evaluator commit `748e5c1`) with the same arguments and pinned dependencies. The script builds
+revision (evaluator commit `748e5c1`) with the same arguments and pinned dependencies. The command builds
 `CertifiedCurves` before timing and records individual samples and witness hashes.
 
 ```sh
-python3 scripts/benchmark_certify_ec.py --launcher direct --repetitions 7 \
-  --profile --cases bare import_only cached_proof 11a1 37a1 112a2 batch \
+uv run --locked verified-lmfdb bench certify-ec --launcher direct --repetitions 7 \
+  --profile --cases bare --cases import_only --cases cached_proof --cases 11a1 \
+  --cases 37a1 --cases 112a2 --cases batch \
   --output "/tmp/certify-ec-$(git rev-parse --short HEAD).json"
 ```
 
-The tracked script collects one separate profile per invocation. Repeat the
+The command collects one separate profile per invocation. Repeat the
 invocation to sample profile variation. The paired measurements used the same
 sources and direct invocation, selecting the prebuilt project artifacts for each
 revision in `LEAN_PATH`.
@@ -153,7 +154,7 @@ Raw samples, toolchain/source/witness fingerprints and separate profiler logs:
 Reproduce with:
 
 ```sh
-python3 scripts/benchmark_certify_ec.py --launcher direct --repetitions 3 \
+uv run --locked verified-lmfdb bench certify-ec --launcher direct --repetitions 3 \
   --profile --output output/certify-ec-performance/new-run.json
 ```
 
@@ -162,7 +163,7 @@ binary directly for each fresh process. The default `--launcher lake` includes
 Lake invocation in every sample. Both build dependencies before timing. The
 benchmark records wall and child CPU time, includes a batch of three distinct
 curves, and saves completed measurements incrementally. `--cases` selects a
-subset; profiling runs separately from timed repetitions.
+subset, repeated once per case; profiling runs separately from timed repetitions.
 
 For normal use, put several `certify_ec` commands in one module, as in
 `examples/certify_ec/CertifiedCurves/Json.lean`, and compile it once. Each command
@@ -182,11 +183,11 @@ requested migration from `Artifacts.CurveEquation` to mathlib's
 Run the reproducible process benchmark with:
 
 ```sh
-uv run python scripts/benchmark_certify_ec.py --repetitions 3 \
+uv run --locked verified-lmfdb bench certify-ec --repetitions 3 \
   --output output/certify-ec-performance/new-run.json
 ```
 
-The script builds dependencies first, then distinguishes fresh source checking,
+The command builds dependencies first, then distinguishes fresh source checking,
 pure imported-theorem reuse, and warm Lake reuse. It records wall time and child
 CPU time, exact command/witness hashes, toolchain and mathlib revision. Every
 certificate is checked by Lean. Python only orchestrates and times processes.

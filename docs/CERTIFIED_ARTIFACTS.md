@@ -56,9 +56,9 @@ When editing the catalogue or producer, regenerate the Lean contract and
 single-curve replay snapshots after building the verifier.
 
 ```sh
-python3 scripts/check_lmfdb_dependency_contracts.py --write
-python3 scripts/check_lmfdb_producer_example.py --write
-python3 scripts/build_lmfdb_dependency_roadmap.py --write
+uv run --locked verified-lmfdb reports contracts --write
+uv run --locked verified-lmfdb produce example --write
+uv run --locked verified-lmfdb reports roadmap --write
 ```
 
 The existing

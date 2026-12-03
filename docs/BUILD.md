@@ -16,13 +16,13 @@ root, load the TauCeti revision map, then fetch the Mathlib modules used by our
 sources and by their TauCeti imports.
 
 ```bash
-export LAKE_CONFIG="$PWD/scripts/tauceti-cache.toml"
+export LAKE_CONFIG="$PWD/tools/tauceti-cache.toml"
 export LAKE_CACHE_DIR="$PWD/.lake/cache"
 export LAKE_ARTIFACT_CACHE=true LAKE_RESTORE_ARTIFACTS=true
 export MATHLIB_CACHE_DIR="${TMPDIR:-/tmp}/verified-lmfdb-mathlib-cache"
 lake cache get --package=TauCeti --service=tauceti-public \
   --repo=TauCetiProject/TauCeti --rev=e0e414ce57522ba17560057ad0d7f2edab91bf0c --mappings-only
-python3 scripts/mathlib_cache_roots.py > .lake/mathlib-cache-roots
+uv run --locked verified-lmfdb lean cache-roots > .lake/mathlib-cache-roots
 xargs lake exe cache get < .lake/mathlib-cache-roots
 lake build
 ```
@@ -42,7 +42,7 @@ The regression tests and axiom audits form the `RegressionTests` library in
 compiles, and expected messages such as `#print axioms` output are pinned with
 `#guard_msgs`. `lake -f lakefile.certificates.lean test` builds it, and Lake reruns a
 test only when its source, its imports or a JSON input in the library's `needs` list
-changes. The script also replays a few files in fresh processes, running them
+changes. `make test-lean` runs `verified-lmfdb lean check`, which also replays a few files in fresh processes, running them
 `VERIFIED_LMFDB_JOBS` at a time (default 2; CI uses 4). It sets `LEAN_NUM_THREADS`
 to the same number unless it is already set, which also bounds `lake test`, and runs
 its Lean and Lake processes under `nice -n 10` outside CI.

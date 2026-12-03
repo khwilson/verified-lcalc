@@ -138,8 +138,9 @@ regressions. For an individual audit, build the relevant library modules and run
 [assumptions guide](VerifiedLmfdb/Assumptions/README.md) explains the separate
 modularity and low-rank BSD audits.
 
-Ruff and ty cover the remaining Python download/benchmark plumbing. Mathematical
-computation and certificate verification are in Lean.
+The Python tooling is the `verified_lmfdb` package in `src/`, with one command
+line: `uv run --locked verified-lmfdb --help` lists its subcommands. Ruff and ty
+cover it. Mathematical computation and certificate verification are in Lean.
 
 The Python/PostgreSQL registry, browser volunteer app, generated Batch/
 DerivativeBatch/ConductorRuns certificate corpora, generated cached-key tables,

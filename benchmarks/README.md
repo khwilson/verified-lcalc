@@ -1,8 +1,8 @@
 # Benchmarks
 
 `ProduceECWitnesses.lean` is the benchmark-only Lean witness proposer behind
-`scripts/produce_ec_witness.py`. Its output is untrusted input for `certify_ec`: no
-theorem or certificate comes from the executable itself. It is being replaced by Python
+`verified-lmfdb produce ec-witness`. Its output is untrusted input for `certify_ec`:
+no theorem or certificate comes from the executable itself. It is being replaced by Python
 generators, see [the witness generation plan](../docs/WITNESS_GENERATION.md).
 
 The dataset batch benchmark was removed. It ran the first 1,000-curve slices of the

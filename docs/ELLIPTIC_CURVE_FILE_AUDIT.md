@@ -128,7 +128,7 @@ TauCeti's `LFunction_apply_one`, rather than assumed independently.
 
 ## Validation
 
-Completed 2026-11-20. `python3 scripts/check_lean.py` passed on the final
+Completed 2026-11-20. `python3 scripts/check_lean.py` (now `verified-lmfdb lean check`) passed on the final
 source: production executables/library, compiled certificate examples, test
 library, command rejection/rollback, JSON and precision hypotheses, finite
 counts, upstream-candidate axiom checks, direct Mathlib regressions, all
