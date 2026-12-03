@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 import VerifiedLmfdb.Numerics.BoxSound
 import VerifiedLmfdb.Numerics.Precision
 import VerifiedLmfdb.Numerics.CoefficientDefinitions
-import VerifiedLmfdb.Numerics.DerivativeQuadrature
+import VerifiedLmfdb.Numerics.RealInterval
 import VerifiedLmfdb.Numerics.MellinSplit
 import Lean
 
