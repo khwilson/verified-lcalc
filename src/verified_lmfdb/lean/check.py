@@ -1,6 +1,5 @@
 """Check Lean style, build the libraries, run the regression tests and fresh replays."""
 
-import os
 import shlex
 import subprocess
 import sys
@@ -10,6 +9,8 @@ from typing import Annotated
 
 import typer
 
+from verified_lmfdb.lean import lock
+from verified_lmfdb.lean.cpu import environment, jobs, thread_budget
 from verified_lmfdb.paths import ROOT, checkout
 
 # Regression tests and axiom audits are the `RegressionTests` library in
@@ -23,29 +24,9 @@ FRESH_REPLAYS = (
 )
 
 
-def jobs() -> int:
-    """Number of replays to run at once. CI sets VERIFIED_LMFDB_JOBS; the default is 2."""
-    return max(1, int(os.environ.get("VERIFIED_LMFDB_JOBS", "2")))
-
-
-def thread_budget() -> int:
-    """Total Lean threads for this run: LEAN_NUM_THREADS if set, else the job count."""
-    return max(1, int(os.environ.get("LEAN_NUM_THREADS", str(jobs()))))
-
-
-def environment(threads: int | None = None) -> dict[str, str]:
-    """Give one Lean or Lake process `threads` threads, by default the whole budget."""
-    return {**os.environ, "LEAN_NUM_THREADS": str(threads or thread_budget())}
-
-
-def niceness(args: list[str]) -> list[str]:
-    """Lower the priority of local runs so the machine stays usable. CI is unchanged."""
-    return args if os.environ.get("CI") else ["nice", "-n", "10", *args]
-
-
 def run(args: list[str]) -> None:
     print(shlex.join(args), flush=True)
-    subprocess.run(niceness(args), cwd=ROOT, env=environment(), check=True)
+    lock.run(args, root=ROOT, env=environment(), cwd=ROOT, check=True)
 
 
 def replay(commands: list[list[str]]) -> None:
@@ -54,15 +35,22 @@ def replay(commands: list[list[str]]) -> None:
     The concurrent children share the thread budget, so their Lean threads never
     add up to more than `thread_budget()`.
     """
+    with lock.held_or_exit(ROOT):
+        replay_locked(commands)
+
+
+def replay_locked(commands: list[list[str]]) -> None:
+    """Run replays sharing the lock acquired before any worker thread starts."""
     workers = max(1, min(jobs(), thread_budget(), len(commands)))
     threads = max(1, thread_budget() // workers)
 
     def one(args: list[str]) -> tuple[list[str], int, str, float]:
         start = time.monotonic()
-        done = subprocess.run(
-            niceness(args),
-            cwd=ROOT,
+        done = lock.run(
+            args,
+            root=ROOT,
             env=environment(threads),
+            cwd=ROOT,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -97,9 +85,21 @@ def main(
             help="Git revision for the style check (default: merge base with origin/main)",
         ),
     ] = None,
+    no_wait: lock.NoWait = False,
+    timeout: lock.Timeout = None,
 ) -> None:
-    """Check Lean style, build the libraries, run the regression tests and fresh replays."""
-    checkout()
+    """Check Lean style, build the libraries, run the regression tests and fresh replays.
+
+    The whole run holds the build lock of the checkout's dependency directory (see
+    `verified-lmfdb lean lock`); the style check it starts shares that lock.
+    """
+    root = checkout()
+    with lock.held_or_exit(root, wait=not no_wait, timeout=timeout):
+        regressions(skip_build, skip_style, style_base)
+
+
+def regressions(skip_build: bool, skip_style: bool, style_base: str | None) -> None:
+    """The steps of `main`, run while it holds the build lock."""
     certificates = ["lake", "-f", "lakefile.certificates.lean"]
     if not skip_style:
         # Style failures surface before the build; this builds only the checked files' imports.

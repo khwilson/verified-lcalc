@@ -7,6 +7,7 @@ from typing import Annotated
 
 import typer
 
+from verified_lmfdb.lean import lock
 from verified_lmfdb.paths import checkout
 
 # Runs Mathlib's text linters on the files named on its command line.
@@ -79,20 +80,35 @@ def main(
             help="check uncommitted edits too, by comparing base to the working tree",
         ),
     ] = False,
+    no_wait: lock.NoWait = False,
+    timeout: lock.Timeout = None,
 ) -> None:
     """Run the Mathlib style and declaration documentation checks on a Git range.
 
     Paths, Git queries and Lean runs are relative to the checkout root, wherever in
-    the checkout the command starts.
+    the checkout the command starts. The Lake runs hold the build lock of the
+    checkout's dependency directory and, outside CI, the local CPU cap (see
+    `verified-lmfdb lean lock`); started by `lean check`, they share its lock.
     """
     root = checkout()
+    with lock.held_or_exit(root, wait=not no_wait, timeout=timeout):
+        check(root, base, working_tree)
+
+
+def lake(args: list[str], root: Path) -> None:
+    """Run a Lake command in `root` under the build lock and the local CPU cap."""
+    lock.run(args, root=root, cwd=root, check=True)
+
+
+def check(root: Path, base: str, working_tree: bool) -> None:
+    """The checks of `main`, run while it holds the build lock."""
     sources = changed_lean_files(base, working_tree, root)
     files = sorted(sources.union(MATRIX_SOURCES))
     for file in files:
         # The alternate Lake configuration provides the compiled certificate examples.
         # `lake lean` first builds only this file's imports, so the check can run
         # before the full build and fail fast.
-        subprocess.run(
+        lake(
             [
                 *CERTIFICATE_LAKE,
                 "lean",
@@ -104,10 +120,9 @@ def main(
                 "-DwarningAsError=true",
                 *header_options(file, root),
             ],
-            cwd=root,
-            check=True,
+            root,
         )
-    subprocess.run(
+    lake(
         [
             *CERTIFICATE_LAKE,
             "env",
@@ -116,8 +131,7 @@ def main(
             str(TEXT_STYLE),
             *files,
         ],
-        cwd=root,
-        check=True,
+        root,
     )
 
     # Legacy imports expose the declaration kinds and docs that module imports hide.
@@ -127,7 +141,7 @@ def main(
         if file == "VerifiedLmfdb.lean" or file.startswith("VerifiedLmfdb/")
     ]
     if modules:
-        subprocess.run(["lake", "build", *modules], cwd=root, check=True)
+        lake(["lake", "build", *modules], root)
         imports = "\n".join(f"import {module}" for module in modules)
         targets = ", ".join(f"`{module}" for module in modules)
         with NamedTemporaryFile(mode="w", suffix=".lean", dir=root / ".lake") as driver:
@@ -136,6 +150,4 @@ def main(
                 f"private def targets : Array Lean.Name := #[{targets}]\n{DOC_SCAN}"
             )
             driver.flush()
-            subprocess.run(
-                [*CERTIFICATE_LAKE, "env", "lean", driver.name], cwd=root, check=True
-            )
+            lake([*CERTIFICATE_LAKE, "env", "lean", driver.name], root)

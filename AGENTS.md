@@ -13,7 +13,8 @@
 - Use Mathlib's `WeierstrassCurve ℤ`, base change, invariants and decidable
   primality directly. Do not restore a duplicate curve-equation type.
 - Fetch targeted Mathlib cache artifacts before compiling missing dependencies.
-  Use a writable MATHLIB_CACHE_DIR and one Lake build owner at a time.
+  Use a writable MATHLIB_CACHE_DIR and one Lake build owner at a time, through
+  `verified-lmfdb lean lock`.
 
 ## Assumptions and proof boundaries
 
@@ -182,7 +183,11 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   that share writable dependencies share one owner. Worktrees with independent
   dependency directories each have their own. Work that needs no Lean build can use
   its own worktree. Local runs use at most 2 threads at lower priority, and CI may
-  use 4. A lock scoped to the dependency directory is queued in #128.
+  use 4. Agents run every local Lake command through the build lock:
+  `uv run --locked verified-lmfdb lean lock -- lake ...`, or `make test-lean`, `lean
+  check` and `lean style`, which take it themselves. It waits for the holder and
+  names it; `--no-wait` refuses at once with exit code 75. See
+  [the build lock](docs/BUILD.md#the-build-lock).
 - Announce a mechanical change in its issue before starting and name a freeze
   window: no other PR merges until it lands. Commit the script so open branches
   rebase by re-running it.
