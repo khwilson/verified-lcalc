@@ -5,7 +5,6 @@ remain in Lean. Dependencies are built once before measurements; "fresh" means a
 new Lean process and source check, not an emptied operating-system file cache.
 """
 
-import argparse
 import hashlib
 import json
 import os
@@ -15,10 +14,14 @@ import statistics
 import subprocess
 import tempfile
 import time
+from enum import StrEnum
 from pathlib import Path
-from typing import TypedDict
+from typing import Annotated, TypedDict
 
-ROOT = Path(__file__).resolve().parents[1]
+import typer
+
+from verified_lmfdb.paths import ROOT, checkout
+
 LAKE = ["lake", "-f", "lakefile.certificates.lean"]
 HEADER = """module
 public import VerifiedLmfdb.Tactic.CertifyEC
@@ -35,6 +38,26 @@ theorem reused_rank :
     analyticOrderAt (modularWitness Curve37.curve Curve37.nonsingular).formL
       (1 : ℂ) = 1 := Curve37.analytic_rank
 """
+
+
+class Launcher(StrEnum):
+    """How each measured Lean process is started."""
+
+    lake = "lake"
+    direct = "direct"
+
+
+class Case(StrEnum):
+    """A measurement the benchmark can run."""
+
+    bare = "bare"
+    import_only = "import_only"
+    cached_proof = "cached_proof"
+    curve_11a1 = "11a1"
+    curve_37a1 = "37a1"
+    curve_112a2 = "112a2"
+    batch = "batch"
+    warm_lake = "warm_lake"
 
 
 class Sample(TypedDict):
@@ -113,40 +136,38 @@ def measure(
     return value
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repetitions", type=int, default=3)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument(
-        "--launcher",
-        choices=["lake", "direct"],
-        default="lake",
-        help="Direct resolves LEAN_PATH once, then starts Lean without Lake",
-    )
-    parser.add_argument(
-        "--profile",
-        action="store_true",
-        help="Collect a separate, untimed kernel profile for each curve",
-    )
-    parser.add_argument(
-        "--cases",
-        nargs="+",
-        choices=[
-            "bare",
-            "import_only",
-            "cached_proof",
-            "11a1",
-            "37a1",
-            "112a2",
-            "batch",
-            "warm_lake",
-        ],
-        help="Select measurements; default runs every case",
-    )
-    args = parser.parse_args()
-    if args.repetitions < 1:
-        parser.error("--repetitions must be positive")
-    output: Path = args.output.resolve()
+def main(
+    output: Annotated[Path, typer.Option()],
+    repetitions: Annotated[int, typer.Option(min=1)] = 3,
+    launcher: Annotated[
+        Launcher,
+        typer.Option(
+            help="Direct resolves LEAN_PATH once, then starts Lean without Lake"
+        ),
+    ] = Launcher.lake,
+    profile: Annotated[
+        bool,
+        typer.Option(
+            "--profile",
+            help="Collect a separate, untimed kernel profile for each curve",
+        ),
+    ] = False,
+    cases: Annotated[
+        list[Case] | None,
+        typer.Option(
+            help="Select a measurement; repeat for several. Default runs every case"
+        ),
+    ] = None,
+) -> None:
+    """Time fresh Lean checking, compiled-theorem reuse, and warm Lake reuse separately.
+
+    This is process orchestration only. Witness interpretation, computation and proofs
+    remain in Lean. Dependencies are built once before measurements; "fresh" means a
+    new Lean process and source check, not an emptied operating-system file cache.
+    """
+    checkout()
+    selected = [case.value for case in cases or []]
+    output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     logs = output.parent / (output.stem + "-logs")
     logs.mkdir(parents=True, exist_ok=True)
@@ -154,15 +175,15 @@ def main() -> None:
     results: dict[str, Measurement] = {}
     env = None
     lean = [*LAKE, "env", "lean"]
-    if args.launcher == "direct":
+    if launcher is Launcher.direct:
         env = dict(os.environ)
         env["LEAN_PATH"] = captured([*LAKE, "env", "printenv", "LEAN_PATH"])
         lean = [str(Path(captured(["lean", "--print-prefix"])) / "bin" / "lean")]
     report = {
         "schema": "verified-lcalc.certify-ec-benchmark.v2",
         "description": "Fresh processes; existing dependency artifacts; OS caches not flushed",
-        "repetitions": args.repetitions,
-        "launcher": args.launcher,
+        "repetitions": repetitions,
+        "launcher": launcher.value,
         "toolchain": (ROOT / "lean-toolchain").read_text().strip(),
         "mathlib_revision": mathlib_revision(),
         "git_revision": captured(["git", "rev-parse", "HEAD"]),
@@ -214,7 +235,7 @@ def main() -> None:
         }
         report["batch_curves"] = list(inputs)
         for label, source in sources.items():
-            if args.cases and label not in args.cases:
+            if selected and label not in selected:
                 continue
             file = work / (label + ".lean")
             file.write_text(source)
@@ -226,14 +247,14 @@ def main() -> None:
                     str(file),
                 ],
                 label,
-                args.repetitions,
+                repetitions,
                 logs,
                 env,
             )
             save()
-        if args.profile:
+        if profile:
             for label in inputs:
-                if args.cases and label not in args.cases:
+                if selected and label not in selected:
                     continue
                 file = work / (label + "-profile.lean")
                 file.write_text(
@@ -245,9 +266,9 @@ def main() -> None:
                     )
                 )
                 run([*lean, str(file)], logs / f"{label}-profile.log", env)
-        if not args.cases or "warm_lake" in args.cases:
+        if not selected or "warm_lake" in selected:
             results["warm_lake"] = measure(
-                [*LAKE, "build", "CertifiedCurves"], "warm_lake", args.repetitions, logs
+                [*LAKE, "build", "CertifiedCurves"], "warm_lake", repetitions, logs
             )
     if "batch" in results:
         report["batch_wall_seconds_per_curve"] = results["batch"][
@@ -255,7 +276,3 @@ def main() -> None:
         ] / len(inputs)
     save()
     print(f"Report: {output}")
-
-
-if __name__ == "__main__":
-    main()

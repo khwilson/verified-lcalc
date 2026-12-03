@@ -1,14 +1,8 @@
-#!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["psycopg[binary]>=3.2,<4"]
-# ///
 """Snapshot additional curves from the documented read-only SQL mirror.
 Data plumbing only; reference ranks are never sent to the Lean producer.
-Run: uv run scripts/download_lmfdb_sql.py
+Run: uv run --locked --extra sql verified-lmfdb lmfdb download-sql
 """
 
-import argparse
 import datetime as dt
 import hashlib
 import json
@@ -18,11 +12,14 @@ import socket
 from collections.abc import Sequence
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
+
+import typer
+
+from verified_lmfdb.paths import ROOT, checkout
 
 JsonObject = dict[str, Any]
 
-ROOT = Path(__file__).resolve().parents[1]
 QUERY = """SELECT lmfdb_label, conductor, array_to_json(ainvs)::text AS ainvs_json, analytic_rank
 FROM ec_curvedata
 WHERE NOT (lmfdb_label = ANY(%s))
@@ -95,27 +92,30 @@ def validate_rows(
     return inputs, references
 
 
-def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--count", type=int, default=10000)
-    p.add_argument("--output", type=Path, default=ROOT / "data/lmfdb/sql-10000")
-    p.add_argument("--exclude", type=Path, action="append")
-    p.add_argument("--check-connectivity", action="store_true")
-    args = p.parse_args()
-    if args.count <= 0:
-        p.error("--count must be positive")
+def main(
+    count: Annotated[int, typer.Option(min=1)] = 10000,
+    output: Annotated[Path, typer.Option(show_default="data/lmfdb/sql-10000")] = ROOT
+    / "data/lmfdb/sql-10000",
+    exclude: Annotated[list[Path] | None, typer.Option()] = None,
+    check_connectivity: Annotated[bool, typer.Option("--check-connectivity")] = False,
+) -> None:
+    """Snapshot additional curves from the documented read-only SQL mirror.
+
+    Data plumbing only; reference ranks are never sent to the Lean producer.
+    """
+    checkout()
     host = os.environ.get("LMFDB_HOST", "devmirror.lmfdb.xyz")
     port = int(os.environ.get("LMFDB_PORT", "5432"))
     # Detect unavailable network before asking uv/psycopg to install or connect.
     socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    if args.check_connectivity:
+    if check_connectivity:
         with socket.create_connection((host, port), timeout=10):
             print("SQL mirror TCP connection available")
         return
     import psycopg
 
     excluded = excluded_labels(
-        args.exclude
+        exclude
         or [ROOT / "data/lmfdb-100.json", ROOT / "data/lmfdb-1000-additional.json"]
     )
     with psycopg.connect(
@@ -136,10 +136,10 @@ def main() -> None:
                 raise RuntimeError("SQL mirror returned no snapshot metadata")
             transaction_time, version = snapshot_info
             # The extra row detects a conductor truncated by the exact row limit.
-            cur.execute(QUERY, (excluded, args.count + 1))
+            cur.execute(QUERY, (excluded, count + 1))
             all_rows = cur.fetchall()
-            rows = all_rows[: args.count]
-            inputs, references = validate_rows(rows, excluded, args.count)
+            rows = all_rows[:count]
+            inputs, references = validate_rows(rows, excluded, count)
             last = inputs[-1]["conductor"]
             cur.execute(
                 "SELECT count(*) FROM ec_curvedata WHERE conductor = %s AND NOT (lmfdb_label = ANY(%s))",
@@ -160,7 +160,7 @@ def main() -> None:
         source="https://www.lmfdb.org/api/options",
         table="ec_curvedata",
         sql=QUERY,
-        parameters=dict(excluded_labels=excluded, limit=args.count + 1),
+        parameters=dict(excluded_labels=excluded, limit=count + 1),
         host=host,
         port=port,
         database=os.environ.get("LMFDB_DBNAME", "lmfdb"),
@@ -182,14 +182,14 @@ def main() -> None:
         inputs_sha256=digest(input_bytes),
         references_sha256=digest(reference_bytes),
     )
-    args.output.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     for name, data in [
         ("raw.json", raw_bytes),
         ("inputs.json", input_bytes),
         ("references.json", reference_bytes),
         ("provenance.json", canonical(provenance)),
     ]:
-        target = args.output / name
+        target = output / name
         if target.exists() and target.read_bytes() != data:
             raise FileExistsError(f"Refusing to replace a different snapshot: {target}")
     for name, data in [
@@ -198,9 +198,5 @@ def main() -> None:
         ("references.json", reference_bytes),
         ("provenance.json", canonical(provenance)),
     ]:
-        (args.output / name).write_bytes(data)
+        (output / name).write_bytes(data)
     print(json.dumps(provenance, indent=2))
-
-
-if __name__ == "__main__":
-    main()

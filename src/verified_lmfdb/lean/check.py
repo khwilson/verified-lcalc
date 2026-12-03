@@ -1,15 +1,17 @@
 """Check Lean style, build the libraries, run the regression tests and fresh replays."""
 
-import argparse
 import os
 import shlex
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from typing import Annotated
 
-ROOT = Path(__file__).resolve().parents[1]
+import typer
+
+from verified_lmfdb.paths import ROOT, checkout
+
 # Regression tests and axiom audits are the `RegressionTests` library in
 # lakefile.certificates.lean; `lake test` builds it and Lake caches each module.
 # These files stay as fresh replays outside that cache.
@@ -80,31 +82,46 @@ def replay(commands: list[list[str]]) -> None:
         raise SystemExit(1)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--skip-build", action="store_true")
-    parser.add_argument(
-        "--skip-style",
-        action="store_true",
-        help="skip the style check, for callers that already ran it",
-    )
-    parser.add_argument(
-        "--style-base",
-        help="Git revision for the style check (default: merge base with origin/main)",
-    )
-    args = parser.parse_args()
+def main(
+    skip_build: Annotated[bool, typer.Option("--skip-build")] = False,
+    skip_style: Annotated[
+        bool,
+        typer.Option(
+            "--skip-style",
+            help="skip the style check, for callers that already ran it",
+        ),
+    ] = False,
+    style_base: Annotated[
+        str | None,
+        typer.Option(
+            help="Git revision for the style check (default: merge base with origin/main)",
+        ),
+    ] = None,
+) -> None:
+    """Check Lean style, build the libraries, run the regression tests and fresh replays."""
+    checkout()
     certificates = ["lake", "-f", "lakefile.certificates.lean"]
-    if not args.skip_style:
+    if not skip_style:
         # Style failures surface before the build; this builds only the checked files' imports.
         base = (
-            args.style_base
+            style_base
             or subprocess.check_output(
                 ["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, text=True
             ).strip()
         )
         # Local runs check the working tree, so uncommitted edits are linted too.
-        run([sys.executable, "scripts/check_lean_style.py", "--working-tree", base])
-    if not args.skip_build:
+        run(
+            [
+                sys.executable,
+                "-m",
+                "verified_lmfdb",
+                "lean",
+                "style",
+                "--working-tree",
+                base,
+            ]
+        )
+    if not skip_build:
         run(["lake", "build"])
         run(
             [
@@ -121,7 +138,3 @@ def main() -> None:
     run([*certificates, "test"])
     replay([["lake", "env", "lean", source] for source in FRESH_REPLAYS])
     print("All Lean checks passed.", flush=True)
-
-
-if __name__ == "__main__":
-    main()

@@ -11,7 +11,7 @@ runs:
       shell: bash
       run: |
         {
-          echo "LAKE_CONFIG=$GITHUB_WORKSPACE/verified-lcalc/scripts/tauceti-cache.toml"
+          echo "LAKE_CONFIG=$GITHUB_WORKSPACE/verified-lcalc/tools/tauceti-cache.toml"
           echo "LAKE_CACHE_DIR=$GITHUB_WORKSPACE/verified-lcalc/.lake/cache"
           echo "LAKE_ARTIFACT_CACHE=true"
           echo "LAKE_RESTORE_ARTIFACTS=true"
@@ -57,7 +57,7 @@ runs:
       shell: bash
       working-directory: verified-lcalc
       run: |
-        roots="$(python3 scripts/mathlib_cache_roots.py)"
+        roots="$(uv run --locked verified-lmfdb lean cache-roots)"
         test -n "$roots"
         mapfile -t modules <<< "$roots"
         lake exe cache get "${modules[@]}"
@@ -65,7 +65,7 @@ runs:
     - name: Compute project artifact cache key
       id: project-cache-key
       env:
-        DEPENDENCY_FINGERPRINT: ${{ hashFiles('verified-lcalc/lean-toolchain', 'verified-lcalc/lake-manifest.json', 'verified-lcalc/lakefile.toml', 'verified-lcalc/lakefile.certificates.lean', 'verified-lcalc/scripts/tauceti-cache.toml') }}
+        DEPENDENCY_FINGERPRINT: ${{ hashFiles('verified-lcalc/lean-toolchain', 'verified-lcalc/lake-manifest.json', 'verified-lcalc/lakefile.toml', 'verified-lcalc/lakefile.certificates.lean', 'verified-lcalc/tools/tauceti-cache.toml') }}
       shell: bash
       working-directory: verified-lcalc
       run: |

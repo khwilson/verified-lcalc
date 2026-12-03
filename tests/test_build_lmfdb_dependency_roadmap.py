@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+from verified_lmfdb.reports.roadmap import build_graph
 
-from scripts.build_lmfdb_dependency_roadmap import build_graph  # noqa: E402
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_graph_covers_compiled_table_qualified_catalogue_and_is_acyclic() -> None:

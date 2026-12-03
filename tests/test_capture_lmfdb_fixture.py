@@ -11,12 +11,12 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import scripts.capture_lmfdb_fixture as capture_module  # noqa: E402
-from scripts.capture_lmfdb_fixture import replay_capture
-from scripts.produce_ec_witness import build_input
+import verified_lmfdb.lmfdb.capture as capture_module
+from verified_lmfdb.lmfdb.capture import replay_capture
+from verified_lmfdb.produce.ec_witness import build_input
 
 ROOT = Path(__file__).resolve().parents[1]
+LMFDB = [sys.executable, "-m", "verified_lmfdb", "lmfdb"]
 NATIVE = ROOT / "tests/fixtures/lmfdb/112.a2-native.json"
 MANIFEST = ROOT / "tests/fixtures/lmfdb/112.a2-native.provenance.json"
 JOINED = ROOT / "tests/fixtures/lmfdb/112.a2-joined.json"
@@ -143,12 +143,10 @@ class NativeCaptureReplay(unittest.TestCase):
         self.assertEqual(projected_curve["sha_primes"], [])
 
     def test_offline_replay_cli_checks_digest_before_writing(self) -> None:
-        script = ROOT / "scripts/capture_lmfdb_fixture.py"
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "projection.json"
             command = [
-                sys.executable,
-                str(script),
+                *LMFDB,
                 "replay",
                 str(NATIVE),
                 "--manifest",
@@ -176,8 +174,7 @@ class NativeCaptureReplay(unittest.TestCase):
             output.write_text("preserve on rejection")
             rejected = subprocess.run(
                 [
-                    sys.executable,
-                    str(script),
+                    *LMFDB,
                     "replay",
                     str(NATIVE),
                     "--manifest",
@@ -205,8 +202,7 @@ class NativeCaptureReplay(unittest.TestCase):
             captured_manifest = Path(directory) / "exact-decimal-manifest.json"
             capture = subprocess.run(
                 [
-                    sys.executable,
-                    str(script),
+                    *LMFDB,
                     "capture",
                     str(altered_raw),
                     "--output",
@@ -223,8 +219,7 @@ class NativeCaptureReplay(unittest.TestCase):
             decimal_output = Path(directory) / "exact-decimal-projection.json"
             replay = subprocess.run(
                 [
-                    sys.executable,
-                    str(script),
+                    *LMFDB,
                     "replay",
                     str(captured_raw),
                     "--manifest",
@@ -243,7 +238,6 @@ class NativeCaptureReplay(unittest.TestCase):
     def test_capture_does_not_clobber_existing_pair_and_pair_remains_replayable(
         self,
     ) -> None:
-        script = ROOT / "scripts/capture_lmfdb_fixture.py"
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             raw_output = base / "captured.json"
@@ -255,8 +249,7 @@ class NativeCaptureReplay(unittest.TestCase):
 
             capture = subprocess.run(
                 [
-                    sys.executable,
-                    str(script),
+                    *LMFDB,
                     "capture",
                     str(NATIVE),
                     "--output",
@@ -276,8 +269,7 @@ class NativeCaptureReplay(unittest.TestCase):
             replay_output = base / "replayed.json"
             replay = subprocess.run(
                 [
-                    sys.executable,
-                    str(script),
+                    *LMFDB,
                     "replay",
                     str(raw_output),
                     "--manifest",
@@ -322,11 +314,9 @@ class NativeCaptureReplay(unittest.TestCase):
             self.assertEqual(list(base.glob(".*.stage")), [])
 
             replay_output = base / "source-remains-usable.json"
-            script = ROOT / "scripts/capture_lmfdb_fixture.py"
             replay = subprocess.run(
                 [
-                    sys.executable,
-                    str(script),
+                    *LMFDB,
                     "replay",
                     str(NATIVE),
                     "--manifest",
@@ -358,7 +348,6 @@ class NativeCaptureReplay(unittest.TestCase):
             self.assertEqual(list(Path(directory).glob(".*.stage")), [])
 
     def test_replay_output_write_failure_preserves_source_pair(self) -> None:
-        script = ROOT / "scripts/capture_lmfdb_fixture.py"
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             blocked_parent = base / "output-parent"
@@ -368,8 +357,7 @@ class NativeCaptureReplay(unittest.TestCase):
             before_manifest = MANIFEST.read_bytes()
             replay = subprocess.run(
                 [
-                    sys.executable,
-                    str(script),
+                    *LMFDB,
                     "replay",
                     str(NATIVE),
                     "--manifest",
@@ -389,8 +377,7 @@ class NativeCaptureReplay(unittest.TestCase):
             usable_output = base / "usable-replay.json"
             retry = subprocess.run(
                 [
-                    sys.executable,
-                    str(script),
+                    *LMFDB,
                     "replay",
                     str(NATIVE),
                     "--manifest",

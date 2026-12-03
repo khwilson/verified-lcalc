@@ -1,6 +1,5 @@
 """Produce and kernel-check arithmetic evidence for one rational elliptic curve."""
 
-import argparse
 import hashlib
 import json
 import os
@@ -8,9 +7,12 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-ROOT = Path(__file__).resolve().parents[1]
+import typer
+
+from verified_lmfdb.paths import ROOT, checkout
+
 LAKE = ["lake", "-f", "lakefile.certificates.lean", "env", "lean"]
 MARKER = "EC_WITNESS_CHECK "
 TABLE_KEYS = {
@@ -616,21 +618,18 @@ def produce(source: Path, output: Path, report: dict[str, Any]) -> None:
         atomic_write(output, data)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", type=Path)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
+def main(
+    input: Annotated[Path, typer.Argument()],
+    output: Annotated[Path, typer.Option()],
+) -> None:
+    """Produce and kernel-check arithmetic evidence for one rational elliptic curve."""
+    checkout()
     report: dict[str, Any] = {"status": "rejected", "fields": {}, "obligations": []}
     try:
-        produce(args.input, args.output, report)
+        produce(input, output, report)
     except (KeyError, OSError, TypeError, ValueError) as error:
         report["error"] = str(error)
     else:
         report["status"] = "checked"
     print(json.dumps(report, ensure_ascii=False, sort_keys=True))
-    return int(report["status"] != "checked")
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+    raise typer.Exit(int(report["status"] != "checked"))

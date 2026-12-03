@@ -1,6 +1,6 @@
 # Additional 10,000 curves from the LMFDB SQL mirror
 
-Downloaded by the user with `scripts/download_lmfdb_sql.py` on 2026-11-18,
+Downloaded by the user with `scripts/download_lmfdb_sql.py` (now `verified-lmfdb lmfdb download-sql`) on 2026-11-18,
 using the documented read-only mirror, `devmirror.lmfdb.xyz:5432/lmfdb`.
 The SQL transaction time is 2026-11-18T18:36:33.480944+00:00.
 

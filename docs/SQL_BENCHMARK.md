@@ -11,7 +11,7 @@ have been checked locally. The snapshot spans 1,171 conductors, 285 through
 From this project directory, download exactly 10,000 additional curves:
 
 ```sh
-uv run scripts/download_lmfdb_sql.py
+uv run --locked --extra sql verified-lmfdb lmfdb download-sql
 ```
 
 The downloader uses one read-only, repeatable-read SQL transaction. It selects

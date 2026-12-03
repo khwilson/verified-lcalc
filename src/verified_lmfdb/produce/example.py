@@ -1,28 +1,35 @@
 """Reproduce the single-curve native producer evidence used in the roadmap."""
 
-import argparse
 import json
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Annotated
 
-ROOT = Path(__file__).resolve().parents[1]
+import typer
+
+from verified_lmfdb.paths import ROOT, checkout
+
+CLI = [sys.executable, "-m", "verified_lmfdb"]
 CAPTURE = ROOT / "tests/fixtures/lmfdb/112.a2-native.json"
 SNAPSHOT = ROOT / "docs/roadmaps/lmfdb-112-a2-producer-example.json"
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="Regenerate the snapshot")
-    args = parser.parse_args()
+def main(
+    write: Annotated[
+        bool, typer.Option("--write", help="Regenerate the snapshot")
+    ] = False,
+) -> None:
+    """Reproduce the single-curve native producer evidence used in the roadmap."""
+    checkout()
     with tempfile.TemporaryDirectory(prefix="lmfdb-roadmap-example-") as directory:
         projection = Path(directory) / "projection.json"
         witness = Path(directory) / "witness.json"
         subprocess.run(
             [
-                sys.executable,
-                "scripts/capture_lmfdb_fixture.py",
+                *CLI,
+                "lmfdb",
                 "replay",
                 str(CAPTURE),
                 "--output",
@@ -33,8 +40,9 @@ def main() -> None:
         )
         result = subprocess.run(
             [
-                sys.executable,
-                "scripts/produce_ec_witness.py",
+                *CLI,
+                "produce",
+                "ec-witness",
                 str(projection),
                 "--output",
                 str(witness),
@@ -50,13 +58,7 @@ def main() -> None:
     if report.get("status") != "checked":
         raise SystemExit("Expected a checked producer run for native 112.a2")
     rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-    if args.write:
+    if write:
         SNAPSHOT.write_text(rendered, encoding="utf-8")
     elif not SNAPSHOT.is_file() or SNAPSHOT.read_text(encoding="utf-8") != rendered:
-        raise SystemExit(
-            "Regenerate with scripts/check_lmfdb_producer_example.py --write"
-        )
-
-
-if __name__ == "__main__":
-    main()
+        raise SystemExit("Regenerate with verified-lmfdb produce example --write")

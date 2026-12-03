@@ -8,11 +8,8 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from scripts import check_lean, rename_to_verified_lmfdb  # noqa: E402
-from scripts.check_lean_style import changed_lean_files  # noqa: E402
+from verified_lmfdb.lean import check as check_lean
+from verified_lmfdb.lean.style import changed_lean_files
 
 # Record this child's thread allowance, then wait until the other child has
 # recorded its own, so both are provably running at the same time.
@@ -82,36 +79,3 @@ def test_local_style_gate_sees_uncommitted_edits(tmp_path: Path) -> None:
     }
     # CI compares two commits, so uncommitted edits are not part of that range.
     assert changed_lean_files("HEAD", working_tree=False, cwd=tmp_path) == set()
-
-
-def test_style_gate_skips_files_only_touched_by_the_rename(tmp_path: Path) -> None:
-    git(tmp_path, "init", "-q")
-    git(tmp_path, "config", "user.email", "test@example.invalid")
-    git(tmp_path, "config", "user.name", "test")
-    # Spell the names through the script, which would otherwise rewrite them here.
-    (old_root, new_root), *_ = rename_to_verified_lmfdb.PATH_RENAMES
-    old = tmp_path / old_root
-    old.mkdir()
-    for name in ("Moved", "Edited"):
-        (old / f"{name}.lean").write_text(
-            f"import {old_root}.Base\ntheorem {name.lower()} : True := trivial\n"
-        )
-    # A file outside the moved directory that only imports a renamed module.
-    (tmp_path / "Consumer.lean").write_text(f"import {old_root}.Moved\n")
-    git(tmp_path, "add", ".")
-    git(tmp_path, "commit", "-q", "-m", "base")
-    git(tmp_path, "mv", old_root, new_root)
-    new = tmp_path / "VerifiedLmfdb"
-    (new / "Moved.lean").write_text(
-        "import VerifiedLmfdb.Base\ntheorem moved : True := trivial\n"
-    )
-    (new / "Edited.lean").write_text(
-        "import VerifiedLmfdb.Base\ntheorem edited : 1 = 1 := rfl\n"
-    )
-    (tmp_path / "Consumer.lean").write_text("import VerifiedLmfdb.Moved\n")
-    git(tmp_path, "add", ".")
-    git(tmp_path, "commit", "-q", "-m", "rename")
-
-    expected = {"VerifiedLmfdb/Edited.lean"}
-    assert changed_lean_files("HEAD~", working_tree=False, cwd=tmp_path) == expected
-    assert changed_lean_files("HEAD~", working_tree=True, cwd=tmp_path) == expected

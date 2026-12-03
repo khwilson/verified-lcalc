@@ -1,22 +1,25 @@
 """Compare the companion's fixture report with the audited Lean declarations."""
 
-import argparse
 import json
 import os
 import subprocess
-from pathlib import Path
+from typing import Annotated
 
-ROOT = Path(__file__).resolve().parents[1]
+import typer
+
+from verified_lmfdb.paths import ROOT, checkout
+
 PROOF = "tests/consumers/FixtureFieldCoverage.lean"
 REPORT = ROOT / "web/certificates/fixture-field-coverage.json"
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--write", action="store_true", help="Update the published JSON"
-    )
-    args = parser.parse_args()
+def main(
+    write: Annotated[
+        bool, typer.Option("--write", help="Update the published JSON")
+    ] = False,
+) -> None:
+    """Compare the companion's fixture report with the audited Lean declarations."""
+    checkout()
     result = subprocess.run(
         ["lake", "-f", "lakefile.certificates.lean", "env", "lean", PROOF],
         cwd=ROOT,
@@ -42,13 +45,9 @@ def main() -> None:
             if not (ROOT / proof["source"]).is_file():
                 raise SystemExit(f"Fixture input no longer exists: {proof['source']}")
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-    if args.write:
+    if write:
         REPORT.write_text(rendered, encoding="utf-8")
     elif not REPORT.is_file() or REPORT.read_text(encoding="utf-8") != rendered:
         raise SystemExit(
-            "Update the fixture report with scripts/check_fixture_coverage.py --write"
+            "Update the fixture report with verified-lmfdb reports fixture-coverage --write"
         )
-
-
-if __name__ == "__main__":
-    main()

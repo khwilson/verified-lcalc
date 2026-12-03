@@ -121,7 +121,7 @@ expected messages such as `#print axioms` output are pinned with `#guard_msgs`.
 test only when its source, its imports or a `needs` input changes. The `needs`
 list covers every file these tests read while elaborating.
 
-`scripts/check_lean.py` still replays `tests/VerifiedLmfdbTests/Fixtures/Cubic.lean`
+`verified-lmfdb lean check` still replays `tests/VerifiedLmfdbTests/Fixtures/Cubic.lean`
 (a deliberate fresh source check of a compiled fixture) and
 `tests/consumers/WitnessLayout.lean` (it lists a source directory, which Lake cannot
 track) in fresh processes.

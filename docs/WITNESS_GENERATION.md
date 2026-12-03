@@ -24,9 +24,10 @@ These come from `AGENTS.md` and the existing producer, and the plan does not rel
 
 ## What exists today
 
-- `scripts/capture_lmfdb_fixture.py` captures the native response of eight tables with
-  a provenance manifest, and replays it into a joined format.
-- `scripts/produce_ec_witness.py` checks the row joins, calls the Lean proposer
+- `verified-lmfdb lmfdb capture` captures the native response of eight tables with
+  a provenance manifest, and `verified-lmfdb lmfdb replay` replays it into a joined
+  format.
+- `verified-lmfdb produce ec-witness` checks the row joins, calls the Lean proposer
   `benchmarks/ProduceECWitnesses.lean`, runs `certify_ec` on the result, and writes the
   witness only after verification. Its report gives a status and reason per field.
 - The proposer already generates minimality, the abc factorization, torsion bounds and
@@ -208,8 +209,9 @@ Their data is still useful as a comparison after the fact.
 
 ## Where the code lives
 
-- Generators are Python, in the `produce` subpackage of the Python package that replaces
-  `scripts/` (queue item 4b). They call PARI through `cypari2` and other C libraries as
+- Generators are Python, in the `produce` subpackage of the `verified_lmfdb` package
+  (`src/verified_lmfdb/`, queue item 4b, #127), as subcommands of
+  `verified-lmfdb produce`. They call PARI through `cypari2` and other C libraries as
   needed. They emit JSON and nothing else: they never import or call Lean to decide
   anything, except the optional dry run in class 2.
 - Lean owns the JSON schema. Each knowl's Witness structure and its reader in `Tactic/`
@@ -223,7 +225,7 @@ Their data is still useful as a comparison after the fact.
 
 Each phase is its own PR, and each leaves `certify_ec` unchanged.
 
-1. The Python package that replaces `scripts/` (queue item 4b), then the PARI dependency
+1. The Python package that replaced `scripts/` (queue item 4b, #127), then the PARI dependency
    (settled, see Decisions) and the status schema and generator registry keyed by knowl. The
    registry waits for the Witness structures from the knowl-keyed migration. Until then,
    the existing producer keeps working.

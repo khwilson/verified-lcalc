@@ -2,14 +2,16 @@
 
 The queue is the set of issues labelled `queue`. This reads them with the `gh` CLI,
 decides which single `status:*` label each open issue should carry, and prints the
-changes. It is a dry run unless `--apply` is given.
+changes. It is the `verified-lmfdb queue sync` command, a dry run unless `--apply`
+is given.
 
 Labels follow claims, never the other way round: the claim authority is the active
 claim found by replaying an issue's comments in order (see `AGENTS.md`). GitHub has no
 compare-and-set on labels, so `--apply` rereads what the plan was based on just before
 writing (the issue's state, queue and status labels, decision and action flags, and its
 blockers with their states, and the open PRs that close it) and skips the issue if any
-of it changed. The script adds the new label before removing the old one. An interrupted update therefore leaves two status labels, and the next run
+of it changed. The command adds the new label before removing the old one. An
+interrupted update therefore leaves two status labels, and the next run
 reduces them to one by the precedence in `STATUS_PRECEDENCE`.
 """
 
@@ -338,10 +340,6 @@ class GhClient:
         return True
 
 
-app = typer.Typer(help="Keep the work queue's status labels in step with GitHub.")
-
-
-@app.command()
 def sync(
     apply: Annotated[
         bool,
@@ -367,7 +365,3 @@ def sync(
         typer.echo("The queue labels are up to date.")
     elif not apply:
         typer.echo("Dry run. Pass --apply to write these changes.")
-
-
-if __name__ == "__main__":
-    app()

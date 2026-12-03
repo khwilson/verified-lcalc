@@ -42,7 +42,7 @@ jobs:
           else
             base=HEAD^
           fi
-          uv run --locked python scripts/check_lean_style.py "$base"
+          uv run --locked verified-lmfdb lean style "$base"
       - name: Verify mathematical regressions
         env:
           VERIFIED_LMFDB_JOBS: "4"

@@ -4,7 +4,7 @@ check:
 	uv run --locked ruff check .
 	uv run --locked ruff format --check .
 	uv run --locked ty check --error-on-warning
-	uv run --locked python scripts/build_lmfdb_dependency_roadmap.py
+	uv run --locked verified-lmfdb reports roadmap
 
 format:
 	uv run --locked ruff check --fix .
@@ -50,13 +50,13 @@ test-certificates: certificates
 
 .PHONY: test-lean
 test-lean:
-	uv run --locked python scripts/check_lean.py $(CHECK_LEAN_ARGS)
+	uv run --locked verified-lmfdb lean check $(CHECK_LEAN_ARGS)
 
 .PHONY: test-lmfdb-ci
 test-lmfdb-ci:
 	lake -f lakefile.certificates.lean build CertifiedCurves.Json VerifiedLmfdbTests.Fixtures.LmfdbCI
 	lake -f lakefile.certificates.lean env lean tests/consumers/LmfdbCI.lean
-	python3 scripts/check_fixture_coverage.py
-	python3 scripts/check_lmfdb_dependency_contracts.py
-	python3 scripts/check_lmfdb_producer_example.py
-	VERIFIED_LMFDB_PRODUCER_LEAN=1 python3 tests/test_produce_ec_witness.py
+	uv run --locked verified-lmfdb reports fixture-coverage
+	uv run --locked verified-lmfdb reports contracts
+	uv run --locked verified-lmfdb produce example
+	VERIFIED_LMFDB_PRODUCER_LEAN=1 uv run --locked python tests/test_produce_ec_witness.py
