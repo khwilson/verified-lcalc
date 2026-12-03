@@ -160,6 +160,19 @@ def migrate(root: Path) -> None:
             )
             if not text.startswith("/-"):
                 text = HEADER + text
+        if path == root / "VerifiedLmfdb/EllipticCurve/Derivative.lean":
+            text = text.replace("module\npublic import", "module\n\npublic import")
+            if "# Soundness of exact first-derivative payload bounds" not in text:
+                text = text.replace(
+                    "\n@[expose] public section",
+                    "\n\n/-! # Soundness of exact first-derivative payload bounds -/\n\n"
+                    "@[expose] public section",
+                )
+            text = text.replace(
+                "\n\ntheorem derivativeInfiniteTail_correct",
+                "\n\n/-- A successful tail evaluation returns its exact positivity constraints and formula. -/\n"
+                "theorem derivativeInfiniteTail_correct",
+            ).replace("simp [Set.mem_Icc]", "simp")
         if path == root / "VerifiedLmfdb/Verification/Support/Enclosures.lean":
             text = text.replace("import Mathlib.Data.Rat.Cast.Order\n", "")
         if path in {

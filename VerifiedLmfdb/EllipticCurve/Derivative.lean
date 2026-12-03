@@ -4,13 +4,18 @@ Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
 module
+
 public import VerifiedLmfdb.Numerics.BoxPredicates
 public import VerifiedLmfdb.Numerics.DerivativeQuadrature
 public import VerifiedLmfdb.EllipticCurve.CentralFinite
+
+/-! # Soundness of exact first-derivative payload bounds -/
+
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve
 open Numerics MeasureTheory Set
 
+/-- A successful tail evaluation returns its exact positivity constraints and formula. -/
 theorem derivativeInfiniteTail_correct (al : Rat) (bits cutoff : Nat) (tail : Rat)
     (h : derivativeInfiniteTail al bits cutoff = some tail) :
     let q := (rationalExpBounds (-al*cutoff) (-al*cutoff) bits).2
@@ -78,5 +83,5 @@ theorem derivativePayload_contains (r : DerivativeResult) (hr : DerivativePayloa
     push_cast
     have he := abs_le.mp herror
     constructor <;> linarith [hfinite'.1,hfinite'.2,he.1,he.2]
-  · simp [Set.mem_Icc]
+  · simp
 end VerifiedLmfdb.EllipticCurve
