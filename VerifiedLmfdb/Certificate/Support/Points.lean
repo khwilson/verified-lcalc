@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lmfdb.
-Authors: verified-lmfdb contributors
+Authors: verified-lcalc contributors
 -/
 module
 

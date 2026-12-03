@@ -8,7 +8,7 @@ LMFDB label to see the checked facts, their Lean names and project-specific
 assumptions. The link to LMFDB opens the corresponding curve record.
 
 Checked rows identify the nonsingular, globally minimal integral equation and
-give its exact analytic rank under `VerifiedLmfdb.Assumptions.ellipticModularity`.
+give its exact analytic rank under `VerifiedLcalc.Assumptions.ellipticModularity`.
 Schema 2 catalogs also expose the existing arithmetic checks from the same rank
 witness.
 
@@ -32,7 +32,7 @@ When a release includes compiled modules, each checked entry links to its
 batch's `.olean` and to a ZIP with the module's companion files. Several
 curves can share one download. To use the bundle, check out the project's
 linked commit, install its pinned Lean toolchain and build
-`VerifiedLmfdb.Tactic.CertifyEC`. Extract the ZIP into an empty directory and
+`VerifiedLcalc.Tactic.CertifyEC`. Extract the ZIP into an empty directory and
 verify the bundle hash against the catalog. Create a Lean file that imports
 the displayed module and uses `#check` on the displayed theorem name. From
 the repository checkout, run the file with the extracted module directory on

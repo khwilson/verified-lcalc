@@ -14,8 +14,8 @@ Run it from any directory inside the checkout::
 Some strings stay on purpose. The GitHub repository, its Pages URL and the CI
 checkout directory keep ``verified-lcalc`` until the maintainer renames the
 repository (#140). Versioned wire-format identifiers, historical baselines,
-the GPL notice of the wild root-number table and the historical TauCeti port
-provenance keep their recorded text.
+author attribution ("verified-lcalc contributors") and the historical TauCeti
+port provenance keep their recorded text.
 """
 
 import re
@@ -43,6 +43,7 @@ FILE_RENAMES = {
 # Files whose content records history and keeps its old paths.
 SKIP_FILES = {
     "scripts/rename_to_verified_lmfdb.py",
+    "tests/test_rename_to_verified_lmfdb.py",
     "VerifiedLcalc/Upstream/TauCeti/PROVENANCE.json",
     "VerifiedLmfdb/Upstream/TauCeti/PROVENANCE.json",
 }
@@ -61,12 +62,20 @@ PROTECTED = [
     # Historical baselines recorded as "verified-lcalc `abc1234`".
     re.compile(r"verified-lcalc(?=\s*\|\s*implementation commit)"),
     re.compile(r"verified-lcalc(?= `[0-9a-f]{7,40}`)"),
-    # The GPL notice of the wild root-number table stays as written.
-    re.compile(r"Lean translation and proof interfaces: verified-lcalc contributors"),
+    # Author attribution stays as written, including the GPL notice of the wild
+    # root-number table.
+    re.compile(r"verified-lcalc contributors"),
 ]
 
 # The workflow checkout directory is the repository name.
 PROTECTED_GITHUB = [re.compile(r"verified-lcalc(?=/|'|[ \t]*$)", re.MULTILINE)]
+
+# Text that keeps the old name in one file only.
+PROTECTED_IN_FILE = {
+    # Published certificate releases and their catalogs predate the rename, so
+    # their instructions name the modules and axioms those releases contain.
+    "docs/CERTIFIED_ARTIFACTS.md": [re.compile(r"VerifiedLcalc[\w.]*")],
+}
 
 
 def git(root: Path, *args: str) -> str:
@@ -100,7 +109,7 @@ def move_paths(root: Path) -> int:
 
 
 def rewrite(text: str, path: str) -> str:
-    patterns = list(PROTECTED)
+    patterns = PROTECTED + PROTECTED_IN_FILE.get(path, [])
     if path.startswith(".github/"):
         patterns += PROTECTED_GITHUB
     kept: list[str] = []

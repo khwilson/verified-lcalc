@@ -63,6 +63,7 @@ def changed_lean_files(
         for file in changed.split("\0")
         if file
         and not file.startswith("lakefile.")
+        # Temporary exception for the verified-lmfdb rename; remove it in #127.
         and not only_renamed(base, file, working_tree, cwd)
     }
 
@@ -71,9 +72,14 @@ def only_renamed(base: str, file: str, working_tree: bool, cwd: Path | None) -> 
     """Whether `file` differs from `base` only by the verified-lmfdb rename (#126).
 
     The rename touches every Lean source. Without this, the gate would lint all of
-    them against rules they predate. Remove it together with the rename script.
+    them against rules they predate. Remove this function and its caller together
+    with scripts/rename_to_verified_lmfdb.py when scripts/ moves into the package
+    (#127).
     """
-    old = file.replace("VerifiedLmfdb", "VerifiedLcalc")
+    script = rename_script()
+    old = file
+    for before_name, after_name in script.PATH_RENAMES:
+        old = old.replace(after_name, before_name)
     before = subprocess.run(
         ["git", "show", f"{base}:{old}"], cwd=cwd, capture_output=True, check=False
     )
@@ -84,7 +90,7 @@ def only_renamed(base: str, file: str, working_tree: bool, cwd: Path | None) -> 
     else:
         after = subprocess.check_output(["git", "show", f"HEAD:{file}"], cwd=cwd)
     try:
-        return rename_script().rewrite(before.stdout.decode(), file) == after.decode()
+        return script.rewrite(before.stdout.decode(), file) == after.decode()
     except UnicodeDecodeError:
         return False
 
