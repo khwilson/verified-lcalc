@@ -36,7 +36,9 @@ def field_table(columns: list[dict]) -> str:
         )
         checks = ", ".join(f"`E.certificate.{slot}`" for slot in slots)
         name = column["knowl"]
-        knowl = f"[`{name}`](https://www.lmfdb.org/knowledge/show/{name})" if name else "—"
+        knowl = (
+            f"[`{name}`](https://www.lmfdb.org/knowledge/show/{name})" if name else "—"
+        )
         lines.append(
             f"| {column['table']} | `{column['field']}` | {knowl} | {checks} |"
         )
