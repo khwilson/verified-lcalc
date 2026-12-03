@@ -17,6 +17,7 @@ def curve389 : (WeierstrassCurve ℤ) := ⟨0, 1, 1, -2, 0⟩
 def curve5077 : (WeierstrassCurve ℤ) := ⟨0, 0, 1, -7, 6⟩
 
 set_option maxHeartbeats 10000000 in
+-- Kernel reduction evaluates the exact tangent count at all 389 residues.
 /-- Kernel computation of the old resource-limit case, without p^2 point counting. -/
 theorem curve389_trace : computeFrobeniusTrace curve389 389 = 1 := by
   let : Fact (Nat.Prime 389) := ⟨by decide +kernel⟩
@@ -24,6 +25,7 @@ theorem curve389_trace : computeFrobeniusTrace curve389 389 = 1 := by
   decide +kernel
 
 set_option maxHeartbeats 10000000 in
+-- Kernel reduction evaluates the exact tangent count at all 5077 residues.
 /-- The other old resource-limit case, using only 5077 tangent evaluations. -/
 theorem curve5077_trace : computeFrobeniusTrace curve5077 5077 = -1 := by
   let : Fact (Nat.Prime 5077) := ⟨by decide +kernel⟩
