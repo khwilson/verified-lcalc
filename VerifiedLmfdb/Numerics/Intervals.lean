@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.InputData
+public import VerifiedLmfdb.Numerics.InputData
 import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Basic.Real.Basic
 

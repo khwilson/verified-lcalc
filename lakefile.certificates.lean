@@ -185,6 +185,7 @@ lean_lib RegressionTests where
     .one `consumers.LowRankBSDDefaultAbsent,
     .one `consumers.ModularParametrization,
     .one `consumers.MordellWeilRank,
+    .one `consumers.NumericalPrimitives,
     .one `consumers.PeriodGeometry,
     .one `consumers.RawCertificateData,
     .one `consumers.RawWitnessImports,

@@ -21,7 +21,7 @@ their original meaning. A numerical observation must have at least two bits
 and its requested working precision must match its stored policy.
 
 The current default is `globalPrecision` in
-`VerifiedLmfdb/Certificate/Numerical/Precision.lean`; evaluate it with `#eval` to
+`VerifiedLmfdb/Numerics/Precision.lean`; evaluate it with `#eval` to
 inspect it.
 
 ## Certificate meaning

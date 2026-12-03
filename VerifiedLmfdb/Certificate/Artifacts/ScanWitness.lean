@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Numerical.Intervals
+public import VerifiedLmfdb.Numerics.Intervals
 
 /-! Finite mathematical witness predicate for ordered derivative boxes. -/
 

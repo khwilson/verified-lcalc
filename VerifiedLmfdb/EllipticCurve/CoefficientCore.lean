@@ -1,6 +1,6 @@
 module
 
-public import VerifiedLmfdb.Certificate.Numerical.CoefficientDefinitions
+public import VerifiedLmfdb.Numerics.CoefficientDefinitions
 
 /-! Correctness lemmas for the finite prime-power coefficient table. -/
 

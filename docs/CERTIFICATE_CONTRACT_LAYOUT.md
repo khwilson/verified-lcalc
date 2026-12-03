@@ -157,6 +157,17 @@ checks these interfaces, and the contract import audit excludes all four compani
 After rebasing an open branch, run `verified-lmfdb lean move-proof-companions`
 to repeat the split and import updates; edited split boundaries require reconciliation.
 
+G4 moves the shared `Box` and `PrecisionPolicy` types into `Numerics.InputData`,
+re-exported by the witness inputs. Numerical checks and coefficient computation
+live in `Numerics.Intervals`, `Numerics.Precision` and `Numerics.CoefficientDefinitions`.
+`Box.Contains` lives in `Numerics.BoxPredicates`; its two generic zero/nonzero
+soundness lemmas live in `Numerics.BoxSound`. The finite `Witness.sound` theorem
+stays in `Verification.Support.Enclosures`. Declaration names and proof bodies
+are unchanged. The [numerical consumer](../tests/consumers/NumericalPrimitives.lean)
+checks type provenance, axiom dependencies and the absence of Certificate from
+these numerical import closures. Reapply this stage with
+`verified-lmfdb lean move-numerical-primitives` after rebasing an open branch.
+
 ## Companion imports
 
 The strict witness audit kept the nine subject files and all 123 witness

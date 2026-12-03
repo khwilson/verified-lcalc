@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Certificate.Witnesses.ArtifactData
-public import VerifiedLmfdb.Certificate.Numerical.Intervals
+public import VerifiedLmfdb.Numerics.Intervals
 
 /-! Mathematical cutoff acceptance predicate for numerical observations. -/
 

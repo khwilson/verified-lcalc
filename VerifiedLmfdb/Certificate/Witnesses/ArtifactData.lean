@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.Certificate.Witnesses.InputData
 public import VerifiedLmfdb.Certificate.Artifacts.Primitives
-public import VerifiedLmfdb.Certificate.Numerical.Precision
+public import VerifiedLmfdb.Numerics.Precision
 
 /-! # Numerical requests and recorded derivative boxes
 

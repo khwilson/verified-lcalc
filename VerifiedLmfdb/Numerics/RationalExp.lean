@@ -1,15 +1,23 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.Numerics.RationalExpCore
-public import VerifiedLmfdb.Analytic
+import Mathlib.Data.Rat.Cast.Order
 public import VerifiedLmfdb.Upstream.LedvinkaExponential
 public import Mathlib.Tactic.Linarith
+
+/-! # Correctness bounds for exact rational exponential intervals -/
 
 @[expose] public section
 
 namespace VerifiedLmfdb.Numerics
 open Inclusion.IntervalDyadicReal
 
+/-- The rational exponential endpoints enclose every real argument between the bounds. -/
 theorem rationalExpBounds_correct (lo hi : Rat) (prec : Nat) (x : ℝ)
     (hlo : (lo : ℝ) ≤ x) (hhi : x ≤ (hi : ℝ)) :
     ((rationalExpBounds lo hi prec).1 : ℝ) ≤ Real.exp x ∧
@@ -26,6 +34,7 @@ theorem rationalExpBounds_correct (lo hi : Rat) (prec : Nat) (x : ℝ)
     (Real.exp_le_exp.mpr (hhi.trans hupper)).trans
       (expBounds_bounds (-((-hi).toDyadic prec)) prec).2⟩
 
+/-- Multiplication by a signed rational coefficient preserves the outward enclosure. -/
 theorem rationalWeightedBounds_correct (term : RationalExpTerm) (prec : Nat) (x : ℝ)
     (hx : (term.argumentLo : ℝ) ≤ x ∧ x ≤ (term.argumentHi : ℝ)) :
     ((rationalWeightedBounds term prec).1 : ℝ) ≤ (term.coefficient : ℝ) * Real.exp x ∧

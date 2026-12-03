@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 public import VerifiedLmfdb.Upstream.LedvinkaExponentialCore
-public import VerifiedLmfdb.Certificate.Numerical.Intervals
+public import VerifiedLmfdb.Numerics.Intervals
 
 /-! # Exact rational interval operations -/
 

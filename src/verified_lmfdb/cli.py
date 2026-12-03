@@ -15,6 +15,7 @@ from verified_lmfdb.lean import (
     dependency_cache,
     lock,
     move_certificate_builders,
+    move_numerical_primitives,
     move_proof_companions,
     style,
 )
@@ -64,6 +65,7 @@ lean.command("dependency-cache-plan")(dependency_cache.plan)
 lean.command("hydrate-cache")(dependency_cache.hydrate)
 lean.command("move-certificate-builders")(move_certificate_builders.main)
 lean.command("move-proof-companions")(move_proof_companions.main)
+lean.command("move-numerical-primitives")(move_numerical_primitives.main)
 # The wrapped command's own options pass through: `lean lock lake -f FILE build`.
 lean.command(
     "lock",

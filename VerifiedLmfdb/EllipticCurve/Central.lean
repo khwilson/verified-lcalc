@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-import VerifiedLmfdb.Verification.Support.Enclosures
+import VerifiedLmfdb.Numerics.BoxSound
 public import VerifiedLmfdb.EllipticCurve.CentralFinite
 public import VerifiedLmfdb.EllipticCurve.CentralTail
 public import VerifiedLmfdb.EllipticCurve.Coefficients

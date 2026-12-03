@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.InputData
+public import VerifiedLmfdb.Numerics.BoxPredicates
 public import Mathlib.Basic.Complex.Basic
 
 /-! Exact coordinate-rectangle semantics used by analytic witness structures. -/
@@ -13,12 +13,6 @@ public import Mathlib.Basic.Complex.Basic
 @[expose] public section
 
 namespace VerifiedLmfdb
-
-/-- A complex value lies in a box when both real coordinates lie in their
-closed rational intervals. -/
-def Box.Contains (b : Box) (z : ℂ) : Prop :=
-  z.re ∈ Set.Icc (b.reLo : ℝ) (b.reHi : ℝ) ∧
-    z.im ∈ Set.Icc (b.imLo : ℝ) (b.imHi : ℝ)
 
 /-- Every box in the list encloses the matching value of a sequence. -/
 def Encloses : List Box → (ℕ → ℂ) → Prop

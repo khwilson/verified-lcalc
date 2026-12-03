@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import VerifiedLmfdb.Certificate.Witnesses.EllipticWitness
 import Lean
 
@@ -18,7 +23,10 @@ run_cmd do
       throwError "raw curve input pulled in checked output {output}"
   -- The pinned Mathlib equation has no Repr or DecidableEq. Inline derivation for
   -- the raw equation record needs the isolated adapter for these two instances.
-  let equationInstances := `VerifiedLmfdb.Certificate.Support.WeierstrassInstances
+  -- Shared rectangle/precision inputs are also an isolated data-only adapter.
+  let dataAdapters := #[`VerifiedLmfdb.Certificate.Support.WeierstrassInstances,
+    `VerifiedLmfdb.Numerics.InputData]
   for mod in modules do
-    if (`VerifiedLmfdb).isPrefixOf mod && !witnesses.isPrefixOf mod && mod != equationInstances then
+    if (`VerifiedLmfdb).isPrefixOf mod && !witnesses.isPrefixOf mod &&
+        !dataAdapters.contains mod then
       throwError "raw curve input pulled in project implementation {mod}"
