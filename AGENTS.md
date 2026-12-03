@@ -109,8 +109,9 @@
 
 ## Pull requests and mathematical review
 
-- Develop one independently reviewable change per PR against `main`. Merge a
-  prerequisite before opening a dependent PR. Sol and Luna implement the
+- Develop one independently reviewable change per PR. A change that depends on an
+  unmerged PR stacks on that PR's branch, as the work queue section describes;
+  any other change is based on `main`. Sol and Luna implement the
   changes. The coordinator reviews the diff, theorem statements and CI results.
 - Before adding a mathematical declaration, search the pinned Mathlib and
   TauCeti sources, current upstream and open TauCeti PRs. Cite the declarations
@@ -131,3 +132,50 @@
 
 See the [TauCeti contributor rules](https://github.com/TauCetiProject/TauCeti/blob/main/AGENTS.md)
 and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/rubrics).
+
+## Work queue and agent coordination
+
+- The work queue is the open GitHub issues labelled `queue`. One issue is one
+  independently reviewable change. Each issue names its branch (`queue/NN-slug`),
+  its blockers (`Blocked by #N`) and a Done-when line. The issue body is the brief
+  for whoever takes it. Keep the issues current and keep no parallel list.
+- Status is a label: `status:ready`, `status:in-progress`, `status:blocked` or
+  `status:in-review`. `needs-decision` and `user-action` mark items that wait on the
+  maintainer. `mechanical` marks a scripted change that touches many files.
+- The claim authority is the issue's comments, because GitHub orders them by comment
+  ID. Replay the comments in order to find the active claim. The issue starts with no
+  active claim. A comment whose first line is `Claim: <branch> <checkout>` becomes the
+  active claim only if there is none. Any other `Claim:` comment is ignored. A comment
+  `Release: <ID of the claim comment>` ends the active claim if it names it, and the
+  issue closing ends it too. To claim an issue, post a `Claim:` comment, read the
+  comments again, replay them, and start work only if your own comment is the active
+  claim. Otherwise delete your comment and take another issue. To hand an issue over,
+  the holder posts the `Release:` comment, and the next claimant posts a new `Claim:`
+  afterwards. Compare comment IDs, not authors, because agents may share one GitHub
+  account. Setting a label is not a claim. The holder sets `status:in-progress`, and
+  sets `status:in-review` when the PR is open. The PR body says `Closes #N`. Every
+  comment that waits on something says what it is waiting on.
+- One owner and one branch per issue. An agent touches only its own branch. A PR is
+  based on `main`, unless it depends on an unmerged PR: then it is based on that PR's
+  branch, says so in its description, and is not merged before its base. The
+  maintainer merges a base first. GitHub then retargets the dependent PR to `main`,
+  because head branches are deleted on merge, and the author rechecks its diff
+  against `main`. Agents never merge, never use `--admin`, and never change branch
+  protection or repository settings. The maintainer merges.
+- One Lake build owner per writable dependency directory (the project's
+  `.lake/packages` and the Mathlib cache) at a time, not per checkout. Worktrees
+  that share writable dependencies share one owner. Worktrees with independent
+  dependency directories each have their own. Work that needs no Lean build can use
+  its own worktree. Local runs use at most 2 threads at lower priority, and CI may
+  use 4. A lock scoped to the dependency directory is queued in #128.
+- Announce a mechanical change in its issue before starting and name a freeze
+  window: no other PR merges until it lands. Commit the script so open branches
+  rebase by re-running it.
+- Regenerate snapshots only from a clean tree, because they record declaration line
+  numbers.
+- Astra reviews PRs from #119 on. Before changing anything for a finding, check the
+  claim against the repository. Say a revision exists only after it is pushed, and
+  then reply on the PR with its commit.
+- A command to start coding agents as issue workers and PR reviewers is queued in
+  #129.
+
