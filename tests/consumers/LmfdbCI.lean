@@ -517,3 +517,16 @@ theorem imported_112a2_potential_good_reduction :
     VerifiedLmfdb.EllipticCurve.HasEverywherePotentialGoodReduction
       (LMFDB.C112a2.curve.baseChange ℚ) ↔ false = true :=
   (LMFDB.C112a2.certificate.potentialGoodReduction.get (by rfl)).correct
+
+-- This finite projection shares an arithmetic value with a checked conditional conductor.
+example : LMFDB.C112a2.certificate.arithmetic.modular.conductor.isSome = true := rfl
+
+run_cmd do
+  let modularity := ``Assumptions.ellipticModularity
+  let conductorAxioms ← liftTermElabM <| Lean.collectAxioms ``LMFDB.C112a2.conductor
+  unless conductorAxioms.contains modularity do
+    throwError "The potential-reduction projection fixture lacks its conditional conductor"
+  for axiomName in ← liftTermElabM
+      (Lean.collectAxioms ``imported_112a2_potential_good_reduction) do
+    unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
+      throwError "Unexpected axiom in the finite potential-reduction projection: {axiomName}"

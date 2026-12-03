@@ -222,8 +222,34 @@ FINITE_FIELDS = [
 ]
 
 
+INSERTION_CONTEXTS = {
+    (
+        "VerifiedLmfdb/Certificate/Witnesses/FinitePrimes.lean",
+        "public import VerifiedLmfdb.Upstream.AdelicImages",
+    ): "module\n\n",
+    (
+        "VerifiedLmfdb/Certificate/Witnesses/EllipticCertificate.lean",
+        "  /-- Checked ring-valued invariants about the fixed equation. -/",
+    ): "  nonsingular : curve.Δ ≠ 0\n",
+    (
+        "VerifiedLmfdb/Tactic/CertifyECRecord.lean",
+        "  let specialized : Array (Name × TSyntax `term) := #[",
+    ): "  else `({})\n",
+    (
+        "VerifiedLmfdb/Tactic/CertifyECArithmeticFacts.lean",
+        "public import VerifiedLmfdb.Verification.Support.Arithmetic",
+    ): "module\n\n",
+    (
+        "VerifiedLmfdb/Tactic/CertifyECArithmeticFacts.lean",
+        "private def modularFactsTerm",
+    ): "private def simpleArithmeticFact (base value proof : Name) : CommandElabM (TSyntax `term) := do\n  if (← getEnv).contains (base ++ proof) then\n    `(some ⟨$(rootIdent (base ++ value)), $(rootIdent (base ++ proof))⟩)\n  else\n    `(none)\n\n",
+}
+
+
 def replace_once(text: str, old: str, new: str, path: Path) -> str:
     """Accept exactly the original region or the already migrated region."""
+    if old in new:
+        raise ValueError("Insertion patches must consume context on both sides")
     if new in text:
         if text.count(new) != 1:
             raise SystemExit(f"Ambiguous migrated region in {path}")
@@ -257,6 +283,9 @@ def migrate(root: Path) -> None:
 
     def replace(relative: str, old: str, new: str) -> None:
         path = root / relative
+        if old in new:
+            context = INSERTION_CONTEXTS[(relative, old)]
+            old, new = context + old, context + new
         pending[path] = replace_once(pending[path], old, new, path)
 
     def create(relative: str, source: str) -> None:
@@ -269,10 +298,13 @@ def migrate(root: Path) -> None:
     umbrella = root / "VerifiedLmfdb/Certificate/Witnesses.lean"
     if WITNESSES in umbrella.read_text():
         pending[umbrella] = umbrella.read_text()
-    elif "structure DiscriminantWitness" not in umbrella.read_text():
-        pending[umbrella] += WITNESSES
-    else:
+    elif re.search(
+        r"(?m)^(?:@\[|(?:structure|inductive|namespace|def|theorem|axiom|opaque|section|public section)\b)",
+        umbrella.read_text(),
+    ):
         raise SystemExit("Edited knowl Witness definitions; reconcile before migrating")
+    else:
+        pending[umbrella] += WITNESSES
     replace(
         "VerifiedLmfdb/Verification/Support/CurveProofs.lean",
         "def EquationDiscriminantWitness.toProofs {R : Type*} [CommRing R] (w : EquationDiscriminantWitness R) :",
@@ -386,6 +418,11 @@ def migrate(root: Path) -> None:
         "VerifiedLmfdb/Tactic/CertifyECArithmeticFacts.lean",
         "`(some ⟨($(rootIdent (base ++ `result))).coefficients,\n      $(rootIdent (base ++ `l_function_coefficients))⟩)",
         "`(some (DirichletCoefficientsWitness.toFact ⟨($(rootIdent (base ++ `result))).coefficients⟩\n      $(rootIdent (base ++ `l_function_coefficients))))",
+    )
+    replace(
+        "tests/consumers/FieldCatalogue.lean",
+        "  let specialized := #[`nonsingular, `equationFacts, `rational, `algebraic, `arithmetic,\n    `analytic, `torsion, `isogeny, `isogenyClass, `lmfdbCatalogue]",
+        "  let specialized := #[`nonsingular, `equationFacts, `rational, `algebraic, `arithmetic,\n    `discriminant, `semistable, `squarefreeDiscriminant, `potentialGoodReduction,\n    `primeCoefficients, `dirichletCoefficients,\n    `analytic, `torsion, `isogeny, `isogenyClass, `lmfdbCatalogue]",
     )
     for relative in [
         "tests/consumers/CertifiedECConsumer.lean",

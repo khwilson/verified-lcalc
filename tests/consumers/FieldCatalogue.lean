@@ -147,6 +147,8 @@ run_cmd do
 run_cmd do
   let owner := ``VerifiedLmfdb.EllipticCertificate
   let specialized := #[`nonsingular, `equationFacts, `rational, `algebraic, `arithmetic,
+    `discriminant, `semistable, `squarefreeDiscriminant, `potentialGoodReduction,
+    `primeCoefficients, `dirichletCoefficients,
     `analytic, `torsion, `isogeny, `isogenyClass, `lmfdbCatalogue]
   let fields := Lean.getStructureFields (← getEnv) owner
   let mut direct : NameMap Name := {}
