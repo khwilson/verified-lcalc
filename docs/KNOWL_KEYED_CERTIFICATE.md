@@ -36,12 +36,18 @@ organizing principle.
 
 Today both are called "witness" and share a directory. This design separates them.
 
-## Layering rule: `Certificate` holds only data and Props
+## Layering rule: `Certificate` holds data, Props and approved specifications
 
-Nothing in the `Certificate` namespace and directory may be a computation or a
-proof. It holds structures, inductives and Prop-valued definitions, which are the
+The `Certificate` directory holds structures, inductives and type/Prop-valued definitions, which are the
 Facts, the Witnesses, `EllipticCertificate` and the statements of what each
-`correct` field asserts. Every constructive piece lives elsewhere, for example
+`correct` field asserts. The maintainer's [D1 decision on #130](https://github.com/khwilson/verified-lcalc/issues/130#issuecomment-7366379407)
+also permits a narrow set of proof-free specification terms used by those statements.
+The exact declaration/module allowlist in
+[`CertificateSourceBoundary.lean`](../tests/consumers/CertificateSourceBoundary.lean)
+covers native labels/reference data, the Serre recipe, period/Faltings formulas,
+abc/modified-Szpiro expressions, the subject center, torsion-growth polynomial
+and finite central expression. This allowance does not admit checkers, general
+helpers, numerical algorithms or proof implementations. Those live elsewhere, for example
 under `Verification/` and `Tactic/`:
 
 * checkers that turn a Witness into a Fact, and their soundness theorems;
@@ -53,13 +59,29 @@ for the reader. They may not contain the proof that a particular value satisfies
 it. A field of type `P` in a Fact is the proof carried by the certificate. How the
 proof is built is not part of `Certificate`.
 
-Modules in `Certificate/` today that this rule moves or splits, from a first look
-and not yet audited: `FieldCatalogue.lean`, `CurveDataJson.lean` and `Json.lean` (decoding and
-catalogue code), the `Numerical`, `Support`, `Artifacts` and `CheckedElliptic`
-modules, and the spec modules that `FinitePrimes.lean` imports, such as
-`AdelicImageSpecs`, `ImageCatalogue`, `LocalReductionSpecs`, `ResidualImageLabels`
-and `SerreInvariantSpecs`. Each needs a check for definitions that compute rather
-than state a proposition.
+The #130 audit identified the constructive modules; groups G1–G6 moved their
+implementations and proof companions out and removed the six compatibility shims.
+The G7 source audit parses every Certificate file, including opt-in and unimported
+sources, and rejects unknown commands, proof/helper declarations and unapproved
+term-valued definitions. It permits ordinary data derivations and the existing
+finite payload predicate's derived Decidable, and checks data defaults separately
+from field types. Approved specification bodies cannot contain tactic proofs,
+local helper implementations or explicit record/proof-field construction. A fresh
+replay prevents a cached test module from hiding a newly added source file.
+The specification list also records expected result-type syntax, compared with
+source positions removed, so a proof-valued replacement cannot hide behind an
+allowlisted name and stale compiled metadata. Imported declaration provenance and
+non-proof result types are checked separately.
+Fresh value elaboration and typed term information also reject term-mode proof
+construction and local function implementations hidden under a data/Prop result.
+The audit preserves source scope and provided proof evidence, with narrow allowances
+for the existing reduction-predicate class plumbing and mathematical matrix data.
+It restores temporary elaboration state rather than adding declarations to the
+consumer environment. This source-policy check does not certify mathematics;
+the existing Lean verification theorems and axiom audits continue to do that.
+The stronger witness field/constructor documentation and ordinary/opt-in import
+checks remain in `WitnessLayout.lean`. The knowl-keyed reorganization and final
+six-folder migration below remain separate work.
 
 ## Target directory layout
 
@@ -68,7 +90,7 @@ than state a proposition.
 | Folder | Holds |
 | --- | --- |
 | `Assumptions/` | Axioms and hypothesis records that a verification may assume. |
-| `Certificate/` | Facts, Witnesses and `EllipticCertificate`: data and Props only. |
+| `Certificate/` | Facts, Witnesses and `EllipticCertificate`: data, Props and the narrow D1 specifications. |
 | `Numerics/` | Numerical verification machinery that could become its own library: derivative calculations, quadrature, dyadic arithmetic, interval bounds. |
 | `Tactic/` | Metaprograms, including the JSON readers and the field catalogue. |
 | `Upstream/` | Anything intended to move to TauCeti or Mathlib. |
