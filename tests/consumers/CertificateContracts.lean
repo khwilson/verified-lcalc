@@ -144,8 +144,8 @@ example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
     EllipticCertificate curve :=
   { nonsingular := hn
     equationFacts := {}
-    torsionGenerators := some generators
-    torsionGeneratorOrders := some (fun i => ⟨⟨order i, positive i⟩, exactOrder i⟩) }
+    mwGenerators := some ⟨none,
+      some ⟨generators, some (fun i => ⟨⟨order i, positive i⟩, exactOrder i⟩)⟩, rfl⟩ }
 
 example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
     (hn : curve.Δ ≠ 0) (x y : ℚ) (h : (curve.baseChange ℚ).toAffine.Equation x y)
@@ -153,8 +153,9 @@ example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
     EllipticCertificate curve :=
   { nonsingular := hn
     equationFacts := {}
-    torsionGenerators := some ⟨⟨1, fun _ => .mk h⟩, fun _ => (x, y), fun _ => ⟨h, rfl⟩⟩
-    torsionGeneratorOrders := some (fun _ => ⟨m, exactOrder⟩) }
+    mwGenerators := some ⟨none,
+      some ⟨⟨⟨1, fun _ => .mk h⟩, fun _ => (x, y), fun _ => ⟨h, rfl⟩⟩,
+        some (fun _ => ⟨m, exactOrder⟩)⟩, rfl⟩ }
 
 example (curve : WeierstrassCurve ℚ) [curve.IsElliptic] {n : Nat}
     (source : Fin n → curve.toAffine.Point) : Type := IndependentPointFacts source

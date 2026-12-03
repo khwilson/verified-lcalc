@@ -76,6 +76,13 @@ run_cmd do
     unless columns.any (fun col =>
         col.table == table && col.field == field && col.knowl == some knowl) do
       throwError "Expected the displayed knowl {knowl} for {table}.{field}"
+  for field in ["gens", "ngens", "torsion_generators"] do
+    let some column := columns.find? (fun col => col.table == "ec_mwbsd" && col.field == field)
+      | throwError "Missing generator column {field}"
+    let expected := ``VerifiedLmfdb.EllipticCertificate.mwGenerators
+    unless column.paths.any (fun path => path.output.head? == some expected) &&
+        column.paths.all (fun path => path.output.isEmpty || path.output.head? == some expected) do
+      throwError "Generator column {field} must route to the shared generator Fact"
   let env ← getEnv
   let resolve (location : String) (path : Path) : CommandElabM Unit := do
     if path.scope.isEmpty then throwError "{location} has no documented scope"
@@ -206,7 +213,7 @@ run_cmd do
     `tamagawaNumbers, `localTranscripts, `conductor, `rootNumber, `conductorValuation,
     `potentialGoodReduction, `primeCoefficients, `dirichletCoefficients, `centralNumerics,
     `derivativeNumerics, `analyticRank, `specialValue, `padicRegulator, `storedPadicRegulator,
-    `torsionGenerators, `torsionGeneratorOrders, `torsionGeneration, `torsionSubgroup,
+    `torsionGeneration, `torsionSubgroup,
     `torsionDivisor, `torsionOrder, `torsionPrimes, `isogeny, `isogenyClass, `lmfdbCatalogue,
     `modularParametrization, `modularDegree, `maninConstant, `optimal,
     `area, `faltingsHeight, `faltingsRatio,

@@ -42,7 +42,8 @@ theorem imported_rank_interval_from_certificate :
   exact ⟨bounds.lower_le_finrank, bounds.finrank_le_upper⟩
 
 theorem imported_generator_count_from_certificate :
-    (Exact.certificate.mwGenerators.get (by decide)).family.1 =
+    ((Exact.certificate.mwGenerators.bind MordellWeilGeneratorsFact.free).get
+      (by decide)).family.1 =
       Exact.certificate.generatorCount.get (by decide) :=
   rfl
 
