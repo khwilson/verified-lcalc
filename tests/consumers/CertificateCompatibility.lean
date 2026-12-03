@@ -4,7 +4,7 @@ Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
 import VerifiedLmfdb.Analytic
-import VerifiedLmfdb.Certificate
+import VerifiedLmfdb.Verification.ArtifactCheck
 import VerifiedLmfdb.NumericalRank
 
 /-! Compatibility projections remain available from the established imports. -/

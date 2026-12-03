@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdbTests.Fixtures.BSDTamagawa
-public import VerifiedLmfdb.Certificate.Analytic.BSDQuotient
+public import VerifiedLmfdb.Verification.Support.BSDQuotient
 
 /-! # Conditional certification of the analytic quotient of 37.a1
 

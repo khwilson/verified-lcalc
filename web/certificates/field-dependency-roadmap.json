@@ -975,7 +975,7 @@
           "scope": "Consecutive actual coefficients from a₁ after checking and removing native a₀.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 62
+            "line": 67
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -1024,7 +1024,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.coefficients_of_minimal_witness",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 62,
+          "line": 67,
           "role": "verify",
           "route": "ec_classdata.anlist#route:0"
         },
@@ -1067,7 +1067,7 @@
           "check_id": "dirichlet_coefficients",
           "verify": [
             {
-              "line": 62,
+              "line": 67,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.coefficients_of_minimal_witness"
             }
@@ -1119,7 +1119,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 62,
+              "line": 67,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.coefficients_of_minimal_witness",
               "role": "verify"
@@ -2000,7 +2000,7 @@
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 122
+            "line": 127
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -2063,7 +2063,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 122,
+          "line": 127,
           "role": "verify",
           "route": "ec_classdata.conductor#route:0"
         }
@@ -2092,7 +2092,7 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
             }
@@ -2166,7 +2166,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
               "role": "verify"
@@ -3926,7 +3926,7 @@
           "scope": "Absolute discriminant of the checked globally minimal equation.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 54
+            "line": 59
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -3982,7 +3982,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.minimal_discriminant_abs_of_witness",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 54,
+          "line": 59,
           "role": "verify",
           "route": "ec_curvedata.absD#route:0"
         }
@@ -4011,7 +4011,7 @@
           "check_id": "minimal_discriminant_abs",
           "verify": [
             {
-              "line": 54,
+              "line": 59,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.minimal_discriminant_abs_of_witness"
             }
@@ -4074,7 +4074,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 54,
+              "line": 59,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.minimal_discriminant_abs_of_witness",
               "role": "verify"
@@ -5388,7 +5388,7 @@
           "scope": "Complete distinct primes of bad reduction of the minimal model.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 100
+            "line": 105
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -5444,7 +5444,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.bad_reduction_prime_iff",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 100,
+          "line": 105,
           "role": "verify",
           "route": "ec_curvedata.bad_primes#route:0"
         }
@@ -5473,7 +5473,7 @@
           "check_id": "bad_reduction_primes",
           "verify": [
             {
-              "line": 100,
+              "line": 105,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.bad_reduction_prime_iff"
             }
@@ -5536,7 +5536,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 100,
+              "line": 105,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.bad_reduction_prime_iff",
               "role": "verify"
@@ -6390,7 +6390,7 @@
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 122
+            "line": 127
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -6453,7 +6453,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 122,
+          "line": 127,
           "role": "verify",
           "route": "ec_curvedata.conductor#route:0"
         },
@@ -6498,7 +6498,7 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
             }
@@ -6572,7 +6572,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
               "role": "verify"
@@ -8544,7 +8544,7 @@
           "scope": "Exact rational j-invariant.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 21
+            "line": 26
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -8586,7 +8586,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.j_invariant_of_exact_formula",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 21,
+          "line": 26,
           "role": "verify",
           "route": "ec_curvedata.jinv#route:0"
         }
@@ -8615,7 +8615,7 @@
           "check_id": "j_invariant",
           "verify": [
             {
-              "line": 21,
+              "line": 26,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.j_invariant_of_exact_formula"
             }
@@ -8655,7 +8655,7 @@
               "role": "output"
             },
             {
-              "line": 21,
+              "line": 26,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.j_invariant_of_exact_formula",
               "role": "verify"
@@ -11784,7 +11784,7 @@
           "scope": "Boolean equivalence with potential good reduction at every prime.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 46
+            "line": 51
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -11826,7 +11826,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.potential_good_reduction_iff_of_check",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 46,
+          "line": 51,
           "role": "verify",
           "route": "ec_curvedata.potential_good_reduction#route:0"
         }
@@ -11855,7 +11855,7 @@
           "check_id": "potential_good_reduction",
           "verify": [
             {
-              "line": 46,
+              "line": 51,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.potential_good_reduction_iff_of_check"
             }
@@ -11895,7 +11895,7 @@
               "role": "output"
             },
             {
-              "line": 46,
+              "line": 51,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.potential_good_reduction_iff_of_check",
               "role": "verify"
@@ -13643,7 +13643,7 @@
           "scope": "Boolean equivalence with squarefree absolute minimal discriminant.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 110
+            "line": 115
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -13699,7 +13699,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.squarefree_discriminant_iff_nodup",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 110,
+          "line": 115,
           "role": "verify",
           "route": "ec_curvedata.squarefree_disc#route:0"
         }
@@ -13728,7 +13728,7 @@
           "check_id": "squarefree_discriminant",
           "verify": [
             {
-              "line": 110,
+              "line": 115,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.squarefree_discriminant_iff_nodup"
             }
@@ -13791,7 +13791,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 110,
+              "line": 115,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.squarefree_discriminant_iff_nodup",
               "role": "verify"
@@ -15629,7 +15629,7 @@
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 122
+            "line": 127
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -15692,7 +15692,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 122,
+          "line": 127,
           "role": "verify",
           "route": "ec_galrep.conductor#route:0"
         }
@@ -15721,7 +15721,7 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
             }
@@ -15795,7 +15795,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
               "role": "verify"
@@ -17830,7 +17830,7 @@
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 122
+            "line": 127
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -17893,7 +17893,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 122,
+          "line": 127,
           "role": "verify",
           "route": "ec_localdata.conductor#route:0"
         }
@@ -17922,7 +17922,7 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
             }
@@ -17996,7 +17996,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
               "role": "verify"
@@ -18104,7 +18104,7 @@
           "scope": "Prime exponent in the checked arithmetic realization's level.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 130
+            "line": 135
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -18181,7 +18181,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.factorization_of_prime_exponent_check",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 130,
+          "line": 135,
           "role": "verify",
           "route": "ec_localdata.conductor_valuation#route:0"
         },
@@ -18231,7 +18231,7 @@
           "check_id": "conductor_valuation",
           "verify": [
             {
-              "line": 130,
+              "line": 135,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.factorization_of_prime_exponent_check"
             }
@@ -18322,7 +18322,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 130,
+              "line": 135,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.factorization_of_prime_exponent_check",
               "role": "verify"
@@ -18353,7 +18353,7 @@
           "check_id": "conductor_valuation",
           "verify": [
             {
-              "line": 130,
+              "line": 135,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.factorization_of_prime_exponent_check"
             }
@@ -18444,7 +18444,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 130,
+              "line": 135,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.factorization_of_prime_exponent_check",
               "role": "verify"
@@ -18571,7 +18571,7 @@
           "scope": "Exact valuation of the absolute minimal discriminant.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 201
+            "line": 206
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -18641,7 +18641,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.check_correct",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 201,
+          "line": 206,
           "role": "verify",
           "route": "ec_localdata.discriminant_valuation#route:0"
         }
@@ -18675,7 +18675,7 @@
           "check_id": "local_invariants",
           "verify": [
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct"
             }
@@ -18755,7 +18755,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct",
               "role": "verify"
@@ -18786,7 +18786,7 @@
           "check_id": "local_invariants",
           "verify": [
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct"
             }
@@ -18866,7 +18866,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct",
               "role": "verify"
@@ -18974,7 +18974,7 @@
           "scope": "Exact valuation of the reduced rational j-denominator.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 201
+            "line": 206
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -19044,7 +19044,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.check_correct",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 201,
+          "line": 206,
           "role": "verify",
           "route": "ec_localdata.j_denominator_valuation#route:0"
         }
@@ -19078,7 +19078,7 @@
           "check_id": "local_invariants",
           "verify": [
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct"
             }
@@ -19158,7 +19158,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct",
               "role": "verify"
@@ -19189,7 +19189,7 @@
           "check_id": "local_invariants",
           "verify": [
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct"
             }
@@ -19269,7 +19269,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct",
               "role": "verify"
@@ -19377,7 +19377,7 @@
           "scope": "Exact good and multiplicative codes. Additive codes exclude all multiplicative symbols only.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 335
+            "line": 340
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -19447,7 +19447,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.kodaira_correct",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 335,
+          "line": 340,
           "role": "verify",
           "route": "ec_localdata.kodaira_symbol#route:0"
         }
@@ -19481,7 +19481,7 @@
           "check_id": "kodaira_symbols",
           "verify": [
             {
-              "line": 335,
+              "line": 340,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.kodaira_correct"
             }
@@ -19561,7 +19561,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 335,
+              "line": 340,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.kodaira_correct",
               "role": "verify"
@@ -19592,7 +19592,7 @@
           "check_id": "kodaira_symbols",
           "verify": [
             {
-              "line": 335,
+              "line": 340,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.kodaira_correct"
             }
@@ -19672,7 +19672,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 335,
+              "line": 340,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.kodaira_correct",
               "role": "verify"
@@ -20037,7 +20037,7 @@
           "scope": "Primality for a checked local row.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 201
+            "line": 206
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -20107,7 +20107,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.check_correct",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 201,
+          "line": 206,
           "role": "verify",
           "route": "ec_localdata.prime#route:0"
         }
@@ -20141,7 +20141,7 @@
           "check_id": "local_invariants",
           "verify": [
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct"
             }
@@ -20221,7 +20221,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct",
               "role": "verify"
@@ -20252,7 +20252,7 @@
           "check_id": "local_invariants",
           "verify": [
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct"
             }
@@ -20332,7 +20332,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct",
               "role": "verify"
@@ -20440,7 +20440,7 @@
           "scope": "Arithmetic additive, split or nonsplit code.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 201
+            "line": 206
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -20510,7 +20510,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.check_correct",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 201,
+          "line": 206,
           "role": "verify",
           "route": "ec_localdata.reduction_type#route:0"
         }
@@ -20544,7 +20544,7 @@
           "check_id": "local_invariants",
           "verify": [
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct"
             }
@@ -20624,7 +20624,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct",
               "role": "verify"
@@ -20655,7 +20655,7 @@
           "check_id": "local_invariants",
           "verify": [
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct"
             }
@@ -20735,7 +20735,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 201,
+              "line": 206,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.check_correct",
               "role": "verify"
@@ -20843,7 +20843,7 @@
           "scope": "Exact local arithmetic sign on a minimal model with the needed transcripts.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 296
+            "line": 301
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -20920,7 +20920,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.rootNumber_correct",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 296,
+          "line": 301,
           "role": "verify",
           "route": "ec_localdata.root_number#route:0"
         }
@@ -20954,7 +20954,7 @@
           "check_id": "local_root_numbers",
           "verify": [
             {
-              "line": 296,
+              "line": 301,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.rootNumber_correct"
             }
@@ -21045,7 +21045,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 296,
+              "line": 301,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.rootNumber_correct",
               "role": "verify"
@@ -21076,7 +21076,7 @@
           "check_id": "local_root_numbers",
           "verify": [
             {
-              "line": 296,
+              "line": 301,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.rootNumber_correct"
             }
@@ -21167,7 +21167,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 296,
+              "line": 301,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.rootNumber_correct",
               "role": "verify"
@@ -21275,7 +21275,7 @@
           "scope": "Exact intrinsic factor at good, I₁, I₂, and submitted tame II, III, or IV terminal models. Type II/III/IV evidence supplies an exact unit-scale change; type IV also supplies a residue root or nonsplit Euler value. The verifier does no normalization or residue search.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 264
+            "line": 269
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -21352,7 +21352,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawa_correct",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 264,
+          "line": 269,
           "role": "verify",
           "route": "ec_localdata.tamagawa_number#route:0"
         }
@@ -21401,7 +21401,7 @@
           "check_id": "tamagawa_numbers",
           "verify": [
             {
-              "line": 264,
+              "line": 269,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawa_correct"
             }
@@ -21476,7 +21476,7 @@
               "role": "output"
             },
             {
-              "line": 264,
+              "line": 269,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawa_correct",
               "role": "verify"
@@ -21522,7 +21522,7 @@
           "check_id": "tamagawa_numbers",
           "verify": [
             {
-              "line": 264,
+              "line": 269,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawa_correct"
             }
@@ -21597,7 +21597,7 @@
               "role": "output"
             },
             {
-              "line": 264,
+              "line": 269,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawa_correct",
               "role": "verify"
@@ -21947,7 +21947,7 @@
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
             "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 122
+            "line": 127
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -22010,7 +22010,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
           "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 122,
+          "line": 127,
           "role": "verify",
           "route": "ec_mwbsd.conductor#route:0"
         }
@@ -22039,7 +22039,7 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
             }
@@ -22113,7 +22113,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 122,
+              "line": 127,
               "module": "VerifiedLmfdb.Verification.StoredInvariants",
               "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
               "role": "verify"
@@ -31917,7 +31917,7 @@
       "label": "VerifiedLmfdb.Certification.minimal_discriminant_abs_of_witness",
       "declaration": "VerifiedLmfdb.Certification.minimal_discriminant_abs_of_witness",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 54,
+      "line": 59,
       "dependency_layer": 0
     },
     {
@@ -32124,7 +32124,7 @@
       "label": "VerifiedLmfdb.Certification.bad_reduction_prime_iff",
       "declaration": "VerifiedLmfdb.Certification.bad_reduction_prime_iff",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 100,
+      "line": 105,
       "dependency_layer": 0
     },
     {
@@ -32304,7 +32304,7 @@
       "label": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
       "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 122,
+      "line": 127,
       "dependency_layer": 0
     },
     {
@@ -32628,7 +32628,7 @@
       "label": "VerifiedLmfdb.Certification.j_invariant_of_exact_formula",
       "declaration": "VerifiedLmfdb.Certification.j_invariant_of_exact_formula",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 21,
+      "line": 26,
       "dependency_layer": 0
     },
     {
@@ -33024,7 +33024,7 @@
       "label": "VerifiedLmfdb.Certification.potential_good_reduction_iff_of_check",
       "declaration": "VerifiedLmfdb.Certification.potential_good_reduction_iff_of_check",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 46,
+      "line": 51,
       "dependency_layer": 0
     },
     {
@@ -33258,7 +33258,7 @@
       "label": "VerifiedLmfdb.Certification.squarefree_discriminant_iff_nodup",
       "declaration": "VerifiedLmfdb.Certification.squarefree_discriminant_iff_nodup",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 110,
+      "line": 115,
       "dependency_layer": 0
     },
     {
@@ -33438,7 +33438,7 @@
       "label": "VerifiedLmfdb.Certification.coefficients_of_minimal_witness",
       "declaration": "VerifiedLmfdb.Certification.coefficients_of_minimal_witness",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 62,
+      "line": 67,
       "dependency_layer": 0
     },
     {
@@ -34122,7 +34122,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.check_correct",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.check_correct",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 201,
+      "line": 206,
       "dependency_layer": 0
     },
     {
@@ -34176,7 +34176,7 @@
       "label": "VerifiedLmfdb.Certification.factorization_of_prime_exponent_check",
       "declaration": "VerifiedLmfdb.Certification.factorization_of_prime_exponent_check",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 130,
+      "line": 135,
       "dependency_layer": 0
     },
     {
@@ -34212,7 +34212,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.kodaira_correct",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.kodaira_correct",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 335,
+      "line": 340,
       "dependency_layer": 0
     },
     {
@@ -34275,7 +34275,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.tamagawa_correct",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawa_correct",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 264,
+      "line": 269,
       "dependency_layer": 0
     },
     {
@@ -34311,7 +34311,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.rootNumber_correct",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.rootNumber_correct",
       "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 296,
+      "line": 301,
       "dependency_layer": 0
     },
     {

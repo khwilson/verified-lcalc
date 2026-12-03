@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.EllipticCurve.MinimalArithmetic
 public import VerifiedLmfdb.EllipticCurve.ReductionArithmetic
-public import VerifiedLmfdb.Certificate.EllipticWitness
+public import VerifiedLmfdb.Verification.Support.EllipticWitness
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Formula.Chord
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.Integral
 public import Mathlib.GroupTheory.OrderOfElement

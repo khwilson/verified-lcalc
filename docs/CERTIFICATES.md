@@ -1,6 +1,6 @@
 # Certificate interface, version 1
 
-The certificate interface is implemented in `VerifiedLmfdb/Certificate.lean` and
+The certificate interface is implemented in `VerifiedLmfdb/Verification/ArtifactCheck.lean` and
 its analytic soundness theorem in `CertificateSoundness.lean`. It separates an
 expensive producer, a finite data checker, and proved mathematical evidence.
 This format is provisional until a real elliptic-curve evaluation is available.

@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 import VerifiedLmfdbTests.Fixtures.BSDPeriod
 import VerifiedLmfdbTests.Fixtures.BSDSha
-import VerifiedLmfdb.Certificate.Analytic.BSDQuotient
+import VerifiedLmfdb.Verification.Support.BSDQuotient
 
 /-! # Check imported period, Tamagawa, and analytic quotient evidence -/
 

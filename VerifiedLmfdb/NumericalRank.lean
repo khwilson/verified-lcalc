@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate
+public import VerifiedLmfdb.Verification.ArtifactCheck
 public import VerifiedLmfdb.Certificate.Numerical.RankData
 public import VerifiedLmfdb.Precision
 
