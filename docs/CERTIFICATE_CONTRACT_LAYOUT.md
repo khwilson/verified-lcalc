@@ -196,6 +196,14 @@ scan checks ordinary data defaults, standard derivations and proof-free specific
 bodies, and compares specification result-type syntax without source positions.
 Imported declaration provenance and proof-valued result checks are separate, so
 a source-level proof replacement is rejected even with stale compiled imports.
+Value bodies are also elaborated afresh in their source namespace, open declarations,
+scoped variables and universes. Typed term information rejects explicit proof
+construction and local function bindings, including term-mode proofs hidden in
+data/Prop results. Supplied proof variables/fields remain usable. The existing
+reduction predicate's two local class adapters and the matrix input projection
+are narrowly identified; generated inference and display-only name references
+are distinguished from source implementations. Temporary environments and info
+state are restored, and missing/incomplete value information is rejected.
 Positive/negative fixtures use the same classifier. The audit is registered in
 the regression library and replayed fresh by `make test-lean`, so a new source
 cannot hide behind a cached consumer. `WitnessLayout` retains its stronger field,

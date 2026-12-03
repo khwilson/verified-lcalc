@@ -72,6 +72,13 @@ The specification list also records expected result-type syntax, compared with
 source positions removed, so a proof-valued replacement cannot hide behind an
 allowlisted name and stale compiled metadata. Imported declaration provenance and
 non-proof result types are checked separately.
+Fresh value elaboration and typed term information also reject term-mode proof
+construction and local function implementations hidden under a data/Prop result.
+The audit preserves source scope and provided proof evidence, with narrow allowances
+for the existing reduction-predicate class plumbing and mathematical matrix data.
+It restores temporary elaboration state rather than adding declarations to the
+consumer environment. This source-policy check does not certify mathematics;
+the existing Lean verification theorems and axiom audits continue to do that.
 The stronger witness field/constructor documentation and ordinary/opt-in import
 checks remain in `WitnessLayout.lean`. The knowl-keyed reorganization and final
 six-folder migration below remain separate work.
