@@ -1,15 +1,24 @@
 """Rename the project from verified-lcalc to verified-lmfdb (issue #126).
 
-The script moves every tracked path that contains ``VerifiedLcalc`` with ``git mv``
+The command moves every tracked path that contains ``VerifiedLcalc`` with ``git mv``
 and rewrites the project name in every tracked text file. It is idempotent: a
 second run changes nothing. A branch started before the rename can rebase onto
-it by running the script on the branch, committing the result and rebasing, or
-by resolving rebase conflicts in favour of its own side and running the script
+it by running the command on the branch, committing the result and rebasing, or
+by resolving rebase conflicts in favour of its own side and running the command
 again before continuing.
 
 Run it from any directory inside the checkout::
 
-    python3 scripts/rename_to_verified_lmfdb.py
+    uv run --locked verified-lmfdb maintenance rename
+
+A branch that predates the package has no such command. Run the module from a
+checkout of a later revision instead, with the old branch as working directory::
+
+    cd old-branch && uv run --project ../later-checkout verified-lmfdb maintenance rename
+
+This is a one-shot tool. It goes away, together with the rename exception in the
+Lean style gate (`verified_lmfdb.lean.style.only_renamed`), once no open branch
+predates the rename.
 
 Some strings stay on purpose. The GitHub repository, its Pages URL and the CI
 checkout directory keep ``verified-lcalc`` until the maintainer renames the
@@ -43,6 +52,7 @@ FILE_RENAMES = {
 # Files whose content records history and keeps its old paths.
 SKIP_FILES = {
     "scripts/rename_to_verified_lmfdb.py",
+    "src/verified_lmfdb/maintenance/rename.py",
     "tests/test_rename_to_verified_lmfdb.py",
     "VerifiedLcalc/Upstream/TauCeti/PROVENANCE.json",
     "VerifiedLmfdb/Upstream/TauCeti/PROVENANCE.json",
@@ -146,11 +156,8 @@ def rewrite_files(root: Path) -> int:
 
 
 def main() -> None:
+    """Move and rewrite every tracked file that still uses the old project name."""
     root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
     moved = move_paths(root)
     changed = rewrite_files(root)
     print(f"moved {moved} paths, rewrote {changed} files")
-
-
-if __name__ == "__main__":
-    main()

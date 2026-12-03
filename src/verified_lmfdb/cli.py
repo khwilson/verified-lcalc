@@ -6,6 +6,8 @@ the group it belongs to, not as a standalone script.
 
 import typer
 
+from verified_lmfdb.lean import cache_roots, check, style
+from verified_lmfdb.maintenance import rename
 from verified_lmfdb.queue import sync
 
 # Uncaught errors print a plain traceback, as the scripts this replaces did.
@@ -26,3 +28,11 @@ def group(name: str, help: str) -> typer.Typer:
 
 queue = group("queue", "Keep the work queue's status labels in step with GitHub.")
 queue.command("sync")(sync.sync)
+
+lean = group("lean", "Build and check the Lean libraries.")
+lean.command("check")(check.main)
+lean.command("style")(style.main)
+lean.command("cache-roots")(cache_roots.main)
+
+maintenance = group("maintenance", "One-off repository maintenance.")
+maintenance.command("rename")(rename.main)

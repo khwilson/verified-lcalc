@@ -1,19 +1,13 @@
-"""Regression tests for the replayable verified-lmfdb rename script (#126)."""
+"""Regression tests for the replayable verified-lmfdb rename tool (#126)."""
 
 from __future__ import annotations
 
 import subprocess
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+from verified_lmfdb.maintenance.rename import SKIP_FILES, renamed_path, rewrite
 
-from scripts.rename_to_verified_lmfdb import (  # noqa: E402
-    SKIP_FILES,
-    renamed_path,
-    rewrite,
-)
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_author_attribution_is_preserved() -> None:
@@ -72,10 +66,10 @@ def test_release_instructions_keep_the_published_names() -> None:
 
 
 def test_replay_on_the_renamed_tree_is_a_no_op() -> None:
-    """Rerunning the script on this tree moves and rewrites nothing.
+    """Rerunning the rename on this tree moves and rewrites nothing.
 
     This checks the files on disk without changing them, so it is equivalent to
-    running the script and finding a clean `git status`.
+    running the rename and finding a clean `git status`.
     """
     listed = subprocess.run(
         ["git", "ls-files", "-z"], cwd=ROOT, check=True, stdout=subprocess.PIPE

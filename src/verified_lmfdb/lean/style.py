@@ -1,13 +1,16 @@
 """Run the Mathlib style and declaration documentation checks on a Git range."""
 
-import argparse
-import importlib.util
 import subprocess
-from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from types import ModuleType
+from typing import Annotated
 
+import typer
+
+from verified_lmfdb.maintenance import rename
+
+# Runs Mathlib's text linters on the files named on its command line.
+TEXT_STYLE = Path(__file__).with_name("LeanTextStyle.lean")
 CERTIFICATE_LAKE = ["lake", "-f", "lakefile.certificates.lean"]
 MATRIX_SOURCES = [
     "tests/VerifiedLmfdbTests/Fixtures/LmfdbCI.lean",
@@ -63,7 +66,8 @@ def changed_lean_files(
         for file in changed.split("\0")
         if file
         and not file.startswith("lakefile.")
-        # Temporary exception for the verified-lmfdb rename; remove it in #127.
+        # Temporary exception for the verified-lmfdb rename; remove it together with
+        # the rename tool, `verified-lmfdb maintenance rename`.
         and not only_renamed(base, file, working_tree, cwd)
     }
 
@@ -73,12 +77,10 @@ def only_renamed(base: str, file: str, working_tree: bool, cwd: Path | None) -> 
 
     The rename touches every Lean source. Without this, the gate would lint all of
     them against rules they predate. Remove this function and its caller together
-    with scripts/rename_to_verified_lmfdb.py when scripts/ moves into the package
-    (#127).
+    with the rename tool, `verified_lmfdb.maintenance.rename`.
     """
-    script = rename_script()
     old = file
-    for before_name, after_name in script.PATH_RENAMES:
+    for before_name, after_name in rename.PATH_RENAMES:
         old = old.replace(after_name, before_name)
     before = subprocess.run(
         ["git", "show", f"{base}:{old}"], cwd=cwd, capture_output=True, check=False
@@ -90,35 +92,25 @@ def only_renamed(base: str, file: str, working_tree: bool, cwd: Path | None) -> 
     else:
         after = subprocess.check_output(["git", "show", f"HEAD:{file}"], cwd=cwd)
     try:
-        return script.rewrite(before.stdout.decode(), file) == after.decode()
+        return rename.rewrite(before.stdout.decode(), file) == after.decode()
     except UnicodeDecodeError:
         return False
 
 
-@cache
-def rename_script() -> ModuleType:
-    """Load the replayable rename script, whichever way this module was imported."""
-    path = Path(__file__).with_name("rename_to_verified_lmfdb.py")
-    spec = importlib.util.spec_from_file_location("rename_to_verified_lmfdb", path)
-    if spec is None or spec.loader is None:
-        raise SystemExit(f"Cannot load {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "base", help="compare the current checkout to this Git revision"
-    )
-    parser.add_argument(
-        "--working-tree",
-        action="store_true",
-        help="check uncommitted edits too, by comparing base to the working tree",
-    )
-    args = parser.parse_args()
-    sources = changed_lean_files(args.base, args.working_tree)
+def main(
+    base: Annotated[
+        str, typer.Argument(help="compare the current checkout to this Git revision")
+    ],
+    working_tree: Annotated[
+        bool,
+        typer.Option(
+            "--working-tree",
+            help="check uncommitted edits too, by comparing base to the working tree",
+        ),
+    ] = False,
+) -> None:
+    """Run the Mathlib style and declaration documentation checks on a Git range."""
+    sources = changed_lean_files(base, working_tree)
     files = sorted(sources.union(MATRIX_SOURCES))
     for file in files:
         # The alternate Lake configuration provides the compiled certificate examples.
@@ -144,7 +136,7 @@ def main() -> None:
             "env",
             "lean",
             "--run",
-            "scripts/LeanTextStyle.lean",
+            str(TEXT_STYLE),
             *files,
         ],
         check=True,
@@ -167,7 +159,3 @@ def main() -> None:
             )
             driver.flush()
             subprocess.run([*CERTIFICATE_LAKE, "env", "lean", driver.name], check=True)
-
-
-if __name__ == "__main__":
-    main()
