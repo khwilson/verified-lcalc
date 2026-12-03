@@ -4160,7 +4160,8 @@
       ],
       "examples": [],
       "checkerScopes": [
-        "Absolute discriminant of the checked globally minimal equation."
+        "Absolute discriminant of the checked globally minimal equation.",
+        "The supplied global-minimality Fact belongs to the same indexed curve."
       ],
       "reportOnlyScopes": [],
       "metadataScopes": [],
@@ -12821,7 +12822,8 @@
       ],
       "examples": [],
       "checkerScopes": [
-        "Boolean equivalence with semistable reduction."
+        "Boolean equivalence with semistable reduction.",
+        "The supplied global-minimality Fact belongs to the same indexed curve."
       ],
       "reportOnlyScopes": [],
       "metadataScopes": [],
