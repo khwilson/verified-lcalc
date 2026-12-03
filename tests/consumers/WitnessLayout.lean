@@ -80,38 +80,38 @@ run_cmd do
         throwError "Unexpected axiom in ordinary aggregate {name}: {axiomName}"
   -- Re-exporting the legacy declarations would leave their source in the old modules.
   for decl in [``VerifiedLmfdb.EllipticWitness, ``VerifiedLmfdb.DiscriminantWitness,
-      ``VerifiedLmfdb.EllipticCertificate, ``VerifiedLmfdb.ArithmeticFacts,
+      ``VerifiedLmfdb.EllipticCertificate,
       ``VerifiedLmfdb.TypeIVTamagawaResidue,
-      ``VerifiedLmfdb.AnalyticFacts, ``VerifiedLmfdb.EllipticCurve.AlgebraicRankBounds] do
+      ``VerifiedLmfdb.EllipticCurve.AlgebraicRankBounds] do
     let some idx := env.getModuleIdxFor? decl | throwError "missing witness {decl}"
     let mod := modules[idx.toNat]!
     unless root.isPrefixOf mod do
       throwError "{decl} is defined in {mod}; its witness type belongs in {root}"
   -- Downstream readers can find each family in its mathematical subject module.
-  for (decl, subject) in [(``VerifiedLmfdb.LocalTamagawaFact, `FinitePrimes),
+  for (decl, subject) in [(``VerifiedLmfdb.LocalTamagawaFact, `Facts),
       (``VerifiedLmfdb.NonmaxPrimeSupportFact, `FinitePrimes),
       (``VerifiedLmfdb.FiniteGaloisImageFact, `FinitePrimes),
-      (``VerifiedLmfdb.SemistableSerreRecipeFact, `FinitePrimes),
+      (``VerifiedLmfdb.SemistableSerreRecipeFact, `Facts),
       (``VerifiedLmfdb.ModPrimeImageFact, `FinitePrimes),
       (``VerifiedLmfdb.ModPrimeImageCoverage, `FinitePrimes),
-      (``VerifiedLmfdb.ModPrimeImageListFact, `FinitePrimes),
+      (``VerifiedLmfdb.ModPrimeImageListFact, `Facts),
       (``VerifiedLmfdb.AdelicImageFact, `FinitePrimes),
       (``VerifiedLmfdb.PadicImageLabelFact, `FinitePrimes),
-      (``VerifiedLmfdb.PadicImageListFact, `FinitePrimes),
+      (``VerifiedLmfdb.PadicImageListFact, `Facts),
       (``VerifiedLmfdb.ModulusImageLabelFact, `FinitePrimes),
-      (``VerifiedLmfdb.ModulusImageListFact, `FinitePrimes),
+      (``VerifiedLmfdb.ModulusImageListFact, `Facts),
       (``VerifiedLmfdb.AdelicGenusFact, `FinitePrimes),
-      (``VerifiedLmfdb.AdelicImageCertificate, `FinitePrimes),
-      (``VerifiedLmfdb.ConditionalAnalyticRank, `Analytic),
-      (``VerifiedLmfdb.TorsionWitness, `Algebraic),
+      (``VerifiedLmfdb.AdelicImageCertificate, `Facts),
+      (``VerifiedLmfdb.ConditionalAnalyticRank, `Facts),
       (``VerifiedLmfdb.PeriodGeometryFacts, `Algebraic),
       (``VerifiedLmfdb.FaltingsRatioFact, `Algebraic),
-      (``VerifiedLmfdb.FaltingsIndexFact, `Algebraic),
-      (``VerifiedLmfdb.IntrinsicTorsionFact, `Algebraic),
+      (``VerifiedLmfdb.FaltingsIndexFact, `Facts),
+      (``VerifiedLmfdb.IntrinsicTorsionFact, `Facts),
       (``VerifiedLmfdb.DiscriminantWitness, `Invariants)] do
     let some idx := env.getModuleIdxFor? decl | throwError "missing witness {decl}"
-    unless modules[idx.toNat]! == (root ++ subject) do
-      throwError "{decl} belongs in {root ++ subject}"
+    let home := if subject == `Facts then `VerifiedLmfdb.Certificate.Facts else root ++ subject
+    unless modules[idx.toNat]! == home do
+      throwError "{decl} belongs in {home}"
   let dir : System.FilePath := "VerifiedLmfdb/Certificate/Witnesses"
   let files ← dir.walkDir
   for path in files.push "VerifiedLmfdb/Numerics/InputData.lean"

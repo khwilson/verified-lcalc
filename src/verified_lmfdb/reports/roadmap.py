@@ -22,6 +22,13 @@ PRODUCER_EXAMPLE = ROOT / "docs/roadmaps/lmfdb-112-a2-producer-example.json"
 SCHEMA = "lcalc.lmfdb-field-dependency-roadmap.v1"
 CATALOGUE = "VerifiedLmfdb/Tactic/FieldCatalogue.lean"
 CATALOGUE_SYMBOL = "VerifiedLmfdb.FieldCatalogue.columns"
+
+
+def catalogue_line() -> int:
+    """Locate the audited catalogue without a hand-maintained source line."""
+    lines = (ROOT / CATALOGUE).read_text(encoding="utf-8").splitlines()
+    return next(i for i, line in enumerate(lines, 1) if line.startswith("def columns :"))
+
 COVERAGE_SOURCE = "tests/consumers/FixtureFieldCoverage.lean"
 
 # These IDs are the stable workstreams named by the project roadmaps. The
@@ -441,7 +448,7 @@ def field_stages(
                 "line": source["line"],
             }
             if source
-            else {"path": CATALOGUE, "line": 728},
+            else {"path": CATALOGUE, "line": catalogue_line()},
             "accepts_external_evidence": bool(external),
             "external_evidence": external,
             "report_only_alternatives": list(dict.fromkeys(reports)),
@@ -524,6 +531,7 @@ def field_node(
         "table": table,
         "field": field,
         "label": field,
+        "knowl": contract.get("knowl"),
         "wave": wave,
         "roadmap": roadmap,
         "stages": field_stages(entry, paths, roadmap, examples),
@@ -532,7 +540,7 @@ def field_node(
         "catalogueLink": {
             "path": CATALOGUE,
             "declaration": CATALOGUE_SYMBOL,
-            "line": 728,
+            "line": catalogue_line(),
             "role": "audited table-to-route catalogue; this is not a per-field proof claim",
         },
         "routes": routes,

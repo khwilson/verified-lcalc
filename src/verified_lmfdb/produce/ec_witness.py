@@ -325,7 +325,7 @@ run_cmd do
     let pLit : TSyntax `term := ⟨Syntax.mkNatLit p⟩
     let checked ← liftTermElabM do
       let query ← Term.elabTerm
-        (← `((WitnessCheck.certificate.arithmetic.tamagawa.map fun fact =>
+        (← `((WitnessCheck.certificate.tamagawaNumbers.checkedPrimeRows.map fun fact =>
             (fact.prime : Nat)).contains $pLit)) (some (mkConst ``Bool))
       Term.synthesizeSyntheticMVarsNoPostponing
       Lean.Meta.withTransparency .all <| Lean.Meta.whnf (← instantiateMVars query)

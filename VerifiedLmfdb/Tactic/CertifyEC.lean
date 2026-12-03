@@ -107,7 +107,7 @@ and the proof-carrying `certifiedRank`. They assert exact order zero or one at
 `1` for `(Modularity.modularWitness Name.curve Name.nonsingular).formL`.
 The same candidate exports `l_function_coefficients`, the exact coefficient
 prefix of the curve's arithmetic L-function, with its proof also available in
-`certificate.arithmetic.dirichletCoefficients` when there is no explicit checked
+`certificate.dirichletCoefficients` when there is no explicit checked
 coefficient-list claim.
 These analytic facts retain the explicit `ellipticModularity` assumption;
 arithmetic and numeric checks allow only standard Lean axioms.

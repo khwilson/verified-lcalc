@@ -39,6 +39,7 @@ run_cmd do
     pure <| Json.mkObj [
       ("table", toJson column.table),
       ("field", toJson column.field),
+      ("knowl", toJson column.knowl),
       ("paths", toJson (← column.paths.mapM pathJson))
     ]
   IO.println (toJson docs).compress

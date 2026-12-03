@@ -5,7 +5,7 @@ Authors: verified-lcalc contributors
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
+public import VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate
 
 /-! # Point-family views and counts -/
 
@@ -20,8 +20,8 @@ def IndependentPointFacts.points {curve : WeierstrassCurve ℚ} [curve.IsEllipti
   source (facts.indices i)
 
 /-- The number of submitted generator coordinates, derived from their checked membership. -/
-def AlgebraicFacts.generatorCount {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] (facts : AlgebraicFacts curve) : Option Nat :=
-  facts.generators.map Sigma.fst
+def EllipticCertificate.generatorCount {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (facts : EllipticCertificate curve) : Option Nat :=
+  facts.mwGenerators.map (·.coordinates.length)
 
 end VerifiedLmfdb

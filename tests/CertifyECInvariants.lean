@@ -89,22 +89,23 @@ certify_ec LocalSignsFromLean from
     localInvariants := some [{ prime := 37, rootNumber := some 1 },
       { prime := 37, discriminantValuation := some 1 }, { prime := 2, rootNumber := some 1 }] }
 
-example : ((LocalSignsFromLean.certificate.arithmetic.minimalModel.get
-    (by decide +kernel)).localRootNumbers.map fun f => ((f.prime : ℕ), f.value)) =
+example : (LocalSignsFromLean.certificate.localRootNumbers.checkedPrimeRows.map fun f
+  => ((f.prime : ℕ), f.value)) =
       [(37, 1), (2, 1)] := rfl
+
+example : (LocalSignsFromLean.certificate.localRootNumbers.get (by rfl)).exhaustive = false := rfl
 
 certify_ec LocalSignWithoutData from
   { equation := ⟨0, 0, 1, 0, -1⟩, minimality := some ⟨[3, 3, 3, 3, 3]⟩,
     localInvariants := some [{ prime := 3, rootNumber := some 1 }] }
 
-example : (LocalSignWithoutData.certificate.arithmetic.minimalModel.get
-    (by decide +kernel)).localRootNumbers = [] := rfl
+example : LocalSignWithoutData.certificate.localRootNumbers.checkedPrimeRows = [] := rfl
 
 certify_ec LocalSignWithoutMinimality from
   { equation := ⟨0, 0, 1, -1, 0⟩, localData := some ⟨none, none⟩,
     localInvariants := some [{ prime := 37, rootNumber := some 1 }] }
 
-example : LocalSignWithoutMinimality.certificate.arithmetic.minimalModel = none := rfl
+example : LocalSignWithoutMinimality.certificate.minimalityTranscript = none := rfl
 
 certify_ec JSON37 from_json_string
   r#"{"ainvs":[0,0,1,-1,0],"jinv":["110592","37"],"binvs":[0,-2,1,-1],"cinvs":[48,-216],
@@ -113,6 +114,13 @@ certify_ec JSON37 from_json_string
         "j_denominator_valuation":1,"reduction_type":-1,"conductor_valuation":1}],
       "conductor":37,"global_root_number":-1,"anlist":[0,1,-2,-3,2,-2,6,-1,0],
       "minimality":[37],"local_data":{"at_two":null,"at_three":null}}"#
+example : (JSON37.certificate.discriminantValuation.get (by rfl)).exhaustive = true := rfl
+
+example : JZero.certificate.discriminant.bind DiscriminantFact.absolute = none := rfl
+example : JZero.certificate.discriminant.bind DiscriminantFact.sign = some (-1) := rfl
+example : JZero.curve.Δ.sign = -1 :=
+  (JZero.certificate.discriminant.get (by rfl)).correct.2 _ rfl
+
 example : JSON37.curve.Δ.natAbs = 37 := JSON37.minimal_discriminant_abs.2
 
 example : WeierstrassCurve.IsSemistable (NumberField.RingOfIntegers ℚ)
@@ -191,7 +199,7 @@ certify_ec TypeIII49a4 from_json "fixtures/lmfdb/49.a4-tamagawa.json"
 example :
     letI : Fact (Nat.Prime 7) := ⟨by decide +kernel⟩
     (TypeIII49a4.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 7) = 2 := by
-  let fact := TypeIII49a4.certificate.arithmetic.tamagawa[0]'(by decide +kernel)
+  let fact := TypeIII49a4.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨7, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 2 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -206,25 +214,25 @@ certify_ec TypeIIIAlternative from
       prime := 7, tamagawaNumber := some 2
       tamagawaTypeIIIShift := some ⟨9, 0, 6⟩ }] }
 
-example : (TypeIIIAlternative.certificate.arithmetic.tamagawa.map (·.value)) = [2] := by
+example : (TypeIIIAlternative.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [2] := by
   decide +kernel
 
 certify_ec TypeIIIAbsent from_json_string
   r#"{"ainvs":[1,-1,0,-2,-1],"prime":7,"tamagawa_number":2}"#
 
-example : TypeIIIAbsent.certificate.arithmetic.tamagawa.isEmpty = true := by decide +kernel
+example : TypeIIIAbsent.certificate.tamagawaNumbers.checkedPrimeRows.isEmpty = true := by decide +kernel
 
 certify_ec TypeIVSplit50a3 from_json_string
   r#"{"ainvs":[1,0,1,-1,-2],"prime":5,"tamagawa_number":3,
       "tamagawa_type_iv":{"r":2,"s":0,"t":1,"residue_root":0}}"#
 
-example : (TypeIVSplit50a3.certificate.arithmetic.tamagawa.map (·.value)) = [3] := by
+example : (TypeIVSplit50a3.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [3] := by
   decide +kernel
 
 example :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (TypeIVSplit50a3.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 3 := by
-  let fact := TypeIVSplit50a3.certificate.arithmetic.tamagawa[0]'(by decide +kernel)
+  let fact := TypeIVSplit50a3.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 3 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -237,13 +245,13 @@ certify_ec TypeIVNonsplit50a1 from_json_string
   r#"{"ainvs":[1,0,1,-126,-552],"prime":5,"tamagawa_number":1,
       "tamagawa_type_iv":{"r":2,"s":0,"t":1,"nonsplit_euler_power":4}}"#
 
-example : (TypeIVNonsplit50a1.certificate.arithmetic.tamagawa.map (·.value)) = [1] := by
+example : (TypeIVNonsplit50a1.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [1] := by
   decide +kernel
 
 example :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (TypeIVNonsplit50a1.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 1 := by
-  let fact := TypeIVNonsplit50a1.certificate.arithmetic.tamagawa[0]'(by decide +kernel)
+  let fact := TypeIVNonsplit50a1.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 1 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -255,13 +263,13 @@ example :
 certify_ec TypeIVAbsent from_json_string
   r#"{"ainvs":[1,0,1,-1,-2],"prime":5,"tamagawa_number":3}"#
 
-example : TypeIVAbsent.certificate.arithmetic.tamagawa.isEmpty = true := by decide +kernel
+example : TypeIVAbsent.certificate.tamagawaNumbers.checkedPrimeRows.isEmpty = true := by decide +kernel
 
 /- Type II fixture: exact coefficients and local rows are projected from the
 pinned John Cremona ecdata source record for 107200.dh1. -/
 certify_ec TypeII107200 from_json "fixtures/lmfdb/107200.dh1-tamagawa.json"
 
-example : (TypeII107200.certificate.arithmetic.tamagawa.map (·.value)) = [1] := by
+example : (TypeII107200.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [1] := by
   decide +kernel
 
 certify_ec TypeIIAlternative from
@@ -270,13 +278,13 @@ certify_ec TypeIIAlternative from
       prime := 5, tamagawaNumber := some 1
       tamagawaTypeIIShift := some ⟨7, 0, 0⟩ }] }
 
-example : (TypeIIAlternative.certificate.arithmetic.tamagawa.map (·.value)) = [1] := by
+example : (TypeIIAlternative.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [1] := by
   decide +kernel
 
 certify_ec TypeIIAbsent from_json_string
   r#"{"ainvs":[0,-1,0,-53,-133],"prime":5,"tamagawa_number":1}"#
 
-example : TypeIIAbsent.certificate.arithmetic.tamagawa.isEmpty = true := by decide +kernel
+example : TypeIIAbsent.certificate.tamagawaNumbers.checkedPrimeRows.isEmpty = true := by decide +kernel
 
 certify_ec OtherAdditive98a5 from_json_string
   r#"{"ainvs":[1,1,0,-25,-111],"minimality":[2,2,7,7,7,7,7,7,7],
@@ -284,7 +292,7 @@ certify_ec OtherAdditive98a5 from_json_string
       "j_denominator_valuation":1,"reduction_type":0,"kodaira_symbol":-5,
       "tamagawa_number":2}"#
 
-example : OtherAdditive98a5.certificate.arithmetic.tamagawa.isEmpty = true := by
+example : OtherAdditive98a5.certificate.tamagawaNumbers.checkedPrimeRows.isEmpty = true := by
   decide +kernel
 
 /--
@@ -351,7 +359,7 @@ example :
 certify_ec LooseTorsionPrimeSupport from_json_string
   r#"{"ainvs":[0,1,0,-20,0],"torsion_primes":[2],
       "torsion_bound":{"first_prime":7,"second_prime":11,"bound":8}}"#
-example : LooseTorsionPrimeSupport.certificate.torsion.primeSupport.isNone = true := rfl
+example : LooseTorsionPrimeSupport.certificate.torsionPrimes.isNone = true := rfl
 
 run_cmd do
   if (← getEnv).contains `LooseTorsionPrimeSupport.torsion_primes then
@@ -817,7 +825,7 @@ certify_ec FullCyclicFamily from
     torsionGeneratorCoordinates := some [(5, 5), (5, -6)],
     torsionGeneratorOrders := some [5, 5] }
 
-private def fullCyclicFamily := FullCyclicFamily.certificate.torsion
+private def fullCyclicFamily := FullCyclicFamily.certificate
 
 -- Follow the registered per-generator check to its declaration on an actual certificate.
 run_cmd do
@@ -827,8 +835,8 @@ run_cmd do
   unless (← getEnv).contains (`FullCyclicFamily ++ suffix) do
     throwError "Missing registered order check FullCyclicFamily.{suffix}"
 
-private def fullCyclicPoints := fullCyclicFamily.generators.getD ⟨0, Fin.elim0⟩
-private def fullCyclicPresentation := fullCyclicFamily.presentation.get (by decide +kernel)
+private def fullCyclicPoints := fullCyclicFamily.torsionGenerators.getD ⟨0, Fin.elim0⟩
+private def fullCyclicPresentation := fullCyclicFamily.torsionSubgroup.get (by decide +kernel)
 
 example : fullCyclicPoints.1 = 2 := rfl
 example : List.ofFn fullCyclicPresentation.factor = [5] := rfl
@@ -836,24 +844,24 @@ example : (fullCyclicPresentation.indices (0 : Fin 1)).val = 0 := rfl
 
 example : AddSubgroup.closure (Set.range fullCyclicPoints.2) =
     AddCommGroup.torsion (FullCyclicFamily.curve.baseChange ℚ).toAffine.Point :=
-  (fullCyclicFamily.generation.get (by decide +kernel)).down
+  (fullCyclicFamily.torsionGeneration.get (by decide +kernel)).down
 
 certify_ec TrivialTorsionFamily from
   { equation := ⟨0, 0, 1, -1, 0⟩, torsion := some 1, torsionBound := some ⟨3, 5, 1⟩,
     torsionGeneratorCoordinates := some [] }
 
-example : TrivialTorsionFamily.certificate.torsion.generation.isSome := by decide +kernel
-example : TrivialTorsionFamily.certificate.torsion.orders.isNone := by decide +kernel
-example : TrivialTorsionFamily.certificate.torsion.generators.map Sigma.fst = some 0 := rfl
-example : TrivialTorsion.certificate.torsion.generators.isNone := by decide +kernel
-example : TrivialTorsion.certificate.torsion.generation.isNone := by decide +kernel
-example : List.ofFn (TrivialTorsion.certificate.torsion.presentation.get
+example : TrivialTorsionFamily.certificate.torsionGeneration.isSome := by decide +kernel
+example : TrivialTorsionFamily.certificate.torsionGeneratorOrders.isNone := by decide +kernel
+example : TrivialTorsionFamily.certificate.torsionGenerators.map Sigma.fst = some 0 := rfl
+example : TrivialTorsion.certificate.torsionGenerators.isNone := by decide +kernel
+example : TrivialTorsion.certificate.torsionGeneration.isNone := by decide +kernel
+example : List.ofFn (TrivialTorsion.certificate.torsionSubgroup.get
     (by decide +kernel)).factor = [] := rfl
 
-private def twoByTwo := NoncyclicTorsion.certificate.torsion.presentation.get (by decide +kernel)
+private def twoByTwo := NoncyclicTorsion.certificate.torsionSubgroup.get (by decide +kernel)
 
-example : NoncyclicTorsion.certificate.torsion.generators.map Sigma.fst = some 3 := rfl
-example : NoncyclicTorsion.certificate.torsion.generation.isSome := by decide +kernel
+example : NoncyclicTorsion.certificate.torsionGenerators.map Sigma.fst = some 3 := rfl
+example : NoncyclicTorsion.certificate.torsionGeneration.isSome := by decide +kernel
 example : List.ofFn twoByTwo.factor = [2, 2] := rfl
 example : List.ofFn (fun i => (twoByTwo.indices i).val) = [0, 1] := rfl
 
@@ -893,27 +901,29 @@ run_cmd do
 example : EmptyProofs.certificate.equationFacts.discriminant.isNone = true := rfl
 example : JZero.certificate.equationFacts.discriminant.map Subtype.val = some (-432) := rfl
 
-example : NonintegralJ.certificate.rational.jIntegral.map Subtype.val = some false := rfl
-example : JZero.certificate.algebraic.integralYFibers = none := rfl
-example : Partial37.certificate.arithmetic.minimalModel.isNone = true := rfl
+example : NonintegralJ.certificate.jIntegral.map JIntegralFact.b = some false := rfl
+example : (JZero.certificate.integralPoints.bind IntegralPointsFact.fibers) = none := rfl
+example : Partial37.certificate.minimalityTranscript.isNone = true := rfl
 
-example : BoundedTorsion.certificate.torsion.divisor.isSome = true := rfl
-example : BoundedTorsion.certificate.torsion.divisor.map
+example : BoundedTorsion.certificate.torsionDivisor.isSome = true := rfl
+example : BoundedTorsion.certificate.torsionDivisor.map
     (fun fact => (fact.evidence.firstPrime, fact.evidence.secondPrime)) = some (3, 5) := rfl
-example : BoundedTorsion.certificate.torsion.cardinality.isNone = true := rfl
-example : TrivialTorsion.certificate.torsion.cardinality.map Subtype.val = some 1 := rfl
+example : BoundedTorsion.certificate.torsionOrder.isNone = true := rfl
+example : TrivialTorsion.certificate.torsionOrder.map TorsionOrderFact.n = some 1 := rfl
 
 
-example : GoodTamagawa.certificate.arithmetic.tamagawa.map LocalTamagawaFact.value = [1] :=
+example : GoodTamagawa.certificate.tamagawaNumbers.checkedPrimeRows.map LocalTamagawaFact.value = [1] :=
   by decide +kernel
 
-example : TamagawaOutsideScope.certificate.arithmetic.tamagawa.length = 0 := by decide +kernel
+example : TamagawaOutsideScope.certificate.tamagawaNumbers.checkedPrimeRows.length = 0 :=
+  by decide +kernel
 
-example : ((KodairaAdditive.certificate.arithmetic.minimalModel.get
-    (by decide +kernel)).kodaira.map LocalKodairaFact.index) = [none] := by decide +kernel
+example : (KodairaAdditive.certificate.kodairaSymbols.checkedPrimeRows.map LocalKodairaFact.index) =
+    [none] :=
+  by decide +kernel
 
-example : LooseTorsionBound.certificate.torsion.presentation.isNone = true := rfl
-example : TrivialCyclicStructure.certificate.torsion.presentation.map
+example : LooseTorsionBound.certificate.torsionSubgroup.isNone = true := rfl
+example : TrivialCyclicStructure.certificate.torsionSubgroup.map
     (fun p => List.ofFn p.factor) = some [] := rfl
 
-example : RawAbcMetadata.certificate.rational.abcQuality.isNone = true := rfl
+example : RawAbcMetadata.certificate.abcQuality.isNone = true := rfl

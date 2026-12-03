@@ -26,23 +26,15 @@ For `torsion_generators`, checking the order of every point proves that the
 points belong to the torsion subgroup. Proving that they generate it requires
 the additional equality
 `AddSubgroup.closure (Set.range points) = AddCommGroup.torsion G`,
-where `G` is the rational point group. The one `TorsionWitness` holds the
-submitted generator map, optional orders, and optional generation and
-presentation proofs. Its presentation ties each invariant-factor standard
+where `G` is the rational point group. The torsion generator and checked
+subgroup fields share the submitted generator map. The presentation ties each invariant-factor standard
 generator to an index in the submitted family. A single point of order five
 can thus certify a group of five elements once full generation is proved.
 
-| Subject | Witness files and mathematical content |
-| --- | --- |
-| Rational invariants | [InputData.lean](../VerifiedLmfdb/Certificate/Witnesses/InputData.lean) defines the reported `AbcQualityClaim`; [Invariants.lean](../VerifiedLmfdb/Certificate/Witnesses/Invariants.lean) records the sign, rational j-invariant, and checked abc-quality evidence. |
-| Rational and integral points | [Algebraic.lean](../VerifiedLmfdb/Certificate/Witnesses/Algebraic.lean) records point membership, exact orders, linear independence, generator-list length, integral y-fibers, and exhaustive integral-point support. |
-| Mordell–Weil rank and regulator | [Algebraic.lean](../VerifiedLmfdb/Certificate/Witnesses/Algebraic.lean) gives bounds on Mathlib's integer `Module.finrank` and states an enclosure for TauCeti's Néron–Tate regulator. |
-| Torsion and isogenies | [Algebraic.lean](../VerifiedLmfdb/Certificate/Witnesses/Algebraic.lean) covers rational torsion orders, divisibility, the full torsion subgroup, invariant factors, and degree-two isogeny data. |
-| Reduction and arithmetic | Raw local rows live in [InputData.lean](../VerifiedLmfdb/Certificate/Witnesses/InputData.lean); [FinitePrimes.lean](../VerifiedLmfdb/Certificate/Witnesses/FinitePrimes.lean) contains their checked local, minimal-model, Tamagawa, Kodaira, and coefficient facts. Conditional conductor and root-number facts are in [Invariants.lean](../VerifiedLmfdb/Certificate/Witnesses/Invariants.lean). |
-| L-function and leading coefficient | [Analytic.lean](../VerifiedLmfdb/Certificate/Witnesses/Analytic.lean) contains verified payloads, enclosures, analytic rank, and leading-coefficient evidence for an explicit realization. |
-
-The directory is organized by subject: `FinitePrimes`, `Analytic`, `Algebraic`,
-and `Invariants`. The [InputData](../VerifiedLmfdb/Certificate/Witnesses/InputData.lean)
+[Facts.lean](../VerifiedLmfdb/Certificate/Facts.lean) holds checked records for
+the flat result, including partial claims and exact proofs. The subject modules
+under `Witnesses/` supply the raw and proof prerequisites that these records use.
+The [InputData](../VerifiedLmfdb/Certificate/Witnesses/InputData.lean)
 module is the shared foundation for supplied fields, and
 [ArtifactData](../VerifiedLmfdb/Certificate/Witnesses/ArtifactData.lean) contains
 the generic request/artifact payloads used by analytic evidence. Meanwhile,

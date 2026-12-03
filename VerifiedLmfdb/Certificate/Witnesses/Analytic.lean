@@ -86,20 +86,6 @@ structure AnalyticCertificate (f : ℂ → ℂ) (center : ℂ) (bs : List Box) w
   /-- The function has this analytic order at the specified center. -/
   correct : analyticOrderAt f center = rank
 
-/-- A proved enclosure for the Taylor leading coefficient at the analytic
-order of the actual curve L-function. -/
-structure SpecialLValueFacts (curve : WeierstrassCurve ℤ) where
-  /-- The order used to normalize the derivative by its factorial. -/
-  order : Nat
-  /-- The exact reported value and claimed error radius. -/
-  claim : SpecialLValueClaim
-  /-- The checked order and normalized leading coefficient bound for every
-  arithmetic modular realization of this same curve. -/
-  correct : ∀ m : ArithmeticModularRealization curve,
-    analyticOrderAt m.formL 1 = order ∧
-      |(iteratedDeriv order m.formL 1).re / (order.factorial : ℝ) -
-        (claim.reported : ℝ)| ≤ (claim.error : ℝ)
-
 end VerifiedLmfdb
 
 /-! ## Enclosures and numerical evidence -/
@@ -195,58 +181,7 @@ structure DerivativeCurveEnclosure (curve : WeierstrassCurve ℤ) (r : Derivativ
   contains : ∀ m : ArithmeticModularRealization curve,
     r.realDerivativeBounds.Contains (deriv m.formL 1).re
 
-/-- A central enclosure payload verified for this integral equation. -/
-structure CentralNumericalFact (curve : WeierstrassCurve ℤ) where
-  /-- The checked evaluator output. -/
-  result : CentralResult
-  /-- The output's equation is the subject of the fact. -/
-  result_curve : result.equation = curve
-  /-- The finite evaluator payload passes the mathematical checks. -/
-  payload : CentralPayloadCorrect result
-  /-- The enclosure excludes zero. -/
-  excludes_zero : result.box.excludesZero = true
-  /-- Actual scalar containment when arithmetic evidence is available. -/
-  enclosure : Option (CentralCurveEnclosure curve result) := none
-
-/-- A first-derivative enclosure payload verified for this integral equation. -/
-structure DerivativeNumericalFact (curve : WeierstrassCurve ℤ) where
-  /-- The checked evaluator output. -/
-  result : DerivativeResult
-  /-- The output's equation is the subject of the fact. -/
-  result_curve : result.equation = curve
-  /-- The finite evaluator payload passes the mathematical checks. -/
-  payload : DerivativePayloadCorrect result
-  /-- The enclosure excludes zero. -/
-  excludes_zero : result.box.excludesZero = true
-  /-- Actual scalar containment when arithmetic evidence is available. -/
-  enclosure : Option (DerivativeCurveEnclosure curve result) := none
-
-/-- An analytic rank that can be instantiated with any arithmetic realization. -/
-structure ConditionalAnalyticRank (curve : WeierstrassCurve ℤ) where
-  /-- The checked rank. -/
-  val : Nat
-  /-- The rank identification given an explicit arithmetic realization. -/
-  correct : ∀ m : ArithmeticModularRealization curve, analyticOrderAt m.formL (1 : ℂ) = val
-
-/-- Package a checked derivative prefix with its curve and supplied realization. -/
-structure CurvePrecisionFact (curve : WeierstrassCurve ℤ) (m : ModularRealization curve) where
-  /-- The curve, cutoff policy, derivative count and proposed gap. -/
-  claim : Assumptions.CurvePrecisionClaim
-  /-- The claim concerns the same curve as the realization. -/
-  claim_curve : claim.equation = curve
-  /-- The checked derivatives satisfy the claim's numerical cutoff. -/
-  small : NumericalRanks.SmallDerivatives m.formL 1 claim.derivativeCount claim.policy.cutoff
-
 /-! ## Periods and the BSD quotient -/
-
-/-- A reported decimal with an error bound for the full real period of a global minimal model. -/
-structure RealPeriodFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
-  /-- Exact rational representation of the reported real period. -/
-  reported : ℚ
-  /-- Nonnegative rational enclosure radius. -/
-  error : { ε : ℚ // 0 ≤ ε }
-  /-- The full real period, including all real components, lies within this error. -/
-  correct : |(curve.baseChange ℚ).minimalRealPeriod - (reported : ℝ)| ≤ (error.val : ℝ)
 
 /-- The rational real modular symbols of the given minimal curve, shared by all primes. -/
 structure IwasawaModularSymbols (curve : WeierstrassCurve ℤ)
@@ -347,27 +282,10 @@ structure IwasawaThresholdEvidence (curve : WeierstrassCurve ℤ)
       (∀ r, (symbol r : ℚ_[p.val]) = (symbols.value r : ℚ_[p.val])) ∧
       Modularity.GoodPrimeIwasawaUnitInput curve symbol
 
-/-- Prime-indexed Iwasawa and threshold evidence based on an explicit modular-symbol model. -/
-structure IwasawaFacts (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
-  /-- Normalized symbols on the specified minimal equation. -/
-  symbols : IwasawaModularSymbols curve
-  /-- Supported numeric interpolation data at selected primes. -/
-  rows : List (IwasawaPrimeEvidence curve symbols) := []
-  /-- Independent hypotheses for checking the good-prime vanishing threshold. -/
-  threshold : Option (IwasawaThresholdEvidence curve symbols) := none
-
 /-- A reported covolume of the complex period lattice for the Néron differential on this curve. -/
 structure ComplexPeriodAreaReport (curve : WeierstrassCurve ℤ) where
   /-- Positive reported area represented as an exact rational decimal. -/
   reported : { a : ℚ // 0 < a }
-
-/-- The product of all finite-place Tamagawa numbers of the given rational curve. -/
-structure TamagawaProductFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The exact positive integer product. -/
-  value : ℕ
-  /-- Equality with the product over all rational finite places. -/
-  correct : (curve.baseChange ℚ).tamagawaProduct (R := ℤ) = value
 
 /-- An enclosure for the analytic BSD quotient using the intrinsic arithmetic factors. -/
 structure AnalyticShaFact (curve : WeierstrassCurve ℤ)
@@ -392,20 +310,6 @@ structure AnalyticShaFact (curve : WeierstrassCurve ℤ)
       (E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)) -
       (reported : ℝ)| ≤ (error.val : ℝ)
 
-/-- The analytic quotient's enclosure lies strictly in a single integer rounding cell. -/
-structure RoundedAnalyticShaFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The analytic quotient and its checked enclosure. -/
-  analytic : AnalyticShaFact curve
-  /-- Unique nearest integer to the analytic quotient. -/
-  value : ℕ
-  /-- The reported positive integer has a finite prime factorization. -/
-  value_pos : 0 < value
-  /-- The entire closed error interval lies strictly within half of the integer. -/
-  rounds : |analytic.reported - (value : ℚ)| + analytic.error.val < 1 / 2
-  /-- Optional exact prime support of the rounded integer. -/
-  primes : Option { ps : Finset ℕ // ps = value.primeFactors } := none
-
 /-! ## Reported p-adic data -/
 
 /-- A reported ball for a p-adic regulator on the curve used by the producer.
@@ -427,34 +331,6 @@ structure PadicRegulatorReport (curve : WeierstrassCurve ℤ) where
   unit : ℤ
   /-- The representative is a p-adic unit. -/
   unit_not_dvd : ¬ ((p : ℕ) : ℤ) ∣ unit
-
-/-- A normalized p-adic ball containing the empty ordinary height determinant of the
-specified rational curve. The proof is independent of any catalogue class label. -/
-structure RankZeroPadicRegulatorFact (curve : WeierstrassCurve ℤ) where
-  /-- Prime, precision, valuation and unit supplied by the report. -/
-  report : PadicRegulatorReport curve
-  /-- The submitted equation is smooth after reduction at the reported prime. -/
-  good : (curve.baseChange (ZMod (report.p : ℕ))).Δ ≠ 0
-  /-- The reduced elliptic curve is ordinary at the reported prime. -/
-  ordinary :
-    letI : Fact (report.p : ℕ).Prime := ⟨report.p.property⟩
-    (curve.baseChange (ZMod (report.p : ℕ))).IsOrdinary report.p
-  /-- The unit representative lies in the canonical residue interval. -/
-  normalized : 0 ≤ report.unit ∧
-    report.unit < (report.p : ℕ) ^ (report.prec - report.val).toNat
-  /-- Nonsingularity of the rational curve. -/
-  elliptic : (curve.baseChange ℚ).IsElliptic
-  /-- The rank of its rational point module is zero. -/
-  rankZero :
-    letI := elliptic
-    Module.finrank ℤ (curve.baseChange ℚ).toAffine.Point = 0
-  /-- The determinant differs from the reported center by an element of `p^prec ℤ_p`. -/
-  contains :
-    letI := elliptic
-    letI : Fact (report.p : ℕ).Prime := ⟨report.p.property⟩
-    ‖rankZeroPadicRegulator (curve.baseChange ℚ) rankZero report.p -
-      (report.p : ℚ_[(report.p : ℕ)]) ^ report.val * (report.unit : ℚ_[(report.p : ℕ)])‖ ≤
-      ((report.p : ℕ) : ℝ) ^ (-report.prec)
 
 /-- Arithmetic and analytic prerequisites for the rank-one ordinary regulator on
 the unique reduced minimal model in its rational isogeny class. -/
@@ -525,40 +401,6 @@ structure StoredPadicRegulatorEvidence (curve : WeierstrassCurve ℤ)
   /-- Number of terms in the finite logarithm calculation. -/
   logTerms : ℕ
 
-/-- A checked native rank-one class regulator ball, with the class binding, geometric
-prime conditions and independent sigma evaluation retained. -/
-structure StoredPadicRegulatorFact (curve : WeierstrassCurve ℤ) where
-  /-- Nonsingularity of the selected rational equation. -/
-  elliptic : (curve.baseChange ℚ).IsElliptic
-  /-- Independent arithmetic, normalization and input approximation proofs. -/
-  evidence : letI := elliptic; StoredPadicRegulatorEvidence curve
-  /-- Reported class label. -/
-  classLabel : String
-  /-- The class label was computed from the proven catalogue order. -/
-  classLabel_eq :
-    lmfdbIsoLabel evidence.roster.conductor evidence.roster.classIndex.val = classLabel
-  /-- The four reported ball coordinates. -/
-  report : PadicRegulatorReport curve
-  /-- The report and the independent evaluation use the same prime. -/
-  prime_eq : (report.p : ℕ) = evidence.p
-  /-- The curve has good reduction at the regulator prime. -/
-  good : (curve.baseChange (ZMod (evidence.p : ℕ))).Δ ≠ 0
-  /-- The reduced curve is ordinary there. -/
-  ordinary :
-    letI : Fact (evidence.p : ℕ).Prime := ⟨evidence.p.property⟩
-    (curve.baseChange (ZMod (evidence.p : ℕ))).IsOrdinary evidence.p
-  /-- The canonical unit representative is in the reported precision range. -/
-  normalized : 0 ≤ report.unit ∧
-    report.unit < (report.p : ℕ) ^ (report.prec - report.val).toNat
-  /-- The normalized height on a basis is in the ball. In rank one the
-  height-pairing determinant is its single entry. -/
-  contains :
-    letI : Fact (evidence.p : ℕ).Prime := ⟨evidence.p.property⟩
-    ‖ordinaryRankOnePadicRegulator evidence.sigma evidence.x evidence.y.val
-        (evidence.denominator.val : ℕ) (evidence.multiple : ℕ) -
-      ((evidence.p : ℕ) : ℚ_[(evidence.p : ℕ)]) ^ report.val *
-        (report.unit : ℚ_[(evidence.p : ℕ)])‖ ≤ ((evidence.p : ℕ) : ℝ) ^ (-report.prec)
-
 /-- The reported analytic Iwasawa invariants at an ordinary or multiplicative prime. -/
 structure OrdinaryIwasawaInvariants where
   /-- Index of the first coefficient of minimal valuation in the source normalization. -/
@@ -594,20 +436,5 @@ structure IwasawaReport (curve : WeierstrassCurve ℤ) where
   /-- The source claims vanishing of the analytic invariants at every good
   prime greater than or equal to this prime when a threshold is supplied. -/
   vanishingThreshold : Option Nat.Primes := none
-
-/-- Optional verified numerical and analytic results attached to the same equation. -/
-structure AnalyticFacts (curve : WeierstrassCurve ℤ) where
-  /-- A central payload, including when it only supports the finite numerical check. -/
-  central : Option (CentralNumericalFact curve) := none
-  /-- A first-derivative payload, including when it only supports the finite numerical check. -/
-  derivative : Option (DerivativeNumericalFact curve) := none
-  /-- A rank result available only with checked arithmetic witnesses and an explicit realization. -/
-  rank : Option (ConditionalAnalyticRank curve) := none
-  /-- A reported Taylor leading coefficient checked against the actual enclosure. -/
-  specialValue : Option (SpecialLValueFacts curve) := none
-  /-- A p-adic regulator enclosure supported by a checked rank-zero proof. -/
-  padicRegulator : Option (RankZeroPadicRegulatorFact curve) := none
-  /-- The checked normalized regulator ball for the producer's rank-one class model. -/
-  storedPadicRegulator : Option (StoredPadicRegulatorFact curve) := none
 
 end VerifiedLmfdb

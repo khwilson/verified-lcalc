@@ -12,11 +12,9 @@ import Lean
 open VerifiedLmfdb VerifiedLmfdbTests.IsogenyClass37 VerifiedLmfdbTests.PeriodGeometry37
 open Lean Elab Command VerifiedLmfdbTests.SquarePeriod
 
-private noncomputable def square := Square32.certificate.periodGeometry.get (by rfl)
-
 example : |complexPeriodArea (Square32.curve.baseChange ℚ) -
     (Square32.claimed_area.reported : ℝ)| ≤ 2 := by
-  let f := square.area.get (by rfl)
+  let f := (Square32.certificate.area.get (by rfl)).enclosure
   have hc : f.reported = Square32.claimed_area.reported := by decide +kernel
   have he : f.error.val = (2 : ℚ) := by decide +kernel
   have h := f.within_error
@@ -26,7 +24,7 @@ example : |complexPeriodArea (Square32.curve.baseChange ℚ) -
 
 example : |catalogueFaltingsHeight (Square32.curve.baseChange ℚ) -
     (Square32.claimed_faltings_height.reported : ℝ)| ≤ 1 := by
-  let f := square.height.get (by rfl)
+  let f := ((Square32.certificate.faltingsHeight.get (by rfl)).height.get (by rfl))
   have hc : f.reported = Square32.claimed_faltings_height.reported := by decide +kernel
   have he : f.error.val = (1 : ℚ) := by decide +kernel
   have h := f.within_error
@@ -36,7 +34,7 @@ example : |catalogueFaltingsHeight (Square32.curve.baseChange ℚ) -
 
 example : |catalogueStableFaltingsHeight (Square32.curve.baseChange ℚ) -
     (Square32.claimed_stable_faltings_height.reported : ℝ)| ≤ 1 := by
-  let f := square.stableHeight.get (by rfl)
+  let f := ((Square32.certificate.faltingsHeight.get (by rfl)).stable.get (by rfl))
   have hc : f.reported = Square32.claimed_stable_faltings_height.reported := by decide +kernel
   have he : f.error.val = (1 : ℚ) := by decide +kernel
   have h := f.within_error
@@ -44,21 +42,21 @@ example : |catalogueStableFaltingsHeight (Square32.curve.baseChange ℚ) -
   norm_num at h ⊢
   exact h
 
-example : Square32.certificate.periodGeometry.bind PeriodGeometryFacts.ratio = none := rfl
+example : Square32.certificate.faltingsRatio = none := rfl
 
 section
 
 variable {E : WeierstrassCurve ℚ} [h : SingletonModel E]
 
-example : Period37.certificate.periodGeometry.bind PeriodGeometryFacts.ratio =
+example : Period37.certificate.faltingsRatio =
     some (ratio h.complete) := rfl
 
-example : Period37.certificate.periodGeometry.bind PeriodGeometryFacts.area = none := rfl
+example : Period37.certificate.area = none := rfl
 
 example : Period37.witness.area.map DecimalEnclosureClaim.reported =
     some (73381327407895767390707210033 / 10 ^ 28) := rfl
 
-example : ∃ f, Period37.certificate.periodGeometry.bind PeriodGeometryFacts.ratio = some f ∧
+example : ∃ f, Period37.certificate.faltingsRatio = some f ∧
     f.ratio.val = 1 := ⟨ratio h.complete, rfl, rfl⟩
 
 example : (1 : ℝ) = complexPeriodArea (source.baseChange ℚ) /
@@ -74,12 +72,12 @@ certify_ec ReportsOnly from ({
   stableFaltingsHeight := some ⟨-(1 / 2), none⟩
   faltingsRatio := some 1 } : EllipticWitness)
 
-example : ReportsOnly.certificate.periodGeometry = none := rfl
+example : ReportsOnly.certificate.area = none := rfl
 
 certify_ec LeanAreaOnly from { equation := squareCurve } with_proofs squareProofs
 
 example : LeanAreaOnly.witness.area = none := rfl
-example : (LeanAreaOnly.certificate.periodGeometry.bind PeriodGeometryFacts.area).isSome = true :=
+example : (LeanAreaOnly.certificate.area).isSome = true :=
   rfl
 
 run_cmd do

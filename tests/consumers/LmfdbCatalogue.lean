@@ -19,32 +19,33 @@ section
 
 variable {E R : WeierstrassCurve ℚ} [hE : CurveComplete E] [hR : RosterComplete R]
 
-example : Checked.certificate.lmfdbCatalogue.number.map Subtype.val = some 1 := rfl
-example : Checked.certificate.lmfdbCatalogue.classIndex.map Subtype.val = some 0 := rfl
-example : Checked.certificate.lmfdbCatalogue.isoLabel.map Subtype.val = some "43.a" := rfl
-example : Checked.certificate.lmfdbCatalogue.curveLabel.map Subtype.val = some "43.a1" := rfl
+example : Checked.certificate.lmfdbCatalogue.bind LmfdbLabelFact.number = some 1 := rfl
+example : Checked.certificate.lmfdbCatalogue.bind LmfdbLabelFact.classIndex = some 0 := rfl
+example : Checked.certificate.lmfdbCatalogue.bind LmfdbLabelFact.isoLabel = some "43.a" := rfl
+example : Checked.certificate.lmfdbCatalogue.bind LmfdbLabelFact.curveLabel = some "43.a1" := rfl
 
 /-- A compiled consumer can recover the precise proof embodied by the class label. -/
 theorem imported_lmfdb_iso_label :
-    Checked.certificate.lmfdbCatalogue.roster.map
+    (Checked.certificate.lmfdbCatalogue.get (by rfl)).roster.map
       (fun r => lmfdbIsoLabel r.conductor r.classIndex.val) = some "43.a" :=
-  (Checked.certificate.lmfdbCatalogue.isoLabel.get (by rfl)).property
+  (Checked.certificate.lmfdbCatalogue.get (by rfl)).correct.2.2.1 _ rfl
 
 /-- A compiled consumer can recover the proof joining the two mathematical indices. -/
 theorem imported_lmfdb_curve_label :
-    let facts := Checked.certificate.lmfdbCatalogue
+    let facts := Checked.certificate.lmfdbCatalogue.get (by rfl)
     (facts.roster.bind fun r => facts.orderedClass.map
       (fun c => lmfdbCurveLabel r.conductor r.classIndex.val (c.1.curveIndex.val + 1))) =
         some "43.a1" :=
-  (Checked.certificate.lmfdbCatalogue.curveLabel.get (by rfl)).property
+  (Checked.certificate.lmfdbCatalogue.get (by rfl)).correct.2.2.2 _ rfl
 
 certify_ec OnlyFullLabel from { equation := source, lmfdbLabel := some "43.a1" }
   with_proofs (proofs hE hR)
 
-example : OnlyFullLabel.certificate.lmfdbCatalogue.classIndex.isNone = true := rfl
-example : OnlyFullLabel.certificate.lmfdbCatalogue.number.isNone = true := rfl
-example : OnlyFullLabel.certificate.lmfdbCatalogue.isoLabel.isNone = true := rfl
-example : OnlyFullLabel.certificate.lmfdbCatalogue.curveLabel.map Subtype.val = some "43.a1" :=
+example : OnlyFullLabel.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.classIndex).isNone = true := rfl
+example : OnlyFullLabel.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.number).isNone = true := rfl
+example : OnlyFullLabel.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.isoLabel).isNone = true := rfl
+example : OnlyFullLabel.certificate.lmfdbCatalogue.bind LmfdbLabelFact.curveLabel =
+    some "43.a1" :=
   rfl
 
 end
@@ -57,15 +58,15 @@ certify_ec JustCurveOrder from
   { equation := source, lmfdbNumber := some 1, lmfdbIso := some "unverified class" }
   with_proofs ({ isogenyClass := some ⟨model hE, some ordering⟩ } : IntegralCurveProofs source)
 
-example : JustCurveOrder.certificate.lmfdbCatalogue.number.map Subtype.val = some 1 := rfl
-example : JustCurveOrder.certificate.lmfdbCatalogue.roster.isNone = true := rfl
-example : JustCurveOrder.certificate.lmfdbCatalogue.isoLabel.isNone = true := rfl
+example : JustCurveOrder.certificate.lmfdbCatalogue.bind LmfdbLabelFact.number = some 1 := rfl
+example : JustCurveOrder.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.roster).isNone = true := rfl
+example : JustCurveOrder.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.isoLabel).isNone = true := rfl
 
 certify_ec WithoutReducedOrder from
   { equation := source, lmfdbNumber := some 1 }
   with_proofs ({ isogenyClass := some ⟨model hE, none⟩ } : IntegralCurveProofs source)
 
-example : WithoutReducedOrder.certificate.lmfdbCatalogue.number.isNone = true := rfl
+example : WithoutReducedOrder.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.number).isNone = true := rfl
 
 end
 
@@ -77,10 +78,10 @@ certify_ec JustRoster from
   { equation := source, isoNlabel := some 0, lmfdbIso := some "43.a", lmfdbLabel := some "43.a1" }
   with_proofs ({ conductorClassRoster := some (roster hR) } : IntegralCurveProofs source)
 
-example : JustRoster.certificate.lmfdbCatalogue.classIndex.map Subtype.val = some 0 := rfl
-example : JustRoster.certificate.lmfdbCatalogue.isoLabel.map Subtype.val = some "43.a" := rfl
-example : JustRoster.certificate.lmfdbCatalogue.curveLabel.isNone = true := rfl
-example : JustRoster.certificate.lmfdbCatalogue.orderedClass.isNone = true := rfl
+example : JustRoster.certificate.lmfdbCatalogue.bind LmfdbLabelFact.classIndex = some 0 := rfl
+example : JustRoster.certificate.lmfdbCatalogue.bind LmfdbLabelFact.isoLabel = some "43.a" := rfl
+example : JustRoster.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.curveLabel).isNone = true := rfl
+example : JustRoster.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.orderedClass).isNone = true := rfl
 
 end
 
@@ -88,7 +89,7 @@ certify_ec LabelsAsMetadata from_json_string
   r#"{"ainvs":[0,1,1,0,0],"lmfdb_number":1,"iso_nlabel":0,
       "lmfdb_iso":"43.a","lmfdb_label":"43.a1"}"#
 
-example : LabelsAsMetadata.certificate.lmfdbCatalogue = {} := rfl
+example : LabelsAsMetadata.certificate.lmfdbCatalogue = none := rfl
 
 /-- Check the intended rejection point and the absence of partially emitted declarations. -/
 private meta def expectRejected (base field : Name) (command : Syntax) : CommandElabM Unit := do

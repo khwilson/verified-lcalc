@@ -90,7 +90,7 @@ theorem jDenominatorValuation179 :
 theorem tamagawa179 :
     letI : Fact (Nat.Prime 179) := ⟨localPrime179⟩
     (LMFDB.C179a1.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 179) = 1 := by
-  let facts := LMFDB.C179a1.certificate.arithmetic.tamagawa
+  let facts := LMFDB.C179a1.certificate.tamagawaNumbers.checkedPrimeRows
   let first := facts[0]'(by decide +kernel)
   exact first.correct
 
@@ -98,13 +98,13 @@ theorem tamagawa179 :
 theorem tamagawa17a2 :
     letI : Fact (Nat.Prime 17) := ⟨by decide +kernel⟩
     (LMFDB.C17a2.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 17) = 2 := by
-  exact (LMFDB.C17a2.certificate.arithmetic.tamagawa[0]'(by decide +kernel)).correct
+  exact (LMFDB.C17a2.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)).correct
 
 /-- The imported 49.a4 fixture certifies its type III Tamagawa factor at 7. -/
 theorem tamagawa49a4 :
     letI : Fact (Nat.Prime 7) := ⟨by decide +kernel⟩
     (LMFDB.C49a4.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 7) = 2 := by
-  let fact := LMFDB.C49a4.certificate.arithmetic.tamagawa[0]'(by decide +kernel)
+  let fact := LMFDB.C49a4.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨7, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 2 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -117,7 +117,7 @@ theorem tamagawa49a4 :
 theorem tamagawa50a3 :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (LMFDB.C50a3.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 3 := by
-  let fact := LMFDB.C50a3.certificate.arithmetic.tamagawa[0]'(by decide +kernel)
+  let fact := LMFDB.C50a3.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 3 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -130,7 +130,7 @@ theorem tamagawa50a3 :
 theorem tamagawa50a1 :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (LMFDB.C50a1.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 1 := by
-  let fact := LMFDB.C50a1.certificate.arithmetic.tamagawa[0]'(by decide +kernel)
+  let fact := LMFDB.C50a1.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 1 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -143,7 +143,7 @@ theorem tamagawa50a1 :
 theorem tamagawa107200dh1 :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (LMFDB.C107200dh1.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 1 := by
-  let fact := LMFDB.C107200dh1.certificate.arithmetic.tamagawa[0]'(by decide +kernel)
+  let fact := LMFDB.C107200dh1.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 1 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -163,8 +163,7 @@ theorem kodaira179 :
 theorem rootNumber179 :
     letI : Fact (Nat.Prime 179) := ⟨localPrime179⟩
     wildLocalRootSpec LMFDB.C179a1.curve LMFDB.C179a1.localData 179 = -1 :=
-  ((LMFDB.C179a1.certificate.arithmetic.minimalModel.get
-    (by decide +kernel)).localRootNumbers[0]).correct
+  (LMFDB.C179a1.certificate.localRootNumbers.checkedPrimeRows[0]).correct
 
 /-- The modular realization chosen for the imported 112.a2 has level 112. -/
 theorem conductor112 :
@@ -195,7 +194,7 @@ theorem primeCoefficients112 :
 theorem torsionPrimeSupport112 (p : ℕ) :
     p ∈ ([2] : List ℕ) ↔ p.Prime ∧
       p ∣ Nat.card (AddCommGroup.torsion (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point) := by
-  let support := LMFDB.C112a2.certificate.torsion.primeSupport.get (by rfl)
+  let support := LMFDB.C112a2.certificate.torsionPrimes.get (by rfl)
   have hprimes : support.primes = [2] := by decide +kernel
   simpa only [hprimes] using support.exact_support p
 

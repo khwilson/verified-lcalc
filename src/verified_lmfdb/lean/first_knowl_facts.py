@@ -492,8 +492,8 @@ private def minimalModelFactsTerm (base : Name) (curve : Ident) : CommandElabM (
   let hm := rootIdent (base ++ `minimality_valid)
   let an ← if env.contains (base ++ `l_function_coefficients) &&
       !env.contains (base ++ `dirichlet_coefficients) then
-    `(some (DirichletCoefficientsFact.ofModelCoefficients $nonsingular $m $hm
-      ($(rootIdent (base ++ `result))).coefficients (by decide +kernel)))
+    `(some ⟨($(rootIdent (base ++ `result))).coefficients,
+      $(rootIdent (base ++ `l_function_coefficients))⟩)
   else if env.contains (base ++ `dirichlet_coefficients) then
     `(some (DirichletCoefficientsFact.ofModelCoefficients $nonsingular $m $hm
       $(rootIdent (base ++ `claimed_dirichlet_coefficients))
@@ -709,9 +709,9 @@ private def certifyReductionInvariants (base : Name) (curve hn m hm : Ident)
       (verify := vl[`Certification.abcQualityValid]),
     flat ["curvedata"] "absD" vl[`EllipticWitness.minimalDiscriminantAbs] `minimal_discriminant_abs
       [vl[`EllipticCertificate.discriminant], vl[`DiscriminantFact.correct]]
-      "Absolute discriminant of the checked globally minimal equation."
+      "Absolute discriminant using global minimality established from the raw transcript."
       [vl[`EllipticWitness.minimality]]
-      (verify := vl[`Certification.minimal_discriminant_abs_of_witness]),
+      (verify := vl[`DiscriminantFact.ofMinimality]),
 """,
     ),
     (

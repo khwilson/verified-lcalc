@@ -50,30 +50,39 @@ theorem imported_aggregate_discriminant :
 theorem imported_aggregate_conductor
     (model : VerifiedLmfdb.Modularity.ArithmeticModularRealization Invariants37.curve) :
     model.level = 37 :=
-  (Invariants37.certificate.arithmetic.modular.conductor.get (by decide +kernel)).property model
+  (Invariants37.certificate.conductor.get (by decide +kernel)).correct model
 
-/-- The finite local data carry only the fields covered by their finite proof. -/
-theorem imported_aggregate_finite_local_row (row : VerifiedLmfdb.LocalReductionClaim)
-    (h : row ∈ ((Invariants37.certificate.arithmetic.minimalModel.get
-      (by decide +kernel)).localRows.get (by decide +kernel)).val) :
-    row.conductorValuation = none ∧ row.kodairaSymbol = none ∧
-      row.tamagawaNumber = none ∧ row.rootNumber = none ∧ row.Spec Invariants37.curve :=
-  ((Invariants37.certificate.arithmetic.minimalModel.get
-    (by decide +kernel)).localRows.get (by decide +kernel)).property row h
+/-- The checked discriminant valuation is available without using modularity. -/
+theorem imported_aggregate_finite_local_row :
+    Invariants37.curve.Δ.natAbs.factorization 37 = 1 := by
+  let row := Invariants37.certificate.discriminantValuation.checkedPrimeRows[0]'(by decide +kernel)
+  exact row.correct.2
+
+/-- The complete valuation roster covers precisely the intrinsic bad primes. -/
+theorem imported_intrinsic_bad_prime_coverage (p : ℕ) [Fact p.Prime] :
+    WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+        (Invariants37.curve.baseChange ℚ) ∧
+      (p ∈ [37] ↔ ¬ (Invariants37.curve.baseChange (ZMod p)).IsElliptic) :=
+  let coverage := (Invariants37.certificate.discriminantValuation.get (by rfl)).correct rfl
+  ⟨coverage.1, coverage.2.2.2 p⟩
+
+/-- The standalone bad-reduction Fact keeps the minimality of its equation. -/
+theorem imported_bad_reduction_minimality :
+    WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+      (Invariants37.curve.baseChange ℚ) :=
+  (Invariants37.certificate.badReduction.get (by rfl)).correct.1
 
 /-- The supplied local exponent is accessible through the conditional family. -/
 theorem imported_aggregate_conductor_valuation
     (model : VerifiedLmfdb.Modularity.ArithmeticModularRealization Invariants37.curve) :
     model.level.factorization 37 = 1 :=
-  ((Invariants37.certificate.arithmetic.modular.conductorValuations.get
-    (by decide +kernel)).property model (37, 1) (by decide +kernel)).2
-
+  (Invariants37.certificate.conductorValuation.checkedPrimeRows[0]'(by decide +kernel)).correct.2 model
 
 /-- The flat discriminant Fact retains both minimality and the absolute value. -/
 theorem imported_knowl_discriminant :
     WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
         (Invariants37.curve.baseChange ℚ) ∧ Invariants37.curve.Δ.natAbs = 37 :=
-  (Invariants37.certificate.discriminant.get (by rfl)).correct
+  (Invariants37.certificate.discriminant.get (by rfl)).correct.1 37 rfl
 
 /-- The flat semistability Fact states the same intrinsic predicate. -/
 theorem imported_knowl_semistability :
@@ -88,7 +97,7 @@ theorem imported_knowl_squarefree :
   ⟨(Invariants37.certificate.squarefreeDiscriminant.get (by rfl)).correct.1,
     (Invariants37.certificate.squarefreeDiscriminant.get (by rfl)).correct.2.mpr rfl⟩
 
-example : Invariants37.certificate.discriminant.map VerifiedLmfdb.DiscriminantFact.value =
+example : Invariants37.certificate.discriminant.bind VerifiedLmfdb.DiscriminantFact.absolute =
     some 37 := rfl
 example : Invariants37.certificate.semistable.map VerifiedLmfdb.SemistableFact.value =
     some true := rfl
@@ -107,14 +116,16 @@ run_cmd do
     throwError "The mixed certificate lacks its expected modularity-dependent conductor"
   for fact in [``imported_aggregate_discriminant, ``imported_aggregate_conductor,
       ``imported_aggregate_conductor_valuation, ``imported_aggregate_finite_local_row,
+      ``imported_intrinsic_bad_prime_coverage, ``imported_bad_reduction_minimality,
       ``imported_knowl_discriminant, ``imported_knowl_semistability, ``imported_knowl_squarefree] do
     let finiteAxioms ← liftTermElabM <| Lean.collectAxioms fact
     for name in finiteAxioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains name do
         throwError "Unexpected aggregate axiom in {fact}: {name}"
 
-example : Invariants37.certificate.rational.jInvariant.map Subtype.val = some (110592 / 37) := rfl
-example : Invariants37.certificate.rational.discriminantSign.map Subtype.val = some 1 := rfl
+example : Invariants37.certificate.jInvariant.map VerifiedLmfdb.JInvariantFact.j = some (110592 / 37) := rfl
+example : Invariants37.certificate.discriminant.bind VerifiedLmfdb.DiscriminantFact.sign = some 1 :=
+  rfl
 example : ProofCarrying37.certificate.equationFacts.discriminant.map Subtype.val = some 37 := rfl
 
 certify_ec ReusedAggregateFacts from
@@ -163,13 +174,14 @@ certify_ec JsonReusedMinimality from_json_string
   with_proofs ({ globalMinimality := some minimality } : IntegralCurveProofs Invariants37.curve)
 
 example : ReusedMinimality.witness.minimality = none := rfl
-example : ReusedMinimality.certificate.arithmetic.minimalModel = none := rfl
-example : ReusedMinimality.certificate.discriminant.map DiscriminantFact.value = some 37 := rfl
+example : ReusedMinimality.certificate.minimalityTranscript = none := rfl
+example : ReusedMinimality.certificate.discriminant.bind
+  VerifiedLmfdb.DiscriminantFact.absolute = some 37 := rfl
 example : JsonReusedMinimality.certificate.semistable.map SemistableFact.value = some true := rfl
 
 /-- The command can construct a new Fact from a supplied Fact without a raw transcript. -/
 theorem reused_prerequisite_discriminant : ReusedMinimality.curve.Δ.natAbs = 37 :=
-  (ReusedMinimality.certificate.discriminant.get (by rfl)).correct.2
+  ((ReusedMinimality.certificate.discriminant.get (by rfl)).correct.1 37 rfl).2
 
 /-- One shared minimality Fact supplies several construction routes. -/
 theorem shared_minimality :
@@ -179,7 +191,7 @@ theorem shared_minimality :
 
 /-- The discriminant constructor proves its formula from a shared prerequisite. -/
 theorem constructed_discriminant : Invariants37.curve.Δ.natAbs = 37 :=
-  ((verifyDiscriminant minimality 37).toOption.get (by decide +kernel)).correct.2
+  (((verifyDiscriminant minimality 37).toOption.get (by decide +kernel)).correct.1 37 rfl).2
 
 /-- A second constructor reuses the identical prerequisite Fact. -/
 theorem constructed_semistability :

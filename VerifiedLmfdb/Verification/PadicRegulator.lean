@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Analytic
+public import VerifiedLmfdb.Certificate.Facts
 public import VerifiedLmfdb.EllipticCurve.Arithmetic
 import VerifiedLmfdb.Verification.PadicLog
 import Mathlib.Analysis.Normed.Group.Ultra

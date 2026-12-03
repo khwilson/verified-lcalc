@@ -20,7 +20,7 @@ def certifyCatalogueRank (base : Name) : CommandElabM Unit := do
   let some input ← optionalInput (base ++ `witness) `catalogueAnalyticRank | return
   let certificate := rootIdent (base ++ `certificate)
   let available ← liftTermElabM do
-    let projection ← Term.elabTerm (← `(($certificate).analytic.rank)) none
+    let projection ← Term.elabTerm (← `(($certificate).analyticRank)) none
     let value ← Lean.Meta.whnf projection
     match value.getAppFn.constName? with
     | some ``Option.some => pure true
@@ -39,9 +39,9 @@ def certifyCatalogueRank (base : Name) : CommandElabM Unit := do
   checked (base ++ `catalogue_rank_input_eq)
     (← `(($witness).catalogueAnalyticRank = some $val)) (← `(by rfl))
   checked (base ++ `catalogue_rank_available)
-    (← `((($certificate).analytic.rank).isSome = true)) (← `(by rfl))
+    (← `((($certificate).analyticRank).isSome = true)) (← `(by rfl))
   emit (← `(def $fact : ConditionalAnalyticRank $curve :=
-    (($certificate).analytic.rank).get $hSome))
+    (($certificate).analyticRank).get $hSome))
   checked (base ++ `catalogue_rank_value_eq)
     (← `(($fact).val = $val)) (← `(by decide +kernel))
   checked (base ++ `catalogue_analytic_rank)

@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.StoredInvariants
-public import VerifiedLmfdb.Certificate.Witnesses.FinitePrimes
+public import VerifiedLmfdb.Certificate.Facts
 
 /-! # Proof-carrying arithmetic data of one rational curve
 
@@ -49,8 +49,8 @@ open EllipticCurve NumberField WeierstrassCurve
 /-- Retain the supplied local arithmetic signs with minimality and transcript validity. -/
 @[expose] def checkedLocalRootNumberFacts (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] (rows : List LocalReductionClaim) (d : WildData)
-    (hm : IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ)) (hd : d.Valid curve)
-    (h : ∀ row ∈ rows, row.RootNumberSpec curve d) : List (LocalRootNumberFact curve) :=
+    (hm : IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ))
+    (h : ∀ row ∈ rows, row.RootNumberSpec curve d) : List (LocalRootNumberFact curve d) :=
   rows.attach.filterMap fun row =>
     match hc : row.val.rootNumber with
     | none => none
@@ -59,7 +59,7 @@ open EllipticCurve NumberField WeierstrassCurve
       let hp := Classical.choose proof
       letI : Fact row.val.prime.Prime := ⟨hp⟩
       let correct := Classical.choose_spec proof
-      some ⟨⟨row.val.prime, hp⟩, hm.isMinimal (rationalPlace row.val.prime), d, hd, value,
+      some ⟨⟨row.val.prime, hp⟩, hm.isMinimal (rationalPlace row.val.prime), value,
         correct.1, correct.2⟩
 
 end VerifiedLmfdb

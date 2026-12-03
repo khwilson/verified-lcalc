@@ -184,7 +184,7 @@ counts a double root once. The original integral-coordinate list retains its
 indices. `CompleteIntegralPointFacts` combines those checked fibers with a
 supplied `IntegralXSupport`, the exact finite coordinate set, exhaustivity,
 finiteness of `curve.integralPoints`, and its `Nat.card`. The result appears in
-the mixed public aggregate at `certificate.algebraic.completeIntegralPoints`.
+the mixed public aggregate at `certificate.integralPoints.bind IntegralPointsFact.complete`.
 
 The input must supply a Lean proof that every integral solution has an abscissa
 in the listed support. A raw LMFDB count remains unverified without it, though a

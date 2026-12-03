@@ -1,7 +1,7 @@
 # Design: a certificate keyed only by LMFDB knowl
 
 Status: constructor-based design approved by the maintainer on 2026-12-03.
-Implementation is staged under #131. The knowl organization applies to checked
+The maintainer requested the complete #131 migration in one PR. The knowl organization applies to checked
 Facts; input data and verification routes need not mirror the Fact structures.
 
 ## Problem
@@ -264,25 +264,22 @@ named in the [EC/Q roadmap](roadmaps/LMFDB_Q_CERTIFICATION.md). A destination in
 this table is a proposal. Several rows merge what are today separate types, and
 each merge needs the evidence for it reviewed.
 
-## Migration
+## Consolidated migration
 
-The change breaks every `E.certificate.…` path, the README field table, the
-contract snapshot, the compiled JSON-tracked certificates and the import audit in
-`tests/consumers/CertificateContracts.lean`. It is staged so that each step passes
-the full test suite.
+PR #176 carries the constructor foundation, the remaining checked outputs,
+the discriminant's independent sign route, consumer updates and the generated
+[field contracts](LMFDB_FIELD_TABLE.md). Review the changes as one candidate.
+The six-folder source reorganization remains a separate issue.
 
-0. Edit `AGENTS.md` to match this design.
-1. Convert bare checked-output subtypes to named Facts, starting with the six
-   outputs identified in stale PR #115.
-2. Add the knowl-keyed fields to `EllipticCertificate` next to the existing
-   ones, filled by the same checks, with the old fields kept as projections.
-3. Switch the catalogue, snapshot, field table and test consumers to the new
-   paths.
-4. Delete the aggregate records, the old fields and the subject-named witness
-   files.
+To replay the source migration in another checkout, run
+`uv run --locked verified-lmfdb lean knowl-migration BEFORE AFTER --target CHECKOUT`
+with the recorded before and after revisions. The command validates the full patch
+before writing and accepts a checkout that already contains the exact edits.
 
-Moving constructive code out of `Certificate/` precedes step 2. Steps 2 to 4
-proceed one group of Facts and their constructors at a time, with one PR per group.
+Raw JSON keys and generated check statements keep their existing meanings.
+Each migrated entry can expose only the evidence actually checked. For local
+tables, each retained row is proved independently. A collection claims
+exhaustiveness only with the verified complete list of bad primes.
 
 ## Risks
 
@@ -295,7 +292,7 @@ proceed one group of Facts and their constructors at a time, with one PR per gro
   version number with the LMFDB version is deferred.
 * One module holding every Fact is large. Keep input and verification modules
   separate, and check import boundaries and build times after each group.
-* The change is large and mechanical. The staged plan above keeps each review small.
+* The change is large and mechanical. The migration uses scoped commits and one review candidate.
 
 ## Constructor workflow
 
@@ -319,33 +316,23 @@ A future compiled-proof reference is parsed as data, then resolved and type-chec
 against the required curve and specification during verification. This first group
 adds no reference syntax and preserves all existing JSON keys.
 
-## First Fact group (#175)
+## Verified construction routes
 
-`Certificate/Facts.lean` owns the six named invariant/coefficient Facts and the
-shared `GlobalMinimalityFact`. `Verification/KnowlFacts.lean` provides constructors
-from raw data and checked prerequisites. It does not add matching Witness wrappers.
-The existing ring-generic `DiscriminantWitness` proof attachment keeps its API.
+`Certificate/Facts.lean` contains the checked output records, including the
+global-minimality prerequisite. `Verification/KnowlFacts.lean` constructs them
+from checked data and proved prerequisites. The original ring-generic
+`DiscriminantWitness` remains available for equation-relative attachments.
 
-The input adapter checks the existing `MinimalityWitness` once and names its
-validation proof and global-minimality Fact. Alternatively, `with_proofs` can supply
-a previously checked `GlobalMinimalityFact` for the same indexed equation. The discriminant and semistability
-constructors consume that Fact. Squarefreeness also uses the validated factorization;
-consecutive coefficients use its proved completed-local minimality conditions.
-Potential good reduction uses the exact rational j-denominator. Prime coefficients
-use finite traces and sufficient local minimality at the supplied indices.
-The existing sufficient-minimality coverage remains unchanged.
+The command can establish one `GlobalMinimalityFact` from a raw transcript or
+accept a checked Fact for the same curve through `with_proofs`. Absolute
+discriminant and semistability use that Fact. Discriminant sign evidence is
+independent. Squarefreeness still needs checked factorization and consecutive
+coefficients still need the proved local-minimality conditions. A missing
+check leaves that component absent.
 
-The seven optional flat fields export their exact proofs. Transitional aggregates
-retain the same checked records. The generated check theorem statements and JSON
-input remain unchanged. Remaining knowls and aggregate removal stay under #131/#133.
-
-The pinned curve/class/search/data renderers were inspected at LMFDB
-`a0c7fdc3b7ab1d7f11d324242e4707896c5b3529`. The curve page has
-`ec.discriminant`, `ec.semistable`, and `ec.q.minimal_weierstrass_equation`.
-Search associates `signD` and `absD` with `ec.discriminant`; grouping sign-only
-and absolute-value evidence remains #177. Search uses the broader `ec.reduction`
-for potential good reduction, which remains column-named pending #132's final mapping.
-
-Reapply the guarded mechanical migration with
-`uv run --locked verified-lmfdb lean first-knowl-facts`.
-Regenerate source-location snapshots separately from clean committed sources.
+The column mapping uses the curve, class, search and data renderers at LMFDB
+`a0c7fdc3b7ab1d7f11d324242e4707896c5b3529`. The catalogue prefers a dedicated
+curve-page knowl over a broad search heading and keeps native column names when
+there is no dedicated link. For example, search groups both `signD` and `absD`
+under `ec.discriminant`. The verified output is one Fact with two independent
+optional components.

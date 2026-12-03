@@ -14,15 +14,19 @@ open scoped Matrix
 
 attribute [local instance] Classical.decEq
 
-example : ExactModTwo.certificate.adelicGenerators = some ExactModTwo.adelic_generator_fact := rfl
+example : (ExactModTwo.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.generators) = some ExactModTwo.adelic_generator_fact := rfl
 
-example : ExactModTwo.certificate.adelicImage = none := rfl
+example : (ExactModTwo.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.simultaneous) = none := rfl
 
 example : ExactModTwo.claimed_adelic_gens.rows = [(1, 0, 0, 1)] := rfl
 
-example : (ExactModTwo.certificate.adelicGenerators.get (by rfl)).modulus = 2 := rfl
+example : ((ExactModTwo.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.generators).get (by rfl)).modulus = 2 := rfl
 
-example : (ExactModTwo.certificate.adelicGenerators.get (by rfl)).matrixRows =
+example : ((ExactModTwo.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.generators).get (by rfl)).matrixRows =
     [(1, 0, 0, 1)] := ExactModTwo.adelic_gens.2
 
 example : ∃ basis : Module.Basis (Fin 2) (ZMod 2)
@@ -31,7 +35,8 @@ example : ∃ basis : Module.Basis (Fin 2) (ZMod 2)
       g = 1 ↔ ∃ σ : K ≃ₐ[ℚ] K, ∀ P,
         basis.equivFun (Multiplicative.toAdd (E.torsionGaloisAction ((2 : ℕ) : ℤ) σ) P) =
           g.val *ᵥ basis.equivFun P := by
-  obtain ⟨basis, correct⟩ := (ExactModTwo.certificate.adelicGenerators.get (by rfl)).correct
+  obtain ⟨basis, correct⟩ := ((ExactModTwo.certificate.galoisRepAdelicImage.bind
+    GaloisRepAdelicImageFact.generators).get (by rfl)).correct
   refine ⟨basis, fun g => ?_⟩
   have h := correct g
   change g ∈ Subgroup.closure
@@ -40,35 +45,41 @@ example : ∃ basis : Module.Basis (Fin 2) (ZMod 2)
     Subgroup.mem_bot] at h
   exact h
 
-example : Residual40.certificate.modPrimeImage = some Residual40.modell_image_fact := rfl
+example : (Residual40.certificate.galoisRepModellImage.bind
+  GaloisRepModellImageFact.row) = some Residual40.modell_image_fact := rfl
 
 example :
-    let entry := Residual40.certificate.modPrimeImage.get (by rfl)
+    let entry := (Residual40.certificate.galoisRepModellImage.bind
+      GaloisRepModellImageFact.row).get (by rfl)
     (((entry.finiteImage.modulus : ℕ), entry.label) = (2, "2Cs")) :=
   Residual40.modell_image
 
 /-- The imported 40.a2 certificate identifies the subgroup of the exact mod-2 image. -/
 theorem residual40_conjugate :
-    let entry := Residual40.certificate.modPrimeImage.get (by rfl)
+    let entry := (Residual40.certificate.galoisRepModellImage.bind
+      GaloisRepModellImageFact.row).get (by rfl)
     ∃ c : Matrix.GeneralLinearGroup (Fin 2) (ZMod (entry.finiteImage.modulus : ℕ)),
       Subgroup.closure {g | g ∈ entry.finiteImage.generators} =
         (residualImageReferenceGroup (entry.finiteImage.modulus : ℕ) [(1, 0, 0, 1)]).map
           (MulAut.conj c).toMonoidHom := by
-  obtain ⟨rows, hr, conjugate⟩ := (Residual40.certificate.modPrimeImage.get (by rfl)).conjugate
+  obtain ⟨rows, hr, conjugate⟩ := ((Residual40.certificate.galoisRepModellImage.bind
+    GaloisRepModellImageFact.row).get (by rfl)).conjugate
   change some (2, [(1, 0, 0, 1)]) = some (2, rows) at hr
   simp only [Option.some.injEq, Prod.mk.injEq, true_and] at hr
   simpa [← hr] using conjugate
 
 /-- Every submitted label in the 40.a2 curve-level list has a checked image. -/
 theorem residual40_list_entry (label : String) (h : label ∈ Residual40.claimed_modell_images) :
-    let list := Residual40.certificate.modPrimeImages.get (by rfl)
+    let list := (Residual40.certificate.galoisRepModellImage.bind
+      GaloisRepModellImageFact.listing).get (by rfl)
     ∃ entry ∈ list.images, entry.label = label := by
   apply ModPrimeImageListFact.exists_of_mem_labels
   change label ∈ Residual40.modell_images_fact.images.map ModPrimeImageFact.label
   rw [Residual40.modell_images]
   exact h
 
-example : (Residual40.certificate.modPrimeImages.get (by rfl)).coverage = none := rfl
+example : ((Residual40.certificate.galoisRepModellImage.bind
+  GaloisRepModellImageFact.listing).get (by rfl)).coverage = none := rfl
 
 example : Residual40Lean.claimed_modell_image = Residual40.claimed_modell_image := rfl
 example : Residual40Lean.claimed_modell_images = Residual40.claimed_modell_images := rfl
@@ -190,7 +201,8 @@ omit h
 example : PartialAdelic37.witness.adelicLevel = none := rfl
 example : PartialAdelic37.witness.adelicIndex = none := rfl
 example : PartialAdelic37.witness.adelicGenus = none := rfl
-example : UnsupportedAdelic37.certificate.adelicImage = none := rfl
+example : (UnsupportedAdelic37.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.simultaneous) = none := rfl
 
 end
 
@@ -221,9 +233,11 @@ certify_ec ReportsOnly from_json_string
        "modell_images":[] }"#
 
 example : ReportsOnly.certificate.nonmaxPrimes = none := rfl
-example : ReportsOnly.certificate.adelicGenerators = none := rfl
+example : (ReportsOnly.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.generators) = none := rfl
 example : ReportsOnly.witness.nonmaxPrimes = some [] := rfl
-example : ReportsOnly.certificate.modPrimeImages = none := rfl
+example : (ReportsOnly.certificate.galoisRepModellImage.bind
+  GaloisRepModellImageFact.listing) = none := rfl
 example : ReportsOnly.witness.modPrimeImages = some [] := rfl
 
 section

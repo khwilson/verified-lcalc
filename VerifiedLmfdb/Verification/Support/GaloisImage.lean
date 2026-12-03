@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.FinitePrimes
+public import VerifiedLmfdb.Certificate.Facts
 
 import Mathlib.Tactic.FinCases
 

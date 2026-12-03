@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Analytic
+public import VerifiedLmfdb.Certificate.Facts
 public import VerifiedLmfdb.Verification.Support.Analytic
 public import VerifiedLmfdb.NumericalRankSoundness
 

@@ -33,7 +33,22 @@ def GlobalMinimalityFact.ofTranscript {curve : WeierstrassCurve ℤ}
 def DiscriminantFact.ofMinimality {curve : WeierstrassCurve ℤ}
     [(curve.baseChange ℚ).IsElliptic] (minimality : GlobalMinimalityFact curve)
     (value : ℕ) (formula : curve.Δ.natAbs = value) : DiscriminantFact curve :=
-  ⟨value, minimality.correct, formula⟩
+  ⟨some value, none, ⟨fun _ hd => ⟨minimality.correct, formula.trans (Option.mem_some_iff.mp hd)⟩,
+    fun _ hs => nomatch hs⟩⟩
+
+/-- Construct sign evidence for the indexed equation from the proved sign formula. -/
+def DiscriminantFact.ofSign {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (value : ℤ) (formula : curve.Δ.sign = value) :
+    DiscriminantFact curve :=
+  ⟨none, some value, And.intro (fun _ hd => nomatch hd)
+    (fun _ hs => formula.trans (Option.mem_some_iff.mp hs))⟩
+
+/-- Add checked sign evidence to a discriminant Fact without changing its absolute component. -/
+def DiscriminantFact.withSign {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (fact : DiscriminantFact curve)
+    (value : ℤ) (formula : curve.Δ.sign = value) : DiscriminantFact curve :=
+  ⟨fact.absolute, some value, ⟨fact.correct.1,
+    fun _ hs => formula.trans (Option.mem_some_iff.mp hs)⟩⟩
 
 /-- Construct semistability from shared minimality and the checked invariant criterion. -/
 def SemistableFact.ofMinimality {curve : WeierstrassCurve ℤ}
@@ -125,5 +140,210 @@ def verifyDirichletCoefficients {curve : WeierstrassCurve ℤ} (nonsingular : cu
   if h : modelCoefficients curve values.length = values then
     .ok (DirichletCoefficientsFact.ofModelCoefficients nonsingular transcript valid values h)
   else .error "Consecutive coefficients do not match the supplied minimal equation"
+
+/-- Combine already checked rank conclusions, omitting the Fact when all evidence is absent. -/
+def RankFact.ofChecked {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (exactRank : Option { n : ℕ // Module.finrank ℤ (curve.baseChange ℚ).toAffine.Point = n })
+    (lowerBound : Option { n : ℕ // n ≤ Module.finrank ℤ (curve.baseChange ℚ).toAffine.Point })
+    (bounds : Option (AlgebraicRankBounds (curve.baseChange ℚ))) : Option (RankFact curve) :=
+  if exactRank.isNone && lowerBound.isNone && bounds.isNone then none
+  else some ⟨exactRank.map Subtype.val, lowerBound.map Subtype.val, bounds, by
+    constructor
+    · intro n hn
+      obtain ⟨value, _, rfl⟩ := Option.mem_map.mp hn
+      exact value.property
+    · intro n hn
+      obtain ⟨value, _, rfl⟩ := Option.mem_map.mp hn
+      exact value.property⟩
+
+/-- Combine an exact bad-prime list and count from independent verification routes. -/
+def BadReductionFact.ofChecked {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (minimality : GlobalMinimalityFact curve) (primes : Option { ps : List ℕ // ps.Nodup ∧
+      (∀ p : ℕ, p ∈ ps ↔ p.Prime ∧ (p : ℤ) ∣ curve.Δ) ∧
+      ∀ (p : ℕ) [Fact p.Prime], p ∈ ps ↔ ¬ (curve.baseChange (ZMod p)).IsElliptic })
+    (count : Option { n : ℕ // curve.Δ.natAbs.primeFactors.card = n }) :
+    Option (BadReductionFact curve) :=
+  if primes.isNone && count.isNone then none
+  else some ⟨primes.map Subtype.val, count.map Subtype.val, minimality.correct, by
+    constructor
+    · intro ps hp
+      obtain ⟨value, _, rfl⟩ := Option.mem_map.mp hp
+      exact value.property
+    · intro n hn
+      obtain ⟨value, _, rfl⟩ := Option.mem_map.mp hn
+      exact value.property⟩
+
+/-- Package checked rows and compare only their indices against checked bad-reduction evidence. -/
+def PrimeRowsFact.ofRows {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    {Row : Type} (prime : Row → ℕ)
+    (rows : List Row) (bad : Option (BadReductionFact curve)) :
+    Option (PrimeRowsFact curve Row prime) :=
+  let partialRows := if rows.isEmpty then none else some ⟨rows, false, fun h => nomatch h⟩
+  match bad with
+  | none => partialRows
+  | some fact =>
+    match hprimes : fact.primes with
+    | none => partialRows
+    | some primes =>
+      if h : (rows.map prime).Nodup ∧ (rows.map prime).toFinset = primes.toFinset then
+        let roster := fact.correct.2.1 primes (Option.mem_def.mpr hprimes)
+        have mem_iff (p : ℕ) : p ∈ rows.map prime ↔ p ∈ primes := by
+          rw [← List.mem_toFinset, h.2, List.mem_toFinset]
+        some ⟨rows, true, fun _ => ⟨fact.correct.1, h.1, fun p => (mem_iff p).trans (roster.2.1 p),
+          fun p _ => (mem_iff p).trans (roster.2.2 p)⟩⟩
+      else partialRows
+
+/-- The available checked rows, using an empty list when this knowl was not checked. -/
+def _root_.Option.checkedPrimeRows {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    {Row : Type} {prime : Row → ℕ}
+    (fact : Option (PrimeRowsFact curve Row prime)) : List Row :=
+  (fact.map PrimeRowsFact.rows).getD []
+
+/-- Retain a row only when the selected field has checked input at that prime. -/
+def checkedLocalValues {α : Type} {spec : ℕ → α → Prop}
+    (rows : List LocalReductionClaim) (field : LocalReductionClaim → Option α)
+    (sound : ∀ row ∈ rows, ∀ value ∈ field row, row.prime.Prime ∧ spec row.prime value) :
+    List (LocalValueFact α spec) :=
+  rows.attach.filterMap fun row =>
+    match eq : field row.val with
+    | none => none
+    | some value => some ⟨row.val.prime, value,
+        sound row.val row.property value (Option.mem_def.mpr eq)⟩
+
+/-- Build rows for checked local minimality even when no further value was asserted. -/
+def checkedLocalPrimes {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (rows : List LocalReductionClaim) (valid : ∀ row ∈ rows, row.Spec curve) :
+    List (LocalValueFact Unit (LocalPrimeSpec curve)) :=
+  checkedLocalValues rows (fun _ => some ()) fun row hrow _ _ =>
+    let ⟨hp, hminimal, _⟩ := valid row hrow
+    ⟨hp, fun _ => hminimal⟩
+
+/-- Split out the supplied exact discriminant valuations from the verified local rows. -/
+def checkedDiscriminantValuations {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (rows : List LocalReductionClaim) (valid : ∀ row ∈ rows, row.Spec curve) :
+    List (LocalValueFact ℕ (fun p n => curve.Δ.natAbs.factorization p = n)) :=
+  checkedLocalValues rows LocalReductionClaim.discriminantValuation fun row hrow n hn =>
+    let ⟨hp, _, hvalue, _⟩ := valid row hrow
+    ⟨hp, hvalue n (Option.mem_def.mp hn)⟩
+
+/-- Split out the supplied exact j-denominator valuations from the verified local rows. -/
+def checkedJDenominatorValuations {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (rows : List LocalReductionClaim) (valid : ∀ row ∈ rows, row.Spec curve) :
+    List (LocalValueFact ℕ (fun p n => (curve.baseChange ℚ).j.den.factorization p = n)) :=
+  checkedLocalValues rows LocalReductionClaim.jDenominatorValuation fun row hrow n hn =>
+    let ⟨hp, _, _, hvalue, _⟩ := valid row hrow
+    ⟨hp, hvalue n (Option.mem_def.mp hn)⟩
+
+/-- Split out the supplied exact signed reduction types from the verified local rows. -/
+def checkedReductionTypes {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (rows : List LocalReductionClaim) (valid : ∀ row ∈ rows, row.Spec curve) :
+    List (LocalValueFact ℤ (ReductionTypeSpec curve)) :=
+  checkedLocalValues rows LocalReductionClaim.reductionType fun row hrow code hcode =>
+    let ⟨hp, _, _, _, hvalue⟩ := valid row hrow
+    ⟨hp, fun _ _ => hvalue code (Option.mem_def.mp hcode)⟩
+
+/-- Package exact conductor exponents, keeping the realization explicit in each row. -/
+def checkedConductorValuations {curve : WeierstrassCurve ℤ}
+    (rows : List (ℕ × ℕ))
+    (valid : ∀ row ∈ rows, row.1.Prime ∧ ConductorValuationSpec curve row.1 row.2) :
+    List (LocalValueFact ℕ (ConductorValuationSpec curve)) :=
+  rows.attach.map fun row =>
+    ⟨row.val.1, row.val.2, valid row.val row.property⟩
+
+/-- Read the checked degree from a verified match against a minimum parametrization. -/
+def CertifiedModularParametrization.degreeFact {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (source : CertifiedModularParametrization curve) :
+    Option (ModularDegreeFact curve) :=
+  source.degree.map fun d => ⟨d.val, source.evidence, d.property⟩
+
+/-- Read the checked Manin constant from a verified differential match. -/
+def CertifiedModularParametrization.maninConstantFact {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (source : CertifiedModularParametrization curve) :
+    Option (ManinConstantFact curve) :=
+  source.maninConstant.map fun m => ⟨m.val, source.evidence, m.property⟩
+
+/-- Read the checked optimality code from a verified period-image match. -/
+def CertifiedModularParametrization.optimalFact {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (source : CertifiedModularParametrization curve) :
+    Option (OptimalFact curve) :=
+  source.optimality.map fun o => ⟨o.val, source.evidence, o.property⟩
+
+/-- Reuse checked area and minimality evidence for this knowl. -/
+def PeriodGeometryFacts.areaFact {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (source : PeriodGeometryFacts curve) :
+    Option (AreaFact curve) :=
+  source.area.map fun enclosure => ⟨enclosure, source.minimal⟩
+
+/-- Reuse the independently checked heights on this minimal model. -/
+def PeriodGeometryFacts.heightFact {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (source : PeriodGeometryFacts curve) :
+    Option (FaltingsHeightFact curve) :=
+  if source.height.isNone && source.stableHeight.isNone then none
+  else some ⟨source.height, source.stableHeight, source.minimal⟩
+
+/-- Combine independently established evidence for the integral points knowl. -/
+def IntegralPointsFact.ofChecked {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (points : Option (Σ n : ℕ, Fin n → ↥curve.integralPoints))
+    (fibers : Option (IntegralYFiberFacts curve))
+    (complete : Option (CompleteIntegralPointFacts curve)) : Option (IntegralPointsFact curve) :=
+  if h : (points.isSome || fibers.isSome || complete.isSome) = true then
+    some ⟨points, fibers, complete, h⟩
+  else none
+
+/-- Combine checked residual image routes without inferring coverage from a single row. -/
+def GaloisRepModellImageFact.ofChecked {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]
+    (row : Option (ModPrimeImageFact curve)) (listing : Option (ModPrimeImageListFact curve)) :
+    Option (GaloisRepModellImageFact curve) :=
+  if h : (row.isSome || listing.isSome) = true then some ⟨row, listing, h⟩ else none
+
+/-- Combine checked prime-adic image routes without inferring coverage from a single row. -/
+def GaloisRepElladicImageFact.ofChecked {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]
+    (row : Option (PadicImageLabelFact curve)) (listing : Option (PadicImageListFact curve)) :
+    Option (GaloisRepElladicImageFact curve) :=
+  if h : (row.isSome || listing.isSome) = true then some ⟨row, listing, h⟩ else none
+
+/-- Combine finite generator and simultaneous adelic evidence without identifying their scopes. -/
+def GaloisRepAdelicImageFact.ofChecked {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]
+    (generators : Option (FiniteGaloisImageFact curve))
+    (simultaneous : Option (AdelicImageCertificate curve)) :
+    Option (GaloisRepAdelicImageFact curve) :=
+  if h : (generators.isSome || simultaneous.isSome) = true then
+    some ⟨generators, simultaneous, h⟩
+  else none
+
+/-- Retain each independently verified component of a torsion-growth row. -/
+def TorsionGrowthFact.ofChecked {curve : WeierstrassCurve ℤ}
+    (field : Option (TorsionGrowthFieldFact curve))
+    (subgroup : Option (StoredTorsionGrowthFact curve)) :
+    Option (TorsionGrowthFact curve) :=
+  if h : (field.isSome || subgroup.isSome) = true then some ⟨field, subgroup, h⟩ else none
+
+/-- Project the attained maximum from the checked class matrix. -/
+def IsogenyClassDegreeFact.ofClass {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (facts : IsogenyClassFacts curve) :
+    IsogenyClassDegreeFact curve :=
+  ⟨facts.classDegree, facts, facts.classDegree_mem, facts.le_classDegree⟩
+
+/-- Project the subject row and export ordered rows only with native ordering evidence. -/
+def IsogenyMatrixFact.ofClass {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (facts : IsogenyClassFacts curve)
+    (ordering : Option (IsogenyClassOrdering facts.representatives)) : IsogenyMatrixFact curve :=
+  ⟨ordering.map (fun _ => List.ofFn fun i => List.ofFn (facts.isogenyMatrix i)),
+    facts.isogenyDegrees, facts, facts.isogenyDegrees_eq, fun _ h => by
+      obtain ⟨order, _, rfl⟩ := Option.mem_map.mp h
+      exact ⟨⟨order⟩, rfl⟩⟩
+
+/-- Retain the checked catalogue values and their shared ordering evidence when available. -/
+def LmfdbLabelFact.ofChecked {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (source : LmfdbCatalogueFacts curve) : Option (LmfdbLabelFact curve) :=
+  if source.roster.isNone && source.orderedClass.isNone then none
+  else some ⟨source.roster, source.orderedClass, source.number.map Subtype.val,
+    source.classIndex.map Subtype.val, source.isoLabel.map Subtype.val,
+    source.curveLabel.map Subtype.val, by
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> intro _ h <;>
+        obtain ⟨value, _, rfl⟩ := Option.mem_map.mp h <;> exact value.property⟩
 
 end VerifiedLmfdb

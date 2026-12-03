@@ -34,7 +34,7 @@ theorem curve11_algebraic_rank_zero :
 the theorem only through its typed analytic-rank witness and same-curve
 arithmetic realization. -/
 noncomputable def curve112RankFact : ConditionalAnalyticRank Curve112.curve :=
-  Curve112.certificate.analytic.rank.get (by decide)
+  Curve112.certificate.analyticRank.get (by decide)
 
 noncomputable def curve112Realization : ArithmeticModularRealization Curve112.curve :=
   arithmeticModularWitness Curve112.curve Curve112.nonsingular

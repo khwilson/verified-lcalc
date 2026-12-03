@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
+public import VerifiedLmfdb.Certificate.Facts
 import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
 
 /-! # Rank-zero regulator verification -/

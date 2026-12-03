@@ -11,7 +11,7 @@ import VerifiedLmfdbTests.Fixtures.ExtensionData
 open Lean Elab Command VerifiedLmfdb ExtensionDataFixture Height37
 
 private noncomputable def growth :=
-  Growth64.certificate.torsionGrowthField.get (by rfl)
+  (Growth64.certificate.torsionGrowth.bind TorsionGrowthFact.field).get (by rfl)
 
 theorem imported_growth_degree : Module.finrank ℚ (AdjoinRoot growth.polynomial) = 2 :=
   growth.degree_eq.trans Growth64.torsion_growth_degree_matches
@@ -27,13 +27,13 @@ theorem imported_growth :
 
 -- A single input carries both table-qualified degree and torsion fields.
 example : Growth64.witness.modularDegree = some 4 := rfl
-example : Growth64.certificate.modularParametrization.isNone = true := rfl
+example : Growth64.certificate.modularDegree.isNone = true := rfl
 example : Growth64.witness.torsionGrowthField.map TorsionGrowthFieldClaim.degree =
     some 2 := rfl
 example : Growth64.witness.torsionGrowthFactors = some [2, 2] := rfl
 example : Growth64.witness.torsion = some 2 := rfl
-example : Growth64.certificate.torsionGrowth.isNone = true := rfl
-example : Growth64.certificate.torsion.cardinality.isNone = true := rfl
+example : (Growth64.certificate.torsionGrowth.bind TorsionGrowthFact.subgroup).isNone = true := rfl
+example : Growth64.certificate.torsionOrder.isNone = true := rfl
 
 section
 
@@ -44,11 +44,11 @@ local instance : Fact (Irreducible f) := ⟨f_irreducible⟩
 noncomputable local instance : DecidableEq K := Classical.decEq _
 
 private noncomputable def fullGrowth :=
-  FullGrowth64.certificate.torsionGrowth.get (by rfl)
+  (FullGrowth64.certificate.torsionGrowth.bind TorsionGrowthFact.subgroup).get (by rfl)
 
 example : fullGrowth.field.polynomial = f := rfl
 example : fullGrowth.factors = [2, 2] := rfl
-example : FullGrowth64.certificate.torsionGrowthField = some
+example : (FullGrowth64.certificate.torsionGrowth.bind TorsionGrowthFact.field) = some
     fullGrowth.presentation.toTorsionGrowthFieldFact := rfl
 example : FullGrowth64.certificate.equationFacts.discriminant.map Subtype.val = some (-64) := rfl
 
@@ -65,7 +65,7 @@ end
 theorem imported_height :
     |(Height.generators.point ⟨0, by decide⟩).canonicalHeight -
         ((0.051111408239968840235886099757 : ℚ) : ℝ)| ≤ ((3 / 50 : ℚ) : ℝ) :=
-  (Height.certificate.algebraic.heights.get (by rfl)).within_error ⟨0, by decide⟩
+  (Height.certificate.canonicalHeight.get (by rfl)).within_error ⟨0, by decide⟩
 
 certify_ec LeanHeight from
   { equation := Height37.model
@@ -73,21 +73,21 @@ certify_ec LeanHeight from
     canonicalHeights := some ⟨[0.051111408239968840235886099757], none⟩ }
   with_proofs { canonicalHeights := some Height37.heights }
 
-example : LeanHeight.certificate.algebraic.heights.isSome = true := rfl
+example : LeanHeight.certificate.canonicalHeight.isSome = true := rfl
 
 certify_ec LeanGrowth from
   { equation := ExtensionDataFixture.growthModel
     torsionGrowthField := some ⟨[1, 0, 1], 2⟩ }
   with_proofs { torsionGrowthField := some ExtensionDataFixture.growthEvidence }
 
-example : LeanGrowth.certificate.torsionGrowthField.isSome = true := rfl
+example : (LeanGrowth.certificate.torsionGrowth.bind TorsionGrowthFact.field).isSome = true := rfl
 
 certify_ec RawReports from_json_string
   r#"{"ainvs":[0,0,1,-1,0],"gens":[[0,0,1]],"heights":[0.051],
       "torsion_growth":{"field":[1,0,1],"degree":2}}"#
 
-example : RawReports.certificate.algebraic.heights.isNone = true := rfl
-example : RawReports.certificate.torsionGrowthField.isNone = true := rfl
+example : RawReports.certificate.canonicalHeight.isNone = true := rfl
+example : (RawReports.certificate.torsionGrowth.bind TorsionGrowthFact.field).isNone = true := rfl
 
 -- Extension invariant factors alone cannot become a rational torsion claim.
 certify_ec ExtensionFactorsOnly from_json_string
@@ -95,7 +95,8 @@ certify_ec ExtensionFactorsOnly from_json_string
 
 example : ExtensionFactorsOnly.witness.torsionGrowthFactors = some [2, 2] := rfl
 example : ExtensionFactorsOnly.witness.torsion.isNone = true := rfl
-example : ExtensionFactorsOnly.certificate.torsionGrowth.isNone = true := rfl
+example : (ExtensionFactorsOnly.certificate.torsionGrowth.bind
+  TorsionGrowthFact.subgroup).isNone = true := rfl
 
 certify_ec EmptyFactors from
   { equation := ExtensionDataFixture.growthModel
@@ -103,9 +104,11 @@ certify_ec EmptyFactors from
     torsionGrowthFactors := some [] }
 
 example : EmptyFactors.witness.torsionGrowthFactors = some [] := rfl
-example : EmptyFactors.certificate.torsionGrowth.isNone = true := rfl
-example : ExtensionFactorsOnly.certificate.torsion.cardinality.isNone = true := rfl
-example : ExtensionFactorsOnly.certificate.torsionGrowthField.isNone = true := rfl
+example : (EmptyFactors.certificate.torsionGrowth.bind
+  TorsionGrowthFact.subgroup).isNone = true := rfl
+example : ExtensionFactorsOnly.certificate.torsionOrder.isNone = true := rfl
+example : (ExtensionFactorsOnly.certificate.torsionGrowth.bind
+  TorsionGrowthFact.field).isNone = true := rfl
 
 private meta def expectRejected (name : Name) (label : String) (command : Syntax) :
     CommandElabM Unit := do

@@ -5,7 +5,6 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Facts
 public import VerifiedLmfdb.Upstream.AdelicImages
 public import VerifiedLmfdb.Certificate.Witnesses.Invariants
 public import VerifiedLmfdb.Certificate.AdelicImageSpecs
@@ -65,120 +64,6 @@ structure TraceHashCoefficients (curve : WeierstrassCurve ℤ) where
   /-- The full vector is exactly the prescribed sequence of actual curve coefficients. -/
   correct : coefficients = lmfdbTraceHashPrimes.map (fun p => (curve.baseChange ℚ).LFunction p)
 
-/-- An exact checked trace fingerprint of the submitted equation. -/
-structure TraceHashFact (curve : WeierstrassCurve ℤ) where
-  /-- Full coefficient vector and its mathematical proof. -/
-  evidence : TraceHashCoefficients curve
-  /-- The reported canonical residue. -/
-  value : ℤ
-  /-- The hash of the actual rational L-function coefficients equals the reported residue. -/
-  correct : lmfdbTraceHash (curve.baseChange ℚ) = value
-
-/-- An intrinsic local Tamagawa factor with its completed-field equality. -/
-structure LocalTamagawaFact (curve : WeierstrassCurve ℤ) where
-  /-- The prime at which the factor was checked. -/
-  prime : Nat.Primes
-  /-- The verified local factor. -/
-  value : ℕ
-  /-- The factor agrees with the intrinsic local invariant of this curve. -/
-  correct :
-    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
-    (curve.baseChange ℚ).tamagawaNumberAt (rationalPlace (prime : ℕ)) = value
-
-/-- An exact multiplicative-family index, or a proof of additive reduction at this prime. -/
-structure LocalKodairaFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
-  /-- The prime at which the reduction symbol was checked. -/
-  prime : Nat.Primes
-  /-- The index of `Iₙ`, with `none` denoting the additive family. -/
-  index : Option ℕ
-  /-- An equality for the exact index, or exclusion of every `Iₙ`. -/
-  correct :
-    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
-    KodairaIndexSpec (curve.baseChange ℚ) (prime : ℕ) index
-
-/-- The full canonical reduction symbol defined by Tate's algorithm over the rational
-local ring. The equality applies to the rational curve independently of the input model. -/
-structure LocalKodairaSymbolFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The prime at which the symbol was checked. -/
-  prime : Nat.Primes
-  /-- The full canonical Tate reduction symbol, including additive types. -/
-  symbol : TauCeti.ReductionSymbol
-  /-- The terminal symbol on a minimal equation over this prime's local ring. -/
-  correct :
-    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
-    (curve.baseChange ℚ).reductionSymbol (RationalLocalRing (prime : ℕ)) = symbol
-
-/-- A local sign from the tame formula or validated wild data on a minimal local equation.
-The equality concerns the arithmetic formula; intrinsic local epsilon-factor compatibility
-requires a separate comparison theorem. -/
-structure LocalRootNumberFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The prime at which the sign was checked. -/
-  prime : Nat.Primes
-  /-- The given integral equation is minimal at this prime. -/
-  minimal :
-    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
-    IsMinimal (RationalLocalRing (prime : ℕ)) (curve.baseChange ℚ)
-  /-- The supplied transcripts for wild reduction. -/
-  transcripts : WildData
-  /-- Validity of the tame fallback and any required wild transcripts. -/
-  valid : transcripts.Valid curve
-  /-- The signed value produced by the local arithmetic formula. -/
-  value : ℤ
-  /-- The value belongs to the set of local signs. -/
-  isSign : value = 1 ∨ value = -1
-  /-- Equality with the arithmetic formula at this prime. -/
-  correct :
-    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
-    wildLocalRootSpec curve transcripts (prime : ℕ) = value
-
-/-- Arithmetic facts about a verified globally minimal integral model of the curve. -/
-structure MinimalModelArithmeticFacts (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The checked factorization and the resulting global minimality theorem. -/
-  minimality : { m : MinimalityWitness //
-    m.Valid curve ∧ IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ) }
-  /-- The supplied absolute minimal discriminant. -/
-  minimalDiscriminantAbs : Option (DiscriminantFact curve) := none
-  /-- Whether the rational curve has semistable reduction. -/
-  semistable : Option (SemistableFact curve) := none
-  /-- Whether the absolute minimal discriminant is squarefree. -/
-  squarefreeDiscriminant : Option (SquarefreeDiscriminantFact curve) := none
-  /-- The complete, duplicate-free list of bad primes. -/
-  badPrimes : Option { ps : List ℕ //
-    ps.Nodup ∧
-      (∀ p : ℕ, p ∈ ps ↔ p.Prime ∧ (p : ℤ) ∣ curve.Δ) ∧
-      ∀ (p : ℕ) [Fact p.Prime], p ∈ ps ↔ ¬ (curve.baseChange (ZMod p)).IsElliptic } := none
-  /-- The number of primes dividing the checked minimal discriminant. -/
-  numBadPrimes : Option { n : ℕ // curve.Δ.natAbs.primeFactors.card = n } := none
-  /-- Checked local valuations and reduction types. -/
-  localRows : Option { rows : List LocalReductionClaim // ∀ row ∈ rows,
-    row.conductorValuation = none ∧ row.kodairaSymbol = none ∧
-      row.tamagawaNumber = none ∧ row.rootNumber = none ∧ row.Spec curve } := none
-  /-- Checked canonical Kodaira facts at the supplied primes. -/
-  kodaira : List (LocalKodairaFact curve) := []
-  /-- Checked arithmetic local signs at the supplied primes on this minimal model. -/
-  localRootNumbers : List (LocalRootNumberFact curve) := []
-
-/-- Optional arithmetic facts indexed by the same nonsingular integral equation. -/
-structure ArithmeticFacts (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The global minimality proof and all facts that refer to this minimal model. -/
-  minimalModel : Option (MinimalModelArithmeticFacts curve) := none
-  /-- Supplied and checked intrinsic local factors, independent of global minimality. -/
-  tamagawa : List (LocalTamagawaFact curve) := []
-  /-- Validity of the supplied finite arithmetic transcripts. -/
-  localData : Option { d : WildData // d.Valid curve } := none
-  /-- Whether the curve has potential good reduction at every rational prime. -/
-  potentialGoodReduction : Option (PotentialGoodReductionFact curve) := none
-  /-- The supplied prime-indexed coefficients of the actual rational L-function. -/
-  primeCoefficients : Option (PrimeCoefficientsFact curve) := none
-  /-- The supplied consecutive coefficients of the rational L-function. -/
-  dirichletCoefficients : Option (DirichletCoefficientsFact curve) := none
-  /-- Conditional level and sign facts requiring an explicit realization. -/
-  modular : ModularArithmeticFacts curve := {}
-
 open scoped Matrix
 
 /-- A finite image of the absolute Galois group on the full geometric torsion of a
@@ -230,14 +115,6 @@ structure ModPrimeImageCoverage (curve : WeierstrassCurve ℤ)
     (image.modulus : ℕ) = (p : ℕ) ∧
       ((∃ entry ∈ images, (entry.finiteImage.modulus : ℕ) = (p : ℕ)) ↔
         Subgroup.closure {g | g ∈ image.generators} ≠ ⊤)
-
-/-- Verified entries of the submitted curve-level list, with optional non-CM exhaustiveness. -/
-structure ModPrimeImageListFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)] where
-  /-- One exact conjugacy-class identification per listed label, in report order. -/
-  images : List (ModPrimeImageFact curve)
-  /-- Optional evidence that the list covers all and only the exceptional residual primes. -/
-  coverage : Option (PLift (ModPrimeImageCoverage curve images)) := none
 
 /-- The exact image on the full Tate module over the algebraic closure of the rationals.
 The subgroup carries the entire prime-adic conclusion. -/
@@ -319,17 +196,6 @@ structure AdelicImageFact (curve : WeierstrassCurve ℤ)
   /-- The genus of the actual compactified effective modular quotient for this image. -/
   genus : Option (AdelicGenusFact image) := none
 
-/-- The proved adelic invariants and optional formatting proof for a submitted partial label. -/
-structure AdelicImageCertificate (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)] where
-  /-- Simultaneous adelic image with the supplied invariant proofs. -/
-  facts : AdelicImageFact curve
-  /-- A matching incomplete producer label, with its class suffix unspecified. -/
-  partialLabel : Option { label : String //
-    formatPartialAdelicImageOf (facts.level.map fun n => (n.val : ℕ))
-      (facts.index.map fun i => (i.val : ℕ)) (facts.genus.map AdelicGenusFact.genus) =
-        some label } := none
-
 /-- An exact finite image identified by a native modular-curve label or its proved prefix. -/
 structure ModulusImageLabelFact (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)] where
@@ -350,20 +216,6 @@ structure ModulusImageLabelFact (curve : WeierstrassCurve ℤ)
       IsLeast {N | (adelicReduction N).ker ≤ lift} exactImage.modulus ∧
       group.index = (index : ℕ) ∧
       formatPartialAdelicImage (exactImage.modulus : ℕ) (index : ℕ) genus.genus = label
-
-/-- A source list of finite image labels with evidence on an ordered sublist. -/
-structure ModulusImageListFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)] where
-  /-- The complete submitted list of raw labels. -/
-  reported : List String
-  /-- The verified entries in source order. -/
-  entries : List (ModulusImageLabelFact curve)
-  /-- Evidence for a sublist certifies only the corresponding source entries. -/
-  sublist : (entries.map ModulusImageLabelFact.label).Sublist reported
-  /-- A nonempty source list requires at least one genuinely verified entry. -/
-  hasEvidence : reported = [] ∨ entries ≠ []
-  /-- Optional evidence that every reported entry was checked, in source order. -/
-  allEntries : Option (PLift ((entries.map ModulusImageLabelFact.label) = reported)) := none
 
 /-- Claimed adelic row, whose database prime sentinel is zero. The generator modulus is
 explicit even when the producer's adelic level has yet to be justified. -/
@@ -419,20 +271,6 @@ structure GaloisImageClaims (curve : WeierstrassCurve ℤ) where
   /-- The producer's list of exceptional-prime Serre triples. -/
   serreInvariants : Option (List (SerreInvariantClaim curve)) := none
 
-/-- Complete exceptional list for Serre's semistable recipe with good reduction at two. -/
-structure SemistableSerreRecipeFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The input integral equation is globally minimal. -/
-  minimal : WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ) (curve.baseChange ℚ)
-  /-- The curve has only good or multiplicative reduction. -/
-  semistable : WeierstrassCurve.IsSemistable (NumberField.RingOfIntegers ℚ) (curve.baseChange ℚ)
-  /-- The minimal discriminant is a unit at two. -/
-  goodAtTwo : ¬ 2 ∣ curve.Δ.natAbs
-  /-- The submitted exceptional primes, weights and conductors. -/
-  rows : List (ℕ × ℕ × ℕ)
-  /-- The submitted list agrees with the complete arithmetic recipe. -/
-  exactRows : rows = semistableSerreInvariants curve.Δ.natAbs
-
 /-- Complete non-CM exceptional support for the local integral Tate-module images. -/
 structure NonmaxPrimeSupportFact (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
@@ -445,14 +283,5 @@ structure NonmaxPrimeSupportFact (curve : WeierstrassCurve ℤ)
   complete :
     letI := Classical.decEq (AlgebraicClosure ℚ)
     ∀ p : Nat.Primes, ∃ image : PadicGaloisImageFact curve p, p ∈ primes ↔ image.image ≠ ⊤
-
-/-- Proved local labels with optional coverage of all exceptional primes for non-CM curves. -/
-structure PadicImageListFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)] where
-  /-- The checked labels in source order. -/
-  entries : List (PadicImageLabelFact curve)
-  /-- Optional proof that the listed primes are precisely the nonmaximal integral primes. -/
-  coverage : Option { support : NonmaxPrimeSupportFact curve //
-    support.primes = (entries.map PadicImageLabelFact.prime).toFinset } := none
 
 end VerifiedLmfdb

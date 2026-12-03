@@ -5,10 +5,8 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
-public import VerifiedLmfdb.Certificate.Witnesses.Analytic
-public import VerifiedLmfdb.Certificate.Witnesses.FinitePrimes
-public import VerifiedLmfdb.Certificate.Witnesses.Invariants
+public import VerifiedLmfdb.Certificate.Facts
+
 
 /-! # Proof attachments and checked elliptic-curve certificates
 
@@ -24,7 +22,7 @@ public import VerifiedLmfdb.Certificate.Witnesses.Invariants
 
 namespace VerifiedLmfdb
 
-open EllipticCurve
+open EllipticCurve NumberField WeierstrassCurve
 
 /-- Lean proofs accepted alongside raw claims on an integral Weierstrass equation. -/
 structure IntegralCurveProofs (curve : WeierstrassCurve ℤ)
@@ -124,59 +122,137 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
   dirichletCoefficients : Option (DirichletCoefficientsFact curve) := none
   /-- Checked ring-valued invariants about the fixed equation. -/
   equationFacts : EllipticProofs curve
-  /-- Checked integral or rational invariants. -/
-  rational : RationalInvariantFacts curve
-  /-- Checked points and algebraic lower bounds. -/
-  algebraic : AlgebraicFacts curve
-  /-- Checked arithmetic facts, including explicit-realization conditional facts. -/
-  arithmetic : ArithmeticFacts curve
-  /-- Checked numerical data and explicit-realization analytic results. -/
-  analytic : AnalyticFacts curve
-  /-- The checked full-group torsion facts. -/
-  torsion : TorsionWitness curve
+  /-- The j-invariant of the rational curve. -/
+  jInvariant : Option (JInvariantFact curve) := none
+  /-- The truth value for integrality of the rational j-invariant. -/
+  jIntegral : Option (JIntegralFact curve) := none
+  /-- The checked abc-quality enclosure. -/
+  abcQuality : Option (AbcQualityFacts curve) := none
+  /-- The checked integral points at the available proof strength. -/
+  integralPoints : Option (IntegralPointsFact curve) := none
+  /-- Membership for the supplied rational generator coordinates. -/
+  mwGenerators : Option (MwGeneratorsFact curve) := none
+  /-- Checked Néron–Tate height enclosures for the generator list in its supplied order. -/
+  canonicalHeight :
+    let source : Σ n : ℕ, Fin n → (curve.baseChange ℚ).toAffine.Point :=
+      (mwGenerators.map fun f => ⟨f.coordinates.length, f.points⟩).getD ⟨0, Fin.elim0⟩
+    Option (CanonicalHeightFacts source.2) := none
+  /-- The supplied indexed integral points checked for infinite order. -/
+  infiniteOrderPoints :
+    let source := (integralPoints.bind IntegralPointsFact.points).getD ⟨0, Fin.elim0⟩
+    Option (List { i : Fin source.1 // ¬ IsOfFinAddOrder (source.2 i).val }) := none
+  /-- The indexed family from the integral coordinates checked for integer independence. -/
+  independentPoints :
+    let source := (integralPoints.bind IntegralPointsFact.points).getD ⟨0, Fin.elim0⟩
+    Option (IndependentPointFacts (fun i => (source.2 i).val)) := none
+  /-- The indexed family from the rational generator list checked for integer independence. -/
+  independentGeneratorPoints :
+    let source : Σ n : ℕ, Fin n → (curve.baseChange ℚ).toAffine.Point :=
+      (mwGenerators.map fun f => ⟨f.coordinates.length, f.points⟩).getD ⟨0, Fin.elim0⟩
+    Option (IndependentPointFacts source.2) := none
+  /-- Exact and partial evidence about the rational Mordell–Weil rank. -/
+  rank : Option (RankFact curve) := none
+  /-- A stored regulator enclosure checked from an exact algebraic rank of zero. -/
+  regulator : Option (RegulatorFacts (curve.baseChange ℚ)) := none
+  /-- The checked factorization and the resulting global minimality theorem. -/
+  minimalityTranscript : Option (MinimalityTranscriptFact curve) := none
+  /-- Exact bad-prime list and count, when checked. -/
+  badReduction : Option (BadReductionFact curve) := none
+  /-- Local minimality of the model at each checked input prime. -/
+  localPrimes : Option (PrimeRowsFact curve (LocalValueFact Unit (LocalPrimeSpec curve))
+    LocalValueFact.prime) := none
+  /-- Checked valuations of the minimal discriminant. -/
+  discriminantValuation : Option (PrimeRowsFact curve
+    (LocalValueFact ℕ (fun p n => curve.Δ.natAbs.factorization p = n)) LocalValueFact.prime) := none
+  /-- Checked valuations of the denominator of the rational j-invariant. -/
+  jInvariantDenominatorValuation : Option (PrimeRowsFact curve
+    (LocalValueFact ℕ (fun p n => (curve.baseChange ℚ).j.den.factorization p = n))
+    LocalValueFact.prime) := none
+  /-- Checked signed reduction types at the supplied primes. -/
+  reductionType : Option (PrimeRowsFact curve (LocalValueFact ℤ (ReductionTypeSpec curve))
+    LocalValueFact.prime) := none
+  /-- Checked canonical Kodaira facts at the supplied primes. -/
+  kodairaSymbols : Option (PrimeRowsFact curve (LocalKodairaFact curve)
+    (fun row => row.prime.val)) := none
+  /-- Supplied and checked intrinsic local factors, independent of global minimality. -/
+  tamagawaNumbers : Option (PrimeRowsFact curve (LocalTamagawaFact curve)
+    (fun row => row.prime.val)) := none
+  /-- Validity of the supplied finite arithmetic transcripts. -/
+  localTranscripts : Option (LocalTranscriptsFact curve) := none
+  /-- Checked arithmetic local signs using the same shared finite transcript. -/
+  localRootNumbers : Option (PrimeRowsFact curve
+    (LocalRootNumberFact curve ((localTranscripts.map LocalTranscriptsFact.d).getD ⟨none, none⟩))
+    (fun row => row.prime.val)) := none
+  /-- The checked level of the modular realization. -/
+  conductor : Option (ConductorFact curve) := none
+  /-- The checked root number of the modular realization. -/
+  rootNumber : Option (RootNumberFact curve) := none
+  /-- Checked prime-power exponents of the level, for the supplied primes only. -/
+  conductorValuation : Option (PrimeRowsFact curve
+    (LocalValueFact ℕ (ConductorValuationSpec curve)) LocalValueFact.prime) := none
+  /-- A central payload, including when it only supports the finite numerical check. -/
+  centralNumerics : Option (CentralNumericalFact curve) := none
+  /-- A first-derivative payload, including when it only supports the finite numerical check. -/
+  derivativeNumerics : Option (DerivativeNumericalFact curve) := none
+  /-- A rank result available only with checked arithmetic witnesses and an explicit realization. -/
+  analyticRank : Option (ConditionalAnalyticRank curve) := none
+  /-- A reported Taylor leading coefficient checked against the actual enclosure. -/
+  specialValue : Option (SpecialLValueFacts curve) := none
+  /-- A p-adic regulator enclosure supported by a checked rank-zero proof. -/
+  padicRegulator : Option (RankZeroPadicRegulatorFact curve) := none
+  /-- The checked normalized regulator ball for the producer's rank-one class model. -/
+  storedPadicRegulator : Option (StoredPadicRegulatorFact curve) := none
+  /-- The submitted rational points in input order. -/
+  torsionGenerators : Option (Σ n : ℕ, Fin n → (curve.baseChange ℚ).toAffine.Point) := none
+  /-- Positive exact orders at the submitted indices, when checked. -/
+  torsionGeneratorOrders :
+    let source := torsionGenerators.getD ⟨0, Fin.elim0⟩
+    Option ((i : Fin source.1) → {m : ℕ+ // addOrderOf (source.2 i) = (m : ℕ)}) := none
+  /-- The submitted points generate the full rational torsion subgroup, when proved. -/
+  torsionGeneration : Option (PLift
+    (AddSubgroup.closure (Set.range (torsionGenerators.getD ⟨0, Fin.elim0⟩).2) =
+      AddCommGroup.torsion (curve.baseChange ℚ).toAffine.Point)) := none
+  /-- The verified invariant factors and their images in the supplied family. -/
+  torsionSubgroup : Option (TorsionPresentation (torsionGenerators.getD ⟨0, Fin.elim0⟩).2) := none
+  /-- Evidence that the full torsion order divides a checked positive bound. -/
+  torsionDivisor : Option (TorsionDivisorFacts curve) := none
+  /-- The exact cardinality of the whole torsion subgroup when determined. -/
+  torsionOrder : Option (TorsionOrderFact curve) := none
+  /-- Exact distinct prime support, only when the full torsion cardinality is known. -/
+  torsionPrimes : Option (TorsionPrimeSupportFacts curve) := none
   /-- Checked intrinsic subgroup order when the full rational torsion group is trivial. -/
   intrinsicTorsion : Option (IntrinsicTorsionFact curve) := none
-  /-- The checked field presentation and absolute degree for one torsion growth row. -/
-  torsionGrowthField : Option (TorsionGrowthFieldFact curve) := none
-  /-- The full torsion subgroup with its invariant factors linked to one submitted row. -/
-  torsionGrowth : Option (StoredTorsionGrowthFact curve) := none
+  /-- The checked field and any exact torsion growth subgroup for this row. -/
+  torsionGrowth : Option (TorsionGrowthFact curve) := none
   /-- A checked oriented rational isogeny edge and its integral target. -/
   isogeny : Option (Σ target : WeierstrassCurve ℤ, DegreeTwoIsogenyFact curve target) := none
   /-- The complete isogeny class with derived summaries and optional native LMFDB ordering. -/
   isogenyClass : Option (Σ facts : IsogenyClassFacts curve,
     Option (IsogenyClassOrdering facts.representatives)) := none
+  /-- Maximum of the minimum degrees across the complete isogeny class. -/
+  isogenyClassDegree : Option (IsogenyClassDegreeFact curve) := none
+  /-- Exact isogeny degree data, with the ordered matrix when the native order is checked. -/
+  isogenyMatrix : Option (IsogenyMatrixFact curve) := none
   /-- Checked LMFDB ordering indices and encoded labels for the supplied equation. -/
-  lmfdbCatalogue : LmfdbCatalogueFacts curve := {}
+  lmfdbCatalogue : Option (LmfdbLabelFact curve) := none
   /-- A published trace fingerprint checked against every prescribed coefficient. -/
   traceHash : Option (TraceHashFact curve) := none
   /-- Cremona number and labels when the relevant orderings are singleton. -/
   cremonaCatalogue : Option (CremonaSingletonFacts curve) := none
   /-- Complete checked exceptional support for the non-CM curve. -/
   nonmaxPrimes : Option (NonmaxPrimeSupportFact curve) := none
-  /-- Complete checked finite torsion image generated by the submitted matrices. -/
-  adelicGenerators :
+  /-- The checked finite generators and simultaneous adelic image. -/
+  galoisRepAdelicImage :
     letI := Classical.decEq (AlgebraicClosure ℚ)
-    Option (FiniteGaloisImageFact curve) := none
-  /-- The checked simultaneous adelic image, its proved invariants, and any partial label. -/
-  adelicImage :
+    Option (GaloisRepAdelicImageFact curve) := none
+  /-- Checked residual images from the single-row or curve-level list inputs. -/
+  galoisRepModellImage :
     letI := Classical.decEq (AlgebraicClosure ℚ)
-    Option (AdelicImageCertificate curve) := none
-  /-- The checked exact residual image for the submitted prime row. -/
-  modPrimeImage :
+    Option (GaloisRepModellImageFact curve) := none
+  /-- Checked local Tate-module images from the single-row or curve-level list inputs. -/
+  galoisRepElladicImage :
     letI := Classical.decEq (AlgebraicClosure ℚ)
-    Option (ModPrimeImageFact curve) := none
-  /-- Checked exact residual images for the submitted list, with optional coverage. -/
-  modPrimeImages :
-    letI := Classical.decEq (AlgebraicClosure ℚ)
-    Option (ModPrimeImageListFact curve) := none
-  /-- The checked exact prime-adic image for the source row. -/
-  padicImage :
-    letI := Classical.decEq (AlgebraicClosure ℚ)
-    Option (PadicImageLabelFact curve) := none
-  /-- The checked source prime-adic labels and optional exceptional-prime coverage. -/
-  padicImages :
-    letI := Classical.decEq (AlgebraicClosure ℚ)
-    Option (PadicImageListFact curve) := none
+    Option (GaloisRepElladicImageFact curve) := none
   /-- The verified sublist of modular-curve labels for finite images. -/
   modulusImages :
     letI := Classical.decEq (AlgebraicClosure ℚ)
@@ -191,10 +267,20 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
   modifiedSzpiroRatio : Option (ModifiedSzpiroRatioFacts curve) := none
   /-- Checked position in the complete class's Faltings-height order. -/
   faltingsIndex : Option (FaltingsIndexFact curve) := none
-  /-- Minimum modular map with exact matches for the submitted modular claims. -/
-  modularParametrization : Option (CertifiedModularParametrization curve) := none
-  /-- Checked complex period area, Faltings heights and class-relative area ratio. -/
-  periodGeometry : Option (PeriodGeometryFacts curve) := none
+  /-- The independently checked minimum modular map and its differential and period evidence. -/
+  modularParametrization : Option (ModularParametrizationFacts curve) := none
+  /-- Checked degree of a minimum rational modular parametrization. -/
+  modularDegree : Option (ModularDegreeFact curve) := none
+  /-- Checked differential scaling of a minimum rational modular parametrization. -/
+  maninConstant : Option (ManinConstantFact curve) := none
+  /-- Checked binary optimality status. -/
+  optimal : Option (OptimalFact curve) := none
+  /-- Checked area of the complex Néron period lattice. -/
+  area : Option (AreaFact curve) := none
+  /-- Checked height and stable height, each with its own enclosure. -/
+  faltingsHeight : Option (FaltingsHeightFact curve) := none
+  /-- Checked ratio to the largest area in the complete isogeny class. -/
+  faltingsRatio : Option (FaltingsRatioFact curve) := none
   /-- Checked Iwasawa rows and threshold, with the normalized modular-symbol model. -/
   iwasawa : Option (IwasawaFacts curve) := none
   /-- Checked full real period enclosure. -/

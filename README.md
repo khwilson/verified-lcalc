@@ -77,6 +77,8 @@ independence automation.
 Stored j/discriminant invariants, bad-prime sets, coefficient prefixes, and
 standalone conductor/root claims use that same interface. See
 [LMFDB_INVARIANTS.md](docs/LMFDB_INVARIANTS.md) for supported fields, evidence
+See the [generated field contracts](docs/LMFDB_FIELD_TABLE.md) for the knowl and checked output of each native column.
+
 requirements, and the remaining cases and proof production work.
 
 A consumer can simply write:

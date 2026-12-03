@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
+public import VerifiedLmfdb.Certificate.Facts
 public import Mathlib.Data.ZMod.Basic
 
 /-! # Torsion projections and generation from checked subgroup presentations -/

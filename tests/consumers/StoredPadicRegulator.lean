@@ -16,7 +16,7 @@ variable {model : WeierstrassCurve ℤ} [h : Premises model]
 include h in
 /-- The imported regulator certificate preserves all five native coordinates. -/
 theorem importedStoredPadicCoordinates :
-    let fact := Checked.certificate.analytic.storedPadicRegulator.get (by rfl)
+    let fact := Checked.certificate.storedPadicRegulator.get (by rfl)
     (fact.classLabel, (fact.report.p : ℕ), fact.report.prec, fact.report.val, fact.report.unit) =
       ("37.a", 5, 20, 1, 17009699681281) := rfl
 
@@ -25,7 +25,7 @@ include h in
 theorem importedStoredPadicValuation :
     let value := ordinaryRankOnePadicRegulator h.sigma (21 / 25) (-69 / 125) 5 8
     value ≠ 0 ∧ value.valuation = 1 :=
-  (Checked.certificate.analytic.storedPadicRegulator.get (by rfl)).valuation_eq
+  (Checked.certificate.storedPadicRegulator.get (by rfl)).valuation_eq
 
 set_option maxRecDepth 8000 in
 -- The exact rational logarithm uses 35 terms.
@@ -34,7 +34,7 @@ certify_ec TypedPadic from
     padicRegulatorClassLabel := some "37.a" }
   with_proofs (proofs h)
 
-example : TypedPadic.certificate.analytic.storedPadicRegulator.isSome = true := rfl
+example : TypedPadic.certificate.storedPadicRegulator.isSome = true := rfl
 
 set_option maxRecDepth 8000 in
 -- The exact rational logarithm uses 35 terms.
@@ -42,7 +42,7 @@ certify_ec FlatPadic from_json_string
   r#"{"ainvs":[0,0,1,-1,0],"lmfdb_iso":"37.a","p":5,"prec":20,"val":1,"unit":17009699681281}"#
   with_proofs (proofs h)
 
-example : FlatPadic.certificate.analytic.storedPadicRegulator.isSome = true := rfl
+example : FlatPadic.certificate.storedPadicRegulator.isSome = true := rfl
 
 set_option maxRecDepth 8000 in
 -- The wrong residue is rejected by the same exact 35-term rational check.
@@ -80,7 +80,7 @@ end
 certify_ec NativePadicWithoutEvidence from_json_string
   r#"{"ainvs":[0,0,1,-1,0],"lmfdb_iso":"37.a","p":5,"prec":20,"val":1,"unit":17009699681281}"#
 
-example : NativePadicWithoutEvidence.certificate.analytic.storedPadicRegulator.isNone = true := rfl
+example : NativePadicWithoutEvidence.certificate.storedPadicRegulator.isNone = true := rfl
 
 run_cmd do
   let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity

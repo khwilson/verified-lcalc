@@ -34,7 +34,7 @@ open VerifiedLmfdb Lean Elab Command
 #check StoredPadicRegulatorFact.contains
 #check PadicRegulatorReport
 #check RankZeroPadicRegulatorFact.contains
-#check AnalyticFacts.padicRegulator
+#check EllipticCertificate.padicRegulator
 #check IntegralXSupport
 #check CompleteIntegralPointFacts
 #check DegreeTwoIsogenyFact
@@ -58,10 +58,9 @@ open VerifiedLmfdb Lean Elab Command
 #check ModPrimeImageFact
 #check ModPrimeImageListFact
 #check ModPrimeImageCoverage
-#check EllipticCertificate.modPrimeImage
-#check EllipticCertificate.modPrimeImages
+#check EllipticCertificate.galoisRepModellImage
 #check EllipticCertificate.nonmaxPrimes
-#check EllipticCertificate.adelicGenerators
+#check EllipticCertificate.galoisRepAdelicImage
 #check PadicImageLabelFact
 #check PadicImageListFact
 #check ModulusImageLabelFact
@@ -69,13 +68,12 @@ open VerifiedLmfdb Lean Elab Command
 #check AdelicImageFact
 #check AdelicGenusFact
 #check AdelicImageCertificate
-#check EllipticCertificate.adelicImage
 #check EllipticCertificate.serreInvariants
 #check EllipticCertificate.complexMultiplication
 #check EllipticCertificate.minimumQuadraticTwist
 #check EllipticCertificate.modifiedSzpiroRatio
-#check EllipticCertificate.periodGeometry
-#check EllipticCertificate.modularParametrization
+#check EllipticCertificate.faltingsHeight
+#check EllipticCertificate.modularDegree
 #check CertifiedModularParametrization.maninConstant
 #check CertifiedModularParametrization.optimality
 #check EllipticCertificate.iwasawa
@@ -92,8 +90,8 @@ open VerifiedLmfdb Lean Elab Command
 #check PeriodGeometryEnclosure.within_error
 #check ModifiedSzpiroRatioEvidence
 #check MinimumQuadraticTwistEvidence.uniqueMinimum
-#check EllipticCertificate.torsionGrowthField
-#check AlgebraicFacts.heights
+#check TorsionGrowthFact.field
+#check EllipticCertificate.canonicalHeight
 #check TorsionGrowthFieldFact.growth
 #check EllipticWitness.torsionGrowthFactors
 #check IntegralCurveProofs.torsionGrowth
@@ -131,26 +129,30 @@ example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] :
     Type := CompleteIntegralPointFacts curve
 example (source target : WeierstrassCurve ℤ) : Type := DegreeTwoIsogenyFact source target
 example : Type := TorsionBoundWitness
-example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] :
-    MinimalModelArithmeticFacts curve → List (LocalRootNumberFact curve) :=
-  MinimalModelArithmeticFacts.localRootNumbers
+#check EllipticCertificate.localRootNumbers
 example : LocalReductionClaim → Option ℤ := LocalReductionClaim.rootNumber
 example {R : Type} [CommRing R] : Type := DiscriminantWitness R
 example {R : Type} [CommRing R] (curve : WeierstrassCurve R) : Type := EllipticProofs curve
 example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] :
-    Type := RationalInvariantFacts curve
+    Type := JInvariantFact curve
 example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] :
     Type := IntegralYFiberFacts curve
-example (curve : WeierstrassCurve ℤ) {n : ℕ}
+example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
+    (hn : curve.Δ ≠ 0) {n : ℕ}
     (points : Fin n → (curve.baseChange ℚ).toAffine.Point) (order : Fin n → ℕ)
     (positive : ∀ i, 0 < order i) (exactOrder : ∀ i, addOrderOf (points i) = order i) :
-    TorsionWitness curve :=
-  { generators := some ⟨n, points⟩
-    orders := some (fun i => ⟨⟨order i, positive i⟩, exactOrder i⟩) }
+    EllipticCertificate curve :=
+  { nonsingular := hn
+    equationFacts := {}
+    torsionGenerators := some ⟨n, points⟩
+    torsionGeneratorOrders := some (fun i => ⟨⟨order i, positive i⟩, exactOrder i⟩) }
 
-example (curve : WeierstrassCurve ℤ) : TorsionWitness curve :=
-  { generators := some ⟨1, fun _ => 0⟩,
-    orders := some (fun _ => ⟨1, addOrderOf_zero⟩) }
+example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
+    (hn : curve.Δ ≠ 0) : EllipticCertificate curve :=
+  { nonsingular := hn
+    equationFacts := {}
+    torsionGenerators := some ⟨1, fun _ => 0⟩,
+    torsionGeneratorOrders := some (fun _ => ⟨1, addOrderOf_zero⟩) }
 
 example (curve : WeierstrassCurve ℚ) [curve.IsElliptic] {n : Nat}
     (source : Fin n → curve.toAffine.Point) : Type := IndependentPointFacts source

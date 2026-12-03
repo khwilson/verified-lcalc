@@ -81,10 +81,10 @@
   `certify_ec` chooses deterministically from supplied evidence; missing prerequisites
   leave a Fact unavailable and failed checks reject the supplied claim. Keep input
   types and opt-in proof attachments separate from default verification assumptions.
-- The first #131 group defines six invariant/coefficient Facts plus a shared
-  `GlobalMinimalityFact`. The latter is exported as `minimalWeierstrassEquation`.
-  Constructors and their proofs live under `Verification/`. Transitional aggregate
-  and flat outputs use the same checked records. Do not duplicate a migrated knowl's Fact.
+- Checked results are optional knowl fields on `EllipticCertificate`.
+  Constructors and their proofs live under `Verification/`. Keep partial row
+  evidence separate from a proved complete roster. Use the generated native
+  field table and the catalogue audit to track every supported route.
 - `VerifiedLmfdb/Certificate/` holds data and Props: structures, inductives,
   type/Prop-valued definitions, and the narrow specification terms approved in
   [#130 D1](https://github.com/khwilson/verified-lcalc/issues/130#issuecomment-7366379407).
