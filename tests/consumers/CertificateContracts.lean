@@ -5,8 +5,6 @@ Authors: Kevin Wilson
 -/
 import VerifiedLmfdb.Certificates
 import VerifiedLmfdb.Certificate.Witnesses
-import VerifiedLmfdb.Verification.Support.AlgebraicRank
-import VerifiedLmfdb.Verification.Support.ExtensionData
 import Lean
 
 /-! This consumer checks the public data contracts without importing certification backends. -/
@@ -89,7 +87,6 @@ open VerifiedLmfdb Lean Elab Command
 #check StoredTorsionGrowthFact.polynomial_eq
 #check StoredTorsionGrowthFact.degree_eq
 #check StoredTorsionGrowthFact.factors_eq
-#check StoredTorsionGrowthFact.equivalence
 #check TorsionGrowthFacts.equivalence
 #check CanonicalHeightFacts.within_error
 #check Box
@@ -158,16 +155,6 @@ example (result : EllipticCurve.DerivativeResult) : Prop :=
 example {W : WeierstrassCurve ℚ} [W.toAffine.IsElliptic] :
     Type := EllipticCurve.AlgebraicRankBounds W
 
-section MordellWeilInstance
-variable {W : WeierstrassCurve ℚ} [W.toAffine.IsElliptic]
-
-example : Module.Finite ℤ W.toAffine.Point := by infer_instance
-
-example (n : ℕ) (h : Module.rank ℤ W.toAffine.Point = (n : Cardinal)) :
-    EllipticCurve.AlgebraicRankBounds W :=
-  .ofRankEq n h
-end MordellWeilInstance
-
 run_cmd do
   let imported := (← getEnv).allImportedModuleNames
   for backend in [`VerifiedLmfdb.Verification.CurveData,
@@ -178,7 +165,9 @@ run_cmd do
     `VerifiedLmfdb.Verification.IsogenyClass,
     `VerifiedLmfdb.Verification.LmfdbCatalogue,
     `VerifiedLmfdb.Certificate.Support.GaloisImage,
+    `VerifiedLmfdb.Verification.Support.AlgebraicRank,
     `VerifiedLmfdb.Verification.Support.CurveProofs,
+    `VerifiedLmfdb.Verification.Support.ExtensionData,
     `VerifiedLmfdb.Verification.Support.Isogenies,
     `VerifiedLmfdb.Verification.Support.Points,
     `VerifiedLmfdb.Verification.Support.Torsion,

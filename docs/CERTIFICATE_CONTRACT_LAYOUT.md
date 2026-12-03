@@ -108,10 +108,12 @@ constructs evidence about the actual rational torsion subgroup, and the
 turns derivative enclosures into an error bound for the reported coefficient.
 
 The `VerifiedLmfdb.Certificates` umbrella remains available for existing
-consumers. It re-exports only data, Props and compatibility shims: the fact
-helpers now under `VerifiedLmfdb.Verification.Support` are imported directly by
-the modules that use them. The [layout audit](../tests/consumers/WitnessLayout.lean)
-parses every witness file with Lean and checks where the main types are defined.
+consumers. It no longer re-exports the seven fact helpers that moved to
+`VerifiedLmfdb.Verification.Support` (`AlgebraicRank`, `CurveProofs`,
+`ExtensionData`, `Isogenies`, `Points`, `Torsion` and `TorsionPresentation`);
+modules that use them import them directly, as the
+[helper consumer](../tests/consumers/VerificationSupportHelpers.lean) does.
+The [layout audit](../tests/consumers/WitnessLayout.lean) parses every witness file with Lean and checks where the main types are defined.
 The [import audit](../tests/consumers/CertificateContracts.lean) exercises the
 lightweight compatibility API, and the [projection tests](../tests/consumers/CertificateCompatibility.lean)
 check existing downstream proofs.
