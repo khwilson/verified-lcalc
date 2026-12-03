@@ -559,7 +559,7 @@ private def stored : List Route :=
       vl[`LocalReductionClaim.rootNumber_correct],
     padicRow "lmfdb_iso" [vl[`EllipticWitness.padicRegulatorClassLabel]]
       [vl[`StoredPadicRegulatorFact.classLabel_eq]]
-      "Ordered singleton isogeny class and reduced minimal representative.",
+      "Binds this regulator row to its ordered singleton class and reduced minimal representative.",
     padicRow "p" [vl[`EllipticWitness.padicRegulator], vl[`PadicRegulatorClaim.p]]
       [vl[`StoredPadicRegulatorFact.prime_eq], vl[`StoredPadicRegulatorFact.good],
         vl[`StoredPadicRegulatorFact.ordinary]]
@@ -765,6 +765,7 @@ private def columnKnowl (table field : String) : Option String :=
   | "ec_curvedata", "degree" => some "ec.q.modular_degree"
   | "ec_curvedata", "torsion" => some "ec.torsion_order"
   | "ec_localdata", "root_number" => some "ec.local_root_number"
+  | "ec_padic", "lmfdb_iso" => some "ec.q.lmfdb_label"
   | "ec_torsion_growth", "torsion" => some "ec.q.torsion_growth"
   | "ec_torsion_growth", "field" => some "ec.q.torsion_growth"
   | "ec_torsion_growth", "degree" => some "ec.q.torsion_growth"

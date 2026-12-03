@@ -25,7 +25,13 @@ include h in
 theorem importedStoredPadicValuation :
     let value := ordinaryRankOnePadicRegulator h.sigma (21 / 25) (-69 / 125) 5 8
     value ≠ 0 ∧ value.valuation = 1 :=
-  (Checked.certificate.storedPadicRegulator.get (by rfl)).valuation_eq
+  (Checked.certificate.storedPadicRegulator.get (by rfl)).correct.2.2.2.1
+
+include h in
+/-- The same native Fact also exposes the normalized unit of the reported ball. -/
+theorem importedStoredPadicCanonicalUnit :
+    0 ≤ (17009699681281 : ℤ) ∧ (17009699681281 : ℤ) < (5 : ℤ) ^ (20 - 1 : ℕ) :=
+  (Checked.certificate.storedPadicRegulator.get (by rfl)).correct.2.2.1
 
 set_option maxRecDepth 8000 in
 -- The exact rational logarithm uses 35 terms.

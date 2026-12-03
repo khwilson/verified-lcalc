@@ -366,7 +366,8 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
         `($(rootIdent constructor) $checked)
       else `($checked)
       fields := fields.push (← `(structInstField| $(mkIdent slot):ident := some $fact))
-      needsNoncomputable := needsNoncomputable || isNoncomputable env decl
+      -- The checked modulus labels use the classical equality instance of the algebraic closure.
+      needsNoncomputable := needsNoncomputable || slot == `modulusImages || isNoncomputable env decl
   let record ← `({ $fields:structInstField,* })
   if needsNoncomputable then
     emit (← `(noncomputable def $certificate : EllipticCertificate $curve := $record))

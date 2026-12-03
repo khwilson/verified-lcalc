@@ -1063,9 +1063,18 @@ structure IsogenyClassFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ
 /-- The checked native p-adic regulator ball, including its class binding. -/
 structure PadicRegulatorBallFact (curve : WeierstrassCurve ℤ)
     extends StoredPadicRegulatorFact curve where
-  /-- The checked class label and the intrinsic prime of the ball. -/
-  correct : lmfdbIsoLabel evidence.roster.conductor evidence.roster.classIndex.val =
-    classLabel ∧ (report.p : ℕ) = evidence.p
+  /-- Class and prime binding, canonical unit, exact valuation and height containment. -/
+  correct :
+    letI := elliptic
+    let p : ℕ := evidence.p
+    letI : Fact p.Prime := ⟨evidence.p.property⟩
+    let value := ordinaryRankOnePadicRegulator evidence.sigma evidence.x evidence.y.val
+      (evidence.denominator.val : ℕ) (evidence.multiple : ℕ)
+    lmfdbIsoLabel evidence.roster.conductor evidence.roster.classIndex.val = classLabel ∧
+      (report.p : ℕ) = p ∧
+      (0 ≤ report.unit ∧ report.unit < (report.p : ℕ) ^ (report.prec - report.val).toNat) ∧
+      (value ≠ 0 ∧ value.valuation = report.val) ∧
+      ‖value - (p : ℚ_[p]) ^ report.val * (report.unit : ℚ_[p])‖ ≤ (p : ℝ) ^ (-report.prec)
 
 /-- The rank-zero regulator ball in canonical storage form. -/
 structure RankZeroPadicRegulatorBallFact (curve : WeierstrassCurve ℤ)

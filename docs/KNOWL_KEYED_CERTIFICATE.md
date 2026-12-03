@@ -283,7 +283,12 @@ with the recorded before and after revisions. The command validates the full pat
 before writing and accepts a checkout that already contains the exact edits.
 
 Raw JSON keys and generated check statements keep their existing meanings.
-Each migrated entry can expose only the evidence actually checked. For local
+Each migrated entry can expose only the evidence actually checked.
+Combined outputs retain typed component evidence when different routes carry
+different statements. For example a single Galois image row carries its exact
+conjugacy proof, and a list carries only the coverage established for that list.
+The catalogue follows the particular checked component for each native column.
+A group-level presence proof never upgrades the scope of a member. For local
 tables, each retained row is proved independently. A collection claims
 exhaustiveness only with the verified complete list of bad primes.
 
