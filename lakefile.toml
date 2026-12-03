@@ -15,7 +15,9 @@ rev = "e0e414ce57522ba17560057ad0d7f2edab91bf0c"
 [[lean_lib]]
 name = "VerifiedLcalc"
 
-# Keep the matrix inputs in sync with lakefile.certificates.lean.
+# Keep the matrix inputs in sync with lakefile.certificates.lean. The `needs` hash is
+# part of every VerifiedLcalcTests module trace, so a difference between the two
+# configurations rebuilds the whole test library each time the other one builds it.
 [[input_file]]
 name = "witness_tests_fixtures_lmfdb_112_a2"
 path = "tests/fixtures/lmfdb/112.a2.json"
@@ -76,6 +78,11 @@ name = "witness_tests_fixtures_lmfdb_37_a1_trace_hash"
 path = "tests/fixtures/lmfdb/37.a1-trace-hash-source.json"
 text = true
 
+[[input_file]]
+name = "torsionFixture120b4"
+path = "tests/fixtures/torsion/120.b4.json"
+text = true
+
 [[lean_lib]]
 name = "VerifiedLcalcTests"
 srcDir = "tests"
@@ -92,6 +99,7 @@ needs = [
   "@/witness_tests_fixtures_lmfdb_291_d1",
   "@/witness_tests_fixtures_lmfdb_107200_dh1_tamagawa",
   "@/witness_tests_fixtures_lmfdb_37_a1_trace_hash",
+  "@/torsionFixture120b4",
 ]
 
 [[lean_exe]]
