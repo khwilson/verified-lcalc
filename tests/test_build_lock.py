@@ -66,6 +66,18 @@ def make_checkout(path: Path, packages: Path | None = None) -> Path:
     return path
 
 
+def git_commit(root: Path) -> None:
+    """Make `root` a Git repository with everything in one commit."""
+    for args in (["init", "-q"], ["add", "."]):
+        subprocess.run(["git", *args], cwd=root, check=True)
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        + ["commit", "-q", "-m", "base"],
+        cwd=root,
+        check=True,
+    )
+
+
 class Runs:
     """Starts `lean lock` runs and records the stand-in `lake` events."""
 
@@ -92,17 +104,26 @@ class Runs:
         command: tuple[str, ...] = ("lake", "build"),
         environment: dict[str, str] | None = None,
     ) -> subprocess.Popen[str]:
+        """Start `lean lock ARGS -- COMMAND`."""
+        return self.cli(
+            cwd,
+            name,
+            ["lean", "lock", *args, "--", *command],
+            seconds=seconds,
+            environment=environment,
+        )
+
+    def cli(
+        self,
+        cwd: Path,
+        name: str,
+        args: list[str],
+        seconds: float = 0,
+        environment: dict[str, str] | None = None,
+    ) -> subprocess.Popen[str]:
+        """Start `verified-lmfdb ARGS`; its stand-in `lake` runs record `name`."""
         process = subprocess.Popen(
-            [
-                sys.executable,
-                "-m",
-                "verified_lmfdb",
-                "lean",
-                "lock",
-                *args,
-                "--",
-                *command,
-            ],
+            [sys.executable, "-m", "verified_lmfdb", *args],
             cwd=cwd,
             env=self.environment
             | {"LAKE_NAME": name, "LAKE_SECONDS": str(seconds)}
@@ -144,14 +165,20 @@ class Runs:
             time.sleep(0.05)
 
     def interval(self, name: str) -> tuple[float, float]:
-        times = {e["event"]: e["time"] for e in self.events() if e["name"] == name}
-        return float(str(times["start"])), float(str(times["end"]))
+        """When the first `lake` run of `name` started and the last one ended."""
+        mine = [e for e in self.events() if e["name"] == name]
+        starts = [float(str(e["time"])) for e in mine if e["event"] == "start"]
+        ends = [float(str(e["time"])) for e in mine if e["event"] == "end"]
+        return min(starts), max(ends)
 
     def stop(self) -> None:
+        """Kill every started run's process group, orphaned `lake` runs included."""
         for process in self.started:
-            if process.poll() is None:
+            try:
                 os.killpg(process.pid, signal.SIGKILL)
-                process.wait()
+            except ProcessLookupError, PermissionError:
+                pass
+            process.wait()
 
 
 def local_priority() -> int:
@@ -288,14 +315,7 @@ def test_lean_check_holds_the_lock_its_style_check_reuses(
     for source in style.MATRIX_SOURCES:
         (root / source).parent.mkdir(parents=True, exist_ok=True)
         (root / source).write_text("theorem t : True := trivial\n")
-    for args in (["init", "-q"], ["add", "."]):
-        subprocess.run(["git", *args], cwd=root, check=True)
-    subprocess.run(
-        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
-        + ["commit", "-q", "-m", "base"],
-        cwd=root,
-        check=True,
-    )
+    git_commit(root)
     check = ("lean", "check", "--skip-build", "--style-base", "HEAD", "--no-wait")
     done = subprocess.run(
         [sys.executable, "-m", "verified_lmfdb", *check],
@@ -328,3 +348,144 @@ def test_lean_check_holds_the_lock_its_style_check_reuses(
         check=False,
     )
     assert refused.returncode == lock.BUSY
+
+
+def test_killing_only_the_wrapper_keeps_the_lock_until_its_command_exits(
+    tmp_path: Path, runs: Runs
+) -> None:
+    root = make_checkout(tmp_path / "a")
+    wrapper = runs.start(root, "orphan", seconds=3)
+    runs.wait_for_start("orphan")
+    # Only the Python process that took the lock; its `lake` keeps running.
+    os.kill(wrapper.pid, signal.SIGKILL)
+    wrapper.wait(timeout=10)
+    refused = runs.run(root, "refused", "--no-wait")
+    assert refused.returncode == lock.BUSY
+    assert f"pid {wrapper.pid} (exited; a command it started" in refused.stderr
+    after = runs.run(root, "after")
+    assert after.returncode == 0, after.stderr
+    assert runs.interval("orphan")[1] <= runs.interval("after")[0]
+
+
+def test_a_nested_cache_fetch_and_a_competing_one_both_finish(
+    tmp_path: Path, runs: Runs
+) -> None:
+    root = make_checkout(tmp_path / "a")
+    # Path order puts this cache before the checkout `a`, which sorting locks by path
+    # alone took first, deadlocking against the nested fetch below.
+    cache = {"MATHLIB_CACHE_DIR": str(tmp_path / "0-cache")}
+    fetch = ("lake", "exe", "cache", "get")
+    nested = [sys.executable, "-m", "verified_lmfdb", "lean", "lock", "--", *fetch]
+    # The outer run holds only the package lock, then extends it with the cache lock.
+    outer = runs.start(
+        root,
+        "outer",
+        command=(
+            sys.executable,
+            "-c",
+            f"import subprocess, sys, time; time.sleep(1.5); "
+            f"sys.exit(subprocess.call({nested!r}))",
+        ),
+        environment=cache,
+    )
+    time.sleep(0.5)
+    competitor = runs.start(root, "competitor", command=fetch, environment=cache)
+    assert outer.wait(timeout=30) == 0
+    assert competitor.wait(timeout=30) == 0
+    assert {e["name"] for e in runs.events()} == {"outer", "competitor"}
+
+
+def test_a_nested_run_refuses_a_lock_ordered_before_one_it_holds(
+    tmp_path: Path, runs: Runs
+) -> None:
+    first = make_checkout(tmp_path / "a")
+    second = make_checkout(tmp_path / "b")
+    nested = [sys.executable, "-m", "verified_lmfdb", "lean", "lock", "--no-wait"]
+    # The trailing `exe cache` makes the outer run take the cache lock as well.
+    outer = runs.run(
+        first,
+        "outer",
+        command=(
+            sys.executable,
+            "-c",
+            "import subprocess, sys; sys.exit(subprocess.call(sys.argv[1:-2], "
+            f"cwd={str(second)!r}))",
+            *nested,
+            "--",
+            "lake",
+            "build",
+            "exe",
+            "cache",
+        ),
+    )
+    assert outer.returncode == 1
+    assert "which every run takes first" in outer.stderr
+    assert runs.events() == []
+
+
+@pytest.mark.parametrize(
+    "variable", ["LEAN_NUM_THREADS", "VERIFIED_LMFDB_JOBS"], ids=str.lower
+)
+def test_local_runs_use_at_most_two_threads(
+    tmp_path: Path, runs: Runs, variable: str
+) -> None:
+    root = make_checkout(tmp_path / "a")
+    done = runs.run(root, "wide", environment={variable: "8"})
+    assert done.returncode == 0, done.stderr
+    [start] = [e for e in runs.events() if e["event"] == "start"]
+    assert start["threads"] == "2"
+
+
+def projection(tmp_path: Path) -> Path:
+    """A projected LMFDB record that `produce ec-witness` hands to Lean."""
+    output = tmp_path / "projection.json"
+    capture = Path(__file__).parent / "fixtures/lmfdb/112.a2-native.json"
+    subprocess.run(
+        [sys.executable, "-m", "verified_lmfdb", "lmfdb", "replay", str(capture)]
+        + ["--output", str(output)],
+        cwd=Path(__file__).parent.parent,
+        check=True,
+        capture_output=True,
+    )
+    return output
+
+
+ENTRY_POINTS = {
+    "bench certify-ec": lambda tmp: [
+        "bench",
+        "certify-ec",
+        "--output",
+        str(tmp / "b.json"),
+    ],
+    "reports contracts": lambda tmp: ["reports", "contracts"],
+    "reports fixture-coverage": lambda tmp: ["reports", "fixture-coverage"],
+    "produce ec-witness": lambda tmp: [
+        "produce",
+        "ec-witness",
+        str(projection(tmp)),
+        "--output",
+        str(tmp / "w.json"),
+    ],
+    "lean style": lambda tmp: ["lean", "style", "HEAD"],
+    "lean check": lambda tmp: ["lean", "check", "--skip-style", "--skip-build"],
+}
+
+
+@pytest.mark.parametrize("entry", ENTRY_POINTS)
+def test_every_command_that_runs_lake_waits_for_the_lock(
+    tmp_path: Path, runs: Runs, entry: str
+) -> None:
+    root = make_checkout(tmp_path / "a")
+    for source in style.MATRIX_SOURCES:
+        (root / source).parent.mkdir(parents=True, exist_ok=True)
+        (root / source).write_text("theorem t : True := trivial\n")
+    git_commit(root)
+    args = ENTRY_POINTS[entry](tmp_path)
+    runs.start(root, "holder", seconds=2)
+    runs.wait_for_start("holder")
+    waiting = runs.cli(root, "entry", args)
+    waiting.communicate(timeout=120)
+    # The command may fail on the stand-in's empty output; it must not have
+    # started Lake before the holder's Lake finished.
+    assert any(e["name"] == "entry" for e in runs.events()), waiting.args
+    assert runs.interval("holder")[1] <= runs.interval("entry")[0]

@@ -96,9 +96,8 @@ def main(
 
 
 def lake(args: list[str], root: Path) -> None:
-    """Run a Lake command in `root` under the local CPU cap."""
-    command, environment = lock.capped(args)
-    subprocess.run(command, cwd=root, env=environment, check=True)
+    """Run a Lake command in `root` under the build lock and the local CPU cap."""
+    lock.run(args, root=root, cwd=root, check=True)
 
 
 def check(root: Path, base: str, working_tree: bool) -> None:
