@@ -137,8 +137,8 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
 ## Work queue and agent coordination
 
 - The work queue is the open GitHub issues labelled `queue`. One issue is one
-  independently reviewable change. Each issue names its branch (`queue/NN-slug`),
-  its blockers (`Blocked by #N`) and a Done-when line. The issue body is the brief
+  independently reviewable change. Each issue names its branch on a line
+  `Branch: queue/NN-slug`, its blockers (`Blocked by: #N`) and a Done-when line. The issue body is the brief
   for whoever takes it. Keep the issues current and keep no parallel list.
 - Status is a label: `status:ready`, `status:in-progress`, `status:blocked` or
   `status:in-review`. `needs-decision` and `user-action` mark items that wait on the
@@ -154,7 +154,7 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   A label is never a claim, see the claim rule below.
 - Python tooling is one Typer command line, `verified-lmfdb`, from the
   `verified_lmfdb` package in `src/` (#127), with the groups `lean`, `lmfdb`,
-  `produce`, `reports`, `bench` and `queue`. There are no loose scripts: add new
+  `produce`, `reports`, `bench`, `queue` and `agent`. There are no loose scripts: add new
   tooling as a subcommand of the package, and its tests import the package.
   `tools/` holds only the TauCeti Lake cache configuration that CI loads through
   `LAKE_CONFIG`.
@@ -196,6 +196,19 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
 - Astra reviews PRs from #119 on. Before changing anything for a finding, check the
   claim against the repository. Say a revision exists only after it is pushed, and
   then reply on the PR with its commit.
-- A command to start coding agents as issue workers and PR reviewers is queued in
-  #129.
+- `uv run --locked verified-lmfdb agent worker --harness claude --issue N` starts a
+  coding agent as the worker of a queue issue: it follows the claim rule above
+  (posts the claim, replays the comments, withdraws if it lost), refuses closed,
+  blocked, `mechanical` and maintainer-labelled issues, works in its own worktree on
+  the issue's `Branch:` line, gives the agent the issue body, `AGENTS.md`, the CPU
+  cap and the build lock, and sets `status:in-review` once the PR is open.
+  `--issue next` takes the lowest-numbered ready issue instead, and `--max-issues N`
+  or `--until-idle` keep going; a loop stops when nothing is ready, at its limit or
+  `--deadline`, after a failed run (unless `--keep-going`), after two lost claims in
+  a row, or when `.agent-runs/STOP` exists. It stacks on an unmerged PR only when the
+  issue's `Blocked by:` line names that PR or its branch. `agent review --harness
+  codex --pr N` runs one reviewer per PR head with the diff and the review rubrics;
+  it posts a comment review only. Run either with `--dry-run` first. Neither passes a
+  permission-bypass flag to a harness, waits for a review, or merges. See
+  [the agent harness runner](docs/AGENT_HARNESS.md).
 

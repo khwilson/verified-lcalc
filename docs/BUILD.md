@@ -71,6 +71,9 @@ compiler-backed reports. The Makefile targets that run Lake (`certificates`,
   They run under `nice -n 10`, once, even when nested.
 - In CI (`CI` set) the lock and the cap do nothing: the Makefile calls Lake
   directly and `lean check` keeps its CI thread budget.
+- Coding agents started by `verified-lmfdb agent worker` run with `CI` removed and
+  the cap in their environment, and their brief requires `lean lock` for every Lake
+  command. See [the agent harness runner](AGENT_HARNESS.md).
 
 The [Lean CI workflow](../.github/workflows/lean.yml) verifies the procedure on Linux.
 Integral curve inputs now use Mathlib's `WeierstrassCurve ℤ` directly, so the
