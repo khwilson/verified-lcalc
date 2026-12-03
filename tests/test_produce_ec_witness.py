@@ -9,13 +9,11 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.produce_ec_witness import build_input, report_fields
+from verified_lmfdb.produce.ec_witness import build_input, report_fields
 
 ROOT = Path(__file__).resolve().parents[1]
 JOINED = ROOT / "tests/fixtures/lmfdb/112.a2-joined.json"
-PRODUCER = ROOT / "scripts/produce_ec_witness.py"
-CAPTURE = ROOT / "scripts/capture_lmfdb_fixture.py"
+CLI = [sys.executable, "-m", "verified_lmfdb"]
 NATIVE = ROOT / "tests/fixtures/lmfdb/112.a2-native.json"
 NATIVE_MANIFEST = NATIVE.with_suffix(".provenance.json")
 TAMAGAWA_17A2 = ROOT / "tests/fixtures/lmfdb/17.a2-tamagawa-joined.json"
@@ -41,7 +39,7 @@ def produce(
     source.write_text(json.dumps(data))
     output = directory / "witness.json"
     result = subprocess.run(
-        [sys.executable, str(PRODUCER), str(source), "--output", str(output)],
+        [*CLI, "produce", "ec-witness", str(source), "--output", str(output)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -472,8 +470,8 @@ class KernelReplay(unittest.TestCase):
             projection = directory / "projection.json"
             replay = subprocess.run(
                 [
-                    sys.executable,
-                    str(CAPTURE),
+                    *CLI,
+                    "lmfdb",
                     "replay",
                     str(NATIVE),
                     "--manifest",

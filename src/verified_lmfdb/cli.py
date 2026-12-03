@@ -7,7 +7,9 @@ the group it belongs to, not as a standalone script.
 import typer
 
 from verified_lmfdb.lean import cache_roots, check, style
+from verified_lmfdb.lmfdb import capture, download_sql
 from verified_lmfdb.maintenance import rename
+from verified_lmfdb.produce import ec_witness, example
 from verified_lmfdb.queue import sync
 
 # Uncaught errors print a plain traceback, as the scripts this replaces did.
@@ -33,6 +35,15 @@ lean = group("lean", "Build and check the Lean libraries.")
 lean.command("check")(check.main)
 lean.command("style")(style.main)
 lean.command("cache-roots")(cache_roots.main)
+
+lmfdb = group("lmfdb", "Download LMFDB data and capture exact API responses.")
+lmfdb.command("download-sql")(download_sql.main)
+lmfdb.command("capture")(capture.capture)
+lmfdb.command("replay")(capture.replay)
+
+produce = group("produce", "Propose witnesses; Lean checks everything they claim.")
+produce.command("ec-witness")(ec_witness.main)
+produce.command("example")(example.main)
 
 maintenance = group("maintenance", "One-off repository maintenance.")
 maintenance.command("rename")(rename.main)

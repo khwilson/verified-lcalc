@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import os
@@ -11,7 +10,9 @@ import tempfile
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
+
+import typer
 
 TABLE_KEYS = {
     "ec_curvedata": "lmfdb_label",
@@ -392,61 +393,56 @@ def replay_capture_bytes(raw: bytes, manifest: dict[str, Any]) -> bytes:
     return _inject_provenance(raw, source, projection["provenance"])
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    subs = parser.add_subparsers(dest="command", required=True)
-    capture = subs.add_parser(
-        "capture", help="capture a label or exact existing response"
-    )
-    capture.add_argument("subject", help="LMFDB label or existing raw response file")
-    capture.add_argument("--output", type=Path, required=True)
-    capture.add_argument("--manifest-output", type=Path, required=True)
-    replay = subs.add_parser(
-        "replay", help="replay a raw capture as producer joined JSON"
-    )
-    replay.add_argument("capture", type=Path)
-    replay.add_argument("--manifest", type=Path)
-    replay.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
+def fail(error: Exception) -> typer.Exit:
+    """Report a rejected capture or replay as a usage error, with exit code 2."""
+    typer.echo(f"error: {error}", err=True)
+    return typer.Exit(2)
+
+
+def capture(
+    subject: Annotated[
+        str, typer.Argument(help="LMFDB label or existing raw response file")
+    ],
+    output: Annotated[Path, typer.Option()],
+    manifest_output: Annotated[Path, typer.Option()],
+) -> None:
+    """Capture a label or exact existing response."""
     try:
-        if args.command == "capture":
-            path = Path(args.subject)
-            if path.is_file():
-                if (
-                    args.output.resolve() == path.resolve()
-                    or args.manifest_output.resolve() == path.resolve()
-                ):
-                    raise ValueError(
-                        "Capture outputs must not overwrite the source response"
-                    )
-                raw = path.read_bytes()
-                manifest = _manifest(raw)
-            else:
-                raw, manifest = capture_label(args.subject)
-            manifest_bytes = (
-                json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
-            ).encode()
-            _install_pair_no_clobber(
-                ((args.output, raw), (args.manifest_output, manifest_bytes))
-            )
-        else:
-            raw = args.capture.read_bytes()
-            manifest_path = args.manifest or args.capture.with_suffix(
-                ".provenance.json"
-            )
-            if args.output.resolve() in {
-                args.capture.resolve(),
-                manifest_path.resolve(),
-            }:
+        path = Path(subject)
+        if path.is_file():
+            if (
+                output.resolve() == path.resolve()
+                or manifest_output.resolve() == path.resolve()
+            ):
                 raise ValueError(
-                    "Replay output must not overwrite the raw capture or its manifest"
+                    "Capture outputs must not overwrite the source response"
                 )
-            manifest = _decode(manifest_path.read_bytes(), "manifest")
-            _atomic_replace(args.output, replay_capture_bytes(raw, manifest))
+            raw = path.read_bytes()
+            manifest = _manifest(raw)
+        else:
+            raw, manifest = capture_label(subject)
+        manifest_bytes = (
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+        ).encode()
+        _install_pair_no_clobber(((output, raw), (manifest_output, manifest_bytes)))
     except (OSError, ValueError) as error:
-        parser.error(str(error))
-    return 0
+        raise fail(error) from error
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+def replay(
+    capture: Annotated[Path, typer.Argument()],
+    output: Annotated[Path, typer.Option()],
+    manifest: Annotated[Path | None, typer.Option()] = None,
+) -> None:
+    """Replay a raw capture as producer joined JSON."""
+    try:
+        raw = capture.read_bytes()
+        manifest_path = manifest or capture.with_suffix(".provenance.json")
+        if output.resolve() in {capture.resolve(), manifest_path.resolve()}:
+            raise ValueError(
+                "Replay output must not overwrite the raw capture or its manifest"
+            )
+        decoded = _decode(manifest_path.read_bytes(), "manifest")
+        _atomic_replace(output, replay_capture_bytes(raw, decoded))
+    except (OSError, ValueError) as error:
+        raise fail(error) from error
