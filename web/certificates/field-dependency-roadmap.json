@@ -22958,7 +22958,7 @@
         },
         {
           "declaration": "VerifiedLmfdb.AlgebraicFacts.generatorCount",
-          "module": "VerifiedLmfdb.Certificate.Support.Points",
+          "module": "VerifiedLmfdb.Verification.Support.Points",
           "line": 23,
           "role": "output",
           "route": "ec_mwbsd.ngens#route:0"
@@ -23029,7 +23029,7 @@
             },
             {
               "line": 23,
-              "module": "VerifiedLmfdb.Certificate.Support.Points",
+              "module": "VerifiedLmfdb.Verification.Support.Points",
               "name": "VerifiedLmfdb.AlgebraicFacts.generatorCount"
             }
           ],
@@ -23057,7 +23057,7 @@
             },
             {
               "line": 23,
-              "module": "VerifiedLmfdb.Certificate.Support.Points",
+              "module": "VerifiedLmfdb.Verification.Support.Points",
               "name": "VerifiedLmfdb.AlgebraicFacts.generatorCount",
               "role": "output"
             },
@@ -28078,7 +28078,7 @@
           "status": "scoped_checker",
           "scope": "Absolute degree of the field with a proved new torsion point.",
           "source": {
-            "path": "VerifiedLmfdb/Certificate/Support/ExtensionData.lean",
+            "path": "VerifiedLmfdb/Verification/Support/ExtensionData.lean",
             "line": 41
           },
           "accepts_external_evidence": true,
@@ -28122,7 +28122,7 @@
         },
         {
           "declaration": "VerifiedLmfdb.TorsionGrowthFieldFact.degree_eq",
-          "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+          "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
           "line": 41,
           "role": "output",
           "route": "ec_torsion_growth.degree#route:0"
@@ -28136,7 +28136,7 @@
         },
         {
           "declaration": "VerifiedLmfdb.TorsionGrowthFieldFact.degree_eq",
-          "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+          "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
           "line": 41,
           "role": "verify",
           "route": "ec_torsion_growth.degree#route:0"
@@ -28173,7 +28173,7 @@
           "verify": [
             {
               "line": 41,
-              "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+              "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
               "name": "VerifiedLmfdb.TorsionGrowthFieldFact.degree_eq"
             }
           ],
@@ -28185,7 +28185,7 @@
             },
             {
               "line": 41,
-              "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+              "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
               "name": "VerifiedLmfdb.TorsionGrowthFieldFact.degree_eq"
             }
           ],
@@ -28219,7 +28219,7 @@
             },
             {
               "line": 41,
-              "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+              "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
               "name": "VerifiedLmfdb.TorsionGrowthFieldFact.degree_eq",
               "role": "output"
             },
@@ -28231,7 +28231,7 @@
             },
             {
               "line": 41,
-              "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+              "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
               "name": "VerifiedLmfdb.TorsionGrowthFieldFact.degree_eq",
               "role": "verify"
             }
@@ -29731,7 +29731,7 @@
         },
         {
           "declaration": "VerifiedLmfdb.StoredTorsionGrowthFact.equivalence",
-          "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+          "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
           "line": 47,
           "role": "output",
           "route": "ec_torsion_growth.torsion#route:0"
@@ -29804,7 +29804,7 @@
             },
             {
               "line": 47,
-              "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+              "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
               "name": "VerifiedLmfdb.StoredTorsionGrowthFact.equivalence"
             }
           ],
@@ -29850,7 +29850,7 @@
             },
             {
               "line": 47,
-              "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+              "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
               "name": "VerifiedLmfdb.StoredTorsionGrowthFact.equivalence",
               "role": "output"
             },
@@ -33653,7 +33653,7 @@
       "node_type": "lean_declaration",
       "label": "VerifiedLmfdb.AlgebraicFacts.generatorCount",
       "declaration": "VerifiedLmfdb.AlgebraicFacts.generatorCount",
-      "module": "VerifiedLmfdb.Certificate.Support.Points",
+      "module": "VerifiedLmfdb.Verification.Support.Points",
       "line": 23,
       "dependency_layer": 0
     },
@@ -34562,7 +34562,7 @@
       "node_type": "lean_declaration",
       "label": "VerifiedLmfdb.TorsionGrowthFieldFact.degree_eq",
       "declaration": "VerifiedLmfdb.TorsionGrowthFieldFact.degree_eq",
-      "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+      "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
       "line": 41,
       "dependency_layer": 0
     },
@@ -34643,7 +34643,7 @@
       "node_type": "lean_declaration",
       "label": "VerifiedLmfdb.StoredTorsionGrowthFact.equivalence",
       "declaration": "VerifiedLmfdb.StoredTorsionGrowthFact.equivalence",
-      "module": "VerifiedLmfdb.Certificate.Support.ExtensionData",
+      "module": "VerifiedLmfdb.Verification.Support.ExtensionData",
       "line": 47,
       "dependency_layer": 0
     },
