@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Invariants
+public import VerifiedLmfdb.Certificate.Facts
 public import VerifiedLmfdb.Verification.AbcQuality
 
 /-! # Checked enclosures for the modified Szpiro ratio -/

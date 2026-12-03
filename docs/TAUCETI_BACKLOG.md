@@ -910,3 +910,33 @@ packaging constructor that turns a proof of no affine solutions over a finite
 residue ring into empty abscissa support over `ℤ`. This project uses that
 generic construction for the mod-two obstruction. Finite search and exact
 count packaging remain downstream verifier responsibilities.
+
+### Knowl Fact packaging reuse audit (#175)
+
+This group adds project certificate records and projection packaging only. It needs
+no missing general mathematical theorem or new upstream roadmap target. It reuses
+`WeierstrassCurve`, base change, `Δ`, `IsGlobalMinimal`, `IsSemistable`,
+`HasPotentialGoodReduction`, `Squarefree` and `WeierstrassCurve.LFunction` directly.
+The project predicate `HasEverywherePotentialGoodReduction` remains the existing
+quantification over rational primes. Existing minimality, semistability, potential
+reduction and coefficient soundness theorems supply every exported proof.
+
+Pinned sources: Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
+(`AlgebraicGeometry/EllipticCurve/LFunction.lean`), TauCeti
+`e0e414ce57522ba17560057ad0d7f2edab91bf0c`
+(`GlobalMinimalModel.lean`, `MinimalModel/Semistable.lean` and
+`MinimalModel/PotentialGoodReduction.lean`). Current upstream inspected:
+Mathlib `f7f07b9fa9e0ae880ab5ee25997ece2152c55406`, TauCeti
+`d550c8faf2c31ba057803c8f6ea9b6864684faa4`; the same mathematical objects
+remain the reuse targets. Open TauCeti PR searches for elliptic discriminant,
+semistability, potential good reduction and L-function coefficients found no
+replacement for these project-specific checked-output records. PR #46335
+(head `ac3d8f9e8161d571374d0ad962aa9b3a6e6108ae`) concerns the Legendre
+parameter criterion, which this data-packaging migration does not require.
+
+The constructor design reuses `globalMinimal_of_witness` to establish one shared
+`GlobalMinimalityFact`. Discriminant and semistability constructors consume that
+Fact; squarefreeness also consumes the already validated factorization. Consecutive
+coefficients reuse `coefficients_of_minimal_witness` and its proved local conditions;
+prime coefficients and potential reduction reuse their existing finite soundness APIs.
+No additional mathematical theorem or compatibility axiom is introduced by this routing.

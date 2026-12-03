@@ -11,12 +11,14 @@ open VerifiedLmfdb VerifiedLmfdb.Examples.Curve27a3 Lean Elab Command
 
 /-- Count distinct affine integral points even though the source lists the seed twice. -/
 theorem imported_complete_integer_count : Nat.card Checked.curve.integralPoints = 2 :=
-  (Checked.certificate.algebraic.completeIntegralPoints.get (by decide +kernel)).integralPoints_card
+  ((Checked.certificate.integralPoints.bind IntegralPointsFact.complete).get
+    (by decide +kernel)).integralPoints_card
 
-example : Checked.certificate.algebraic.completeIntegralPoints.isSome = true := by rfl
-example : Checked.certificate.algebraic.regulator.isSome = true := by rfl
+example : (Checked.certificate.integralPoints.bind IntegralPointsFact.complete).isSome = true :=
+  by rfl
+example : Checked.certificate.regulator.isSome = true := by rfl
 example :
-    (Checked.certificate.algebraic.regulator.get (by decide +kernel)).exact_value.isSome = true :=
+    (Checked.certificate.regulator.get (by decide +kernel)).exact_value.isSome = true :=
   rfl
 
 certify_ec SageRealLiteralRegulator from_json_string
@@ -26,15 +28,15 @@ certify_ec SageRealLiteralRegulator from_json_string
   }"#
   with_proofs proofs
 
-example : SageRealLiteralRegulator.certificate.algebraic.regulator.isSome = true := by rfl
+example : SageRealLiteralRegulator.certificate.regulator.isSome = true := by rfl
 
 theorem imported_regulator_value_is_one :
-    ((Checked.certificate.algebraic.regulator.get (by decide +kernel)).exact_value.get
+    ((Checked.certificate.regulator.get (by decide +kernel)).exact_value.get
       (by decide +kernel)).val = 1 := rfl
 
 theorem imported_regulator_eq_one :
     (Checked.curve.baseChange ℚ).toAffine.regulator = 1 := by
-  let value := (Checked.certificate.algebraic.regulator.get (by decide +kernel)).exact_value.get
+  let value := (Checked.certificate.regulator.get (by decide +kernel)).exact_value.get
     (by decide +kernel)
   calc
     (Checked.curve.baseChange ℚ).toAffine.regulator = value.val := value.property
@@ -42,33 +44,33 @@ theorem imported_regulator_eq_one :
 
 theorem imported_regulator_within_error :
     |(Checked.curve.baseChange ℚ).toAffine.regulator -
-      ((Checked.certificate.algebraic.regulator.get (by decide +kernel)).reported : ℝ)| ≤
-      ((Checked.certificate.algebraic.regulator.get (by decide +kernel)).error : ℝ) :=
-  (Checked.certificate.algebraic.regulator.get (by decide +kernel)).within_error
+      ((Checked.certificate.regulator.get (by decide +kernel)).reported : ℝ)| ≤
+      ((Checked.certificate.regulator.get (by decide +kernel)).error : ℝ) :=
+  (Checked.certificate.regulator.get (by decide +kernel)).within_error
 
 certify_ec ExactRegulator from
   { equation := curve, regulator := some ⟨1, none⟩ }
   with_proofs proofs
 
-example : ExactRegulator.certificate.algebraic.regulator.isSome = true := by rfl
+example : ExactRegulator.certificate.regulator.isSome = true := by rfl
 example : ExactRegulator.claimed_regulator.error = none := by decide +kernel
 
 certify_ec ApproxRegulator from
   { equation := curve, regulator := some ⟨999 / 1000, some (1 / 1000)⟩ }
   with_proofs proofs
 
-example : ApproxRegulator.certificate.algebraic.regulator.isSome = true := by rfl
+example : ApproxRegulator.certificate.regulator.isSome = true := by rfl
 
 certify_ec TypedApproxRegulator from
   { equation := curve, regulator := some ⟨999 / 1000, some (1 / 1000)⟩ }
   with_proofs proofs
 
-example : TypedApproxRegulator.certificate.algebraic.regulator.isSome = true := by rfl
+example : TypedApproxRegulator.certificate.regulator.isSome = true := by rfl
 
 certify_ec NoRankForRegulator from
   { equation := curve, regulator := some ⟨1, none⟩ }
 
-example : NoRankForRegulator.certificate.algebraic.regulator.isNone = true := by rfl
+example : NoRankForRegulator.certificate.regulator.isNone = true := by rfl
 
 def partialProofs : IntegralCurveProofs curve :=
   { proofs with algebraicRank := some ((proofs.algebraicRank.get (by decide +kernel)).weaken
@@ -78,8 +80,8 @@ certify_ec PartialRankForRegulator from
   { equation := curve, regulator := some ⟨1, none⟩ }
   with_proofs partialProofs
 
-example : PartialRankForRegulator.certificate.algebraic.rank.isNone = true := by rfl
-example : PartialRankForRegulator.certificate.algebraic.regulator.isNone = true := by rfl
+example : (PartialRankForRegulator.certificate.rank.bind RankFact.exactRank).isNone = true := by rfl
+example : PartialRankForRegulator.certificate.regulator.isNone = true := by rfl
 
 private meta def expectRegulatorRejected (name : Name) (command : Syntax) : CommandElabM Unit := do
   let messages := (← get).messages
@@ -103,13 +105,13 @@ run_cmd do
     with_proofs proofs))
 /-- The imported aggregate preserves the reported prime and the three ball coordinates. -/
 theorem imported_padic_regulator_coordinates :
-    let fact := Checked.certificate.analytic.padicRegulator.get (by rfl)
+    let fact := Checked.certificate.padicRegulator.get (by rfl)
     ((fact.report.p : ℕ), fact.report.prec, fact.report.val, fact.report.unit) = (7, 20, 0, 1) :=
   rfl
 
 /-- Read the exact enclosure of the determinant from the compiled mixed certificate. -/
 theorem imported_padic_regulator_contains :
-    let fact := Checked.certificate.analytic.padicRegulator.get (by rfl)
+    let fact := Checked.certificate.padicRegulator.get (by rfl)
     letI := fact.elliptic
     letI : Fact (fact.report.p : ℕ).Prime := ⟨fact.report.p.property⟩
     ‖VerifiedLmfdb.EllipticCurve.rankZeroPadicRegulator (Checked.curve.baseChange ℚ)
@@ -117,7 +119,7 @@ theorem imported_padic_regulator_contains :
       (fact.report.p : ℚ_[(fact.report.p : ℕ)]) ^ fact.report.val *
         (fact.report.unit : ℚ_[(fact.report.p : ℕ)])‖ ≤
       ((fact.report.p : ℕ) : ℝ) ^ (-fact.report.prec) :=
-  (Checked.certificate.analytic.padicRegulator.get (by rfl)).contains
+  (Checked.certificate.padicRegulator.get (by rfl)).contains
 
 run_cmd do
   let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity
@@ -133,7 +135,7 @@ certify_ec TypedPadicRegulator from
   { equation := curve, padicRegulator := some ⟨7, 1, 0, 1⟩ }
   with_proofs proofs
 
-example : TypedPadicRegulator.certificate.analytic.padicRegulator.isSome = true := rfl
+example : TypedPadicRegulator.certificate.padicRegulator.isSome = true := rfl
 
 -- The p = 53 row from https://www.lmfdb.org/EllipticCurve/Q/data/37.a1.
 -- Absolute precision 20 permits 21 unit digits.
@@ -147,20 +149,20 @@ certify_ec PositiveRankPadicReport from_json_string
     }
   }"#
 
-example : PositiveRankPadicReport.certificate.analytic.padicRegulator.isNone = true := rfl
+example : PositiveRankPadicReport.certificate.padicRegulator.isNone = true := rfl
 example : PositiveRankPadicReport.claimed_padic_regulator.val = -1 := rfl
 
 -- A signed-valuation report can retain more unit digits than its absolute precision.
 certify_ec SignedValuationPadicReport from
   { equation := curve, padicRegulator := some ⟨7, 1, -1, 8⟩ }
 
-example : SignedValuationPadicReport.certificate.analytic.padicRegulator.isNone = true := rfl
+example : SignedValuationPadicReport.certificate.padicRegulator.isNone = true := rfl
 
 certify_ec PartialRankForPadicRegulator from
   { equation := curve, padicRegulator := some ⟨7, 20, 0, 1⟩ }
   with_proofs partialProofs
 
-example : PartialRankForPadicRegulator.certificate.analytic.padicRegulator.isNone = true := rfl
+example : PartialRankForPadicRegulator.certificate.padicRegulator.isNone = true := rfl
 
 run_cmd do
   expectRegulatorRejected `BadReductionPadicRegulator (← `(
@@ -183,15 +185,17 @@ run_cmd do
     { equation := curve, padicRegulator := some ⟨7, 20, 0, 2⟩ }
     with_proofs proofs))
 
-example : Checked.certificate.algebraic.integralYFibers.isSome = true := by rfl
-example : Checked.certificate.algebraic.rank.isSome = true := by rfl
+example : (Checked.certificate.integralPoints.bind IntegralPointsFact.fibers).isSome = true :=
+  by rfl
+example : (Checked.certificate.rank.bind RankFact.exactRank).isSome = true := by rfl
 
 example :
-    (Checked.certificate.algebraic.completeIntegralPoints.get (by decide +kernel)).coordinates =
+    ((Checked.certificate.integralPoints.bind IntegralPointsFact.complete).get
+      (by decide +kernel)).coordinates =
     ({(3, -5), (3, 4)} : Finset (ℤ × ℤ)) := by decide +kernel
 
 example : Module.finrank ℤ (Checked.curve.baseChange ℚ).toAffine.Point = 0 :=
-  Checked.certificate.algebraic.rank.get (by decide +kernel) |>.property
+  (Checked.certificate.rank.get (by decide +kernel)).correct.1 _ rfl
 
 certify_ec ReuseSupport from
   { equation := Checked.curve, integralFiberRoots := some [(3, -5), (3, 4), (3, -5)],
@@ -207,16 +211,20 @@ certify_ec OneSeed from
 
 example : OneSeed.listed_integral_coordinates.card ≤ 2 :=
   OneSeed.listed_integral_count_lower_bound
-example : OneSeed.certificate.algebraic.integralYFibers.isSome = true := by rfl
-example : OneSeed.certificate.algebraic.completeIntegralPoints.isNone = true := by rfl
+example : (OneSeed.certificate.integralPoints.bind IntegralPointsFact.fibers).isSome = true :=
+  by rfl
+example : (OneSeed.certificate.integralPoints.bind IntegralPointsFact.complete).isNone = true :=
+  by rfl
 
 certify_ec NoSupport from_json_string
   r#"{"ainvs":[0,0,1,0,-7],"xcoord_integral_points":[3],"num_int_pts":2}"#
 
 example : NoSupport.listed_integral_coordinates.card = 2 := by decide +kernel
 example : NoSupport.witness.numIntegralPoints = some 2 := rfl
-example : NoSupport.certificate.algebraic.completeIntegralPoints.isNone = true := by rfl
-example : NoSupport.certificate.algebraic.integralYFibers.isSome = true := by rfl
+example : (NoSupport.certificate.integralPoints.bind IntegralPointsFact.complete).isNone = true :=
+  by rfl
+example : (NoSupport.certificate.integralPoints.bind IntegralPointsFact.fibers).isSome = true :=
+  by rfl
 
 certify_ec DuplicateListedPoints from
   { equation := curve, integralCoordinates := some [(3, 4), (3, 4)], numIntegralPoints := some 1 }
@@ -278,5 +286,6 @@ certify_ec EmptyIntegral from
 
 example : Finite EmptyIntegral.curve.integralPoints ∧
     Nat.card EmptyIntegral.curve.integralPoints = 0 := by
-  let facts := EmptyIntegral.certificate.algebraic.completeIntegralPoints.get (by decide +kernel)
+  let facts := (EmptyIntegral.certificate.integralPoints.bind
+    IntegralPointsFact.complete).get (by decide +kernel)
   exact ⟨facts.finite, facts.integralPoints_card⟩

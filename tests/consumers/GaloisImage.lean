@@ -14,15 +14,19 @@ open scoped Matrix
 
 attribute [local instance] Classical.decEq
 
-example : ExactModTwo.certificate.adelicGenerators = some ExactModTwo.adelic_generator_fact := rfl
+example : (ExactModTwo.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.generators) = some ExactModTwo.adelic_generator_fact := rfl
 
-example : ExactModTwo.certificate.adelicImage = none := rfl
+example : (ExactModTwo.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.simultaneous) = none := rfl
 
 example : ExactModTwo.claimed_adelic_gens.rows = [(1, 0, 0, 1)] := rfl
 
-example : (ExactModTwo.certificate.adelicGenerators.get (by rfl)).modulus = 2 := rfl
+example : ((ExactModTwo.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.generators).get (by rfl)).modulus = 2 := rfl
 
-example : (ExactModTwo.certificate.adelicGenerators.get (by rfl)).matrixRows =
+example : ((ExactModTwo.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.generators).get (by rfl)).matrixRows =
     [(1, 0, 0, 1)] := ExactModTwo.adelic_gens.2
 
 example : ∃ basis : Module.Basis (Fin 2) (ZMod 2)
@@ -31,7 +35,8 @@ example : ∃ basis : Module.Basis (Fin 2) (ZMod 2)
       g = 1 ↔ ∃ σ : K ≃ₐ[ℚ] K, ∀ P,
         basis.equivFun (Multiplicative.toAdd (E.torsionGaloisAction ((2 : ℕ) : ℤ) σ) P) =
           g.val *ᵥ basis.equivFun P := by
-  obtain ⟨basis, correct⟩ := (ExactModTwo.certificate.adelicGenerators.get (by rfl)).correct
+  obtain ⟨basis, correct⟩ := ((ExactModTwo.certificate.galoisRepAdelicImage.bind
+    GaloisRepAdelicImageFact.generators).get (by rfl)).correct
   refine ⟨basis, fun g => ?_⟩
   have h := correct g
   change g ∈ Subgroup.closure
@@ -40,35 +45,41 @@ example : ∃ basis : Module.Basis (Fin 2) (ZMod 2)
     Subgroup.mem_bot] at h
   exact h
 
-example : Residual40.certificate.modPrimeImage = some Residual40.modell_image_fact := rfl
+example : (Residual40.certificate.galoisRepModellImage.bind
+  GaloisRepModellImageFact.row) = some Residual40.modell_image_fact := rfl
 
 example :
-    let entry := Residual40.certificate.modPrimeImage.get (by rfl)
+    let entry := (Residual40.certificate.galoisRepModellImage.bind
+      GaloisRepModellImageFact.row).get (by rfl)
     (((entry.finiteImage.modulus : ℕ), entry.label) = (2, "2Cs")) :=
   Residual40.modell_image
 
 /-- The imported 40.a2 certificate identifies the subgroup of the exact mod-2 image. -/
 theorem residual40_conjugate :
-    let entry := Residual40.certificate.modPrimeImage.get (by rfl)
+    let entry := (Residual40.certificate.galoisRepModellImage.bind
+      GaloisRepModellImageFact.row).get (by rfl)
     ∃ c : Matrix.GeneralLinearGroup (Fin 2) (ZMod (entry.finiteImage.modulus : ℕ)),
       Subgroup.closure {g | g ∈ entry.finiteImage.generators} =
         (residualImageReferenceGroup (entry.finiteImage.modulus : ℕ) [(1, 0, 0, 1)]).map
           (MulAut.conj c).toMonoidHom := by
-  obtain ⟨rows, hr, conjugate⟩ := (Residual40.certificate.modPrimeImage.get (by rfl)).conjugate
+  obtain ⟨rows, hr, conjugate⟩ := ((Residual40.certificate.galoisRepModellImage.bind
+    GaloisRepModellImageFact.row).get (by rfl)).conjugate
   change some (2, [(1, 0, 0, 1)]) = some (2, rows) at hr
   simp only [Option.some.injEq, Prod.mk.injEq, true_and] at hr
   simpa [← hr] using conjugate
 
 /-- Every submitted label in the 40.a2 curve-level list has a checked image. -/
 theorem residual40_list_entry (label : String) (h : label ∈ Residual40.claimed_modell_images) :
-    let list := Residual40.certificate.modPrimeImages.get (by rfl)
+    let list := (Residual40.certificate.galoisRepModellImage.bind
+      GaloisRepModellImageFact.listing).get (by rfl)
     ∃ entry ∈ list.images, entry.label = label := by
   apply ModPrimeImageListFact.exists_of_mem_labels
   change label ∈ Residual40.modell_images_fact.images.map ModPrimeImageFact.label
   rw [Residual40.modell_images]
   exact h
 
-example : (Residual40.certificate.modPrimeImages.get (by rfl)).coverage = none := rfl
+example : ((Residual40.certificate.galoisRepModellImage.bind
+  GaloisRepModellImageFact.listing).get (by rfl)).coverage = none := rfl
 
 example : Residual40Lean.claimed_modell_image = Residual40.claimed_modell_image := rfl
 example : Residual40Lean.claimed_modell_images = Residual40.claimed_modell_images := rfl
@@ -78,9 +89,9 @@ theorem residual37_surjective {subject : WeierstrassCurve ℤ} [h : EmptyListRes
     (p : Nat.Primes) :
     ∃ image : FiniteGaloisImageFact EmptyResidual37.curve,
       (image.modulus : ℕ) = (p : ℕ) ∧ Subgroup.closure {g | g ∈ image.generators} = ⊤ := by
-  obtain ⟨image, hp, hproper⟩ :=
-    (((EmptyResidual37.certificate (h := h)).modPrimeImages.get (by rfl)).coverage.get
-      (by rfl)).down.complete p
+  let listing := ((EmptyResidual37.certificate (h := h)).galoisRepModellImage.bind
+    GaloisRepModellImageFact.listing).get (by rfl)
+  obtain ⟨image, hp, hproper⟩ := (listing.coverage.get (by rfl)).down.complete p
   refine ⟨image, hp, not_ne_iff.mp fun hne => ?_⟩
   obtain ⟨entry, he, _⟩ := hproper.mpr hne
   change entry ∈ ([] : List _) at he
@@ -121,7 +132,8 @@ theorem padic69_preimage :
       action.image = ((residualImageReferenceGroup 2 [(1, 1, 0, 1)]).comap
         (localImageReduction ⟨2, Nat.prime_two⟩ 1)).map (MulAut.conj c).toMonoidHom := by
   obtain ⟨depth, rows, htable, hconj⟩ :=
-    ((PadicRow69.certificate (h := h)).padicImage.get (by rfl)).correct
+    (((PadicRow69.certificate (h := h)).galoisRepElladicImage.bind
+      GaloisRepElladicImageFact.row).get (by rfl)).correct
   change some (2, 1, [(1, 1, 0, 1)]) = some (2, depth, rows) at htable
   simp only [Option.some.injEq, Prod.mk.injEq, true_and] at htable
   rcases htable with ⟨rfl, rfl⟩
@@ -131,8 +143,9 @@ theorem padic69_preimage :
 theorem padic69_coverage (p : Nat.Primes) :
     ∃ image : PadicGaloisImageFact padic69Model p,
       p ∈ ([⟨2, Nat.prime_two⟩] : List Nat.Primes).toFinset ↔ image.image ≠ ⊤ :=
-  (((PadicList69.certificate (h := h)).padicImages.get (by rfl)).coverage.get
-    (by rfl)).val.complete p
+  let listing := ((PadicList69.certificate (h := h)).galoisRepElladicImage.bind
+    GaloisRepElladicImageFact.listing).get (by rfl)
+  (listing.coverage.get (by rfl)).val.complete p
 
 end
 
@@ -145,7 +158,8 @@ include h
 /-- The imported certificate identifies the genuine minimal congruence level. -/
 theorem adelic37_minimal_level :
     IsLeast {N : ℕ+ | (adelicReduction N).ker ≤ exactImage.image} 74 :=
-  let facts := ((AdelicLevel37.certificate (h := h)).adelicImage.get (by rfl)).facts
+  let facts := (((AdelicLevel37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)).facts
   (facts.level.get (by rfl)).property
 
 /-- The same certificate identifies the full inverse image of the finite reduction. -/
@@ -155,7 +169,8 @@ theorem adelic37_full_preimage :
 
 /-- The index statement concerns the full integral adelic subgroup. -/
 theorem adelic37_index : exactImage.image.index = 2 :=
-  let facts := ((AdelicIndex37.certificate (h := h)).adelicImage.get (by rfl)).facts
+  let facts := (((AdelicIndex37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)).facts
   (facts.index.get (by rfl)).property
 
 /-- The group's finite reduction at its proved level has the reported index. -/
@@ -165,24 +180,28 @@ theorem adelic37_finite_index : (exactImage.image.map (adelicReduction 74)).inde
 
 /-- The genus statement concerns the compactified effective projective quotient. -/
 theorem adelic37_genus :
-    let gen := ((AdelicGenus37.certificate (h := h)).adelicImage.get (by rfl)).facts.genus.get
+    let gen := (((AdelicGenus37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)).facts.genus.get
       (by rfl)
     letI : TauCeti.FiniteCWType
         (adelicProjectiveSubgroup exactImage.image).CompactifiedQuotient := gen.finiteCW
     TauCeti.RiemannSurface.genus (adelicProjectiveSubgroup exactImage.image).CompactifiedQuotient =
       0 :=
-  (((AdelicGenus37.certificate (h := h)).adelicImage.get (by rfl)).facts.genus.get
+  ((((AdelicGenus37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)).facts.genus.get
     (by rfl)).genus_eq
 
 /-- The imported label equality compares the three proved invariants with the native format. -/
 theorem adelic37_partial_label :
-    let checked := (PartialAdelic37.certificate (h := h)).adelicImage.get (by rfl)
+    let checked := ((PartialAdelic37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)
     let facts := checked.facts
     (match facts.level.map (fun n => (n.val : ℕ)), facts.index.map (fun i => (i.val : ℕ)),
         facts.genus.map AdelicGenusFact.genus with
       | some n, some i, some g => some (formatPartialAdelicImage n i g)
       | _, _, _ => none) = some "74.2.0.?" :=
-  let checked := (PartialAdelic37.certificate (h := h)).adelicImage.get (by rfl)
+  let checked := ((PartialAdelic37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)
   (checked.partialLabel.get (by rfl)).property
 
 omit h
@@ -190,7 +209,8 @@ omit h
 example : PartialAdelic37.witness.adelicLevel = none := rfl
 example : PartialAdelic37.witness.adelicIndex = none := rfl
 example : PartialAdelic37.witness.adelicGenus = none := rfl
-example : UnsupportedAdelic37.certificate.adelicImage = none := rfl
+example : (UnsupportedAdelic37.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.simultaneous) = none := rfl
 
 end
 
@@ -198,7 +218,9 @@ section
 
 variable {subject : WeierstrassCurve ℤ} [h : CatalogueLocalImages subject]
 
-example : Exceptional338.certificate.nonmaxPrimes = some Exceptional338.nonmax_prime_support := rfl
+example : Exceptional338.certificate.nonmaxPrimes.map
+    MaximalElladicGaloisRepFact.toNonmaxPrimeSupportFact =
+      some Exceptional338.nonmax_prime_support := rfl
 
 example : ¬ (Exceptional338.curve.baseChange ℚ).HasGeometricCM :=
   (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).nonCM
@@ -207,8 +229,10 @@ example (p : Nat.Primes) : ∃ image : PadicGaloisImageFact Exceptional338.curve
     p ∈ proposedSupport ↔ image.image ≠ ⊤ :=
   (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).complete p
 
-example : 14 = (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).primes.prod
-    (fun p => (p : ℕ)) := Exceptional338.nonmax_rad
+/-- The compiled Fact retains the verified radical along with the complete support. -/
+theorem imported_nonmax_radical :
+    14 = (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).primes.prod (fun p => (p : ℕ)) :=
+  (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).correct.2.2 _ rfl
 
 example : Radical338.witness.nonmaxPrimes = none := rfl
 example : Radical338.certificate.nonmaxPrimes.isSome = true := rfl
@@ -221,9 +245,11 @@ certify_ec ReportsOnly from_json_string
        "modell_images":[] }"#
 
 example : ReportsOnly.certificate.nonmaxPrimes = none := rfl
-example : ReportsOnly.certificate.adelicGenerators = none := rfl
+example : (ReportsOnly.certificate.galoisRepAdelicImage.bind
+  GaloisRepAdelicImageFact.generators) = none := rfl
 example : ReportsOnly.witness.nonmaxPrimes = some [] := rfl
-example : ReportsOnly.certificate.modPrimeImages = none := rfl
+example : (ReportsOnly.certificate.galoisRepModellImage.bind
+  GaloisRepModellImageFact.listing) = none := rfl
 example : ReportsOnly.witness.modPrimeImages = some [] := rfl
 
 section
@@ -396,7 +422,8 @@ run_cmd do
   for declaration in [``modTwoImage, ``support338, ``ExactModTwo.certificate,
       ``ExactModTwo.adelic_gens, ``Exceptional338.certificate, ``Exceptional338.nonmax_primes,
       ``Reordered338.nonmax_primes,
-      ``Exceptional338.nonmax_rad, ``Residual40.certificate, ``Residual40Lean.certificate,
+      ``Exceptional338.nonmax_rad, ``imported_nonmax_radical,
+      ``Residual40.certificate, ``Residual40Lean.certificate,
       ``residual40_conjugate, ``residual40_list_entry, ``residual37_surjective,
       ``Adelic37.certificate, ``PartialAdelic37.certificate, ``adelic37_minimal_level,
       ``adelic37_full_preimage, ``adelic37_index, ``adelic37_finite_index, ``adelic37_genus,

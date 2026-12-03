@@ -10,7 +10,8 @@ import VerifiedLmfdb.UpstreamCandidates.TauCeti.ConductorDenominator
 
 open VerifiedLmfdb VerifiedLmfdbTests.Geometry Lean Elab Command
 
-example : Geometry37.certificate.minimumQuadraticTwist = some { minimum := twist37 } := rfl
+example : Geometry37.certificate.minimumQuadraticTwist =
+    some (MinimalTwistFact.ofEvidence { minimum := twist37 }) := rfl
 
 example : Geometry37.minimum_quadratic_twist_fact.equation =
     Geometry37.claimed_min_quad_twist_ainvs :=
@@ -25,7 +26,8 @@ example (d : ℚ) (h : ((Geometry37.curve.baseChange ℚ).quadraticTwistOf 0 (-d
       (((Geometry37.curve.baseChange ℚ).quadraticTwistOf 0 (-d)).algorithmicConductor ℤ) :=
   minimum37 d h
 
-example : Geometry37.certificate.modifiedSzpiroRatio = some Geometry37.szpiro_ratio_fact := rfl
+example : Geometry37.certificate.modifiedSzpiroRatio =
+    some (SzpiroRatioFact.ofEvidence Geometry37.szpiro_ratio_fact) := rfl
 
 example : |Real.log 110592 / Real.log 37 - (3.216246758769211 : ℝ)| ≤ (0.00000000000001 : ℝ) := by
   let fact := Geometry37.certificate.modifiedSzpiroRatio.get (by rfl)

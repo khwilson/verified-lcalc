@@ -229,36 +229,23 @@ under `InputData` and the two aggregate records at the witness root. The
 ordinary umbrella excludes assumption-dependent declarations; import
 `Certificate.Witnesses.Assumptions` when those declarations are needed.
 
-The checked certificate’s `equationFacts` and `rational` fields hold exact invariants. The `algebraic`
-field holds membership of supplied points, complete
-integral y-fibers above specified x-coordinates, the complete integral-point
-set when exhaustive abscissa support is supplied, individual point orders, an
-independent family, and proved rank bounds for the actual rational point group.
-`certificate.algebraic.rankBounds` contains the checked interval, while
-`certificate.algebraic.rank` is present only when the interval proves an exact
-rank. `certificate.algebraic.generatorCount` reads the size of the checked
-rational point family. If the input supplies `ngens`, the command verifies
-that it equals this size. The
-`arithmetic` field
-exposes finite reduction facts and separate conditional results. To use a conditional arithmetic result, supply
-an explicit `ArithmeticModularRealization` of the equation. The `analytic`
-field keeps checked numerical payloads and separately gives enclosures and
-ranks conditional on an explicit realization. The `torsion` field can carry a
-verified positive multiple of the full subgroup order, a consistent supplied
-count, and an exact cardinality when determined.
+Checked outputs are optional fields of `Name.certificate`. The
+[`integralPoints` Fact](../VerifiedLmfdb/Certificate/Facts.lean) contains point
+membership, finite fibers or the complete set, according to the evidence supplied.
+`rank` can carry a lower bound, a checked interval and an exact rank. Generator
+membership at `mwGenerators` determines `generatorCount`. Conditional results
+such as `conductor` and `analyticRank` take an explicit arithmetic modular
+realization. The central and derivative numerical evidence are separately available
+at `centralNumerics` and `derivativeNumerics`.
 
-`certificate.torsion` is a single `TorsionWitness`. Its `generators` field
-holds the submitted family of rational points in order. When `orders` is
-present, applying it to an index gives the positive order and its proof for
-that point. The `generation` field proves that these points generate the full
-rational torsion subgroup. The `presentation` field identifies that subgroup
-with a product of cyclic groups and names the submitted point corresponding
-to each standard generator. For a presentation with factors `[2, 4]`, two
-generators describe all eight elements. For trivial torsion the factor family
-is empty. Given an exact group order, `primeSupport` records its distinct prime
-divisors and a proof of completeness.
+`torsionGenerators`, `torsionGeneratorOrders`, `torsionGeneration` and
+`torsionSubgroup` use the same submitted generator indices. The presentation
+identifies the full subgroup with a product of cyclic groups. For factors `[2, 4]`,
+two generators describe all eight elements. The empty factor family represents
+trivial torsion. `torsionDivisor`, `torsionOrder` and `torsionPrimes` distinguish
+a checked positive multiple, exact cardinality and complete prime support.
 
-The `rational.abcQuality` projection holds the exact reported value and error,
+The `abcQuality` projection holds the exact reported value and error,
 the validated factorization, and the certified bound on the actual quality.
 
 For example, the following reads an invariant from a compiled certificate
@@ -299,7 +286,7 @@ bound. Optional `regulator_evidence.error` gives a nonnegative exact absolute
 error as a decimal or rational value. With an
 exact algebraic rank proof of zero, the checker uses TauCeti's rank-zero
 regulator theorem to certify the enclosure in
-`Name.certificate.algebraic.regulator`. An omitted error is accepted only when
+`Name.certificate.regulator`. An omitted error is accepted only when
 the report is exactly one. A bad error or an enclosure disjoint from one rejects
 the whole command. Without an exact zero-rank proof, the field remains
 unverified; positive-rank regulators need a separate mathematical evaluator.
@@ -318,7 +305,7 @@ The command checks that the equation has smooth ordinary reduction at
 supplied through `with_proofs`, lets the command check a ball about the
 empty height determinant, which equals one. The normalized data then have
 `val = 0`, `unit = 1`, and `prec > 0`. The proof of containment in the
-reported ball is available through `Name.certificate.analytic.padicRegulator`.
+reported ball is available through `Name.certificate.padicRegulator`.
 Missing exact rank evidence or a positive rank leaves the regulator
 unverified.
 
@@ -352,7 +339,7 @@ enclosed independently before the cyclotomic logarithm is applied.
 The kernel checks a finite rational logarithm prefix, an ultrametric error
 bound for it, and the signed-valuation and absolute-precision residue
 comparison. The checked class regulator is exposed through
-`Name.certificate.analytic.storedPadicRegulator`. It carries a proof of
+`Name.certificate.storedPadicRegulator`. It carries a proof of
 nonvanishing and exact valuation, as well as containment in the reported ball.
 Without the attachment the native row remains a report.
 
@@ -428,7 +415,7 @@ precision tag is never treated as an error bound. The checker accepts a
 report only when a checked central enclosure establishes order zero or a
 checked first-derivative enclosure establishes order one, and verifies the
 reported interval against that actual enclosure. The resulting proof is
-available as `Name.certificate.analytic.specialValue` and applies to every
+available as `Name.certificate.specialValue` and applies to every
 `ArithmeticModularRealization` of the same curve. Higher-order evaluators are
 not supplied, so a higher-order report remains unverified.
 
@@ -564,7 +551,7 @@ The counted set is TauCeti's `curve.integralPoints`, with membership expressed
 through the existing integral-coordinate characterization
 ([pinned definition](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/Affine/Point/Integral.lean#L101-L114)).
 The reusable result is also available as
-`Name.certificate.algebraic.completeIntegralPoints`; it includes the support,
+`Name.certificate.integralPoints.bind IntegralPointsFact.complete`; it includes the support,
 finite coordinate set, completeness theorem, explicit finiteness of
 `Name.curve.integralPoints`, and the `Nat.card` equality. Without support, a
 raw count stays unverified, but a count below the number of distinct checked
@@ -858,7 +845,7 @@ array accepts exact decimal numbers, decimal strings, and Sage real-literal
 objects. An optional `"heights_evidence":{"errors":[...]}` supplies explicit
 absolute error radii in generator order. Attach `IntegralCurveProofs.canonicalHeights`
 with the indexed Lean proofs for those points, centers, and optional radii.
-`Name.certificate.algebraic.heights` exports the enclosures for the checked
+`Name.certificate.canonicalHeight` exports the enclosures for the checked
 `gens` points. The submitted digits alone supply no error estimate. The height
 is the BSD normalization, the limit of the logarithmic x-coordinate height of
 the doubled points divided by the corresponding powers of four.
@@ -871,7 +858,7 @@ the dimension of the root-adjoining algebra from the submitted degree and
 requires `IntegralCurveProofs.torsionGrowthField` to prove irreducibility and
 give a new finite-order point for this curve. Construct the proof with
 `TorsionGrowthFieldClaim.polynomial` for the same coefficient vector.
-`Name.certificate.torsionGrowthField` exports the field, the degree proof,
+`Name.certificate.torsionGrowth.bind TorsionGrowthFact.field` exports the field, the degree proof,
 and the strict growth proof. Full extension torsion invariant factors and
 primitivity over proper subfields require additional evidence.
 
@@ -912,3 +899,24 @@ The theorem at `Name.certificate.intrinsicTorsion` applies to every subgroup
 of the full rational torsion group and hence to the radical of the catalogue's
 divisor-evaluation pairing. Reports for other curves remain unverified.
 [LMFDB definition](https://www.lmfdb.org/knowledge/show/ec.intrinsic_torsion)
+
+## Reuse a checked prerequisite
+
+Facts are indexed by their curve. A previously established global-minimality Fact
+can be supplied through the existing Lean proof attachment, including with JSON input:
+
+```lean
+certify_ec Reused from
+  { equation := E.curve, minimalDiscriminantAbs := some 37, semistable := some true }
+  with_proofs ({ globalMinimality := E.certificate.minimalWeierstrassEquation } :
+    IntegralCurveProofs E.curve)
+```
+
+The command type-checks the supplied Fact against this curve, checks the proposed
+values through the appropriate constructors, and exports the new Facts. It does
+not reconstruct a transcript from a proof. Outputs that require additional evidence,
+such as the factorization used for squarefreeness, remain unavailable without it.
+JSON parsing still produces ordinary data; the Lean proof attachment is handled
+in verification. `verifyDiscriminant` also accepts the shared Fact directly and
+reports success or failure. `DiscriminantFact.ofMinimality` reuses an already proved
+formula evaluation when constructing the result.

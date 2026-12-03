@@ -25,7 +25,7 @@ curve's JSON export can omit columns. [LMFDB schemas](https://www.lmfdb.org/Elli
 | --- | ---: | --- |
 | `ec_curvedata` | 51 | The checked curve carries equation, rational, algebraic, arithmetic, analytic and torsion facts. The field table below gives the evidence required for each supported claim. |
 | `ec_classdata` | 8 | Checked coefficients concern the represented curve. With proved complete class evidence, the command checks the class size, maximum minimum degree and an ordered degree matrix. |
-| `ec_mwbsd` | 13 | Point membership, generator count, rank bounds and integral point fibers are in `certificate.algebraic`. Exhaustive integral-point data requires a proof covering every abscissa. |
+| `ec_mwbsd` | 13 | Point membership, generator count, rank evidence and integral point fibers have direct certificate fields. Exhaustive integral-point data requires a proof covering every abscissa. |
 | `ec_localdata` | 10 | Checked local arithmetic facts are indexed by prime. Exact Kodaira and Tamagawa outputs depend on the reduction case. |
 | `ec_galrep` | 7 | The generator field is checked at the reported finite modulus in a proved torsion basis. Supported residual labels identify exact images up to conjugacy. Partial adelic labels carry exact level, index and genus with a separate simultaneous image proof. |
 | `ec_padic` | 5 | The native rank-one singleton-class ball is checked at a good ordinary prime above three with independent sigma evidence. The separate rank-zero display encoding uses the curve-level empty determinant. |
@@ -96,7 +96,7 @@ as a checklist for additional curves.
 Count coverage by the mathematical assertion and the evidence a consumer can
 project. For example, `ec_curvedata.torsion` is a cardinality over ℚ, while
 `ec_torsion_growth.torsion` gives invariant factors over a specified extension.
-The rational cardinality is available through `certificate.torsion.cardinality`.
+The rational cardinality is available through `certificate.torsionOrder`.
 The extension presentation is available through `certificate.torsionGrowth`
 when the caller supplies the full additive equivalence with `with_proofs`.
 The row lists factors of order at least two in divisibility order. The empty
@@ -140,8 +140,8 @@ reviewed LMFDB ordering and base-26 encoding.
 
 | JSON data | Lean witness field | Mathematical output / required evidence |
 | --- | --- | --- |
-| `heights` | `canonicalHeights` | `certificate.algebraic.heights` bounds the actual canonical heights of the ordered `gens` points using supplied Lean enclosures. |
-| `torsion_growth.field`, `torsion_growth.degree` | `torsionGrowthField` | `certificate.torsionGrowthField` gives an irreducible polynomial, absolute degree, and a new torsion point over that field for this curve. |
+| `heights` | `canonicalHeights` | `certificate.canonicalHeight` bounds the actual canonical heights of the ordered `gens` points using supplied Lean enclosures. |
+| `torsion_growth.field`, `torsion_growth.degree` | `torsionGrowthField` | `certificate.torsionGrowth.bind TorsionGrowthFact.field` gives an irreducible polynomial, absolute degree, and a new torsion point over that field for this curve. |
 | `torsion_growth.torsion` | `torsionGrowthFactors` | `certificate.torsionGrowth` links the exact factor list and defining polynomial to an additive equivalence onto the full torsion subgroup. Supply `IntegralCurveProofs.torsionGrowth` through `with_proofs`. |
 | `ainvs` | `equation` | Actual Mathlib `WeierstrassCurve ℤ`; nonsingularity is checked. |
 | `binvs`, `cinvs` | `bInvariants`, `cInvariants` | Equalities with Mathlib's b₂,b₄,b₆,b₈ and c₄,c₆. These are optional equation-data extensions. |
@@ -190,7 +190,7 @@ reviewed LMFDB ordering and base-26 encoding.
 | `modm_images` | `modulusImages` | Checked sublist of native finite-image labels. An incomplete label `N.i.g.?` can certify minimal level, index and genus for the inverse image of the exact mod-`N` group. |
 | `serre_invariants` | `serreInvariants` | Complete list of exceptional triples from Serre's published formula on a checked globally minimal semistable equation with good reduction at two. The default conductor is the norm of the algorithmic conductor. The intrinsic residual-ramification comparison is an upstream target. |
 | `adelic_gens` | `adelicGenerators` | Complete image on the full geometric torsion of the reported modulus in a supplied basis. Requires an `FiniteGaloisImageFact` through `with_proofs`. |
-| `num_int_pts` | `numIntegralPoints` | Exact cardinality theorem from supplied exhaustive `IntegralXSupport`; available at `certificate.algebraic.completeIntegralPoints` with finite-set completeness and `Finite` evidence. Without support it is unverified, but a count below the number of distinct checked points or seed-fiber solutions is rejected. |
+| `num_int_pts` | `numIntegralPoints` | Exact cardinality theorem from supplied exhaustive `IntegralXSupport`; available at `certificate.integralPoints.bind IntegralPointsFact.complete` with finite-set completeness and `Finite` evidence. Without support it is unverified, but a count below the number of distinct checked points or seed-fiber solutions is rejected. |
 | `gens`, `torsion_generators` | `generatorCoordinates`, `torsionGeneratorCoordinates` | Exact weighted triples decode to rational points with checked membership. |
 | `rank`, `rank_bounds` | `algebraicRank`, `algebraicRankBounds` | Verify supplied endpoints against a typed proof of bounds on the actual Mordell–Weil rank. A singleton proof gives exact rank. |
 | `area` | `area` | Rational enclosure of the Euclidean covolume in ℂ of the globally minimal equation's normalized period lattice. |
@@ -296,7 +296,7 @@ encoding. The real literal's `data` string is interpreted exactly and its
 JSON decimal, decimal string, fraction string, or numerator/denominator pair; a
 binary float or precision tag never creates an error bound. An exact algebraic
 rank proof is required before the command exports
-`certificate.algebraic.regulator`. At rank zero TauCeti proves the regulator is
+`certificate.regulator`. At rank zero TauCeti proves the regulator is
 exactly one, which is checked against the submitted enclosure. A disjoint
 enclosure or negative error rejects the certificate. Missing or partial rank
 proofs leave the regulator unverified.
@@ -382,7 +382,7 @@ and `local_data`, the command verifies the arithmetic formula, including the
 wild transcript when additive reduction at 2 or 3 requires one. For curves
 requiring no wild transcripts, supply `"local_data":{"at_two":null,"at_three":null}`.
 The sign and its proof are available through `local_root_numbers` and
-`Name.certificate.arithmetic.minimalModel` in `localRootNumbers`.
+`Name.certificate.localRootNumbers`.
 Intrinsic local epsilon-factor compatibility still requires a separate theorem.
 Use the separate `global_root_number` key for the global sign.
 
@@ -413,12 +413,12 @@ proved LMFDB ordering. An edge alone leaves the class fields unverified.
 
 ## Rational point families and torsion
 
-The optional fields of `certificate.torsion` share the same submitted generator
+The torsion fields share the same submitted generator
 indices. Decoded coordinates give a native indexed family of rational points.
 Positive exact orders prove torsion membership at each supplied index. With a
-checked matching cyclic or two-factor presentation, `torsion.generation`
+checked matching cyclic or two-factor presentation, `torsionGeneration`
 identifies the subgroup generated by the supplied family with all rational
-torsion. The `torsion.presentation` identifies that full subgroup with a
+torsion. The `torsionSubgroup` identifies that full subgroup with a
 product of cyclic factors. Its `indices` map tells which submitted point is
 the image of each standard factor generator. An empty factor list represents
 the trivial group. A submitted family may also contain extra points when the

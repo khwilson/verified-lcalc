@@ -66,17 +66,25 @@
   theorems. Add the raw field to the certificate coverage inventory and test
   an imported consumer. Use optional fields for absent evidence and a
   membership or bound type for partial evidence.
-- Organize certificate types by LMFDB knowl, as specified in
+- Organize checked Facts by LMFDB knowl, as specified in
   [the knowl-keyed certificate design](docs/KNOWL_KEYED_CERTIFICATE.md). Each knowl
-  has one Fact structure, which holds the data and a single `correct` field, and one
-  Witness structure holding the evidence a caller supplies. Columns sharing a knowl
-  are fields of one type; a column with no knowl keeps a column-named type. All
-  Facts live in one module and all Witnesses in another, and the certificate
-  holds one optional field per knowl. Per-prime knowls hold a list of rows, each
-  with its own `correct`, and state that the rows exhaust the bad primes.
-  Document structure data and proof fields and the constructors of inductives.
-  Keep witnesses that mention an opt-in assumption in separately importable
-  modules.
+  has one Fact structure containing its data and a single `correct` field. Columns
+  sharing a knowl are fields of one Fact; columns with no knowl keep column-named
+  types. Facts live in one module and the certificate has one optional field per
+  knowl. Per-prime knowls hold rows with their own `correct` and exhaustive bad-prime
+  coverage. Document data/proof fields and inductive constructors.
+- Maintainer-approved constructor design (2026-12-03): parsing produces ordinary
+  untrusted data. Store curves/transcripts once, establish shared prerequisite
+  Facts during verification, and pass them to verification constructors. A Fact
+  may have several constructors accepting different data and proved prerequisites.
+  Do not require one Witness type per Fact or create value-only Witness wrappers.
+  `certify_ec` chooses deterministically from supplied evidence; missing prerequisites
+  leave a Fact unavailable and failed checks reject the supplied claim. Keep input
+  types and opt-in proof attachments separate from default verification assumptions.
+- Checked results are optional knowl fields on `EllipticCertificate`.
+  Constructors and their proofs live under `Verification/`. Keep partial row
+  evidence separate from a proved complete roster. Use the generated native
+  field table and the catalogue audit to track every supported route.
 - `VerifiedLmfdb/Certificate/` holds data and Props: structures, inductives,
   type/Prop-valued definitions, and the narrow specification terms approved in
   [#130 D1](https://github.com/khwilson/verified-lcalc/issues/130#issuecomment-7366379407).

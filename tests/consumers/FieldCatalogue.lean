@@ -66,6 +66,29 @@ run_cmd do
     unless column.paths.any (fun path => path.verify.isSome && !path.output.isEmpty) do
       throwError "{location} must specify a verifier and its checked output"
 
+-- Each native slot carries an optional checked Fact. The indexed equation
+-- itself is represented by the curve parameter and nonsingularity proof.
+run_cmd do
+  let env ← getEnv
+  let mut checked : NameSet := {}
+  for column in columns do
+    for route in column.paths do
+      let some slot := route.output.head? | continue
+      if route.check.isNone || checked.contains slot then continue
+      checked := checked.insert slot
+      if slot == ``VerifiedLmfdb.EllipticCertificate.nonsingular then continue
+      let some info := env.find? slot | throwError "Missing native output {slot}"
+      liftTermElabM <| Meta.forallTelescopeReducing info.type fun _ result => do
+        let result ← Meta.whnf result
+        unless result.isAppOfArity ``Option 1 do
+          throwError "Native output {slot} must be an optional Fact, found {result}"
+        let fact := result.appArg!.getAppFn.constName
+        let some idx := env.getModuleIdxFor? fact | throwError "Missing Fact for {slot}"
+        unless env.allImportedModuleNames[idx.toNat]! == `VerifiedLmfdb.Certificate.Facts do
+          throwError "Native Fact {fact} for {slot} must be defined in Certificate/Facts.lean"
+        unless (getStructureFields env fact).contains `correct do
+          throwError "Native Fact {fact} for {slot} must expose its checked conclusion as correct"
+
 -- The same database column name can be the input to different mathematical checks.
 run_cmd do
   let requirePath (table field : String) (json : List String) : CommandElabM Path := do
@@ -77,11 +100,11 @@ run_cmd do
   let degree ← requirePath "ec_curvedata" "degree" ["degree"]
   let extensionDegree ← requirePath "ec_torsion_growth" "degree" ["torsion_growth", "degree"]
   unless degree.claim.contains ``VerifiedLmfdb.EllipticWitness.modularDegree &&
-      degree.output.contains ``VerifiedLmfdb.CertifiedModularParametrization.degree &&
+      degree.output.contains ``VerifiedLmfdb.ModularDegreeFact.correct &&
       degree.check == some `modular_degree do
     throwError "Curve degree must describe the checked minimum modular degree"
   unless extensionDegree.claim.contains ``VerifiedLmfdb.TorsionGrowthFieldClaim.degree &&
-      extensionDegree.output.contains ``VerifiedLmfdb.EllipticCertificate.torsionGrowthField &&
+      extensionDegree.output.contains ``VerifiedLmfdb.EllipticCertificate.torsionGrowth &&
       extensionDegree.check == some `torsion_growth_degree_matches do
     throwError "Extension degree must describe the checked field of strict torsion growth"
   let torsion ← requirePath "ec_curvedata" "torsion" ["torsion"]
@@ -92,7 +115,7 @@ run_cmd do
       extensionTorsion.check == some `torsion_growth_factors_match do
     throwError "Extension torsion must describe the full group over the stated field"
   unless torsion.claim.contains ``VerifiedLmfdb.EllipticWitness.torsion &&
-      torsion.output.contains ``VerifiedLmfdb.EllipticCertificate.torsion &&
+      torsion.output.contains ``VerifiedLmfdb.EllipticCertificate.torsionOrder &&
       torsion.check == some `torsion do
     throwError "Curve torsion must describe rational torsion"
   let rank ← requirePath "ec_curvedata" "analytic_rank" ["analytic_rank"]
@@ -146,8 +169,21 @@ run_cmd do
 -- Every other aggregate slot needs a direct catalogue route to a checked fact.
 run_cmd do
   let owner := ``VerifiedLmfdb.EllipticCertificate
-  let specialized := #[`nonsingular, `equationFacts, `rational, `algebraic, `arithmetic,
-    `analytic, `torsion, `isogeny, `isogenyClass, `lmfdbCatalogue]
+  let specialized := #[`nonsingular, `equationFacts, `discriminant, `semistable,
+    `jInvariant, `jIntegral, `abcQuality, `integralPoints, `mwGenerators, `canonicalHeight,
+    `infiniteOrderPoints,
+    `independentPoints, `independentGeneratorPoints, `rank, `regulator, `minimalityTranscript,
+    `squarefreeDiscriminant, `badReduction, `localPrimes, `discriminantValuation,
+    `jInvariantDenominatorValuation, `reductionType, `kodairaSymbols, `localRootNumbers,
+    `tamagawaNumbers, `localTranscripts, `conductor, `rootNumber, `conductorValuation,
+    `potentialGoodReduction, `primeCoefficients, `dirichletCoefficients, `centralNumerics,
+    `derivativeNumerics, `analyticRank, `specialValue, `padicRegulator, `storedPadicRegulator,
+    `torsionGenerators, `torsionGeneratorOrders, `torsionGeneration, `torsionSubgroup,
+    `torsionDivisor, `torsionOrder, `torsionPrimes, `isogeny, `isogenyClass, `lmfdbCatalogue,
+    `modularParametrization, `modularDegree, `maninConstant, `optimal,
+    `area, `faltingsHeight, `faltingsRatio,
+    `galoisRepAdelicImage, `galoisRepModellImage, `galoisRepElladicImage,
+    `torsionGrowth, `isogenyClassDegree, `isogenyMatrix]
   let fields := Lean.getStructureFields (← getEnv) owner
   let mut direct : NameMap Name := {}
   for path in columns.flatMap (·.paths) ++ extensions do

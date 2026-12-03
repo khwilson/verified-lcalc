@@ -85,95 +85,9 @@ namespace VerifiedLmfdb
 
 open EllipticCurve TauCeti
 
-/-- A mathematically proved enclosure for an elliptic-curve regulator. -/
-structure RegulatorFacts (W : WeierstrassCurve ℚ) [W.toAffine.IsElliptic] where
-  /-- The center of the reported enclosure. -/
-  reported : Rat
-  /-- Its nonnegative absolute error radius. -/
-  error : Rat
-  /-- The error radius is nonnegative. -/
-  error_nonneg : 0 ≤ error
-  /-- TauCeti's regulator lies in the reported enclosure. -/
-  within_error : |W.toAffine.regulator - (reported : ℝ)| ≤ (error : ℝ)
-  /-- Optional exact rank-zero regulator value. -/
-  exact_value : Option { value : ℝ // W.toAffine.regulator = value } := none
-
 /-! ## Integral and rational points -/
 
-/-- Indices into a family of rational points and independence of precisely those points. -/
-structure IndependentPointFacts {curve : WeierstrassCurve ℚ}
-    [curve.IsElliptic] {n : Nat} (source : Fin n → curve.toAffine.Point) where
-  /-- The number of selected points, certifying a rank lower bound. -/
-  rank : Nat
-  /-- The source index of each selected point. -/
-  indices : Fin rank → Fin n
-  /-- Integer linear independence of the corresponding rational points. -/
-  independent : LinearIndependent ℤ (fun i => source (indices i))
-
-/-- Integral seed points and the complete set of integral y-coordinates over each seed's x. -/
-structure IntegralYFiberFacts (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The number of supplied seeds. -/
-  n : ℕ
-  /-- The supplied integral seed points, in input order. -/
-  seeds : Fin n → ↥curve.integralPoints
-  /-- The finite set of integral y-coordinates at each seed's abscissa. -/
-  fiber : Fin n → Finset ℤ
-  /-- The indexed fiber is exactly the set of solutions at that seed's integer abscissa. -/
-  complete : ∀ (i : Fin n) (y : ℤ),
-    y ∈ fiber i ↔ curve.toAffine.Equation (seeds i).val.xCoord.num y
-
-/-- Complete integral coordinates and their exact affine integral-point count. -/
-structure CompleteIntegralPointFacts (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- Reusable evidence for exhaustive abscissa support on the same model. -/
-  support : IntegralXSupport curve
-  /-- The distinct integral solutions, excluding the point at infinity. -/
-  coordinates : Finset (ℤ × ℤ)
-  /-- Membership is equivalent to satisfying the integral equation. -/
-  complete : ∀ p : ℤ × ℤ, p ∈ coordinates ↔ curve.toAffine.Equation p.1 p.2
-  /-- The exact number of affine integral points. -/
-  count : ℕ
-  /-- The checked count is the cardinality of the finite coordinate set. -/
-  coordinates_card : coordinates.card = count
-  /-- The affine integral points form a finite set, including when the count is zero. -/
-  finite : Finite curve.integralPoints
-  /-- The checked count is the cardinality in the rational point group. -/
-  integralPoints_card : Nat.card curve.integralPoints = count
-
 /-! ## Rational torsion -/
-
-/-- A positive common point-count divisor bounding the full rational torsion subgroup. -/
-structure TorsionDivisorFacts (curve : WeierstrassCurve ℤ) where
-  /-- The submitted primes and proposed gcd. -/
-  evidence : TorsionBoundWitness
-  /-- The first residue characteristic is prime. -/
-  firstPrime_prime : evidence.firstPrime.Prime
-  /-- The first residue characteristic is odd. -/
-  firstPrime_odd : evidence.firstPrime ≠ 2
-  /-- The first finite-field equation is nonsingular. -/
-  firstGoodReduction :
-    letI : Fact evidence.firstPrime.Prime := ⟨firstPrime_prime⟩
-    (curve.baseChange (ZMod evidence.firstPrime)).IsElliptic
-  /-- The second residue characteristic is prime. -/
-  secondPrime_prime : evidence.secondPrime.Prime
-  /-- The second residue characteristic is odd. -/
-  secondPrime_odd : evidence.secondPrime ≠ 2
-  /-- The second finite-field equation is nonsingular. -/
-  secondGoodReduction :
-    letI : Fact evidence.secondPrime.Prime := ⟨secondPrime_prime⟩
-    (curve.baseChange (ZMod evidence.secondPrime)).IsElliptic
-  /-- The claimed value is exactly the gcd of TauCeti's mathematical point counts. -/
-  pointCountGcd :
-    letI : Fact evidence.firstPrime.Prime := ⟨firstPrime_prime⟩
-    letI : Fact evidence.secondPrime.Prime := ⟨secondPrime_prime⟩
-    Nat.gcd (curve.baseChange (ZMod evidence.firstPrime)).pointCount
-      (curve.baseChange (ZMod evidence.secondPrime)).pointCount = evidence.bound
-  /-- The full rational torsion cardinality divides the positive bound. -/
-  valid : Nat.card (AddCommGroup.torsion (curve.baseChange ℚ).toAffine.Point) ∣
-    evidence.bound ∧ 0 < evidence.bound
-  /-- A supplied exact count consistent with the bound. -/
-  consistentClaim : Option { n : ℕ // 0 < n ∧ n ∣ evidence.bound } := none
 
 /-- A presentation of the full rational torsion subgroup by invariant factors whose standard
 generators map to specified indices of the submitted family. -/
@@ -194,58 +108,7 @@ structure TorsionPresentation {curve : WeierstrassCurve ℚ} {n : ℕ}
     ∃ e : (∀ j, ZMod (factor j)) ≃+ AddCommGroup.torsion curve.toAffine.Point,
       ∀ j, (e (Pi.single j 1) : curve.toAffine.Point) = source (indices j)
 
-/-- Exact distinct prime support of a finite rational torsion subgroup. -/
-structure TorsionPrimeSupportFacts (curve : WeierstrassCurve ℤ) where
-  /-- The distinct prime divisors of the exact group order. -/
-  primes : List ℕ
-  /-- Each prime appears at most once. -/
-  nodup : primes.Nodup
-  /-- The list contains exactly the prime divisors of the full subgroup order. -/
-  exact_support : ∀ p, p ∈ primes ↔ p.Prime ∧
-    p ∣ Nat.card (AddCommGroup.torsion (curve.baseChange ℚ).toAffine.Point)
-
-/-- The submitted torsion-generator family and optional facts about the rational torsion
-subgroup. Generator orders, generation and the invariant-factor presentation use the same
-source indices. -/
-structure TorsionWitness (curve : WeierstrassCurve ℤ) where
-  /-- The submitted rational points in input order. -/
-  generators : Option (Σ n : ℕ, Fin n → (curve.baseChange ℚ).toAffine.Point) := none
-  /-- Positive exact orders at the submitted indices, when checked. -/
-  orders :
-    let source := generators.getD ⟨0, Fin.elim0⟩
-    Option ((i : Fin source.1) → {m : ℕ+ // addOrderOf (source.2 i) = (m : ℕ)}) := none
-  /-- The submitted points generate the full rational torsion subgroup, when proved. -/
-  generation : Option (PLift
-    (AddSubgroup.closure (Set.range (generators.getD ⟨0, Fin.elim0⟩).2) =
-      AddCommGroup.torsion (curve.baseChange ℚ).toAffine.Point)) := none
-  /-- The verified invariant factors and their images in the supplied family. -/
-  presentation : Option (TorsionPresentation (generators.getD ⟨0, Fin.elim0⟩).2) := none
-  /-- Evidence that the full torsion order divides a checked positive bound. -/
-  divisor : Option (TorsionDivisorFacts curve) := none
-  /-- The exact cardinality of the whole torsion subgroup when determined. -/
-  cardinality : Option { n : ℕ //
-    Nat.card (AddCommGroup.torsion (curve.baseChange ℚ).toAffine.Point) = n } := none
-  /-- Exact distinct prime support, only when the full torsion cardinality is known. -/
-  primeSupport : Option (TorsionPrimeSupportFacts curve) := none
-
 /-! ## Isogenies -/
-
-/-- A degree-two edge between the specified rational equations, with its minimum-degree proof. -/
-structure DegreeTwoIsogenyFact (source target : WeierstrassCurve ℤ) where
-  /-- Nonsingularity of the rational source curve. -/
-  source_elliptic : (source.baseChange ℚ).IsElliptic
-  /-- Nonsingularity of the rational target curve. -/
-  target_elliptic : (target.baseChange ℚ).IsElliptic
-  /-- Rational isogeny between the two supplied equations. -/
-  isogeny : Isogeny (source.baseChange ℚ).toAffine (target.baseChange ℚ).toAffine
-  /-- The exhibited isogeny has degree two. -/
-  degree_eq : isogeny.degree = 2
-  /-- The rational kernel has both points and has cardinality two. -/
-  kernel_card : letI := source_elliptic
-    Nat.card isogeny.ker = 2
-  /-- Every rational isogeny between these equations has degree at least two. -/
-  degree_le : ∀ φ : Isogeny (source.baseChange ℚ).toAffine (target.baseChange ℚ).toAffine,
-    2 ≤ φ.degree
 
 /-! ## Isogeny classes, complex multiplication and twists -/
 
@@ -302,25 +165,6 @@ structure IsogenyClassOrdering {n : ℕ}
     [(representatives j).a₁, (representatives j).a₂, (representatives j).a₃,
       (representatives j).a₄, (representatives j).a₆]
 
-/-- Complete distinct rational isomorphism representatives of the isogeny class of
-`curve`, with its minimum-degree matrix and the row data for `curve`. -/
-structure IsogenyClassFacts (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
-    extends IsogenyClassData curve where
-  /-- Every entry is attained by an actual isogeny in its direction. -/
-  isogenies : ∀ i j, Isogeny (representatives i).toAffine (representatives j).toAffine
-  /-- The entries equal the degrees of those isogenies. -/
-  degree_eq : ∀ i j, (isogenies i j).degree = isogenyMatrix i j
-  /-- The maximum entry over the entire class matrix. -/
-  classDegree : ℕ
-  /-- The maximum is attained. -/
-  classDegree_mem : ∃ i j, isogenyMatrix i j = classDegree
-  /-- The maximum bounds all entries. -/
-  le_classDegree : ∀ i j, isogenyMatrix i j ≤ classDegree
-  /-- The distinct minimum isogeny degrees read from the input curve's row. -/
-  isogenyDegrees : Finset ℕ
-  /-- The recorded degree set is precisely the set of entries in that row. -/
-  isogenyDegrees_eq : isogenyDegrees = Finset.univ.image (isogenyMatrix curveIndex)
-
 /-- Complete isogeny class evidence and optional LMFDB index ordering. -/
 structure IsogenyClassEvidence (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
@@ -364,26 +208,6 @@ structure ConductorClassRoster (curve : WeierstrassCurve ℤ)
   subjectIsogenous : Nonempty
     (TauCeti.Isogeny (curve.baseChange ℚ).toAffine (representatives classIndex).toAffine)
 
-/-- Checked catalogue fields share their conductor roster and reduced minimal curve order.
-Each submitted value is retained only when its required order evidence is available. -/
-structure LmfdbCatalogueFacts (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
-  /-- Complete isogeny classes at the subject's conductor, in arithmetic coefficient order. -/
-  roster : Option (ConductorClassRoster curve) := none
-  /-- Complete reduced minimal representatives of the subject's isogeny class, in order. -/
-  orderedClass : Option (Σ m : IsogenyClassModel curve, IsogenyClassOrdering m.representatives) :=
-    none
-  /-- Checked one-based position of the subject's reduced minimal equation in its own class. -/
-  number : Option { n : ℕ // orderedClass.map (fun c => c.1.curveIndex.val + 1) = some n } := none
-  /-- Checked zero-based position of the subject's isogeny class among classes of its conductor. -/
-  classIndex : Option { n : ℕ // roster.map (fun r => r.classIndex.val) = some n } := none
-  /-- Checked class label, formed from the conductor and the class index. -/
-  isoLabel : Option { label : String // roster.map
-    (fun r => lmfdbIsoLabel r.conductor r.classIndex.val) = some label } := none
-  /-- Checked curve label, formed from the conductor and the two indices. -/
-  curveLabel : Option { label : String // (roster.bind fun r => orderedClass.map
-    (fun c => lmfdbCurveLabel r.conductor r.classIndex.val (c.1.curveIndex.val + 1))) =
-      some label } := none
-
 /-- Complete singleton enumeration evidence for the historically ordered Cremona labels.
 The conductor lies in the published range. The two singleton proofs are independent. -/
 structure CremonaSingletonEvidence (curve : WeierstrassCurve ℤ)
@@ -396,34 +220,6 @@ structure CremonaSingletonEvidence (curve : WeierstrassCurve ℤ)
   onlyClass : Option { r : ConductorClassRoster curve // r.size = 1 } := none
   /-- Exhaustive singleton presentation of the subject's rational isogeny class, if supplied. -/
   onlyCurve : Option { m : IsogenyClassModel curve // m.classSize = 1 } := none
-
-/-- Checked Cremona metadata for orderings whose relevant indexing sets are singleton. -/
-structure CremonaSingletonFacts (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
-  /-- The conductor evidence and each relevant exhaustive singleton proof. -/
-  evidence : CremonaSingletonEvidence curve
-  /-- The number within the class is one when that class has one rational isomorphism type. -/
-  number : Option { n : ℕ // evidence.onlyCurve.isSome ∧ n = 1 } := none
-  /-- The class label has letter `a` when there is one isogeny class at the conductor. -/
-  isoLabel : Option { s : String // evidence.onlyClass.isSome ∧
-    cremonaSingletonClassLabel evidence.conductor.val = s } := none
-  /-- The full label follows from both singleton orderings. -/
-  curveLabel : Option { s : String // evidence.onlyClass.isSome ∧ evidence.onlyCurve.isSome ∧
-    cremonaSingletonCurveLabel evidence.conductor.val = s } := none
-
-/-- Exact description of the endomorphism ring over the separable closure of ℚ.
-The zero code specifies the integer ring and a negative code specifies the quadratic
-order of that discriminant. -/
-structure ComplexMultiplicationFacts (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The LMFDB CM code, either zero or an imaginary quadratic order discriminant. -/
-  discriminant : ℤ
-  /-- The geometric endomorphism ring agrees with the ring specified by the code. -/
-  endomorphismRing :
-    (discriminant = 0 ∧ Nonempty (ℤ ≃+* (curve.baseChange ℚ).GeometricEnd)) ∨
-      (discriminant < 0 ∧
-        ∃ h : discriminant % 4 = 0 ∨ discriminant % 4 = 1,
-          Nonempty (QuadraticOrder.toSubalgebra discriminant h ≃+*
-            (curve.baseChange ℚ).GeometricEnd))
 
 /-- A quadratic twist attaining the minimum algorithmic conductor. The fundamental
 discriminant and rational isomorphism identify the twist. Producer ordering among
@@ -521,54 +317,12 @@ structure TorsionGrowthFacts (curve : WeierstrassCurve ℤ)
     (∀ i, ZMod (factor i)) ≃+
       AddCommGroup.torsion (curve.baseChange (AdjoinRoot polynomial)).toAffine.Point
 
-/-- Exact full torsion evidence matched to the defining polynomial and invariant factors
-from the same stored row. The empty list represents the trivial product and unit factors are
-omitted. A growth row also carries a point certifying strict growth. -/
-structure StoredTorsionGrowthFact (curve : WeierstrassCurve ℤ) where
-  /-- The submitted field presentation. -/
-  field : TorsionGrowthFieldClaim
-  /-- The submitted list of nontrivial factors in divisibility order. -/
-  factors : List ℕ
-  /-- The full torsion presentation, including strict growth over the same field. -/
-  presentation : TorsionGrowthFacts curve
-  /-- The polynomial used by the proof equals the polynomial represented by the row. -/
-  polynomial_eq : presentation.polynomial = field.polynomial
-  /-- The degree of the defining polynomial agrees with the stored degree. -/
-  degree_eq : presentation.polynomial.natDegree = field.degree
-  /-- The product in the additive equivalence has exactly the listed factors, in order. -/
-  factors_eq : List.ofFn presentation.factor = factors
-
-/-- Rational enclosures for the actual heights of the supplied rational points, in
-TauCeti's logarithmic x-coordinate height normalization. The point indexing tracks list
-order and is independent of any basis or generation claim. -/
-structure CanonicalHeightFacts {curve : WeierstrassCurve ℚ} [curve.IsElliptic] {n : ℕ}
-    (source : Fin n → curve.toAffine.Point) where
-  /-- The rational enclosure center for each point, in coordinate-list order. -/
-  reported : Fin n → ℚ
-  /-- The rational absolute error radius for each point. -/
-  error : Fin n → ℚ
-  /-- Each radius is nonnegative. -/
-  error_nonneg : ∀ i, 0 ≤ error i
-  /-- The canonical height of each indexed point lies in its reported enclosure. -/
-  within_error : ∀ i,
-    |(source i).canonicalHeight - (reported i : ℝ)| ≤ (error i : ℝ)
-
 /-! ## Input records pending mathematical specifications -/
 
 /-- Input only. The claimed order of the radical of the rational torsion pairing. -/
 structure IntrinsicTorsionInput (curve : WeierstrassCurve ℤ) where
   /-- The decoded `intrinsic_torsion` value. -/
   order : ℕ
-
-/-- Exact evidence for the intrinsic torsion order in the trivial rational torsion case.
-Every subgroup of the rational torsion group then has order one. -/
-structure IntrinsicTorsionFact (curve : WeierstrassCurve ℤ) where
-  /-- The reported intrinsic torsion order. -/
-  reported : ℕ
-  /-- The report equals the order of a trivial group. -/
-  reported_eq_one : reported = 1
-  /-- Exact cardinality of all rational torsion points, including the identity. -/
-  torsion_card : Nat.card (AddCommGroup.torsion (curve.baseChange ℚ).toAffine.Point) = 1
 
 /-- Input only. The degree and differential scaling of a modular parametrization,
 and the producer's status code for optimality. -/
@@ -646,22 +400,6 @@ structure FaltingsInput (curve : WeierstrassCurve ℤ) where
   /-- The producer's position in the Faltings-height ordering of the class. -/
   orderingIndex : Option ℕ := none
 
-/-- The representatives before the input curve in the catalogue's zero-based Faltings
-ordering, with exact height comparisons and the native tie-break. -/
-structure FaltingsIndexFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
-  /-- Pairwise distinct and exhaustive rational isogeny class representatives. -/
-  model : IsogenyClassModel curve
-  /-- Canonical reduced minimal equations in native LMFDB order. -/
-  ordering : IsogenyClassOrdering model.representatives
-  /-- Exactly the representatives lexicographically before the input by height and native index. -/
-  predecessors : Finset (Fin model.classSize)
-  /-- Membership is equivalent to a strict height comparison or an exact tie and lower
-  native index. -/
-  mem_predecessors : ∀ i, i ∈ predecessors ↔
-    faltingsPrecedes (fun j =>
-      let _ := model.elliptic j
-      catalogueFaltingsHeight (model.representatives j)) i model.curveIndex
-
 /-- A rational center and nonnegative absolute error with a proof for a specified real value. -/
 structure PeriodGeometryEnclosure (value : ℝ) where
   /-- Exact rational center of the enclosure. -/
@@ -713,39 +451,5 @@ structure PeriodGeometryFacts (curve : WeierstrassCurve ℤ) [(curve.baseChange 
 
 
 /-! ## Algebraic certificate fields -/
-
-/-- Checked point lists, individual orders and algebraic lower bounds. -/
-structure AlgebraicFacts (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
-  /-- Membership on the supplied integral equation. -/
-  integralPoints : Option (Σ n : ℕ, Fin n → ↥curve.integralPoints) := none
-  /-- Complete integral y-fibers at the specified integral x-coordinates. -/
-  integralYFibers : Option (IntegralYFiberFacts curve) := none
-  /-- Exhaustive finite set and exact cardinality of all affine integral points. -/
-  completeIntegralPoints : Option (CompleteIntegralPointFacts curve) := none
-  /-- Membership for the supplied rational generator coordinates. -/
-  generators : Option (Σ n : ℕ, Fin n → (curve.baseChange ℚ).toAffine.Point) := none
-  /-- Checked Néron–Tate height enclosures for the generator list in its supplied order. -/
-  heights : Option (CanonicalHeightFacts (generators.getD ⟨0, Fin.elim0⟩).2) := none
-  /-- The supplied indexed integral points checked for infinite order. -/
-  infiniteOrderPoints :
-    let source := integralPoints.getD ⟨0, Fin.elim0⟩
-    Option (List { i : Fin source.1 // ¬ IsOfFinAddOrder (source.2 i).val }) := none
-  /-- The indexed family from the integral coordinates checked for integer independence. -/
-  independentPoints :
-    let source := integralPoints.getD ⟨0, Fin.elim0⟩
-    Option (IndependentPointFacts (fun i => (source.2 i).val)) := none
-  /-- The indexed family from the rational generator list checked for integer independence. -/
-  independentGeneratorPoints :
-    Option (IndependentPointFacts (generators.getD ⟨0, Fin.elim0⟩).2) := none
-  /-- A proved lower bound for the rational Mordell–Weil rank. -/
-  rankLowerBound : Option { n : ℕ //
-    n ≤ Module.finrank ℤ (curve.baseChange ℚ).toAffine.Point } := none
-  /-- A proved lower and upper bound for the actual rational point group rank. -/
-  rankBounds : Option (AlgebraicRankBounds (curve.baseChange ℚ)) := none
-  /-- An exact algebraic Mordell–Weil rank, when the checked interval is a singleton. -/
-  rank : Option { n : ℕ //
-    Module.finrank ℤ (curve.baseChange ℚ).toAffine.Point = n } := none
-  /-- A stored regulator enclosure checked from an exact algebraic rank of zero. -/
-  regulator : Option (RegulatorFacts (curve.baseChange ℚ)) := none
 
 end VerifiedLmfdb

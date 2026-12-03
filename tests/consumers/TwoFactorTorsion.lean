@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import VerifiedLmfdbTests.Fixtures.TwoFactorTorsion
 
 /-! The compiled fixture exports the full structure and both generator images. -/
@@ -16,13 +21,14 @@ example : ∃ e : ZMod 2 × ZMod 4 ≃+ AddCommGroup.torsion (C120b4.curve.baseC
       C120b4.torsion_generators.point ⟨1, by decide⟩ :=
   C120b4.torsion_structure.2
 
-private def torsion := C120b4.certificate.torsion
-private def presentation := torsion.presentation.get (by decide +kernel)
-private def generators := torsion.generators.getD ⟨0, Fin.elim0⟩
+private def torsion := C120b4.certificate
+private def presentation := torsion.torsionSubgroup.get (by decide +kernel)
+private def generators :=
+  (torsion.torsionGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
 
 example : List.ofFn presentation.factor = [2, 4] := rfl
 example : List.ofFn (fun i => (presentation.indices i).val) = [0, 1] := rfl
-example : torsion.orders.map
+example : torsion.torsionGeneratorOrders.map
     (fun orders => List.ofFn (fun i => ((orders i).val : ℕ))) = some [2, 4] := rfl
 
 /-- The two factor generators map to the submitted torsion points in their certified order. -/
@@ -38,10 +44,10 @@ theorem imported_generator_images :
 
 example : AddSubgroup.closure (Set.range generators.2) =
     AddCommGroup.torsion (C120b4.curve.baseChange ℚ).toAffine.Point :=
-  (torsion.generation.get (by decide +kernel)).down
+  (torsion.torsionGeneration.get (by decide +kernel)).down
 
-private def checkedPrimeSupport : TorsionPrimeSupportFacts C120b4.curve :=
-  C120b4.certificate.torsion.primeSupport.get (by decide +kernel)
+private def checkedPrimeSupport : TorsionPrimeSupportFact C120b4.curve :=
+  C120b4.certificate.torsionPrimes.get (by decide +kernel)
 
 example (p : ℕ) : p ∈ checkedPrimeSupport.primes ↔ p.Prime ∧
     p ∣ Nat.card (AddCommGroup.torsion (C120b4.curve.baseChange ℚ).toAffine.Point) :=

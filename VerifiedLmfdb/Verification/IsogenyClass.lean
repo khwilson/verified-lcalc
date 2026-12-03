@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
+public import VerifiedLmfdb.Certificate.Facts
 import Mathlib.Data.Finset.Max
 import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.VariableChange
 

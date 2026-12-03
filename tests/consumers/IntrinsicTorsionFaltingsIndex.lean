@@ -12,7 +12,9 @@ open VerifiedLmfdb VerifiedLmfdbTests.IsogenyClass37
 open VerifiedLmfdbTests.IntrinsicTorsionFaltingsIndex37
 open Lean Elab Command
 
-example : Intrinsic37.certificate.intrinsicTorsion = some Intrinsic37.intrinsic_torsion_fact := rfl
+example : Intrinsic37.certificate.intrinsicTorsion.map
+    IntrinsicTorsionOrderFact.toIntrinsicTorsionFact =
+      some Intrinsic37.intrinsic_torsion_fact := rfl
 
 example : (Intrinsic37.certificate.intrinsicTorsion.get (by rfl)).reported =
     Intrinsic37.claimed_intrinsic_torsion := rfl
@@ -27,7 +29,8 @@ section
 
 variable {E : WeierstrassCurve ℚ} [h : SingletonModel E]
 
-example : Index37.certificate.faltingsIndex = some (indexFact h.complete) := rfl
+example : Index37.certificate.faltingsIndex.map
+    FaltingsHeightIndexFact.toFaltingsIndexFact = some (indexFact h.complete) := rfl
 
 example : (Index37.certificate.faltingsIndex.get (by rfl)).index = 0 :=
   Index37.faltings_index

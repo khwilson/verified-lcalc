@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Analytic
+public import VerifiedLmfdb.Certificate.Facts
 
 /-! # Exact consequences of normalized cyclotomic interpolation -/
 

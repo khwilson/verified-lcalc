@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
+public import VerifiedLmfdb.Certificate.Facts
 
 /-! # Compatibility path and derived theorem for degree-two isogenies -/
 

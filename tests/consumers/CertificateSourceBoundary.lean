@@ -218,13 +218,7 @@ private def declarationProblem (module namespaceName : Name) (cmd : Syntax) :
       hasKind cmd ``Parser.Term.«sorry» || hasKind cmd ``Parser.Term.«unsafe» ||
       localFunction cmd then
     return some "proof blocks and local helper implementations belong in companions"
-  -- These two existing aggregate fields initialize records whose optional evidence is absent.
-  let emptyFields := if module == `Witnesses.EllipticCertificate &&
-      name == `VerifiedLmfdb.EllipticCertificate then [`lmfdbCatalogue]
-    else if module == `Witnesses.FinitePrimes && name == `VerifiedLmfdb.ArithmeticFacts then
-      [`modular]
-    else []
-  if badDefault emptyFields cmd then
+  if badDefault [] cmd then
     return some "only literal/absent/shared-policy and approved empty data defaults are allowed"
   let derived := derivations decl
   if isData decl then

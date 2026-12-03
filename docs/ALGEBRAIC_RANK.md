@@ -96,8 +96,8 @@ input selects the point `(-143/4, -3/8)`.
 The two index fields are mutually exclusive. A raw witness may include both
 coordinate lists. The chosen index field determines the family checked by
 the supplied proof. The verified result is
-`Name.certificate.algebraic.independentGeneratorPoints` for the rational
-generator list, or `Name.certificate.algebraic.independentPoints` for the
+`Name.certificate.independentGeneratorPoints` for the rational
+generator list, or `Name.certificate.independentPoints` for the
 integral list. The generator source is an indexed family of Mathlib points.
 In either case `rank` counts the selected entries and
 `indices : Fin rank → Fin sourceSize` selects the points in proof order.

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 public import VerifiedLmfdb.Tactic.CertifyEC
 
@@ -28,6 +33,11 @@ certify_ec Invariants37 from
     dirichletCoefficients := some [1, -2, -3, 2, -2, 6, -1, 0]
     minimality := some ⟨[37]⟩
     localData := some ⟨none, none⟩ }
+
+certify_ec PartialLocal37 from
+  { equation := Invariants37.curve
+    minimality := some ⟨[37]⟩
+    localInvariants := some [{ prime := 37, discriminantValuation := some 1 }] }
 
 example : (Invariants37.curve.baseChange ℚ).j = 110592 / 37 := Invariants37.j_invariant
 example : Invariants37.curve.Δ = 37 := Invariants37.discriminant

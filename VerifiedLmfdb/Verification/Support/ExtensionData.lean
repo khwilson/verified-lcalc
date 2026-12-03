@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
+public import VerifiedLmfdb.Certificate.Facts
 import Mathlib.Data.List.OfFn
 
 /-! ## Field presentations and ordered height witnesses -/

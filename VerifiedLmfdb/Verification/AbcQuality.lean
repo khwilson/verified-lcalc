@@ -9,7 +9,7 @@ public import VerifiedLmfdb.Verification.StoredInvariants
 public import VerifiedLmfdb.Numerics.RealInterval
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Log
 public import TauCeti.AlgebraicGeometry.EllipticCurve.AbcQuality
-public import VerifiedLmfdb.Certificate.Witnesses.Invariants
+public import VerifiedLmfdb.Certificate.Facts
 
 /-!
 # Certified error bounds for elliptic-curve abc quality
@@ -129,6 +129,6 @@ def abcQualityFactsOfCheck (e : WeierstrassCurve ℤ) [(e.baseChange ℚ).IsElli
     simp only [abcQualityValid, decide_eq_true_eq] at h
     exact fun p hp => (isPrime_correct p).mp (List.all_eq_true.mp h.2.2.2.1 p hp)
   have herr := abc_quality_of_check e claim h hdefined
-  exact ⟨⟨claim, hdefined, hfactor, hprime, herr⟩, h⟩
+  exact ⟨⟨claim, ⟨hdefined, hfactor, hprime, herr⟩⟩, h⟩
 
 end VerifiedLmfdb.Certification

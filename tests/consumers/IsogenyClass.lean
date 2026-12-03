@@ -25,7 +25,8 @@ section
 variable {E : WeierstrassCurve ℚ} [h : SingletonModel E]
 
 example : Class37.certificate.isogenyClass =
-    some ⟨Class37.isogeny_class, some Class37.isogeny_matrix_order⟩ := rfl
+    some (IsogenyClassFact.ofEvidence Class37.isogeny_class
+      (some Class37.isogeny_matrix_order)) := rfl
 
 example : Class37.isogeny_class.classSize = Class37.claimed_class_size :=
   Class37.class_size
@@ -39,7 +40,8 @@ example : Class37.isogeny_class.matrixRows = Class37.claimed_isogeny_matrix :=
 example : Class37.isogeny_class.isogenyDegrees = Class37.claimed_isogeny_degrees.toFinset :=
   Class37.isogeny_degrees
 
-example : Size37.certificate.isogenyClass = some ⟨Size37.isogeny_class, none⟩ := rfl
+example : Size37.certificate.isogenyClass =
+    some (IsogenyClassFact.ofEvidence Size37.isogeny_class none) := rfl
 example : Size37.isogeny_class.classSize = Size37.claimed_class_size := Size37.class_size
 
 end

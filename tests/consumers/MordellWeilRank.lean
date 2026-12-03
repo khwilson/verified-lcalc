@@ -12,46 +12,46 @@ open VerifiedLmfdb MordellWeilRankExample Lean Elab Command
 /-- The rank-one result proves the actual rank of the rational point group. -/
 theorem imported_mordell_weil_rank :
     Module.finrank ℤ (Exact.curve.baseChange ℚ).toAffine.Point = 1 :=
-  (Exact.certificate.algebraic.rank.get (by decide)).property
+  (Exact.certificate.rank.get (by decide)).correct.1 1 rfl
 
 /-- The compiled public aggregate retains bounds and exact rank as typed facts. -/
-example : Exact.certificate.algebraic.rankBounds.isSome := by decide
-example : Exact.certificate.algebraic.rank.isSome := by decide
+example : (Exact.certificate.rank.bind RankFact.bounds).isSome := by decide
+example : (Exact.certificate.rank.bind RankFact.exactRank).isSome := by decide
 
 certify_ec RankOneRegulator from
   { equation := Exact.curve, regulator := some ⟨1, none⟩ }
-  with_proofs { algebraicRank := some (Exact.certificate.algebraic.rankBounds.get (by decide)) }
+  with_proofs { algebraicRank := Exact.certificate.rank.bind RankFact.bounds }
 
-example : RankOneRegulator.certificate.algebraic.rank.isSome := by decide
-example : RankOneRegulator.certificate.algebraic.regulator.isNone := by decide
+example : (RankOneRegulator.certificate.rank.bind RankFact.exactRank).isSome := by decide
+example : RankOneRegulator.certificate.regulator.isNone := by decide
 
 /-- `ngens` proves the length of the checked submitted generator list only. -/
-example : Exact.certificate.algebraic.generatorCount = some 1 := by
+example : Exact.certificate.generatorCount = some 1 := by
   rfl
 
 theorem imported_rank_certificate_summary :
-    (Exact.certificate.algebraic.rankBounds.get (by decide)).lower = 1 ∧
-    (Exact.certificate.algebraic.rank.get (by decide)).val = 1 ∧
-    Exact.certificate.algebraic.generatorCount.get (by decide) = 1 := by
+    ((Exact.certificate.rank.bind RankFact.bounds).get (by decide)).lower = 1 ∧
+    (Exact.certificate.rank.get (by decide)).exactRank = some 1 ∧
+    Exact.certificate.generatorCount.get (by decide) = 1 := by
   exact ⟨rfl, rfl, rfl⟩
 
 theorem imported_rank_interval_from_certificate :
     (1 : Nat) ≤ Module.finrank ℤ (Exact.curve.baseChange ℚ).toAffine.Point ∧
     Module.finrank ℤ (Exact.curve.baseChange ℚ).toAffine.Point ≤ (1 : Nat) := by
-  let bounds := Exact.certificate.algebraic.rankBounds.get (by decide)
+  let bounds := (Exact.certificate.rank.bind RankFact.bounds).get (by decide)
   exact ⟨bounds.lower_le_finrank, bounds.finrank_le_upper⟩
 
 theorem imported_generator_count_from_certificate :
-    (Exact.certificate.algebraic.generators.get (by decide)).1 =
-      Exact.certificate.algebraic.generatorCount.get (by decide) :=
+    (Exact.certificate.mwGenerators.get (by decide)).family.1 =
+      Exact.certificate.generatorCount.get (by decide) :=
   rfl
 
 example : (0 : Nat) ≤ Module.finrank ℤ (Partial.curve.baseChange ℚ).toAffine.Point ∧
     Module.finrank ℤ (Partial.curve.baseChange ℚ).toAffine.Point ≤ 2 :=
   Partial.algebraic_rank_bounds
 
-example : Partial.certificate.algebraic.rankBounds.isSome := by decide
-example : Partial.certificate.algebraic.rank.isNone := by decide
+example : (Partial.certificate.rank.bind RankFact.bounds).isSome := by decide
+example : (Partial.certificate.rank.bind RankFact.exactRank).isNone := by decide
 
 /-- The checked infinite-order point tightens a supplied upper bound to exact rank. -/
 theorem imported_mordell_weil_rank_from_point :
@@ -75,9 +75,9 @@ run_cmd do
 certify_ec ReusedBounds from { equation := Exact.curve }
   with_proofs { algebraicRank := some Exact.algebraic_rank_witness }
 
-example : (ReusedBounds.certificate.algebraic.rankBounds.get (by decide)).lower ≤
+example : ((ReusedBounds.certificate.rank.bind RankFact.bounds).get (by decide)).lower ≤
     Module.finrank ℤ (ReusedBounds.curve.baseChange ℚ).toAffine.Point :=
-  (ReusedBounds.certificate.algebraic.rankBounds.get (by decide)).lower_le_finrank
+  ((ReusedBounds.certificate.rank.bind RankFact.bounds).get (by decide)).lower_le_finrank
 
 certify_ec RankClaimOnly from_json_string
   r#"{"ainvs":[0,0,0,-1,1],"rank":1,"rank_bounds":[0,2]}"#

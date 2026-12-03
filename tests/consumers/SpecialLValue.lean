@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import CertifiedCurves.Json
 import Lean
 
@@ -5,76 +10,76 @@ import Lean
 
 open Lean Elab Command VerifiedLmfdb Modularity
 
-example : (Curve11.certificate.analytic.specialValue.get (by decide +kernel)).order = 0 :=
+example : (Curve11.certificate.specialValue.get (by decide +kernel)).order = 0 :=
   by decide
 
-example : (Curve37.certificate.analytic.specialValue.get (by decide +kernel)).order = 1 :=
+example : (Curve37.certificate.specialValue.get (by decide +kernel)).order = 1 :=
   by decide
 
 /-- The 11.a1 report is checked against the actual central-value enclosure. -/
 theorem imported_11a1_special_value
     (m : ArithmeticModularRealization Curve11.curve) :
     analyticOrderAt m.formL 1 =
-        (Curve11.certificate.analytic.specialValue.get (by decide +kernel)).order ∧
+        (Curve11.certificate.specialValue.get (by decide +kernel)).order ∧
       |(iteratedDeriv
-          (Curve11.certificate.analytic.specialValue.get (by decide +kernel)).order
+          (Curve11.certificate.specialValue.get (by decide +kernel)).order
           m.formL 1).re /
           (Nat.factorial
-            (Curve11.certificate.analytic.specialValue.get (by decide +kernel)).order : ℝ) -
-        (((Curve11.certificate.analytic.specialValue.get (by decide +kernel)).claim.reported :
+            (Curve11.certificate.specialValue.get (by decide +kernel)).order : ℝ) -
+        (((Curve11.certificate.specialValue.get (by decide +kernel)).claim.reported :
           Rat) : ℝ)| ≤
-            (((Curve11.certificate.analytic.specialValue.get (by decide +kernel)).claim.error :
+            (((Curve11.certificate.specialValue.get (by decide +kernel)).claim.error :
               Rat) : ℝ) :=
-  (Curve11.certificate.analytic.specialValue.get (by decide +kernel)).correct m
+  (Curve11.certificate.specialValue.get (by decide +kernel)).correct m
 
 /-- The 37.a1 Sage real literal is checked against the normalized first derivative. -/
 theorem imported_37a1_special_value
     (m : ArithmeticModularRealization Curve37.curve) :
     analyticOrderAt m.formL 1 =
-        (Curve37.certificate.analytic.specialValue.get (by decide +kernel)).order ∧
+        (Curve37.certificate.specialValue.get (by decide +kernel)).order ∧
       |(iteratedDeriv
-          (Curve37.certificate.analytic.specialValue.get (by decide +kernel)).order
+          (Curve37.certificate.specialValue.get (by decide +kernel)).order
           m.formL 1).re /
           (Nat.factorial
-            (Curve37.certificate.analytic.specialValue.get (by decide +kernel)).order : ℝ) -
-        (((Curve37.certificate.analytic.specialValue.get (by decide +kernel)).claim.reported :
+            (Curve37.certificate.specialValue.get (by decide +kernel)).order : ℝ) -
+        (((Curve37.certificate.specialValue.get (by decide +kernel)).claim.reported :
           Rat) : ℝ)| ≤
-            (((Curve37.certificate.analytic.specialValue.get (by decide +kernel)).claim.error :
+            (((Curve37.certificate.specialValue.get (by decide +kernel)).claim.error :
               Rat) : ℝ) :=
-  (Curve37.certificate.analytic.specialValue.get (by decide +kernel)).correct m
+  (Curve37.certificate.specialValue.get (by decide +kernel)).correct m
 
 /-- The typed analytic aggregate exposes the same proof as the generated facts. -/
 theorem imported_37a1_aggregate_projection
     (m : ArithmeticModularRealization Curve37.curve) :
     analyticOrderAt m.formL 1 =
-        (Curve37.certificate.analytic.specialValue.get (by decide +kernel)).order ∧
+        (Curve37.certificate.specialValue.get (by decide +kernel)).order ∧
       |(iteratedDeriv
-          (Curve37.certificate.analytic.specialValue.get (by decide +kernel)).order
+          (Curve37.certificate.specialValue.get (by decide +kernel)).order
           m.formL 1).re /
           (Nat.factorial
-            (Curve37.certificate.analytic.specialValue.get (by decide +kernel)).order : ℝ) -
-        (((Curve37.certificate.analytic.specialValue.get
+            (Curve37.certificate.specialValue.get (by decide +kernel)).order : ℝ) -
+        (((Curve37.certificate.specialValue.get
           (by decide +kernel)).claim.reported : Rat) : ℝ)| ≤
-            (((Curve37.certificate.analytic.specialValue.get
+            (((Curve37.certificate.specialValue.get
               (by decide +kernel)).claim.error : Rat) : ℝ) :=
-  (Curve37.certificate.analytic.specialValue.get (by decide +kernel)).correct m
+  (Curve37.certificate.specialValue.get (by decide +kernel)).correct m
 
 certify_ec PrecisionOnlySpecialValue from_json_string
   r#"{"ainvs":[0,0,1,-1,0],"special_value":{"__RealLiteral__":0,
     "data":"0.30599977383405230182048368332169132525","prec":127}}"#
 
 example : PrecisionOnlySpecialValue.witness.specialLValue = none := rfl
-example : PrecisionOnlySpecialValue.certificate.analytic.specialValue = none := rfl
+example : PrecisionOnlySpecialValue.certificate.specialValue = none := rfl
 
 certify_ec NoNumericSpecial from
   { Curve37.witness with centralResult := none, derivativeResult := none }
 
-example : NoNumericSpecial.certificate.analytic.specialValue = none := rfl
+example : NoNumericSpecial.certificate.specialValue = none := rfl
 
 certify_ec MissingArithmeticSpecial from
   { Curve37.witness with minimality := none, localData := none }
 
-example : MissingArithmeticSpecial.certificate.analytic.specialValue = none := rfl
+example : MissingArithmeticSpecial.certificate.specialValue = none := rfl
 
 private meta def expectRejectedSpecialValue (name : Name) (command : Syntax) :
     CommandElabM Unit := do

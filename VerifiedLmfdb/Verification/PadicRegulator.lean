@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Analytic
+public import VerifiedLmfdb.Certificate.Facts
 public import VerifiedLmfdb.EllipticCurve.Arithmetic
 import VerifiedLmfdb.Verification.PadicLog
 import Mathlib.Analysis.Normed.Group.Ultra
@@ -235,3 +235,18 @@ theorem _root_.VerifiedLmfdb.StoredPadicRegulatorFact.valuation_eq
   exact ⟨hn, he⟩
 
 end VerifiedLmfdb.Certification
+
+namespace VerifiedLmfdb
+
+/-- Retain the class binding and verified normalized ball, including its exact valuation. -/
+def PadicRegulatorBallFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    (source : StoredPadicRegulatorFact curve) : PadicRegulatorBallFact curve :=
+  ⟨source, source.classLabel_eq, source.prime_eq, source.normalized,
+    source.valuation_eq, source.contains⟩
+
+/-- Project the verified ball containment in the rank-zero case. -/
+def RankZeroPadicRegulatorBallFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    (source : RankZeroPadicRegulatorFact curve) : RankZeroPadicRegulatorBallFact curve :=
+  ⟨source, source.contains⟩
+
+end VerifiedLmfdb

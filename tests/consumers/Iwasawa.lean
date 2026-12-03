@@ -16,7 +16,7 @@ section
 variable {level : ℕ} [h : Interpolation11 level]
 
 private noncomputable def checked11 : IwasawaFacts curve11a2 :=
-  Checked11.certificate.iwasawa.get (by rfl)
+  (Checked11.certificate.iwasawa.get (by rfl)).toIwasawaFacts
 
 example : checked11.rows.length = 1 := rfl
 example : checked11.rowFor 2 = none := rfl

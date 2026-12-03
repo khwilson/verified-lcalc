@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import CertifiedCurves.Json
 import Lean
 
@@ -15,7 +20,7 @@ example (m : ArithmeticModularRealization Curve37.curve) :
 
 example :
     Curve11.catalogue_rank =
-      Curve11.certificate.analytic.rank.get Curve11.catalogue_rank_available :=
+      Curve11.certificate.analyticRank.get Curve11.catalogue_rank_available :=
   rfl
 
 namespace ImportedRank
@@ -46,8 +51,8 @@ certify_ec RankWithNoArithmetic from
 
 example : RankWithNoPayload.witness.algebraicRank = some 4 := rfl
 example : RankWithNoPayload.witness.catalogueAnalyticRank = some 2 := rfl
-example : RankWithNoPayload.certificate.analytic.rank.isNone = true := rfl
-example : RankWithNoArithmetic.certificate.analytic.rank.isNone = true := rfl
+example : RankWithNoPayload.certificate.analyticRank.isNone = true := rfl
+example : RankWithNoArithmetic.certificate.analyticRank.isNone = true := rfl
 
 run_cmd do
   for base in [`RankWithNoPayload, `RankWithNoArithmetic] do

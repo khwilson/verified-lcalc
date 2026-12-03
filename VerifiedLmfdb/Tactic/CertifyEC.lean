@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.Verification.DerivativeCertification
@@ -107,7 +112,7 @@ and the proof-carrying `certifiedRank`. They assert exact order zero or one at
 `1` for `(Modularity.modularWitness Name.curve Name.nonsingular).formL`.
 The same candidate exports `l_function_coefficients`, the exact coefficient
 prefix of the curve's arithmetic L-function, with its proof also available in
-`certificate.arithmetic.dirichletCoefficients` when there is no explicit checked
+`certificate.dirichletCoefficients` when there is no explicit checked
 coefficient-list claim.
 These analytic facts retain the explicit `ellipticModularity` assumption;
 arithmetic and numeric checks allow only standard Lean axioms.
@@ -141,10 +146,12 @@ def certifyLocalData (base : Name) : CommandElabM Unit := do
     checked (base ++ `minimality_eq) (← `(($w).minimality = some $m)) (← `(by rfl))
     checked (base ++ `minimality_valid) (← `(($m).Valid $curve)) (← `(by decide +kernel))
     let hm := rootIdent (base ++ `minimality_valid)
+    let fact := rootIdent (base ++ `global_minimality_fact)
+    emit (← `(def $fact : GlobalMinimalityFact $curve :=
+      GlobalMinimalityFact.ofTranscript $m $hm))
     checked (base ++ `global_minimal)
       (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
-        (($curve).baseChange ℚ)))
-      (← `(globalMinimal_of_witness $curve $m $hm))
+        (($curve).baseChange ℚ))) (← `(($fact).correct))
   if let some input ← optionalInput (base ++ `witness) `localData then
     let d := rootIdent (base ++ `localData)
     emit (← `(def $d : WildData := $input))

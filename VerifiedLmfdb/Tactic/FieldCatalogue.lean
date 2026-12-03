@@ -53,6 +53,8 @@ structure Column where
   table : String
   /-- Column name in the native schema. -/
   field : String
+  /-- The dedicated knowl at the pinned LMFDB revision, when one is displayed. -/
+  knowl : Option String
   /-- Supported encodings or documented report-only cases. -/
   paths : List Path
   deriving Repr
@@ -69,14 +71,10 @@ private def reportPath (json : List String) (claim : List Name) (scope : String)
 private def aliases (path : Path) (container : String) : List Path :=
   [path, { path with json := container :: path.json }]
 
-private def arith := vl[`EllipticCertificate.arithmetic]
-private def minimalModel := vl[`ArithmeticFacts.minimalModel]
-private def modular := vl[`ArithmeticFacts.modular]
-private def analytic := vl[`EllipticCertificate.analytic]
-private def algebraic := vl[`EllipticCertificate.algebraic]
 
 private def adelic : List Name :=
-  [vl[`EllipticCertificate.adelicImage], vl[`AdelicImageCertificate.facts]]
+  [vl[`EllipticCertificate.galoisRepAdelicImage], vl[`GaloisRepAdelicImageFact.simultaneous],
+    vl[`AdelicImageCertificate.facts]]
 
 private structure Route where
   tables : List String
@@ -100,43 +98,49 @@ private def padicRow (field : String) (claim : List Name) (output : List Name)
     (scope : String) : Route :=
   ⟨["padic"], field, aliases
     (checkedPath [field] claim `stored_padic_regulator_fact
-      ([analytic, vl[`AnalyticFacts.storedPadicRegulator]] ++ output) scope
+      ([vl[`EllipticCertificate.storedPadicRegulator], vl[`PadicRegulatorBallFact.correct]] ++
+        output) scope
       [vl[`IntegralCurveProofs.storedPadicRegulator]] vl[`Certification.storedPadicRegulatorFact])
     "padic_regulator"⟩
 
 private def displayedPadic (field : String) (claim : Name) (output : List Name)
     (scope : String) : Path :=
   checkedPath ["padic_regulator", field] [vl[`EllipticWitness.padicRegulator], claim]
-    `padic_regulator_fact ([analytic, vl[`AnalyticFacts.padicRegulator]] ++ output)
+    `padic_regulator_fact
+    ([vl[`EllipticCertificate.padicRegulator], vl[`RankZeroPadicRegulatorBallFact.correct]] ++
+      output)
     scope [] vl[`Certification.rankZeroPadicRegulatorFact]
 
 private def stored : List Route :=
   [
     flat ["curvedata"] "Ciso" vl[`EllipticWitness.cremonaIso] `Ciso
-      [vl[`EllipticCertificate.cremonaCatalogue], vl[`CremonaSingletonFacts.isoLabel]]
+      [vl[`EllipticCertificate.cremonaCatalogue],
+        vl[`CremonaLabelFact.correct], vl[`CremonaSingletonFacts.isoLabel]]
       "Complete singleton conductor roster in the published range."
       [vl[`IntegralCurveProofs.cremonaSingleton]]
       (verify := vl[`CertifyEC.certifyCremona]),
     flat ["curvedata"] "Clabel" vl[`EllipticWitness.cremonaLabel] `Clabel
-      [vl[`EllipticCertificate.cremonaCatalogue], vl[`CremonaSingletonFacts.curveLabel]]
+      [vl[`EllipticCertificate.cremonaCatalogue],
+        vl[`CremonaLabelFact.correct], vl[`CremonaSingletonFacts.curveLabel]]
       "Complete singleton conductor roster and singleton isogeny class in the published range."
       [vl[`IntegralCurveProofs.cremonaSingleton]]
       (verify := vl[`CertifyEC.certifyCremona]) (fact := some `cremona_catalogue_fact),
     flat ["curvedata"] "Cnumber" vl[`EllipticWitness.cremonaNumber] `Cnumber
-      [vl[`EllipticCertificate.cremonaCatalogue], vl[`CremonaSingletonFacts.number]]
+      [vl[`EllipticCertificate.cremonaCatalogue],
+        vl[`CremonaLabelFact.correct], vl[`CremonaSingletonFacts.number]]
       "Complete singleton isogeny class in the published range."
       [vl[`IntegralCurveProofs.cremonaSingleton]]
       (verify := vl[`CertifyEC.certifyCremona]),
     flat ["curvedata"] "abc_quality" vl[`EllipticWitness.abcQuality] `abc_quality
-      [vl[`EllipticCertificate.rational], vl[`RationalInvariantFacts.abcQuality],
-        vl[`AbcQualityFacts.within_error]]
+      [vl[`EllipticCertificate.abcQuality],
+        vl[`AbcQualityFacts.correct]]
       "Explicit radius and complete factorization, with j distinct from 0 and 1728."
       (verify := vl[`Certification.abcQualityValid]),
     flat ["curvedata"] "absD" vl[`EllipticWitness.minimalDiscriminantAbs] `minimal_discriminant_abs
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.minimalDiscriminantAbs]]
+      [vl[`EllipticCertificate.discriminant], vl[`DiscriminantFact.correct]]
       "Absolute discriminant of the checked globally minimal equation."
       [vl[`EllipticWitness.minimality]]
-      (verify := vl[`Certification.minimal_discriminant_abs_of_witness]),
+      (verify := vl[`DiscriminantFact.ofMinimality]),
     flat ["curvedata"] "adelic_genus" vl[`EllipticWitness.adelicGenus] `adelic_genus
       (adelic ++ [vl[`AdelicImageFact.genus], vl[`AdelicGenusFact.correct]])
       "Euler characteristic of the effective compactified quotient of the exact simultaneous image."
@@ -158,110 +162,111 @@ private def stored : List Route :=
       (verify := vl[`CertifyECData.certify]),
     flat ["curvedata"] "analytic_rank" vl[`EllipticWitness.catalogueAnalyticRank]
       `catalogue_analytic_rank
-      [analytic, vl[`AnalyticFacts.rank], vl[`ConditionalAnalyticRank.correct]]
+      [vl[`EllipticCertificate.analyticRank], vl[`ConditionalAnalyticRank.correct]]
       "Requires independently checked numerical evidence of exact order zero or one."
       [vl[`EllipticWitness.minimality], vl[`EllipticWitness.localData]]
       (verify := vl[`CertifyEC.certifyCatalogueRank]),
     flat ["curvedata"] "bad_primes" vl[`EllipticWitness.badPrimes] `bad_reduction_primes
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.badPrimes]]
+      [vl[`EllipticCertificate.badReduction], vl[`BadReductionFact.correct]]
       "Complete distinct primes of bad reduction of the minimal model."
       [vl[`EllipticWitness.minimality]] (verify := vl[`Certification.bad_reduction_prime_iff]),
     flat ["curvedata", "classdata"] "class_deg" vl[`EllipticWitness.classDegree] `class_deg
-      [vl[`EllipticCertificate.isogenyClass], `Sigma.fst, vl[`IsogenyClassFacts.classDegree],
-        vl[`IsogenyClassFacts.classDegree_mem], vl[`IsogenyClassFacts.le_classDegree]]
+      [vl[`EllipticCertificate.isogenyClassDegree], vl[`IsogenyClassDegreeFact.correct]]
       "Maximum of the complete matrix of minimum degrees."
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyIsogenyClass]),
     flat ["curvedata", "classdata"] "class_size" vl[`EllipticWitness.classSize] `class_size
-      [vl[`EllipticCertificate.isogenyClass], `Sigma.fst, vl[`IsogenyClassFacts.toIsogenyClassData],
-        vl[`IsogenyClassData.classSize]]
+      [vl[`EllipticCertificate.isogenyClass], vl[`IsogenyClassFact.correct]]
       "Exact number of rational isomorphism types with exhaustive class evidence."
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyIsogenyClass]),
     flat ["curvedata"] "cm" vl[`EllipticWitness.complexMultiplication] `cm
-      [vl[`EllipticCertificate.complexMultiplication],
+      [vl[`EllipticCertificate.complexMultiplication], vl[`ComplexMultiplicationFact.correct],
         vl[`ComplexMultiplicationFacts.endomorphismRing]]
       "Geometric endomorphism ring as an order of given discriminant, or the integers for zero."
       [vl[`IntegralCurveProofs.complexMultiplication]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `cm_fact),
     flat ["curvedata", "classdata", "mwbsd", "localdata", "galrep"] "conductor"
       vl[`EllipticWitness.conductor] `conductor
-      [arith, modular, vl[`ModularArithmeticFacts.conductor]]
+      [vl[`EllipticCertificate.conductor]]
       "Level of an arithmetic modular realization. The standalone theorem uses modularity."
       [vl[`EllipticWitness.minimality], vl[`EllipticWitness.localData]]
       (verify := vl[`Certification.conductor_of_arithmetic_witness]),
     flat ["curvedata"] "degree" vl[`EllipticWitness.modularDegree] `modular_degree
-      [vl[`EllipticCertificate.modularParametrization], vl[`CertifiedModularParametrization.degree]]
+      [vl[`EllipticCertificate.modularDegree], vl[`ModularDegreeFact.correct]]
       "Least degree of the rational modular parametrization at the actual conductor."
       [vl[`IntegralCurveProofs.modularParametrization]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `modular_parametrization_fact),
     flat ["curvedata"] "elladic_images" vl[`EllipticWitness.padicImages] `elladic_images
-      [vl[`EllipticCertificate.padicImages], vl[`PadicImageListFact.entries],
+      [vl[`EllipticCertificate.galoisRepElladicImage], vl[`GaloisRepElladicImageFact.listing],
+        vl[`PadicImageListFact.entries],
         vl[`PadicImageLabelFact.correct]]
       "Listed exact integral Tate-module images, with separate optional exhaustive support."
       [vl[`IntegralCurveProofs.padicImages]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `elladic_images_fact),
     flat ["curvedata"] "faltings_height" vl[`EllipticWitness.faltingsHeight] `faltings_height
-      [vl[`EllipticCertificate.periodGeometry], vl[`PeriodGeometryFacts.height],
+      [vl[`EllipticCertificate.faltingsHeight], vl[`FaltingsHeightFact.height],
         vl[`PeriodGeometryEnclosure.within_error]]
       "Enclosure of the Faltings height on the verified globally minimal model."
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "faltings_index" vl[`EllipticWitness.faltingsIndex] `faltings_index
-      [vl[`EllipticCertificate.faltingsIndex], vl[`FaltingsIndexFact.index],
+      [vl[`EllipticCertificate.faltingsIndex],
+        vl[`FaltingsHeightIndexFact.correct], vl[`FaltingsIndexFact.index],
         vl[`FaltingsIndexFact.mem_predecessors]]
       "Exact predecessor count on the complete class, with ties in native order."
       [vl[`IntegralCurveProofs.faltingsIndex]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `faltings_index_fact),
     flat ["curvedata"] "faltings_ratio" vl[`EllipticWitness.faltingsRatio] `faltings_ratio
-      [vl[`EllipticCertificate.periodGeometry], vl[`PeriodGeometryFacts.ratio],
-        vl[`FaltingsRatioFact.area_eq]]
+      [vl[`EllipticCertificate.faltingsRatio],
+        vl[`FaltingsAreaRatioFact.correct], vl[`FaltingsRatioFact.area_eq]]
       "Exact ratio of the attained maximal area to the input area in the complete class."
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "intrinsic_torsion" vl[`EllipticWitness.intrinsicTorsion]
       `intrinsic_torsion_fact
-      [vl[`EllipticCertificate.intrinsicTorsion], vl[`IntrinsicTorsionFact.torsion_card]]
+      [vl[`EllipticCertificate.intrinsicTorsion],
+        vl[`IntrinsicTorsionOrderFact.correct], vl[`IntrinsicTorsionFact.torsion_card]]
       "The cardinality is one when the entire rational torsion subgroup is trivial." (fact := some
       `intrinsic_torsion_fact),
     flat ["curvedata"] "iso_nlabel" vl[`EllipticWitness.isoNlabel] `iso_nlabel
-      [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbCatalogueFacts.classIndex]]
+      [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbLabelFact.correct]]
       "Zero-based isogeny-class index in the ordered conductor roster."
       [vl[`IntegralCurveProofs.conductorClassRoster]]
       (verify := vl[`CertifyEC.certifyLmfdbCatalogue]),
     flat ["curvedata"] "isogeny_degrees" vl[`EllipticWitness.isogenyDegrees] `isogeny_degrees
-      [vl[`EllipticCertificate.isogenyClass], `Sigma.fst, vl[`IsogenyClassFacts.isogenyDegrees]]
+      [vl[`EllipticCertificate.isogenyMatrix], vl[`IsogenyMatrixFact.correct]]
       "Set of minimum isogeny degrees from the subject to the complete class."
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyIsogenyClass]),
     flat ["curvedata"] "jinv" vl[`EllipticWitness.jInvariant] `j_invariant
-      [vl[`EllipticCertificate.rational], vl[`RationalInvariantFacts.jInvariant]]
+      [vl[`EllipticCertificate.jInvariant]]
       "Exact rational j-invariant." (verify := vl[`Certification.j_invariant_of_exact_formula]),
     flat ["curvedata", "classdata"] "lmfdb_iso" vl[`EllipticWitness.lmfdbIso] `lmfdb_iso
-      [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbCatalogueFacts.isoLabel]]
+      [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbLabelFact.correct]]
       "Class label from the conductor and the ordered roster."
       [vl[`IntegralCurveProofs.conductorClassRoster]]
       (verify := vl[`CertifyEC.certifyLmfdbCatalogue]),
     flat ["curvedata", "mwbsd", "iwasawa", "torsion_growth", "localdata", "galrep"] "lmfdb_label"
       vl[`EllipticWitness.lmfdbLabel] `lmfdb_label
-      [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbCatalogueFacts.curveLabel]]
+      [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbLabelFact.correct]]
       "Curve label from the ordered conductor roster and complete canonical curve order."
       [vl[`IntegralCurveProofs.conductorClassRoster], vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyLmfdbCatalogue]),
     flat ["curvedata"] "lmfdb_number" vl[`EllipticWitness.lmfdbNumber] `lmfdb_number
-      [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbCatalogueFacts.number]]
+      [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbLabelFact.correct]]
       "One-based position in the complete reduced minimal equation order."
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyLmfdbCatalogue]),
     flat ["curvedata"] "manin_constant" vl[`EllipticWitness.maninConstant] `manin_constant
-      [vl[`EllipticCertificate.modularParametrization],
-        vl[`CertifiedModularParametrization.maninConstant]]
+      [vl[`EllipticCertificate.maninConstant], vl[`ManinConstantFact.correct]]
       "Positive scaling of the minimal Néron differential under a minimum-degree map."
       [vl[`IntegralCurveProofs.modularParametrization]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "min_quad_twist_ainvs" vl[`EllipticWitness.minimumTwistEquation]
       `min_quad_twist_ainvs
-      [vl[`EllipticCertificate.minimumQuadraticTwist], vl[`MinimumQuadraticTwistEvidence.minimum],
+      [vl[`EllipticCertificate.minimumQuadraticTwist],
+        vl[`MinimalTwistFact.correct], vl[`MinimumQuadraticTwistEvidence.minimum],
         vl[`MinimumQuadraticTwistFacts.equation]]
       "Minimal model of a least-conductor twist. Producer ties need separate evidence."
       [vl[`IntegralCurveProofs.minimumQuadraticTwist]]
@@ -269,134 +274,140 @@ private def stored : List Route :=
       `minimum_quadratic_twist_evidence),
     flat ["curvedata"] "min_quad_twist_disc" vl[`EllipticWitness.minimumTwistDiscriminant]
       `min_quad_twist_disc
-      [vl[`EllipticCertificate.minimumQuadraticTwist], vl[`MinimumQuadraticTwistEvidence.minimum],
+      [vl[`EllipticCertificate.minimumQuadraticTwist],
+        vl[`MinimalTwistFact.correct], vl[`MinimumQuadraticTwistEvidence.minimum],
         vl[`MinimumQuadraticTwistFacts.discriminant]]
       "Fundamental discriminant of a minimum-conductor twist."
       [vl[`IntegralCurveProofs.minimumQuadraticTwist]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "modell_images" vl[`EllipticWitness.modPrimeImages] `modell_images
-      [vl[`EllipticCertificate.modPrimeImages], vl[`ModPrimeImageListFact.images],
+      [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.listing],
+        vl[`ModPrimeImageListFact.images],
         vl[`ModPrimeImageFact.conjugate]]
       "Exact conjugacy classes for listed residual images. Optional exhaustive non-CM support."
       [vl[`IntegralCurveProofs.modPrimeImages]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `modell_images_fact),
     flat ["curvedata"] "modm_images" vl[`EllipticWitness.modulusImages] `modm_images
-      [vl[`EllipticCertificate.modulusImages], vl[`ModulusImageListFact.entries],
+      [vl[`EllipticCertificate.modulusImages],
+        vl[`ModulusImagesFact.correct], vl[`ModulusImageListFact.entries],
         vl[`ModulusImageLabelFact.correct]]
       "Ordered sublist of finite images, with level, index and genus for supported prefixes."
       [vl[`IntegralCurveProofs.modulusImages]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `modm_images_fact),
     flat ["curvedata"] "nonmax_primes" vl[`EllipticWitness.nonmaxPrimes] `nonmax_primes
-      [vl[`EllipticCertificate.nonmaxPrimes], vl[`NonmaxPrimeSupportFact.complete]]
+      [vl[`EllipticCertificate.nonmaxPrimes],
+        vl[`MaximalElladicGaloisRepFact.correct], vl[`NonmaxPrimeSupportFact.complete]]
       "Complete exceptional support of integral images for non-CM curves."
       [vl[`IntegralCurveProofs.nonmaxSupport]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `nonmax_prime_support),
     flat ["curvedata"] "nonmax_rad" vl[`EllipticWitness.nonmaxRadical] `nonmax_rad
-      [vl[`EllipticCertificate.nonmaxPrimes], vl[`NonmaxPrimeSupportFact.primes]]
+      [vl[`EllipticCertificate.nonmaxPrimes],
+        vl[`MaximalElladicGaloisRepFact.correct], vl[`NonmaxPrimeSupportFact.primes]]
       "Exact product over the proved exceptional support."
       [vl[`IntegralCurveProofs.nonmaxSupport]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]),
     flat ["curvedata"] "num_bad_primes" vl[`EllipticWitness.numBadPrimes] `num_bad_primes
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.numBadPrimes]]
+      [vl[`EllipticCertificate.badReduction], vl[`BadReductionFact.correct]]
       "Number of distinct prime divisors of the minimal discriminant."
       [vl[`EllipticWitness.minimality]],
     flat ["curvedata"] "num_int_pts" vl[`EllipticWitness.numIntegralPoints] `num_int_pts
-      [algebraic, vl[`AlgebraicFacts.completeIntegralPoints],
+      [vl[`EllipticCertificate.integralPoints], vl[`IntegralPointsFact.complete],
         vl[`CompleteIntegralPointFacts.integralPoints_card]]
       "Exact count given exhaustive abscissa support. Otherwise checks a lower bound."
       [vl[`IntegralCurveProofs.integralXSupport]]
       (verify := vl[`CertifyEC.certifyCompleteIntegralPoints]),
     flat ["curvedata"] "optimality" vl[`EllipticWitness.optimality] `optimality
-      [vl[`EllipticCertificate.modularParametrization],
-        vl[`CertifiedModularParametrization.optimality]]
+      [vl[`EllipticCertificate.optimal], vl[`OptimalFact.correct]]
       "Binary codes compare the full integral period image. Larger codes are reports."
       [vl[`IntegralCurveProofs.modularParametrization]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "potential_good_reduction" vl[`EllipticWitness.potentialGoodReduction]
       `potential_good_reduction
-      [arith, vl[`ArithmeticFacts.potentialGoodReduction]]
+      [vl[`EllipticCertificate.potentialGoodReduction], vl[`PotentialGoodReductionFact.correct]]
       "Boolean equivalence with potential good reduction at every prime."
       (verify := vl[`Certification.potential_good_reduction_iff_of_check]),
     flat ["curvedata"] "rank" vl[`EllipticWitness.algebraicRank] `algebraic_rank
-      [algebraic, vl[`AlgebraicFacts.rank]]
+      [vl[`EllipticCertificate.rank], vl[`RankFact.correct]]
       "Exact algebraic rank from a singleton proved interval."
       [vl[`IntegralCurveProofs.algebraicRank]]
       (verify := vl[`CertifyEC.certifyProofAttachment]),
     flat ["curvedata"] "regulator" vl[`EllipticWitness.regulator] `regulator_facts
-      [algebraic, vl[`AlgebraicFacts.regulator], vl[`RegulatorFacts.within_error]]
+      [vl[`EllipticCertificate.regulator], vl[`RegulatorFact.correct]]
       "Enclosure of the actual regulator when algebraic rank is proved zero."
       [vl[`IntegralCurveProofs.algebraicRank]]
       (verify := vl[`Certification.rankZeroRegulatorValid]),
     flat ["curvedata"] "semistable" vl[`EllipticWitness.semistable] `semistable
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.semistable]]
+      [vl[`EllipticCertificate.semistable], vl[`SemistableFact.correct]]
       "Boolean equivalence with semistable reduction."
       [vl[`EllipticWitness.minimality]]
       (verify := vl[`EllipticCurve.semistable_iff_coprime_of_isGlobalMinimal]),
     flat ["curvedata"] "serre_invariants" vl[`EllipticWitness.serreInvariants]
       `serre_invariants
-      [vl[`EllipticCertificate.serreInvariants], vl[`SemistableSerreRecipeFact.exactRows]]
+      [vl[`EllipticCertificate.serreInvariants],
+        vl[`SerreInvariantsFact.correct], vl[`SemistableSerreRecipeFact.exactRows]]
       "Serre's exact exceptional triples for semistable curves with good reduction at two."
       [vl[`EllipticWitness.minimality]] (fact := some `serre_invariants_fact),
     flat ["curvedata"] "sha" vl[`EllipticWitness.sha] `sha_rounds
-      [vl[`EllipticCertificate.roundedAnalyticSha], vl[`RoundedAnalyticShaFact.rounds]]
+      [vl[`EllipticCertificate.roundedAnalyticSha],
+        vl[`AnalyticShaOrderFact.correct], vl[`RoundedAnalyticShaFact.rounds]]
       "Analytic quotient strictly inside the rounding cell of a positive integer."
       [vl[`IntegralCurveProofs.analyticSha]]
       (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `rounded_analytic_sha_fact),
     flat ["curvedata"] "sha_primes" vl[`EllipticWitness.shaPrimes] `sha_prime_report_matches
-      [vl[`EllipticCertificate.roundedAnalyticSha], vl[`RoundedAnalyticShaFact.primes]]
+      [vl[`EllipticCertificate.roundedAnalyticSha],
+        vl[`AnalyticShaOrderFact.correct], vl[`RoundedAnalyticShaFact.primes]]
       "Complete distinct prime support of the checked rounded analytic quotient."
       [vl[`IntegralCurveProofs.analyticSha], vl[`EllipticWitness.sha]]
       (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `rounded_analytic_sha_fact),
     flat ["curvedata"] "signD" vl[`EllipticWitness.discriminantSign] `discriminant_sign
-      [vl[`EllipticCertificate.rational], vl[`RationalInvariantFacts.discriminantSign]]
+      [vl[`EllipticCertificate.discriminant], vl[`DiscriminantFact.correct]]
       "Sign of the discriminant of the supplied equation.",
     flat ["curvedata"] "squarefree_disc" vl[`EllipticWitness.squarefreeDiscriminant]
       `squarefree_discriminant
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.squarefreeDiscriminant]]
+      [vl[`EllipticCertificate.squarefreeDiscriminant], vl[`SquarefreeDiscriminantFact.correct]]
       "Boolean equivalence with squarefree absolute minimal discriminant."
       [vl[`EllipticWitness.minimality]]
       (verify := vl[`Certification.squarefree_discriminant_iff_nodup]),
     flat ["curvedata"] "stable_faltings_height" vl[`EllipticWitness.stableFaltingsHeight]
       `stable_faltings_height
-      [vl[`EllipticCertificate.periodGeometry], vl[`PeriodGeometryFacts.stableHeight],
+      [vl[`EllipticCertificate.faltingsHeight], vl[`FaltingsHeightFact.stable],
         vl[`PeriodGeometryEnclosure.within_error]]
       "Enclosure of the Faltings height with the stable-height logarithmic correction."
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "szpiro_ratio" vl[`EllipticWitness.modifiedSzpiroRatio] `szpiro_ratio_valid
-      [vl[`EllipticCertificate.modifiedSzpiroRatio], vl[`ModifiedSzpiroRatioFacts.within_error]]
+      [vl[`EllipticCertificate.modifiedSzpiroRatio],
+        vl[`SzpiroRatioFact.correct], vl[`ModifiedSzpiroRatioFacts.within_error]]
       "Logarithmic enclosure on the minimal equation with proved algorithmic conductor norm."
       [vl[`IntegralCurveProofs.modifiedSzpiroRatio]]
       (verify := vl[`Certification.modifiedSzpiroRatioValid]) (fact := some `szpiro_ratio_fact),
     flat ["curvedata"] "torsion" vl[`EllipticWitness.torsion] `torsion
-      [vl[`EllipticCertificate.torsion], vl[`TorsionWitness.cardinality]]
+      [vl[`EllipticCertificate.torsionOrder]]
       "Exact order of rational torsion when proved. Larger bounds alone give divisibility."
       [vl[`EllipticWitness.torsionBound]],
     flat ["curvedata"] "torsion_primes" vl[`EllipticWitness.torsionPrimes]
       `torsion_primes_value_valid
-      [vl[`EllipticCertificate.torsion], vl[`TorsionWitness.primeSupport],
+      [vl[`EllipticCertificate.torsionPrimes], vl[`TorsionPrimeSupportFact.correct],
         vl[`TorsionPrimeSupportFacts.exact_support]]
       "Exact ascending distinct prime support of the proved full rational torsion order."
       [vl[`EllipticWitness.torsionBound]] (verify := vl[`TorsionPrimeSupportFacts.exact_support]),
     flat ["curvedata"] "torsion_structure" vl[`EllipticWitness.torsionStructure]
       `torsion_presentation
-      [vl[`EllipticCertificate.torsion], vl[`TorsionWitness.presentation],
+      [vl[`EllipticCertificate.torsionSubgroup], vl[`TorsionSubgroupFact.correct],
         vl[`TorsionPresentation.realization]]
       "Full cyclic or two-factor presentation with identified submitted generators."
       [vl[`EllipticWitness.torsionBound]],
     flat ["classdata"] "anlist" vl[`EllipticWitness.dirichletCoefficients] `dirichlet_coefficients
-      [arith, vl[`ArithmeticFacts.dirichletCoefficients]]
+      [vl[`EllipticCertificate.dirichletCoefficients], vl[`DirichletCoefficientsFact.correct]]
       "Consecutive actual coefficients from a₁ after checking and removing native a₀."
       [vl[`EllipticWitness.minimality]]
       (verify := vl[`Certification.coefficients_of_minimal_witness]),
     flat ["classdata"] "aplist" vl[`EllipticWitness.primeCoefficients] `ap_correct
-      [arith, vl[`ArithmeticFacts.primeCoefficients]]
+      [vl[`EllipticCertificate.primeCoefficients], vl[`PrimeCoefficientsFact.correct]]
       "Prime coefficients of the curve with checked local minimality at the given indices." (verify
       := vl[`EllipticWitness.primeCoefficientsValid_sound]),
     flat ["classdata"] "isogeny_matrix" vl[`EllipticWitness.isogenyMatrix] `isogeny_matrix
-      [vl[`EllipticCertificate.isogenyClass], `Sigma.fst, vl[`IsogenyClassFacts.toIsogenyClassData],
-        vl[`IsogenyClassData.isogenyMatrix], vl[`IsogenyClassFacts.degree_eq],
-        vl[`IsogenyClassData.degree_min]]
+      [vl[`EllipticCertificate.isogenyMatrix], vl[`IsogenyMatrixFact.correct]]
       "Complete matrix of minimum degrees in canonical LMFDB order."
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyIsogenyClass]),
@@ -406,27 +417,27 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.traceHashCoefficients]] (verify := vl[`Certification.traceHashFact])
         (fact := some `trace_hash_fact),
     flat ["mwbsd"] "area" vl[`EllipticWitness.area] `area
-      [vl[`EllipticCertificate.periodGeometry], vl[`PeriodGeometryFacts.area],
+      [vl[`EllipticCertificate.area], vl[`AreaFact.enclosure],
         vl[`PeriodGeometryEnclosure.within_error]]
       "Enclosure of the Euclidean covolume of the minimal normalized complex period lattice."
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `period_geometry_fact),
     flat ["mwbsd"] "gens" vl[`EllipticWitness.generatorCoordinates] `generators.points_on_curve
-      [algebraic, vl[`AlgebraicFacts.generators]]
+      [vl[`EllipticCertificate.mwGenerators], vl[`MwGeneratorsFact.correct]]
       "Ordered rational affine points with curve membership."
       (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
     flat ["mwbsd"] "heights" vl[`EllipticWitness.canonicalHeights] `heights_report_matches
-      [algebraic, vl[`AlgebraicFacts.heights], vl[`CanonicalHeightFacts.within_error]]
+      [vl[`EllipticCertificate.canonicalHeight], vl[`CanonicalHeightFact.correct]]
       "Canonical height enclosures for the actual submitted generators in order."
       [vl[`IntegralCurveProofs.canonicalHeights]]
       (verify := vl[`CertifyEC.certifyExtensionData]) (fact := some `canonical_heights_fact),
     flat ["mwbsd"] "ngens" vl[`EllipticWitness.generatorCount] `generators.count_valid
-      [algebraic, vl[`AlgebraicFacts.generatorCount]]
+      [vl[`EllipticCertificate.mwGenerators], vl[`MwGeneratorsFact.correct]]
       "Length of the checked rational generator list."
       [vl[`EllipticWitness.generatorCoordinates]]
       (verify := vl[`CertifyECData.certify]),
     flat ["mwbsd"] "rank_bounds" vl[`EllipticWitness.algebraicRankBounds] `algebraic_rank_bounds
-      [algebraic, vl[`AlgebraicFacts.rankBounds],
+      [vl[`EllipticCertificate.rank], vl[`RankFact.bounds],
         vl[`EllipticCurve.AlgebraicRankBounds.lower_le_finrank],
         vl[`EllipticCurve.AlgebraicRankBounds.finrank_le_upper]]
       "Both endpoints bound the Mordell–Weil rank."
@@ -443,7 +454,7 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.analyticSha]]
       (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `analytic_sha_fact),
     flat ["mwbsd"] "special_value" vl[`EllipticWitness.specialLValue] `special_value_valid
-      [analytic, vl[`AnalyticFacts.specialValue], vl[`SpecialLValueFacts.correct]]
+      [vl[`EllipticCertificate.specialValue], vl[`SpecialLValueFacts.correct]]
       "Enclosure of the Taylor leading coefficient at a proved exact order zero or one."
       [vl[`EllipticWitness.minimality], vl[`EllipticWitness.localData]]
       (verify := vl[`CertifyEC.analyticFactsTerm]),
@@ -455,74 +466,77 @@ private def stored : List Route :=
       (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `tamagawa_product_fact),
     flat ["mwbsd"] "torsion_generators" vl[`EllipticWitness.torsionGeneratorCoordinates]
       `torsion_generators.points_on_curve
-      [vl[`EllipticCertificate.torsion], vl[`TorsionWitness.generators]]
+      [vl[`EllipticCertificate.torsionGenerators], vl[`MwGeneratorsFact.correct]]
       "Ordered rational points, with exact torsion orders when separately verified."
       (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
     flat ["mwbsd"] "xcoord_integral_points" vl[`EllipticWitness.integralFiberRoots]
       `integral_fiber_roots_valid
-      [algebraic, vl[`AlgebraicFacts.integralYFibers], vl[`IntegralYFiberFacts.complete]]
+      [vl[`EllipticCertificate.integralPoints], vl[`IntegralPointsFact.fibers],
+        vl[`IntegralYFiberFacts.complete]]
       "Complete integral y-fiber at each listed abscissa."
       (verify := vl[`EllipticWitness.mem_integralYFiber_iff]),
     flat ["galrep"] "adelic_gens" vl[`EllipticWitness.adelicGenerators] `adelic_gens
-      [vl[`EllipticCertificate.adelicGenerators], vl[`FiniteGaloisImageFact.generators],
+      [vl[`EllipticCertificate.galoisRepAdelicImage], vl[`GaloisRepAdelicImageFact.generators],
+        vl[`FiniteGaloisImageFact.generators],
         vl[`FiniteGaloisImageFact.correct]]
       "Generators of the exact geometric torsion image at the reported modulus."
       [vl[`IntegralCurveProofs.adelicGenerators]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `adelic_generator_fact),
     flat ["galrep"] "adelic_image" vl[`EllipticWitness.adelicImage] `adelic_image
-      [vl[`EllipticCertificate.adelicImage], vl[`AdelicImageCertificate.partialLabel]]
+      [vl[`EllipticCertificate.galoisRepAdelicImage], vl[`GaloisRepAdelicImageFact.simultaneous],
+        vl[`AdelicImageCertificate.partialLabel]]
       "Prime-zero partial label with proved level, index and genus, leaving the suffix unspecified."
       [vl[`IntegralCurveProofs.adelicImage]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `adelic_image_certificate),
     flat ["galrep"] "elladic_image" vl[`EllipticWitness.padicImage] `elladic_image
-      [vl[`EllipticCertificate.padicImage], vl[`PadicImageLabelFact.correct]]
+      [vl[`EllipticCertificate.galoisRepElladicImage], vl[`GaloisRepElladicImageFact.row],
+        vl[`PadicImageLabelFact.correct]]
       "Full integral Tate-module image for the supported local subgroup label."
       [vl[`IntegralCurveProofs.padicImage]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `elladic_image_fact),
     flat ["galrep"] "modell_image" vl[`EllipticWitness.modPrimeImage] `modell_image
-      [vl[`EllipticCertificate.modPrimeImage], vl[`ModPrimeImageFact.conjugate]]
+      [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.row],
+        vl[`ModPrimeImageFact.conjugate]]
       "Exact residual image up to conjugacy for the supported subgroup label."
       [vl[`IntegralCurveProofs.modPrimeImage]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `modell_image_fact),
     flat ["iwasawa"] "iwdata" vl[`EllipticWitness.iwasawaData] `iwasawa_fact
-      [vl[`EllipticCertificate.iwasawa], vl[`IwasawaFacts.rows], vl[`IwasawaSeriesOrder.correct]]
+      [vl[`EllipticCertificate.iwasawa],
+        vl[`IwasawaInvariantsFact.correct], vl[`IwasawaFacts.rows], vl[`IwasawaSeriesOrder.correct]]
       "Selected ordinary, signed, or additive evidence. Unknown rows stay as reports."
       [vl[`IntegralCurveProofs.iwasawa]] (verify := vl[`IwasawaPrimeEvidence.encoding])
       (fact := some `iwasawa_fact),
     flat ["iwasawa"] "iwp0" vl[`EllipticWitness.iwasawaThreshold] `iwp0
-      [vl[`EllipticCertificate.iwasawa], vl[`IwasawaFacts.threshold],
+      [vl[`EllipticCertificate.iwasawa],
+        vl[`IwasawaInvariantsFact.correct], vl[`IwasawaFacts.threshold],
         vl[`IwasawaThresholdEvidence.vanishing]]
       "Checked positive threshold for all good primes at or above it. Zero stays a sentinel."
       [vl[`IntegralCurveProofs.iwasawa]] (verify := vl[`IwasawaThresholdEvidence.vanishing]),
     localRow "prime" vl[`LocalReductionClaim.prime] `local_invariants
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.localRows],
-        vl[`LocalReductionClaim.Spec]]
+      [vl[`EllipticCertificate.localPrimes], vl[`LocalValueFact.correct]]
       "Primality for a checked local row." [vl[`EllipticWitness.minimality]]
       vl[`LocalReductionClaim.check_correct],
     localRow "discriminant_valuation" vl[`LocalReductionClaim.discriminantValuation]
       `local_invariants
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.localRows],
-        vl[`LocalReductionClaim.Spec]]
+      [vl[`EllipticCertificate.discriminantValuation], vl[`LocalValueFact.correct]]
       "Exact valuation of the absolute minimal discriminant." [vl[`EllipticWitness.minimality]]
       vl[`LocalReductionClaim.check_correct],
     localRow "j_denominator_valuation" vl[`LocalReductionClaim.jDenominatorValuation]
       `local_invariants
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.localRows],
-        vl[`LocalReductionClaim.Spec]]
+      [vl[`EllipticCertificate.jInvariantDenominatorValuation], vl[`LocalValueFact.correct]]
       "Exact valuation of the reduced rational j-denominator." [vl[`EllipticWitness.minimality]]
       vl[`LocalReductionClaim.check_correct],
     localRow "reduction_type" vl[`LocalReductionClaim.reductionType] `local_invariants
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.localRows],
-        vl[`LocalReductionClaim.Spec]]
+      [vl[`EllipticCertificate.reductionType], vl[`LocalValueFact.correct]]
       "Arithmetic additive, split or nonsplit code." [vl[`EllipticWitness.minimality]]
       vl[`LocalReductionClaim.check_correct],
     localRow "conductor_valuation" vl[`LocalReductionClaim.conductorValuation] `conductor_valuation
-      [arith, modular, vl[`ModularArithmeticFacts.conductorValuations]]
+      [vl[`EllipticCertificate.conductorValuation], vl[`LocalValueFact.correct]]
       "Prime exponent in the checked arithmetic realization's level."
       [vl[`EllipticWitness.minimality], vl[`EllipticWitness.localData],
       vl[`EllipticWitness.conductor]] vl[`Certification.factorization_of_prime_exponent_check],
     localRow "kodaira_symbol" vl[`LocalReductionClaim.kodairaSymbol] `kodaira_symbols
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.kodaira], vl[`LocalKodairaFact.correct]]
+      [vl[`EllipticCertificate.kodairaSymbols], vl[`LocalKodairaFact.correct]]
       "Exact good and multiplicative codes. Additive codes exclude all multiplicative symbols only."
       [vl[`EllipticWitness.minimality]] vl[`LocalReductionClaim.kodaira_correct],
     ⟨["localdata"], "tamagawa_number", aliases
@@ -531,21 +545,21 @@ private def stored : List Route :=
           vl[`LocalReductionClaim.tamagawaTypeIIShift],
           vl[`LocalReductionClaim.tamagawaTypeIIIShift],
           vl[`LocalReductionClaim.tamagawaTypeIVEvidence]]
-        `tamagawa_numbers [arith, vl[`ArithmeticFacts.tamagawa], vl[`LocalTamagawaFact.correct]]
+        `tamagawa_numbers [vl[`EllipticCertificate.tamagawaNumbers], vl[`LocalTamagawaFact.correct]]
         ("Exact intrinsic factor at good, I₁, I₂, and submitted tame II, III, or IV " ++
           "terminal models. Type II/III/IV evidence supplies an exact unit-scale change; " ++
           "type IV also supplies a residue root or nonsplit Euler value. The verifier does " ++
           "no normalization or residue search.") []
         vl[`LocalReductionClaim.tamagawa_correct]) "local_invariants"⟩,
     localRow "root_number" vl[`LocalReductionClaim.rootNumber] `local_root_numbers
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.localRootNumbers],
+      [vl[`EllipticCertificate.localRootNumbers],
         vl[`LocalRootNumberFact.correct]]
       "Exact local arithmetic sign on a minimal model with the needed transcripts."
       [vl[`EllipticWitness.minimality], vl[`EllipticWitness.localData]]
       vl[`LocalReductionClaim.rootNumber_correct],
     padicRow "lmfdb_iso" [vl[`EllipticWitness.padicRegulatorClassLabel]]
       [vl[`StoredPadicRegulatorFact.classLabel_eq]]
-      "Ordered singleton isogeny class and reduced minimal representative.",
+      "Binds this regulator row to its ordered singleton class and reduced minimal representative.",
     padicRow "p" [vl[`EllipticWitness.padicRegulator], vl[`PadicRegulatorClaim.p]]
       [vl[`StoredPadicRegulatorFact.prime_eq], vl[`StoredPadicRegulatorFact.good],
         vl[`StoredPadicRegulatorFact.ordinary]]
@@ -564,7 +578,8 @@ private def stored : List Route :=
     ⟨["torsion_growth"], "field", [checkedPath ["torsion_growth", "field"]
       [vl[`EllipticWitness.torsionGrowthField], vl[`TorsionGrowthFieldClaim.coefficients]]
       `torsion_growth_polynomial_matches
-      [vl[`EllipticCertificate.torsionGrowthField], vl[`TorsionGrowthFieldFact.polynomial],
+      [vl[`EllipticCertificate.torsionGrowth], vl[`TorsionGrowthFact.field],
+        vl[`TorsionGrowthFieldFact.polynomial],
         vl[`TorsionGrowthFieldFact.irreducible], vl[`TorsionGrowthFieldFact.growth]]
       "Irreducible polynomial and a new torsion point over its field."
       [vl[`IntegralCurveProofs.torsionGrowthField]]
@@ -572,19 +587,23 @@ private def stored : List Route :=
     ⟨["torsion_growth"], "degree", [checkedPath ["torsion_growth", "degree"]
       [vl[`EllipticWitness.torsionGrowthField], vl[`TorsionGrowthFieldClaim.degree]]
       `torsion_growth_degree_matches
-      [vl[`EllipticCertificate.torsionGrowthField], vl[`TorsionGrowthFieldFact.degree_eq]]
+      [vl[`EllipticCertificate.torsionGrowth], vl[`TorsionGrowthFact.field],
+        vl[`TorsionGrowthFieldFact.degree_eq]]
       "Absolute degree of the field with a proved new torsion point."
       [vl[`IntegralCurveProofs.torsionGrowthField]]
       (verify := vl[`TorsionGrowthFieldFact.degree_eq])]⟩,
     ⟨["galrep"], "prime", [checkedPath ["prime"] [vl[`EllipticWitness.modPrimeImage], `Prod.fst]
       `modell_image_prime
-      [vl[`EllipticCertificate.modPrimeImage], vl[`ModPrimeImageFact.prime]]
+      [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.row],
+        vl[`ModPrimeImageFact.prime]]
       "Primality for a residual image row." (verify := vl[`CertifyEC.certifyGaloisFacts]),
       checkedPath ["prime"] [vl[`EllipticWitness.padicImage], `Prod.fst] `elladic_image_prime
-        [vl[`EllipticCertificate.padicImage], vl[`PadicImageLabelFact.prime]]
+        [vl[`EllipticCertificate.galoisRepElladicImage], vl[`GaloisRepElladicImageFact.row],
+          vl[`PadicImageLabelFact.prime]]
         "Primality for a prime-adic image row.",
       checkedPath ["prime"] [vl[`EllipticWitness.adelicImage], `Prod.fst] `adelic_image_prime
-        [vl[`EllipticCertificate.adelicImage], vl[`AdelicImageCertificate.partialLabel]]
+        [vl[`EllipticCertificate.galoisRepAdelicImage], vl[`GaloisRepAdelicImageFact.simultaneous],
+          vl[`AdelicImageCertificate.partialLabel]]
         "The adelic row uses the sentinel zero." (verify := vl[`CertifyEC.certifyGaloisFacts]),
       reportPath ["prime"] [vl[`PrimeGaloisImageClaim.prime]]
         "An isolated prime report has no image proof."]⟩,
@@ -592,7 +611,8 @@ private def stored : List Route :=
       checkedPath ["torsion_growth", "torsion"]
         [vl[`EllipticWitness.torsionGrowthFactors], vl[`EllipticWitness.torsionGrowthField]]
         `torsion_growth_factors_match
-        [vl[`EllipticCertificate.torsionGrowth], vl[`StoredTorsionGrowthFact.polynomial_eq],
+        [vl[`EllipticCertificate.torsionGrowth], vl[`TorsionGrowthFact.subgroup],
+          vl[`StoredTorsionGrowthFact.polynomial_eq],
           vl[`StoredTorsionGrowthFact.factors_eq], vl[`StoredTorsionGrowthFact.equivalence]]
         "Exact invariant factors of the full torsion subgroup over the row's field."
         [vl[`IntegralCurveProofs.torsionGrowth]]
@@ -620,17 +640,22 @@ private def enclosureEvidence : List Path :=
 /-- Project JSON extensions outside the stored LMFDB schema. -/
 def extensions : List Path :=
   [
+    checkedPath [] [vl[`IntegralCurveProofs.modularParametrization]]
+      `modular_parametrization_evidence
+      [vl[`EllipticCertificate.modularParametrization], vl[`ModularParametrizationFacts.degree_eq]]
+      "Independently checked minimum map, differential and period evidence."
+      (verify := vl[`CertifyEC.certifyGeometryFacts]),
     checkedPath ["ap"] [vl[`EllipticWitness.primeCoefficients]] `ap_correct
-      [arith, vl[`ArithmeticFacts.primeCoefficients]]
+      [vl[`EllipticCertificate.primeCoefficients], vl[`PrimeCoefficientsFact.correct]]
       "Explicit prime-indexed coefficient pairs."
       (verify := vl[`EllipticWitness.primeCoefficientsValid_sound]),
     checkedPath ["algebraic_rank"] [vl[`EllipticWitness.algebraicRank]] `algebraic_rank
-      [algebraic, vl[`AlgebraicFacts.rank]]
+      [vl[`EllipticCertificate.rank], vl[`RankFact.correct]]
       "Explicit alias for the algebraic rank."
       [vl[`IntegralCurveProofs.algebraicRank]]
       (verify := vl[`CertifyEC.certifyProofAttachment]),
     checkedPath ["global_root_number"] [vl[`EllipticWitness.rootNumber]] `root_number
-      [arith, modular, vl[`ModularArithmeticFacts.rootNumber]]
+      [vl[`EllipticCertificate.rootNumber]]
       "Global sign of the arithmetic modular realization."
       [vl[`EllipticWitness.minimality], vl[`EllipticWitness.localData]]
       (verify := vl[`Certification.root_number_of_arithmetic_witness]),
@@ -647,35 +672,35 @@ def extensions : List Path :=
       "Exact discriminant of the supplied equation."
       (verify := vl[`CertifyEC.certifyStoredInvariants]),
     checkedPath ["j_integral"] [vl[`EllipticWitness.jIntegral]] `j_integral
-      [vl[`EllipticCertificate.rational], vl[`RationalInvariantFacts.jIntegral]]
+      [vl[`EllipticCertificate.jIntegral]]
       "Boolean equivalence with integrality of the rational j-invariant."
       (verify := vl[`Certification.j_integral_iff_of_check]),
     checkedPath ["integral_points"] [vl[`EllipticWitness.integralCoordinates]] `point_integral
-      [algebraic, vl[`AlgebraicFacts.integralPoints]]
+      [vl[`EllipticCertificate.integralPoints], vl[`IntegralPointsFact.points]]
       "Membership of the submitted coordinates."
       (verify := vl[`EllipticWitness.integralCoordinatesValid_sound]),
     checkedPath ["torsion_bound"] [vl[`EllipticWitness.torsionBound]] `torsion_bound
-      [vl[`EllipticCertificate.torsion], vl[`TorsionWitness.divisor]]
+      [vl[`EllipticCertificate.torsionDivisor]]
       "Divisibility by the gcd of the two checked good-prime point counts."
       (verify := vl[`Certification.torsionDivisorFacts_of_check]),
     checkedPath ["torsion_generator_orders"] [vl[`EllipticWitness.torsionGeneratorOrders]]
       `torsion_generators.exact_order
-      [vl[`EllipticCertificate.torsion], vl[`TorsionWitness.orders]]
+      [vl[`EllipticCertificate.torsionGeneratorOrders]]
       "Exact orders on the indexed submitted generators."
       (verify := vl[`EllipticWitness.exactOrderCheck_sound]),
     checkedPath ["infinite_order_points"] [vl[`EllipticWitness.infiniteOrderPoints]]
       `infinite_order_count_eq
-      [algebraic, vl[`AlgebraicFacts.infiniteOrderPoints]]
+      [vl[`EllipticCertificate.infiniteOrderPoints]]
       "Infinite order at the submitted indices."
       (verify := vl[`CertifyEC.certifyPointFields]),
     checkedPath ["independent_points"] [vl[`EllipticWitness.independentPoints]]
       `algebraic_rank_lower_bound
-      [algebraic, vl[`AlgebraicFacts.independentPoints]]
+      [vl[`EllipticCertificate.independentPoints]]
       "Integer independence proved for the submitted integral point indices."
       (verify := vl[`CertifyEC.certifyPointFields]),
     checkedPath ["independent_generator_points"] [vl[`EllipticWitness.independentGeneratorPoints]]
       `algebraic_rank_lower_bound
-      [algebraic, vl[`AlgebraicFacts.independentGeneratorPoints]]
+      [vl[`EllipticCertificate.independentGeneratorPoints]]
       "Integer independence proved for the submitted generator indices."
       (verify := vl[`CertifyEC.certifyPointFields]),
     checkedPath ["isogeny_edge"] [vl[`EllipticWitness.isogenyEdge]] `isogeny_minimum_degree
@@ -683,18 +708,19 @@ def extensions : List Path :=
       "Minimum isogeny degree two for the specified source and target."
       (verify := vl[`CertifyEC.certifyIsogenyEdge]),
     checkedPath ["minimality"] [vl[`EllipticWitness.minimality]] `global_minimal
-      [arith, minimalModel, vl[`MinimalModelArithmeticFacts.minimality]]
-      "Global minimality from the complete discriminant factorization.",
+      [vl[`EllipticCertificate.minimalWeierstrassEquation], vl[`GlobalMinimalityFact.correct]]
+      "Global minimality from the shared validated transcript."
+      (verify := vl[`GlobalMinimalityFact.ofTranscript]) (fact := some `global_minimality_fact),
     checkedPath ["local_data"] [vl[`EllipticWitness.localData]] `local_data_valid
-      [arith, vl[`ArithmeticFacts.localData]]
+      [vl[`EllipticCertificate.localTranscripts]]
       "Validity of the supplied local transcripts."
       (verify := vl[`CertifyEC.certifyLocalData]),
     checkedPath ["analytic_witness"] [vl[`EllipticWitness.centralResult]] `payload_correct
-      [analytic, vl[`AnalyticFacts.central], vl[`AnalyticFacts.rank]]
+      [vl[`EllipticCertificate.centralNumerics], vl[`EllipticCertificate.analyticRank]]
       "Complete central payload, with exact rank when mathematical analytic evidence is available."
       (verify := vl[`CertifyEC.certifyAnalytic]),
     checkedPath ["analytic_witness"] [vl[`EllipticWitness.derivativeResult]] `payload_correct
-      [analytic, vl[`AnalyticFacts.derivative], vl[`AnalyticFacts.rank]]
+      [vl[`EllipticCertificate.derivativeNumerics], vl[`EllipticCertificate.analyticRank]]
       "Complete derivative payload, with exact rank given the needed mathematical evidence."
       (verify := vl[`CertifyEC.certifyAnalytic]),
     displayedPadic "p" vl[`PadicRegulatorClaim.p]
@@ -714,11 +740,11 @@ def extensions : List Path :=
         vl[`RankZeroPadicRegulatorFact.normalized]]
       "A curve-level rank-zero display must use unit one.",
     checkedPath ["analytic_witness", "arithmetic", "minimality"] [vl[`EllipticWitness.minimality]]
-      `global_minimal [arith, minimalModel, vl[`MinimalModelArithmeticFacts.minimality]]
+      `global_minimal [vl[`EllipticCertificate.minimalityTranscript]]
       "Global minimality from the legacy numerical witness's factorization."
       (verify := vl[`CertifyEC.certifyLocalData]),
     checkedPath ["analytic_witness", "arithmetic"] [vl[`EllipticWitness.localData]]
-      `local_data_valid [arith, vl[`ArithmeticFacts.localData]]
+      `local_data_valid [vl[`EllipticCertificate.localTranscripts]]
       "Legacy numerical witness transcripts at two and three."
       (verify := vl[`CertifyEC.certifyLocalData]),
     checkedPath ["subject", "ainvs"] [vl[`EllipticWitness.equation]] `nonsingular
@@ -732,9 +758,80 @@ def extensions : List Path :=
       [vl[`EllipticCertificate.nonsingular]] "Equation in a nested numerical witness."
       (verify := vl[`CertifyECData.certify]) ] ++ enclosureEvidence
 
+/-- The pinned LMFDB template and search-column knowls. Prefer the dedicated curve-page link
+when search uses a broader umbrella. Undisplayed columns keep their native names. -/
+private def columnKnowl (table field : String) : Option String :=
+  match table, field with
+  | "ec_curvedata", "degree" => some "ec.q.modular_degree"
+  | "ec_curvedata", "torsion" => some "ec.torsion_order"
+  | "ec_localdata", "root_number" => some "ec.local_root_number"
+  | "ec_padic", "lmfdb_iso" => some "ec.q.lmfdb_label"
+  | "ec_torsion_growth", "torsion" => some "ec.q.torsion_growth"
+  | "ec_torsion_growth", "field" => some "ec.q.torsion_growth"
+  | "ec_torsion_growth", "degree" => some "ec.q.torsion_growth"
+  | _, "Ciso" | _, "Clabel" | _, "Cnumber" => some "ec.q.cremona_label"
+  | _, "abc_quality" => some "ec.q.abc_quality"
+  | _, "absD" | _, "signD" => some "ec.discriminant"
+  | _, "adelic_genus"
+  | _, "adelic_index"
+  | _, "adelic_level"
+  | _, "adelic_gens"
+  | _, "adelic_image" => some "ec.galois_rep_adelic_image"
+  | _, "ainvs" => some "ec.weierstrass_coeffs"
+  | _, "analytic_rank" => some "ec.q.analytic_rank"
+  | _, "bad_primes" | _, "num_bad_primes" => some "ec.bad_reduction"
+  | _, "class_deg" => some "ec.isogeny_class_degree"
+  | _, "class_size" => some "ec.isogeny_class"
+  | _, "cm" => some "ec.complex_multiplication"
+  | _, "conductor" => some "ec.q.conductor"
+  | _, "elladic_image" | _, "elladic_images" => some "ec.galois_rep_elladic_image"
+  | _, "faltings_height" | _, "stable_faltings_height" => some "ec.q.faltings_height"
+  | _, "intrinsic_torsion" => some "ec.intrinsic_torsion"
+  | _, "iso_nlabel" | _, "lmfdb_iso"
+  | _, "lmfdb_label" | _, "lmfdb_number" => some "ec.q.lmfdb_label"
+  | _, "isogeny_matrix" | _, "isogeny_degrees" => some "ec.isogeny_matrix"
+  | _, "jinv" => some "ec.j_invariant"
+  | _, "manin_constant" => some "ec.q.manin_constant"
+  | _, "min_quad_twist_ainvs" | _, "min_quad_twist_disc" => some "ec.q.minimal_twist"
+  | _, "modell_image" | _, "modell_images" => some "ec.galois_rep_modell_image"
+  | _, "nonmax_primes" | _, "nonmax_rad" => some "ec.maximal_elladic_galois_rep"
+  | _, "num_int_pts" | _, "xcoord_integral_points" => some "ec.q.integral_points"
+  | _, "optimality" => some "ec.q.optimal"
+  | _, "rank" | _, "rank_bounds" => some "ec.rank"
+  | _, "regulator" => some "ec.regulator"
+  | _, "semistable" => some "ec.semistable"
+  | _, "serre_invariants" => some "ec.q.serre_invariants"
+  | _, "sha" | _, "sha_primes" => some "ec.analytic_sha_order"
+  | _, "szpiro_ratio" => some "ec.q.szpiro_ratio"
+  | _, "torsion_structure" => some "ec.torsion_subgroup"
+  | _, "gens" | _, "ngens" => some "ec.mordell_weil_group"
+  | _, "heights" => some "ec.canonical_height"
+  | _, "real_period" => some "ec.q.real_period"
+  | _, "sha_an" => some "ec.q.analytic_sha_value"
+  | _, "special_value" => some "ec.special_value"
+  | _, "tamagawa_product" => some "ec.tamagawa_number"
+  | _, "conductor_valuation" => some "ec.conductor_valuation"
+  | _, "discriminant_valuation" => some "ec.discriminant_valuation"
+  | _, "j_denominator_valuation" => some "ec.j_invariant_denominator_valuation"
+  | _, "kodaira_symbol" => some "ec.q.kodaira_symbol"
+  | _, "reduction_type" => some "ec.q.reduction_type"
+  | _, "tamagawa_number" => some "ec.q.tamagawa_numbers"
+  | _, "iwdata" | _, "iwp0" => some "ec.iwasawa_invariants"
+  | _, _ => none
+
 /-- All 101 table-qualified EC/Q columns, with shared mappings expanded by table. -/
 def columns : List Column :=
-  stored.flatMap fun r => r.tables.map fun table => ⟨"ec_" ++ table, r.field, r.paths⟩
+  stored.flatMap fun r =>
+    let paths := if r.field == "absD" || r.field == "semistable" then
+      r.paths ++ r.paths.map fun path => { path with
+        prerequisites := [vl[`IntegralCurveProofs.globalMinimality]]
+        verify := some (if r.field == "absD" then vl[`DiscriminantFact.ofMinimality]
+          else vl[`SemistableFact.ofMinimality])
+        scope := "The supplied global-minimality Fact belongs to the same indexed curve." }
+    else r.paths
+    r.tables.map fun table =>
+      let native := "ec_" ++ table
+      ⟨native, r.field, columnKnowl native r.field, paths⟩
 
 private def allPaths : List Path := extensions ++ stored.flatMap (·.paths)
 

@@ -113,6 +113,16 @@ def certifyProofAttachment (base : Name) (input : Option (TSyntax `term)) :
       | exact $raw
       | exact { toEllipticProofs := $raw }))
     pure name
+  if let some supplied ← attachedFact attachment `globalMinimality then
+    checked (base ++ `supplied_global_minimality)
+      (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+        (($curve).baseChange ℚ))) (← `(($supplied).correct))
+    unless (← getEnv).contains (base ++ `global_minimality_fact) do
+      let fact := rootIdent (base ++ `global_minimality_fact)
+      emit (← `(def $fact : GlobalMinimalityFact $curve := $supplied))
+      checked (base ++ `global_minimal)
+        (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+          (($curve).baseChange ℚ))) (← `(($fact).correct))
   certifyBSDFacts base attachment
   certifyGeometryFacts base attachment
   certifyIwasawa base attachment

@@ -15,26 +15,26 @@ section
 
 variable {level : ℕ} [h : GeometricModel11 level]
 
-private noncomputable def checked11 : CertifiedModularParametrization curve11a2 :=
+private noncomputable def checked11 : ModularParametrizationFacts curve11a2 :=
   Modular11.certificate.modularParametrization.get (by rfl)
 
-example : (checked11.degree.get (by rfl)).val = 1 := rfl
-example : (checked11.maninConstant.get (by rfl)).val = 1 := rfl
-example : (checked11.optimality.get (by rfl)).val = 1 := rfl
+example : (Modular11.certificate.modularDegree.get (by rfl)).value = 1 := rfl
+example : (Modular11.certificate.maninConstant.get (by rfl)).value = 1 := rfl
+example : (Modular11.certificate.optimal.get (by rfl)).value = 1 := rfl
 
-example : letI : NeZero checked11.evidence.realization.level :=
-      ⟨Nat.ne_of_gt checked11.evidence.realization.positiveLevel⟩
-    checked11.evidence.pullback.degree = 1 :=
-  checked11.evidence.degree_eq
+example : letI : NeZero checked11.realization.level :=
+      ⟨Nat.ne_of_gt checked11.realization.positiveLevel⟩
+    checked11.pullback.degree = 1 :=
+  checked11.degree_eq
 
-example : letI : NeZero checked11.evidence.realization.level :=
-      ⟨Nat.ne_of_gt checked11.evidence.realization.positiveLevel⟩
-    checked11.evidence.pullback.PullsBackDifferential checked11.evidence.realization.form 1 :=
-  checked11.evidence.differential
+example : letI : NeZero checked11.realization.level :=
+      ⟨Nat.ne_of_gt checked11.realization.positiveLevel⟩
+    checked11.pullback.PullsBackDifferential checked11.realization.form 1 :=
+  checked11.differential
 
-example : gammaZeroDifferentialPeriods checked11.evidence.realization.form 1 =
+example : gammaZeroDifferentialPeriods checked11.realization.form 1 =
     ((curve11a2.baseChange ℚ).map (Rat.castHom ℂ)).periodLattice.toAddSubgroup := by
-  let status := checked11.evidence.optimal.get (by rfl)
+  let status := checked11.optimal.get (by rfl)
   exact status.property.mpr rfl
 
 certify_ec Ambiguous from ({ equation := curve11a2, optimality := some 3 } : EllipticWitness)
@@ -42,15 +42,27 @@ certify_ec Ambiguous from ({ equation := curve11a2, optimality := some 3 } : Ell
 
 example : Ambiguous.witness.optimality = some 3 := rfl
 
-example : (Ambiguous.certificate.modularParametrization.get (by rfl)).optimality = none := rfl
+example : Ambiguous.certificate.optimal = none := rfl
+
+certify_ec MapOnly from ({ equation := curve11a2 } : EllipticWitness)
+  with_proofs (proofs h)
+
+example : MapOnly.certificate.modularDegree = none := rfl
+example : MapOnly.certificate.maninConstant = none := rfl
+example : MapOnly.certificate.optimal = none := rfl
+
+example : let proof := MapOnly.certificate.modularParametrization.get (by rfl)
+    letI : NeZero proof.realization.level := ⟨Nat.ne_of_gt proof.realization.positiveLevel⟩
+    proof.pullback.degree = 1 :=
+  (MapOnly.certificate.modularParametrization.get (by rfl)).degree_eq
 
 certify_ec VerifiedLean from
   ({ equation := curve11a2, optimality := some 1, maninConstant := some 1 } : EllipticWitness)
   with_proofs (proofs h)
 
-example : (VerifiedLean.certificate.modularParametrization.get (by rfl)).degree = none := rfl
+example : VerifiedLean.certificate.modularDegree = none := rfl
 
-example : (VerifiedLean.certificate.modularParametrization.get (by rfl)).maninConstant.isSome =
+example : VerifiedLean.certificate.maninConstant.isSome =
     true := rfl
 
 end
@@ -61,7 +73,7 @@ certify_ec ReportOnly from_json_string
 
 example : ReportOnly.witness.maninConstant = some 5 := rfl
 
-example : ReportOnly.certificate.modularParametrization = none := rfl
+example : ReportOnly.certificate.modularDegree = none := rfl
 
 private meta def rejectClaim (base : Name) (cmd : Syntax) (field : Name) :
     CommandElabM Unit := do

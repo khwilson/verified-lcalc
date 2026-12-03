@@ -8,7 +8,7 @@ module
 public import VerifiedLmfdb.Verification.GeneralCertification
 public import VerifiedLmfdb.Verification.DerivativeEvaluator
 public import VerifiedLmfdb.Verification.Precision
-public import VerifiedLmfdb.Certificate.Witnesses.Analytic
+public import VerifiedLmfdb.Certificate.Facts
 
 /-!
 # Typed numerical and analytic evidence

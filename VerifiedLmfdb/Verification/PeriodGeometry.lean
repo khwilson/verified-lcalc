@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
+public import VerifiedLmfdb.Certificate.Facts
 import TauCeti.Algebra.Module.ZLattice.Complex
 
 /-! # Exact consequences of a checked class area ratio -/
