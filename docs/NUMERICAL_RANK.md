@@ -20,8 +20,9 @@ explicit settings, including the exact polynomial demo's precision 0, retain
 their original meaning. A numerical observation must have at least two bits
 and its requested working precision must match its stored policy.
 
-The current default is `globalPrecision` in `VerifiedLcalc.NumericalRank`; evaluate
-it with `#eval` to inspect it.
+The current default is `globalPrecision` in
+`VerifiedLcalc/Certificate/Numerical/Precision.lean`; evaluate it with `#eval` to
+inspect it.
 
 ## Certificate meaning
 
