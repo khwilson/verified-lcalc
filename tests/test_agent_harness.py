@@ -26,11 +26,12 @@ from verified_lmfdb.paths import MARKERS
 REPO = "owner/repo"
 
 # A stand-in for `gh api`. FAKE_GH_STATE holds the repository; FAKE_GH_LOG gets one
-# JSON line per call. A `race` entry is posted just before the next comment, as if
-# another agent had claimed first.
+# JSON line per call. `race` maps an issue to comments posted just before the next
+# comment on it, as if another agent had claimed first. `pr_files` maps a branch to the
+# files of the PR that the fake agent opens for it.
 FAKE_GH = f"""#!{sys.executable}
 import base64, json, os, sys
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote
 state_path = os.environ["FAKE_GH_STATE"]
 state = json.load(open(state_path))
 args = sys.argv[1:]
@@ -48,7 +49,8 @@ while i < len(args):
     if a == "--paginate": i += 1; continue
     if a == "--slurp": slurp = True; i += 1; continue
     path = a; i += 1
-path = path.split("?")[0]
+path, _, query = path.partition("?")
+query = {{k: v[0] for k, v in parse_qs(query).items()}}
 parts = path.split("/")
 def save():
     json.dump(state, open(state_path, "w"))
@@ -69,17 +71,24 @@ if repo == "TauCetiProject/TauCetiReview":
     else:
         text = state["rubrics"][name.split("/")[-1]]
         out({{"content": base64.b64encode(text.encode()).decode()}})
-elif rest[0] == "issues" and rest[1] == "comments" and method == "DELETE":
+elif rest[0] == "issues" and rest[1:2] == ["comments"] and method == "DELETE":
     cid = int(rest[2])
     for item in state["issues"].values():
         item["comments"] = [c for c in item["comments"] if c["id"] != cid]
     save()
+elif rest[0] == "issues" and len(rest) == 1:
+    out([
+        {{k: v for k, v in item.items() if k != "comments"}}
+        for item in state["issues"].values()
+        if item["state"] == "open"
+        and query["labels"] in [l["name"] for l in item["labels"]]
+    ])
 elif rest[0] == "issues" and len(rest) == 2:
     item = issue(rest[1])
     out({{k: v for k, v in item.items() if k != "comments"}})
 elif rest[0] == "issues" and rest[2] == "comments" and method == "POST":
     item = issue(rest[1])
-    for body in state.pop("race", []):
+    for body in state.get("race", {{}}).pop(rest[1], []):
         state["next_id"] += 1
         item["comments"].append({{"id": state["next_id"], "body": body}})
     state["next_id"] += 1
@@ -98,12 +107,34 @@ elif rest[0] == "issues" and rest[2] == "labels" and method == "DELETE":
     name = unquote(rest[3])
     item["labels"] = [l for l in item["labels"] if l["name"] != name]
     save(); out([])
+elif rest[0] == "pulls" and len(rest) == 1 and method == "POST":
+    state["next_pr"] = state.get("next_pr", 100) + 1
+    number = state["next_pr"]
+    pull = {{
+        "number": number, "title": fields["title"], "state": "open",
+        "merged": False, "head": {{"sha": "0" * 40, "ref": fields["head"]}},
+        "base": {{"ref": "main"}}, "body": fields["body"],
+        "html_url": f"https://github.com/{{repo}}/pull/{{number}}",
+        "diff": "", "reviews": [],
+        "files": state.get("pr_files", {{}}).get(fields["head"], []),
+    }}
+    state["pulls"][str(number)] = pull
+    save(); out(pull)
+elif rest[0] == "pulls" and len(rest) == 1:
+    branch = query["head"].split(":", 1)[1]
+    out([
+        {{k: v for k, v in p.items() if k not in ("diff", "reviews", "files")}}
+        for p in state["pulls"].values()
+        if p["state"] == "open" and p["head"]["ref"] == branch
+    ])
+elif rest[0] == "pulls" and rest[2:] == ["files"]:
+    out([{{"filename": f}} for f in state["pulls"][rest[1]].get("files", [])])
 elif rest[0] == "pulls" and len(rest) == 2:
     pull = state["pulls"][rest[1]]
     if any("diff" in h for h in headers):
         print(pull["diff"], end="")
     else:
-        out({{k: v for k, v in pull.items() if k not in ("diff", "reviews")}})
+        out({{k: v for k, v in pull.items() if k not in ("diff", "reviews", "files")}})
 elif rest[0] == "pulls" and rest[2] == "reviews":
     out(state["pulls"][rest[1]]["reviews"])
 else:
@@ -130,6 +161,7 @@ class Sandbox:
 
     def __init__(self, tmp_path: Path) -> None:
         self.tmp = tmp_path
+        tmp_path.mkdir(parents=True, exist_ok=True)
         self.root = tmp_path / "checkout"
         self.root.mkdir()
         for marker in MARKERS:
@@ -173,6 +205,7 @@ class Sandbox:
             "GIT_COMMITTER_NAME": "t",
             "GIT_COMMITTER_EMAIL": "t@example.com",
             "CI": "1",
+            "VERIFIED_LMFDB_FAKE_AGENT_PR_REPO": REPO,
         }
 
     def git(self, *args: str) -> str:
@@ -221,7 +254,9 @@ class Sandbox:
         directory = self.root / ".agent-runs"
         if not directory.exists():
             return []
-        return sorted(p for p in directory.iterdir() if p.name != "reviews")
+        return sorted(
+            p for p in directory.iterdir() if p.is_dir() and p.name != "reviews"
+        )
 
     def worktree(self, branch: str = "queue/7-the-thing") -> Path:
         return self.root.parent / "checkout-worktrees" / branch.replace("/", "-")
@@ -260,10 +295,14 @@ def test_a_claim_needs_branch_and_checkout_on_its_first_line() -> None:
     assert active_claim([Comment(1, "Note\nClaim: queue/1-a /a")]) is None
 
 
-def test_branch_line_and_fallback() -> None:
-    assert branch_of(7, "Branch: `queue/7-x-y`\n") == "queue/7-x-y"
-    assert branch_of(7, "Work on queue/7-x-y please.") == "queue/7-x-y"
-    assert branch_of(7, "See queue/8-other.") is None
+def test_the_branch_comes_from_the_branch_line() -> None:
+    body = "Scope.\n\nBranch: queue/130-move-code\n\nBlocked by: #126\n"
+    assert branch_of(body) == "queue/130-move-code"
+    assert branch_of("Branch: `queue/7-x-y`.\n") is None
+    assert branch_of("Branch:queue/7-x-y.\n") == "queue/7-x-y"
+    # A branch named elsewhere in the body is not the issue's branch.
+    assert branch_of("Work on queue/7-x-y please.\nBlocked by: queue/6-a") is None
+    assert branch_of("Text. Branch: queue/7-x-y") is None
 
 
 # Command lines, checked against `claude --help` 2.1.335 and `codex exec --help`
@@ -433,7 +472,10 @@ def test_worker_claims_creates_the_worktree_and_runs(box: Sandbox) -> None:
     claim = state["comments"][-1]
     assert claim["body"] == f"Claim: queue/7-the-thing {box.worktree()}"
     labels = {label["name"] for label in state["labels"]}
-    assert "status:in-progress" in labels and "status:ready" not in labels
+    # The run opened a PR, so the issue is left in review.
+    assert "status:in-review" in labels
+    assert not labels & {"status:ready", "status:in-progress"}
+    assert "https://github.com/owner/repo/pull/101" in result.stdout
     assert box.git("-C", str(box.worktree()), "branch", "--show-current").strip() == (
         "queue/7-the-thing"
     )
@@ -453,13 +495,14 @@ def test_worker_claims_creates_the_worktree_and_runs(box: Sandbox) -> None:
     record = json.loads((run / "result.json").read_text())
     assert record["exit_code"] == 0 and record["claim_comment"] == claim["id"]
     assert not record["timed_out"]
-    # Nothing but the claim and the status label was written.
+    # The runner wrote only the claim and the status labels; the fake agent the PR.
     for call in box.writes():
-        assert "comments" in " ".join(call) or "labels" in " ".join(call)
+        joined = " ".join(call)
+        assert "comments" in joined or "labels" in joined or "pulls -f head=" in joined
 
 
 def test_a_lost_claim_withdraws(box: Sandbox) -> None:
-    box.state["race"] = ["Claim: queue/7-other /elsewhere"]
+    box.state["race"] = {"7": ["Claim: queue/7-other /elsewhere"]}
     box.save()
     result = box.run("worker", "--issue", "7", "--harness", "fake", "--base", "main")
     assert result.returncode == 4, result.stderr
@@ -525,6 +568,7 @@ def test_a_released_claim_lets_a_new_claim_win(box: Sandbox) -> None:
         ({"body": BODY + "Blocked by: #8\n"}, "blocked by open #8"),
         ({"labels": [{"name": "needs-decision"}]}, "labelled needs-decision"),
         ({"labels": [{"name": "user-action"}]}, "labelled user-action"),
+        ({"labels": [{"name": "mechanical"}]}, "labelled mechanical"),
     ],
 )
 def test_refusals(box: Sandbox, change: dict, reason: str) -> None:
@@ -550,7 +594,8 @@ def test_a_closed_blocker_does_not_block(box: Sandbox) -> None:
 
 
 def test_an_issue_without_a_branch_is_an_error(box: Sandbox) -> None:
-    box.state["issues"]["7"]["body"] = "No branch here."
+    # A branch named anywhere but on a `Branch:` line does not count.
+    box.state["issues"]["7"]["body"] = "Work on queue/7-the-thing.\nNo branch line."
     box.save()
     result = box.run("worker", "--issue", "7", "--harness", "fake", "--dry-run")
     assert result.returncode == 2
@@ -696,3 +741,219 @@ def test_the_runner_never_calls_merge_or_admin(box: Sandbox) -> None:
         joined = shlex.join(call)
         assert "merge" not in joined and "--admin" not in joined
         assert "/reviews" not in joined or "-X" not in call
+
+
+# Loop mode: `--issue next`.
+
+
+def ready(n: int, *labels: str, extra: str = "") -> dict:
+    """An open queue issue with a `Branch:` line, ready unless `labels` say otherwise."""
+    body = f"Work {n}.\n\nBranch: queue/{n}-w\n{extra}"
+    return issue_data(n, body, labels=labels or ("status:ready",))
+
+
+def next_run(
+    box: Sandbox, *args: str, **environment: str
+) -> subprocess.CompletedProcess[str]:
+    return box.run(
+        "worker",
+        "--issue",
+        "next",
+        "--harness",
+        "fake",
+        "--base",
+        "main",
+        *args,
+        environment=environment,
+    )
+
+
+def worked(box: Sandbox) -> list[int]:
+    """The issues whose claim the runner kept, in order."""
+    found = []
+    for number, item in box.load()["issues"].items():
+        for comment in item["comments"]:
+            if comment["body"].startswith(f"Claim: queue/{number}-w "):
+                found.append((comment["id"], int(number)))
+    return [number for _, number in sorted(found)]
+
+
+def test_next_picks_the_lowest_ready_issue_and_skips_the_rest(box: Sandbox) -> None:
+    box.state["issues"] = {
+        "1": ready(1, "status:blocked", extra="Blocked by: #9\n"),
+        "2": ready(2, "status:ready", "needs-decision"),
+        "3": ready(3, "status:ready", "mechanical"),
+        "4": ready(4, "status:ready", "user-action"),
+        "5": ready(5, extra="Blocked by: #9\n"),
+        "6": ready(6, "status:in-progress"),
+        "7": ready(7),
+        "8": ready(8),
+        "9": issue_data(9, "", labels=("status:in-review",)),
+    }
+    box.save()
+    dry = next_run(box, "--dry-run")
+    assert dry.returncode == 0, dry.stderr
+    out = dry.stdout
+    assert "Would pick #7" in out and "Claim comment: Claim: queue/7-w " in out
+    for skip in (
+        "skip #1: Refusing to work on it: #1 is blocked by open #9",
+        "skip #2: Refusing to work on it: #2 is labelled needs-decision",
+        "skip #3: Refusing to work on it: #3 is labelled mechanical",
+        "skip #4: Refusing to work on it: #4 is labelled user-action",
+        "skip #5: Refusing to work on it: #5 is blocked by open #9",
+        "skip #6: in progress or in review",
+    ):
+        assert skip in out
+    assert box.writes() == []
+    result = next_run(box)
+    assert result.returncode == 0, result.stderr
+    assert worked(box) == [7]
+    assert "Stopped: --max-issues 1 reached." in result.stdout
+    assert "https://github.com/owner/repo/pull/101" in result.stdout
+
+
+def test_until_idle_works_every_ready_issue_then_stops(box: Sandbox) -> None:
+    box.state["issues"] = {"3": ready(3), "7": ready(7)}
+    box.save()
+    result = next_run(box, "--until-idle")
+    assert result.returncode == 0, result.stderr
+    assert worked(box) == [3, 7]
+    assert "Stopped: no ready issue left." in result.stdout
+    table = result.stdout.split("Stopped:")[1]
+    assert "#3" in table and "#7" in table and "pull/102" in table
+    labels = {
+        n: {label["name"] for label in item["labels"]}
+        for n, item in box.load()["issues"].items()
+    }
+    assert all("status:in-review" in names for names in labels.values())
+
+
+def test_max_issues_is_honoured(box: Sandbox) -> None:
+    box.state["issues"] = {"3": ready(3), "7": ready(7), "8": ready(8)}
+    box.save()
+    result = next_run(box, "--max-issues", "2")
+    assert result.returncode == 0, result.stderr
+    assert worked(box) == [3, 7]
+    assert "--max-issues 2 reached" in result.stdout
+
+
+def test_the_stop_file_stops_the_loop_before_the_next_issue(box: Sandbox) -> None:
+    box.state["issues"] = {"3": ready(3), "7": ready(7)}
+    box.save()
+    stop = box.root / ".agent-runs" / "STOP"
+    result = next_run(box, "--until-idle", VERIFIED_LMFDB_FAKE_AGENT_TOUCH=str(stop))
+    assert result.returncode == 0, result.stderr
+    assert worked(box) == [3]
+    assert f"Stopped: found {stop}." in result.stdout
+
+
+def test_a_failed_run_stops_the_loop_unless_keep_going(box: Sandbox) -> None:
+    box.state["issues"] = {"3": ready(3), "7": ready(7)}
+    box.save()
+    result = next_run(box, "--until-idle", VERIFIED_LMFDB_FAKE_AGENT_EXIT="5")
+    assert result.returncode == 1
+    assert worked(box) == [3]
+    assert "#3 failed" in result.stdout and "--keep-going" in result.stdout
+    assert "exited with 5" in result.stdout
+    again = Sandbox(box.tmp / "again")
+    again.state["issues"] = {"3": ready(3), "7": ready(7)}
+    again.save()
+    kept = next_run(
+        again, "--until-idle", "--keep-going", VERIFIED_LMFDB_FAKE_AGENT_EXIT="5"
+    )
+    assert kept.returncode == 1
+    assert worked(again) == [3, 7]
+
+
+def test_a_run_without_a_pull_request_counts_as_failed(box: Sandbox) -> None:
+    box.state["issues"] = {"3": ready(3), "7": ready(7)}
+    box.save()
+    result = next_run(box, "--until-idle", VERIFIED_LMFDB_FAKE_AGENT_PR_REPO="")
+    assert result.returncode == 1
+    assert "opened no pull request" in result.stdout
+    assert worked(box) == [3]
+
+
+def test_a_lost_claim_moves_on_and_two_in_a_row_stop(box: Sandbox) -> None:
+    box.state["issues"] = {"3": ready(3), "7": ready(7)}
+    box.state["race"] = {"3": ["Claim: queue/3-other /elsewhere"]}
+    box.save()
+    result = next_run(box, "--until-idle")
+    assert result.returncode == 0, result.stderr
+    assert worked(box) == [7]
+    assert "Lost the claim on #3" in result.stdout
+    again = Sandbox(box.tmp / "again")
+    again.state["issues"] = {"3": ready(3), "7": ready(7), "8": ready(8)}
+    again.state["race"] = {
+        "3": ["Claim: queue/3-other /elsewhere"],
+        "7": ["Claim: queue/7-other /elsewhere"],
+    }
+    again.save()
+    stopped = next_run(again, "--until-idle")
+    assert stopped.returncode == 4
+    assert "Stopped: lost two claims in a row." in stopped.stdout
+    assert worked(again) == []
+
+
+def test_an_issue_naming_files_of_an_open_pr_of_the_loop_waits(box: Sandbox) -> None:
+    box.state["issues"] = {
+        "3": ready(3, extra="Touches `src/pkg/a.py`.\n"),
+        "7": ready(7, extra="Also edits `src/pkg/`.\n"),
+        "8": ready(8, extra="Edits `docs/other.md`.\n"),
+    }
+    box.state["pr_files"] = {"queue/3-w": ["src/pkg/a.py"]}
+    box.save()
+    result = next_run(box, "--until-idle")
+    assert result.returncode == 0, result.stderr
+    assert worked(box) == [3, 8]
+    assert "skip #7: names files that #101 of this loop changes (src/pkg/a.py)" in (
+        result.stdout
+    )
+
+
+def test_an_issue_stacks_only_on_a_pr_its_blocked_by_line_names(box: Sandbox) -> None:
+    box.state["issues"] = {
+        "3": ready(3, "status:blocked", extra="Blocked by: #20\n"),
+        "20": issue_data(20, "", labels=()) | {"pull_request": {}},
+    }
+    box.state["pulls"]["20"] = {
+        "number": 20,
+        "title": "Base",
+        "state": "open",
+        "merged": False,
+        "head": {"sha": box.head, "ref": "queue/2-base"},
+        "base": {"ref": "main"},
+        "body": "",
+        "html_url": "https://github.com/owner/repo/pull/20",
+    }
+    box.save()
+    dry = next_run(box, "--dry-run")
+    assert dry.returncode == 0, dry.stderr
+    assert "Would pick #3" in dry.stdout
+    assert "Stacks on: #20; its PR is based on queue/2-base" in dry.stdout
+    assert "new branch queue/3-w from origin/queue/2-base" in dry.stdout
+    assert "gh pr create --base queue/2-base" in dry.stdout
+    # Blocked by an issue (whose PR is open) is not a stack: it waits.
+    box.state["issues"]["3"]["body"] = "Work 3.\n\nBranch: queue/3-w\nBlocked by: #9\n"
+    box.state["issues"]["9"] = issue_data(9, "", labels=("status:in-review",))
+    box.save()
+    waiting = next_run(box, "--dry-run")
+    assert "No ready issue to pick." in waiting.stdout
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("--issue", "next", "--branch", "queue/1-x"),
+        ("--issue", "next", "--force"),
+        ("--issue", "7", "--max-issues", "2"),
+        ("--issue", "7", "--until-idle"),
+        ("--issue", "seven"),
+    ],
+)
+def test_loop_and_single_issue_options_do_not_mix(
+    box: Sandbox, args: tuple[str, ...]
+) -> None:
+    result = box.run("worker", *args, "--harness", "fake", "--dry-run")
+    assert result.returncode == 2, result.stdout
+    assert box.writes() == []

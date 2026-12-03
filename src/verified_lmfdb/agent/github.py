@@ -14,7 +14,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from verified_lmfdb.queue.sync import (
+    BLOCKED_BY,
     IN_PROGRESS,
+    IN_REVIEW,
     NEEDS_DECISION,
     READY,
     USER_ACTION,
@@ -25,7 +27,9 @@ Runner = Callable[[list[str]], str]
 
 CLAIM = re.compile(r"^Claim:[ \t]+(\S+)[ \t]+(\S+)[ \t]*$")
 RELEASE = re.compile(r"^Release:[ \t]+(\d+)[ \t]*$")
-BRANCH_LINE = re.compile(r"^Branch:[ \t]*`?(queue/[A-Za-z0-9._/-]+?)`?[ \t]*\.?$", re.M)
+BRANCH_LINE = re.compile(r"(?m)^Branch:\s*(queue/\S+)")
+"""The line of an issue body that names its branch, as `AGENTS.md` asks."""
+BRANCH_NAME = re.compile(r"queue/[A-Za-z0-9._/-]*[A-Za-z0-9]")
 REVIEW_MARKER = "<!-- verified-lmfdb agent review head={head} -->"
 """The first line of every agent review; one review per head carries it."""
 
@@ -85,16 +89,21 @@ def claim_text(branch: str, checkout: str) -> str:
     return f"Claim: {branch} {checkout}"
 
 
-def branch_of(number: int, body: str) -> str | None:
-    """The branch an issue body names on its `Branch:` line, or `None`.
+def branch_of(body: str) -> str | None:
+    """The branch an issue body names on its `Branch: queue/NN-slug` line, or `None`.
 
-    Without that line, a `queue/<number>-slug` anywhere in the body counts.
+    Trailing punctuation such as a closing backtick or full stop is dropped.
     """
     if found := BRANCH_LINE.search(body):
-        return found.group(1)
-    if found := re.search(rf"\bqueue/{number}-[A-Za-z0-9._-]*[A-Za-z0-9]", body):
-        return found.group(0)
+        return found.group(1).rstrip("`.,;:")
     return None
+
+
+def blocked_branches(body: str) -> list[str]:
+    """The `queue/...` branches named on the `Blocked by:` lines of an issue body."""
+    return [
+        name for line in BLOCKED_BY.findall(body) for name in BRANCH_NAME.findall(line)
+    ]
 
 
 @dataclass(frozen=True)
@@ -117,6 +126,45 @@ class PullInfo:
     head_ref: str
     base_ref: str
     body: str
+    url: str = ""
+
+
+@dataclass(frozen=True)
+class Blocking:
+    """What an issue's `Blocked by:` lines name that is not done yet.
+
+    `open_issues` are issues (or unreadable references) that are not closed: they
+    block. `stack` are open pull requests named by number or by branch: the issue may
+    stack on one of them, with its PR based on that branch.
+    """
+
+    open_issues: tuple[int, ...] = ()
+    stack: tuple[PullInfo, ...] = ()
+
+
+def issue_info(data: dict) -> IssueInfo:
+    return IssueInfo(
+        number=data["number"],
+        title=data.get("title") or "",
+        state=data["state"],
+        labels=frozenset(label["name"] for label in data.get("labels", [])),
+        body=data.get("body") or "",
+        is_pull="pull_request" in data,
+    )
+
+
+def pull_info(data: dict) -> PullInfo:
+    return PullInfo(
+        number=data["number"],
+        title=data.get("title") or "",
+        state=data["state"],
+        merged=bool(data.get("merged")),
+        head=data["head"]["sha"],
+        head_ref=data["head"]["ref"],
+        base_ref=data["base"]["ref"],
+        body=data.get("body") or "",
+        url=data.get("html_url") or "",
+    )
 
 
 class GitHub:
@@ -132,26 +180,53 @@ class GitHub:
     def issue(self, number: int) -> IssueInfo:
         data = self._json([f"repos/{self.repo}/issues/{number}"])
         assert isinstance(data, dict)
-        return IssueInfo(
-            number=data["number"],
-            title=data.get("title") or "",
-            state=data["state"],
-            labels=frozenset(label["name"] for label in data.get("labels", [])),
-            body=data.get("body") or "",
-            is_pull="pull_request" in data,
+        return issue_info(data)
+
+    def queue_issues(self) -> list[IssueInfo]:
+        """The open issues labelled `queue`, by number."""
+        path = f"repos/{self.repo}/issues?labels=queue&state=open&per_page=100"
+        pages = self._json(["--paginate", "--slurp", path])
+        assert isinstance(pages, list)
+        found = [issue_info(item) for page in pages for item in page]
+        return sorted(
+            (i for i in found if not i.is_pull and i.state == "open"),
+            key=lambda i: i.number,
         )
 
-    def open_blockers(self, issue: IssueInfo) -> list[int]:
-        """The `Blocked by:` issues that are not closed (unreadable ones count)."""
-        found = []
+    def blocking(self, issue: IssueInfo) -> Blocking:
+        """Read the state of everything the issue's `Blocked by:` lines name."""
+        open_issues: list[int] = []
+        stack: dict[int, PullInfo] = {}
         for number in blockers(issue.body):
             try:
-                state = self.issue(number).state
+                other = self.issue(number)
             except GhError, ValueError:
-                state = ""
-            if state != "closed":
-                found.append(number)
-        return found
+                open_issues.append(number)
+                continue
+            if other.is_pull:
+                if other.state == "open":
+                    stack[number] = self.pull(number)
+            elif other.state != "closed":
+                open_issues.append(number)
+        for branch in blocked_branches(issue.body):
+            # A named branch without an open PR has merged or gone: it blocks nothing.
+            if (pull := self.open_pull_for(branch)) is not None:
+                stack.setdefault(pull.number, pull)
+        return Blocking(tuple(open_issues), tuple(stack.values()))
+
+    def open_pull_for(self, branch: str) -> PullInfo | None:
+        """The open pull request whose head is `branch` in this repository, if any."""
+        owner = self.repo.split("/")[0]
+        path = f"repos/{self.repo}/pulls?head={owner}:{branch}&state=open&per_page=100"
+        data = self._json([path])
+        assert isinstance(data, list)
+        return pull_info(data[0]) if data else None
+
+    def pull_files(self, number: int) -> set[str]:
+        path = f"repos/{self.repo}/pulls/{number}/files?per_page=100"
+        pages = self._json(["--paginate", "--slurp", path])
+        assert isinstance(pages, list)
+        return {item["filename"] for page in pages for item in page}
 
     def comments(self, number: int) -> list[Comment]:
         path = f"repos/{self.repo}/issues/{number}/comments?per_page=100"
@@ -185,19 +260,20 @@ class GitHub:
         if READY in issue.labels:
             self.runner(["-X", "DELETE", f"{base}/{READY.replace(':', '%3A')}"])
 
+    def mark_in_review(self, number: int) -> None:
+        """Set `status:in-review` once the holder's PR is open, as `AGENTS.md` asks."""
+        labels = self.issue(number).labels
+        base = f"repos/{self.repo}/issues/{number}/labels"
+        if IN_REVIEW not in labels:
+            self.runner(["-X", "POST", base, "-f", f"labels[]={IN_REVIEW}"])
+        for label in (IN_PROGRESS, READY):
+            if label in labels:
+                self.runner(["-X", "DELETE", f"{base}/{label.replace(':', '%3A')}"])
+
     def pull(self, number: int) -> PullInfo:
         data = self._json([f"repos/{self.repo}/pulls/{number}"])
         assert isinstance(data, dict)
-        return PullInfo(
-            number=data["number"],
-            title=data.get("title") or "",
-            state=data["state"],
-            merged=bool(data.get("merged")),
-            head=data["head"]["sha"],
-            head_ref=data["head"]["ref"],
-            base_ref=data["base"]["ref"],
-            body=data.get("body") or "",
-        )
+        return pull_info(data)
 
     def diff(self, number: int) -> str:
         return self.runner(
@@ -243,17 +319,24 @@ class GitHub:
         return found
 
 
-def refusals(issue: IssueInfo, open_blockers: Sequence[int]) -> list[str]:
+MECHANICAL = "mechanical"
+"""A scripted change that needs a freeze window a person announces."""
+
+
+def refusals(issue: IssueInfo, blocking: Blocking) -> list[str]:
     """Why a worker should not take `issue`; empty when it may."""
     reasons = []
     if issue.is_pull:
         reasons.append(f"#{issue.number} is a pull request, not an issue")
     if issue.state != "open":
         reasons.append(f"#{issue.number} is {issue.state}")
-    for label in (NEEDS_DECISION, USER_ACTION):
+    for label in (NEEDS_DECISION, USER_ACTION, MECHANICAL):
         if label in issue.labels:
             reasons.append(f"#{issue.number} is labelled {label}")
-    if open_blockers:
-        named = ", ".join(f"#{n}" for n in open_blockers)
+    if blocking.open_issues:
+        named = ", ".join(f"#{n}" for n in blocking.open_issues)
         reasons.append(f"#{issue.number} is blocked by open {named}")
+    if len(blocking.stack) > 1:
+        named = ", ".join(f"#{p.number}" for p in blocking.stack)
+        reasons.append(f"#{issue.number} would stack on several open PRs ({named})")
     return reasons

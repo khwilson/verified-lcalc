@@ -293,7 +293,13 @@ class Fake:
     name = "fake"
 
     def command(self, run: Invocation) -> Command:
-        argv = [sys.executable, "-m", "verified_lmfdb.agent.fake", str(run.number)]
+        argv = [
+            sys.executable,
+            "-m",
+            "verified_lmfdb.agent.fake",
+            str(run.number),
+            run.role,
+        ]
         return Command(argv, run.workdir, run.prompt_file)
 
 
