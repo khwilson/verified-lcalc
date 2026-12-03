@@ -3,46 +3,99 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
+-- SPDX-License-Identifier: MIT
 module
 
-public import VerifiedLmfdb.Certificate.Witnesses.FinitePrimes
-
-import Mathlib.Tactic.FinCases
+public import Mathlib.Data.PNat.Defs
+public import Mathlib.Data.ZMod.QuotientRing
+public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.GroupTheory.Index
+public import TauCeti.Topology.Algebra.Matrix.ProjectiveSpecialLinearGroup
 import TauCeti.NumberTheory.Padics.RingHoms
+import Mathlib.Tactic.Choose
 
-/-! # Matrix encoding and residual Galois image facts -/
+/-! # Integral adelic matrix groups and finite reduction
+
+The integral adelic group is the product of prime-adic GL₂ groups, with surjective
+CRT reduction at positive moduli. Its integral SL₂ pullbacks have effective projective images.
+Index and comap results require containment of the full reduction kernel.
+-/
 
 @[expose] public section
 
 namespace VerifiedLmfdb
 
-/-- At a nonzero modulus the four reduced entries determine the matrix. -/
-theorem galoisMatrixRow_injective {p : ℕ} [NeZero p] :
-    Function.Injective (galoisMatrixRow (p := p)) := by
-  intro g h eqRows
-  apply Units.ext
-  ext i j
-  apply ZMod.val_injective p
-  fin_cases i <;> fin_cases j
-  · exact congrArg Prod.fst eqRows
-  · exact congrArg (fun row => row.2.1) eqRows
-  · exact congrArg (fun row => row.2.2.1) eqRows
-  · exact congrArg (fun row => row.2.2.2) eqRows
+open scoped MatrixGroups
+open Matrix
 
-/-- Encode the generators as LMFDB row-major quadruples, using least nonnegative residues. -/
-def FiniteGaloisImageFact.matrixRows {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]
-    (fact : FiniteGaloisImageFact curve) :
-    List (ℕ × ℕ × ℕ × ℕ) :=
-  fact.generators.map galoisMatrixRow
+/-- Give the padic ring its prime instance from the type of rational primes. -/
+abbrev AdelicLocalRing (p : Nat.Primes) : Type :=
+  letI : Fact p.val.Prime := ⟨p.property⟩
+  ℤ_[p.val]
 
-/-- Every source label in a checked list has exact residual evidence on the same curve. -/
-theorem ModPrimeImageListFact.exists_of_mem_labels {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]
-    (fact : ModPrimeImageListFact curve) {label : String}
-    (h : label ∈ fact.images.map ModPrimeImageFact.label) :
-    ∃ entry ∈ fact.images, entry.label = label :=
-  List.mem_map.mp h
+/-- The integral adelic general linear group in local coordinates. -/
+abbrev AdelicGL : Type := (p : Nat.Primes) → GeneralLinearGroup (Fin 2) (AdelicLocalRing p)
+
+/-- The reduction to each prime-power factor of a positive modulus. -/
+noncomputable def adelicPrimePowerReduction (N : ℕ+) : AdelicGL →*
+    ((p : (N : ℕ).primeFactors) → GeneralLinearGroup (Fin 2)
+      (ZMod (p.val ^ (N : ℕ).factorization p.val))) where
+  toFun g p :=
+    letI : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
+    GeneralLinearGroup.map (PadicInt.toZModPow ((N : ℕ).factorization p.val))
+      (g ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩)
+  map_one' := by
+    funext p
+    exact map_one _
+  map_mul' g h := by
+    funext p
+    exact map_mul _ _ _
+
+/-- The Chinese remainder equivalence on general linear groups. -/
+noncomputable def adelicCRT (N : ℕ+) : GeneralLinearGroup (Fin 2) (ZMod (N : ℕ)) ≃*
+    ((p : (N : ℕ).primeFactors) → GeneralLinearGroup (Fin 2)
+      (ZMod (p.val ^ (N : ℕ).factorization p.val))) :=
+  (GeneralLinearGroup.mapEquiv (Fin 2) (ZMod.equivPi (N : ℕ) N.ne_zero)).trans
+    (GeneralLinearGroup.piEquiv
+      (fun p : (N : ℕ).primeFactors => ZMod (p.val ^ (N : ℕ).factorization p.val)))
+
+/-- The standard reduction of the integral adelic matrix group modulo a positive integer. -/
+noncomputable def adelicReduction (N : ℕ+) :
+    AdelicGL →* GeneralLinearGroup (Fin 2) (ZMod (N : ℕ)) :=
+  (adelicCRT N).symm.toMonoidHom.comp (adelicPrimePowerReduction N)
+
+/-- Diagonal embedding of the determinant-one integral group in the adelic group. -/
+noncomputable def adelicSL2 : SL(2, ℤ) →* AdelicGL where
+  toFun g p :=
+    letI : Fact p.val.Prime := ⟨p.property⟩
+    Matrix.SpecialLinearGroup.mapGL (AdelicLocalRing p) g
+  map_one' := by
+    funext p
+    exact map_one _
+  map_mul' g h := by
+    funext p
+    exact map_mul _ g h
+
+/-- The congruence pullback consisting of determinant-one integral matrices in the adelic image. -/
+noncomputable def adelicCongruenceSubgroup (H : Subgroup AdelicGL) : Subgroup SL(2, ℤ) :=
+  H.comap adelicSL2
+
+/-- The effective modular subgroup. The map to the projective group identifies the two signs,
+as required for the coarse modular curve even when the adelic image omits `-I`. -/
+noncomputable def adelicProjectiveSubgroup (H : Subgroup AdelicGL) : Subgroup PSL(2, ℝ) :=
+  (adelicCongruenceSubgroup H).map sl2zToPSL2R
+
+/-- The effective image of the integral modular subgroup is discrete. -/
+instance (H : Subgroup AdelicGL) : DiscreteTopology (adelicProjectiveSubgroup H) := by
+  unfold adelicProjectiveSubgroup
+  infer_instance
+
+/-- Integral-prime matrix reduction at the specified depth. -/
+noncomputable def localImageReduction (p : Nat.Primes) (depth : ℕ) :
+    Matrix.GeneralLinearGroup (Fin 2) (AdelicLocalRing p) →*
+      Matrix.GeneralLinearGroup (Fin 2) (ZMod (p.val ^ depth)) :=
+  letI : Fact p.val.Prime := ⟨p.property⟩
+  Matrix.GeneralLinearGroup.map (PadicInt.toZModPow depth)
 
 private theorem padicGL_map_surjective {p k : ℕ} [Fact p.Prime] [NeZero k] :
     Function.Surjective (Matrix.GeneralLinearGroup.map (n := Fin 2)
@@ -113,13 +166,5 @@ theorem adelicCongruenceSubgroup_eq_comap {H : Subgroup AdelicGL} {N : ℕ+}
     adelicCongruenceSubgroup H = (H.map (adelicReduction N)).comap
       ((adelicReduction N).comp adelicSL2) := by
   rw [← Subgroup.comap_comap, adelic_comap_map_eq h, adelicCongruenceSubgroup]
-
-/-- The genus recorded in the witness is the topological genus of the coarse modular curve. -/
-theorem AdelicGenusFact.genus_eq {H : Subgroup AdelicGL} (fact : AdelicGenusFact H) :
-    let _ := fact.finiteCW
-    TauCeti.RiemannSurface.genus (adelicProjectiveSubgroup H).CompactifiedQuotient =
-      fact.genus := by
-  let _ := fact.finiteCW
-  exact TauCeti.RiemannSurface.genus_eq_of_eulerChar_eq fact.correct
 
 end VerifiedLmfdb

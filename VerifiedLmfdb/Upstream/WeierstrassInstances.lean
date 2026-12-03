@@ -3,6 +3,7 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
+-- SPDX-License-Identifier: MIT
 module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass

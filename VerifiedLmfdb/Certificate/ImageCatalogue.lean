@@ -5,26 +5,13 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.AdelicImageSpecs
-public import VerifiedLmfdb.Certificate.ResidualImageLabels
+public import Mathlib.Data.Nat.Basic
 
-/-! # Native labels for integral-prime and finite torsion images
-
-The prime-adic rows specify a prime, a truncation depth, and generators in the
-truncated general linear group. The modular-curve rows use the LMFDB finite
-subgroup convention at the level in the label.
--/
+/-! # Native prime-adic and finite-image reference tables -/
 
 @[expose] public section
 
 namespace VerifiedLmfdb
-
-/-- Integral-prime matrix reduction at the specified depth. -/
-noncomputable def localImageReduction (p : Nat.Primes) (depth : ℕ) :
-    Matrix.GeneralLinearGroup (Fin 2) (AdelicLocalRing p) →*
-      Matrix.GeneralLinearGroup (Fin 2) (ZMod (p.val ^ depth)) :=
-  letI : Fact p.val.Prime := ⟨p.property⟩
-  Matrix.GeneralLinearGroup.map (PadicInt.toZModPow depth)
 
 /-- Selected representatives from the Rouse–Sutherland–Zureick-Brown prime-adic
 catalogue, normalized to least nonnegative entries. The final component gives

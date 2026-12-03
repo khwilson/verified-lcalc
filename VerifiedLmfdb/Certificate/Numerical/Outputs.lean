@@ -8,7 +8,7 @@ module
 public import VerifiedLmfdb.Certificate.Witnesses.InputData
 public import VerifiedLmfdb.Numerics.Intervals
 public import VerifiedLmfdb.Numerics.Precision
-public import VerifiedLmfdb.Certificate.Support.WeierstrassInstances
+public import VerifiedLmfdb.Upstream.WeierstrassInstances
 
 /-! Compatibility imports for numerical output records. -/
 

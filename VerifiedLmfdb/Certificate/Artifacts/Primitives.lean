@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
-public import VerifiedLmfdb.Certificate.Support.WeierstrassInstances
+public import VerifiedLmfdb.Upstream.WeierstrassInstances
 
 /-! Non-record exact request discriminants and normalization data. -/
 

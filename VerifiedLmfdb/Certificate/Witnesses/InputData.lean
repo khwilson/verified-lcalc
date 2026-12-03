@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.Numerics.InputData
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
-public import VerifiedLmfdb.Certificate.Support.WeierstrassInstances
+public import VerifiedLmfdb.Upstream.WeierstrassInstances
 
 /-! # Shared input records for elliptic-curve certificates
 

@@ -682,6 +682,35 @@ and a tensor-valued evaluation.
   · [Pinned Cremona tables](https://github.com/JohnCremona/ecdata/tree/6fedd3ab463a70e52061ebc0b04832ad19fd2e01/allcurves)
   · [Sage historical index conventions](https://github.com/sagemath/sage/blob/10.5/src/sage/databases/cremona.py)
 
+## G5 relocation of existing adelic adapters
+
+The #130 G5 stage moves the existing product-coordinate definitions and proofs
+to `VerifiedLmfdb.Upstream.AdelicImages` and the equation data instances to
+`VerifiedLmfdb.Upstream.WeierstrassInstances`. Statements and proof regions are
+preserved; no new general theorem or duplicate upstream submission is proposed.
+The Fact-specific matrix-row/list/genus projections move to Verification.
+
+The pinned reuse search used Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
+(`GeneralLinearGroup.mapEquiv`, `piEquiv`, `ZMod.equivPi`,
+`Subgroup.index_map_eq`, `Subgroup.comap_map_eq_self`) and TauCeti
+`e0e414ce57522ba17560057ad0d7f2edab91bf0c`
+(`PadicInt.isLocalHom_toZModPow`, `Subgroup.discreteTopology_map_sl2zToPSL2R`,
+`RiemannSurface.genus_eq_of_eulerChar_eq`). Current upstream was rechecked at
+[Mathlib f880bf0c](https://github.com/leanprover-community/mathlib4/commit/f880bf0c572f7509af251ca2fb0f6364c32c5bc0)
+and [TauCeti 2fb1468c](https://github.com/TauCetiProject/TauCeti/commit/2fb1468cbbede9e142a727e007e07dc2044920b8).
+The relevant current general-linear file is unchanged from the earlier inspected
+Mathlib `81f44aaf`. Neither the pinned nor inspected current Weierstrass definition
+provides the two derived data instances.
+
+[TauCeti PR #45304](https://github.com/TauCetiProject/TauCeti/pull/45304),
+head `da09496c110a7cec9e5bee60def5ef4fed1f644d`, remains the intended canonical
+adelic group/level API (TC-24). Its `GL2Zhat`, `red`, `piPadicEquiv` and finite-index
+comparison should replace the transitional product adapter after an appropriate
+pin update; G5 does not vendor that large unmerged dependency. Related open work
+on residue-preimage/parahoric topology (#52342) does not replace this adapter.
+The general finite-index-type local-ring lifting target and its hypotheses remain
+in the reusable-declarations entry below for human upstream planning.
+
 ## Reusable declarations from the certificate and performance audit
 
 The pinned review used Mathlib `31ce06ea` and TauCeti `e0e414ce`. The upstream
