@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from verified_lmfdb.lean import check as check_lean
-from verified_lmfdb.lean.style import changed_lean_files
+from verified_lmfdb.lean.style import changed_lean_files, header_options
 
 # Record this child's thread allowance, then wait until the other child has
 # recorded its own, so both are provably running at the same time.
@@ -61,6 +61,17 @@ def test_explicit_thread_count_caps_concurrent_replays(
 
 def git(repo: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+
+def test_gpl_source_keeps_its_own_license_in_the_style_gate(tmp_path: Path) -> None:
+    (tmp_path / "Wild.lean").write_text(
+        "/-\nCopyright (c) 2026 verified-lcalc contributors. All rights reserved.\n"
+        "SPDX-License-Identifier: GPL-2.0-or-later\n"
+        "Authors: verified-lcalc contributors\n-/\n"
+    )
+    assert header_options("Wild.lean", tmp_path) == [
+        "-Dweak.linter.style.header.license=SPDX-License-Identifier: GPL-2.0-or-later"
+    ]
 
 
 def test_local_style_gate_sees_uncommitted_edits(tmp_path: Path) -> None:

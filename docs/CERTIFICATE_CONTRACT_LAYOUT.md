@@ -61,16 +61,16 @@ or project facts have since moved to `VerifiedLmfdb.Verification.Support.*`:
 
 | Previous module | Current module |
 | --- | --- |
-| `Certificates.Artifacts`, `.ArtifactContracts`, `.ArtifactPrimitives` | `Certificate.Artifacts.Data`, `.Contracts`, `.Primitives` |
+| `Certificates.Artifacts`, `.ArtifactContracts`, `.ArtifactPrimitives` | `Certificate.Witnesses.ArtifactData`, `Certificate.Artifacts.Contracts`, `.Primitives` |
 | `Certificates.Scan`, `.ScanPredicate` | `Certificate.Witnesses.Analytic` (certificate), `Certificate.Artifacts.ScanWitness` (predicate) |
-| `Certificates.AnalyticEnclosures`, `.AnalyticEvidencePredicates` | `Certificate.Analytic.Enclosures`, `.EvidencePredicates` |
+| `Certificates.AnalyticEnclosures`, `.AnalyticEvidencePredicates` | `Verification.Support.Enclosures`, `Certificate.Analytic.EvidencePredicates` |
 | `Certificates.AnalyticEvidence`, `.AnalyticRank` | `Certificate.Witnesses.Analytic` |
-| `Certificates.Enclosures`, `.NumericalData`, `.NumericalContracts` | `Certificate.Numerical.Intervals`, `.Outputs`, `.Payloads` |
-| `Certificates.NumericalRanks`, `.NumericalRankContracts`, `.PrecisionPolicy` | `Certificate.Numerical.RankData`, `.RankContracts`, `.Precision` (with records in `Witnesses.InputData`/`Witnesses.Analytic`) |
+| `Certificates.Enclosures`, `.NumericalData`, `.NumericalContracts` | `Numerics.Intervals`, `Certificate.Witnesses.InputData`, `Certificate.Numerical.Payloads` |
+| `Certificates.NumericalRanks`, `.NumericalRankContracts`, `.PrecisionPolicy` | `Certificate.Witnesses.ArtifactData`, `Certificate.Numerical.RankContracts`, `Numerics.InputData` |
 | `Certificates.AlgebraicRank`, `.CurveWitness`, `.DegreeTwoIsogeny` | `Verification.Support.AlgebraicRank`, `Verification.Support.CurveProofs`, `Verification.Support.Isogenies` |
 | `Certificates.IntegralPointCount`, `.IntegralXSupport` | `Certificate.Witnesses.Algebraic`, `Certificate.Witnesses.InputData` |
-| `Certificates.PointFacts`, `.RationalInvariants`, `.Regulator` | `Verification.Support.Points`, `Certificate.Witnesses.Invariants`, `Certificate.Support.Regulator` |
-| `Certificates.SpecialValue`, `.TorsionFacts`, `.Transcripts`, `.WeierstrassInstances` | `Certificate.Support.SpecialValue`, `Verification.Support.Torsion`, `Certificate.Support.Transcripts`, `Certificate.Support.WeierstrassInstances` |
+| `Certificates.PointFacts`, `.RationalInvariants`, `.Regulator` | `Verification.Support.Points`, `Certificate.Witnesses.Invariants`, `Certificate.Witnesses.Algebraic` |
+| `Certificates.SpecialValue`, `.TorsionFacts`, `.Transcripts`, `.WeierstrassInstances` | `Certificate.Witnesses.Analytic`, `Verification.Support.Torsion`, `Certificate.Witnesses.InputData`, `Upstream.WeierstrassInstances` |
 
 Backend files formerly in `VerifiedLmfdb.Certification/` are now in
 `VerifiedLmfdb.Verification/`; their declarations remain in the
@@ -93,9 +93,9 @@ namespaces, statements and proofs are unchanged.
 | `Certificate.Analytic.BSDQuotient` | `Verification.Support.BSDQuotient` |
 | loose `VerifiedLmfdb.Certificate` | `Verification.ArtifactCheck` |
 
-This removes the remaining `Certificate` imports of `Verification`. Numerical
-primitives, theorem/specification splits and general mathematics still await
-later audit groups. The lightweight umbrella re-exports none of the G2 builders.
+This removes the remaining `Certificate` imports of `Verification`. Later groups
+G3–G5 split theorem/specification modules and moved numerical primitives and
+general mathematics. The lightweight umbrella re-exports none of the G2 builders.
 The import audit checks all seven, alongside the seven G1 helpers.
 
 After rebasing an open branch, reapply the paths with:
@@ -178,6 +178,15 @@ intentionally re-export its reduction API. The
 [adelic consumer](../tests/consumers/AdelicInfrastructure.lean) checks provenance,
 standard axiom dependencies and independence from Certificate/Verification/Tactic.
 Reapply this stage with `verified-lmfdb lean move-adelic-infrastructure` after rebasing.
+
+G6 deletes the six compatibility shims `Artifacts.Data`, `Numerical.Outputs`,
+`Numerical.RankData`, `Support.Regulator`, `Support.SpecialValue` and
+`Support.Transcripts` under Certificate. Import their canonical dependencies in
+the table above instead. Derived instances remain available in their original
+namespaces; the four suffixed `Numerical.RankData` aliases are removed. The data
+umbrella still re-exports no Verification helpers, and the imported contract
+consumer rejects the removed modules and aliases. Reapply this stage with
+`verified-lmfdb lean remove-certificate-shims` after rebasing an open branch.
 
 ## Companion imports
 

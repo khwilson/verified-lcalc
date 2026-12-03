@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 verified-lcalc contributors. All rights reserved.
+SPDX-License-Identifier: GPL-2.0-or-later
+Authors: verified-lcalc contributors
+-/
+/-
 SPDX-License-Identifier: GPL-2.0-or-later
 The Halberstadt case organization is adapted from PARI/GP elliptic.c,
 Copyright (C) 2000 The PARI group, under GPL version 2 or later.
@@ -6,13 +11,15 @@ Lean translation and proof interfaces: verified-lcalc contributors, 2026.
 See LICENSES/PARI-GPL-2.0-or-later.txt and docs/WILD_ARITHMETIC.md.
 -/
 module
+
 public import VerifiedLmfdb.EllipticCurve.Tate.WildTateCore
-public import VerifiedLmfdb.Certificate.Support.Transcripts
+public import VerifiedLmfdb.Certificate.Witnesses.InputData
 public import Mathlib.NumberTheory.LegendreSymbol.ZModChar
 
 /-! # Wild local root-number transcript arithmetic -/
 
 @[expose] public section
+
 namespace VerifiedLmfdb.EllipticCurve
 
 /-- The three primitive quadratic characters used by the 2-adic table. -/

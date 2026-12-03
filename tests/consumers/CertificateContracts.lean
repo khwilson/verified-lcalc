@@ -156,7 +156,20 @@ example {W : WeierstrassCurve ℚ} [W.toAffine.IsElliptic] :
     Type := EllipticCurve.AlgebraicRankBounds W
 
 run_cmd do
-  let imported := (← getEnv).allImportedModuleNames
+  let env ← getEnv
+  let imported := env.allImportedModuleNames
+  for removed in [`VerifiedLmfdb.Certificate.Artifacts.Data,
+      `VerifiedLmfdb.Certificate.Numerical.Outputs,
+      `VerifiedLmfdb.Certificate.Numerical.RankData,
+      `VerifiedLmfdb.Certificate.Support.Regulator,
+      `VerifiedLmfdb.Certificate.Support.SpecialValue,
+      `VerifiedLmfdb.Certificate.Support.Transcripts] do
+    if imported.contains removed then
+      throwError "contract umbrella imported removed compatibility shim {removed}"
+  for aliasName in [`instReprRequest_1, `instDecidableEqRequest_1,
+      `instReprArtifact_1, `instDecidableEqArtifact_1] do
+    if env.contains aliasName then
+      throwError "contract umbrella exposed obsolete instance alias {aliasName}"
   for backend in [`VerifiedLmfdb.Verification.CurveData,
     `VerifiedLmfdb.Verification.PadicRegulator,
     `VerifiedLmfdb.Verification.IntegralPointCount,

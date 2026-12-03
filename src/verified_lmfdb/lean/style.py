@@ -37,6 +37,12 @@ def header_options(file: str, root: Path) -> list[str]:
     lines = (root / file).read_text().splitlines()
     if lines[:1] == ["/-"] and lines[2:3] == ["Part of verified-lmfdb."]:
         return ["-Dweak.linter.style.header.license=Part of verified-lmfdb."]
+    if lines[:1] == ["/-"] and lines[2:3] == [
+        "SPDX-License-Identifier: GPL-2.0-or-later"
+    ]:
+        return [
+            "-Dweak.linter.style.header.license=SPDX-License-Identifier: GPL-2.0-or-later"
+        ]
     return []
 
 

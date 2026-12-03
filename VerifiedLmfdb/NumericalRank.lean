@@ -6,7 +6,12 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.ArtifactCheck
-public import VerifiedLmfdb.Certificate.Numerical.RankData
+public import VerifiedLmfdb.Certificate.Witnesses.ArtifactData
+public import VerifiedLmfdb.Certificate.Artifacts.Primitives
+public import VerifiedLmfdb.Certificate.Artifacts.Contracts
+public import VerifiedLmfdb.Certificate.Witnesses.Analytic
+public import VerifiedLmfdb.Upstream.WeierstrassInstances
+public import VerifiedLmfdb.Certificate.Numerical.RankContracts
 public import VerifiedLmfdb.Precision
 
 /-! # Exact checks for numerical rank observations -/

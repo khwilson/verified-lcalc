@@ -1,4 +1,9 @@
-import VerifiedLmfdb.Certificate.Support.SpecialValue
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Certificate.Witnesses.Analytic
 import Lean
 
 /-! # Check the special-value contract import -/
