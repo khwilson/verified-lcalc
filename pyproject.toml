@@ -3,7 +3,9 @@ name = "verified-lcalc-tools"
 version = "0.1.0"
 description = "Development and benchmark tools for the Lean certificate library"
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "typer>=0.29.3",
+]
 
 [dependency-groups]
 dev = ["pytest>=9,<10", "ruff>=0.17.4,<0.18", "ty>=0.0.100,<0.1", "psycopg>=3.3,<4"]
