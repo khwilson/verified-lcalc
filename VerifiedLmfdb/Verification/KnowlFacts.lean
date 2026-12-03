@@ -9,7 +9,6 @@ public import VerifiedLmfdb.Certificate.Facts
 public import VerifiedLmfdb.Certificate.Witnesses
 public import VerifiedLmfdb.Verification.StoredInvariants
 public import VerifiedLmfdb.Verification.CurveData
-import VerifiedLmfdb.Verification.PadicRegulator
 
 /-! # Construct Facts from checked prerequisites and supplied values
 
@@ -445,16 +444,5 @@ def IsogenyClassFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChang
     (evidence : IsogenyClassFacts curve) (ordering : Option (IsogenyClassOrdering
       evidence.representatives)) : IsogenyClassFact curve :=
   ⟨evidence, ordering, evidence.distinct, evidence.exhaustive⟩
-
-/-- Project the checked class and prime from the native normalized ball. -/
-def PadicRegulatorBallFact.ofEvidence {curve : WeierstrassCurve ℤ}
-    (source : StoredPadicRegulatorFact curve) : PadicRegulatorBallFact curve :=
-  ⟨source, source.classLabel_eq, source.prime_eq, source.normalized,
-    source.valuation_eq, source.contains⟩
-
-/-- Project the verified ball containment in the rank-zero case. -/
-def RankZeroPadicRegulatorBallFact.ofEvidence {curve : WeierstrassCurve ℤ}
-    (source : RankZeroPadicRegulatorFact curve) : RankZeroPadicRegulatorBallFact curve :=
-  ⟨source, source.contains⟩
 
 end VerifiedLmfdb

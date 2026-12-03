@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Verification.KnowlFacts
+public import VerifiedLmfdb.Verification.PadicRegulator
 public import VerifiedLmfdb.Verification.Support.Analytic
 public import VerifiedLmfdb.Verification.SpecialValue
 public import VerifiedLmfdb.Tactic.CertifyECCommon
