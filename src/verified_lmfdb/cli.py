@@ -7,7 +7,7 @@ the group it belongs to, not as a standalone script.
 import typer
 
 from verified_lmfdb.bench import certify_ec
-from verified_lmfdb.lean import cache_roots, check, style
+from verified_lmfdb.lean import cache_roots, check, lock, style
 from verified_lmfdb.lmfdb import capture, download_sql
 from verified_lmfdb.produce import ec_witness, example
 from verified_lmfdb.queue import sync
@@ -43,6 +43,11 @@ lean = group("lean", "Build and check the Lean libraries.")
 lean.command("check")(check.main)
 lean.command("style")(style.main)
 lean.command("cache-roots")(cache_roots.main)
+# The wrapped command's own options pass through: `lean lock lake -f FILE build`.
+lean.command(
+    "lock",
+    context_settings={"ignore_unknown_options": True, "allow_interspersed_args": False},
+)(lock.main)
 
 lmfdb = group("lmfdb", "Download LMFDB data and capture exact API responses.")
 lmfdb.command("download-sql")(download_sql.main)

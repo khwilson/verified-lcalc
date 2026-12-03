@@ -20,15 +20,51 @@ export LAKE_CONFIG="$PWD/tools/tauceti-cache.toml"
 export LAKE_CACHE_DIR="$PWD/.lake/cache"
 export LAKE_ARTIFACT_CACHE=true LAKE_RESTORE_ARTIFACTS=true
 export MATHLIB_CACHE_DIR="${TMPDIR:-/tmp}/verified-lmfdb-mathlib-cache"
-lake cache get --package=TauCeti --service=tauceti-public \
+lock="uv run --locked verified-lmfdb lean lock --"
+$lock lake cache get --package=TauCeti --service=tauceti-public \
   --repo=TauCetiProject/TauCeti --rev=e0e414ce57522ba17560057ad0d7f2edab91bf0c --mappings-only
 uv run --locked verified-lmfdb lean cache-roots > .lake/mathlib-cache-roots
-xargs lake exe cache get < .lake/mathlib-cache-roots
-lake build
+xargs $lock lake exe cache get < .lake/mathlib-cache-roots
+$lock lake build
 ```
 
 Keep those environment variables set for subsequent Lake commands so direct
-Lean replays can read the restored files. Use one Lake build owner per checkout.
+Lean replays can read the restored files.
+
+## The build lock
+
+Only one Lake run at a time may write a dependency directory: the checkout's
+`.lake/packages` and, for `lake exe cache`, the Mathlib cache. Run every local Lake
+command, including `lake env lean` replays, through the build lock:
+
+```bash
+uv run --locked verified-lmfdb lean lock -- lake -f lakefile.certificates.lean build CertifiedCurves
+```
+
+`verified-lmfdb lean check` (`make test-lean`) and `verified-lmfdb lean style` take
+the lock themselves, and the Makefile targets that run Lake (`certificates`,
+`test-certificates`, `test-lmfdb-ci`) run each step through `lean lock`.
+
+- The lock belongs to the dependency directory, not the checkout. Its path is
+  resolved with `realpath`, so worktrees whose `.lake/packages` is a symlink to one
+  directory share one lock, and checkouts with their own directories run in parallel.
+  The Mathlib cache is locked only by commands that run `lake exe cache`, because
+  `lake build` does not write it and the setup above shares it between checkouts.
+- The lock is an exclusive `flock` on `<directory>.build-lock`, for example
+  `.lake/packages.build-lock`. The kernel releases it when the holder exits or is
+  killed, so there is no stale lock to delete. The holder records its pid, host,
+  command, start time and checkout in `<directory>.build-lock.json`.
+- A second run waits and names the holder every 30 seconds. With `--no-wait` it
+  exits at once with code 75, and with `--timeout SECONDS` it waits at most that long
+  and then exits with 75. `lean check` and `lean style` take the same two options.
+- A run started under the lock, such as the `lean style` that `lean check` starts,
+  finds the lock in `VERIFIED_LMFDB_BUILD_LOCK` and does not wait for its parent.
+  It trusts that variable only while the recorded holder is that live process.
+- Commands under the lock get the local CPU cap: `LEAN_NUM_THREADS` defaults to 2
+  and they run under `nice -n 10`, once, even when nested.
+- In CI (`CI` set) the lock and the cap do nothing: the Makefile calls Lake
+  directly and `lean check` keeps its CI thread budget.
+
 The [Lean CI workflow](../.github/workflows/lean.yml) verifies the procedure on Linux.
 Integral curve inputs now use Mathlib's `WeierstrassCurve ℤ` directly, so the
 computation core imports its canonical basic-curve definition. Keep analytic
