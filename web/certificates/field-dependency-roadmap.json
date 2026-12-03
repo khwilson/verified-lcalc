@@ -12211,7 +12211,7 @@
           "scope": "Enclosure of the actual regulator when algebraic rank is proved zero.",
           "source": {
             "path": "VerifiedLmfdb/Verification/Regulator.lean",
-            "line": 14
+            "line": 19
           },
           "accepts_external_evidence": true,
           "external_evidence": [
@@ -12271,7 +12271,7 @@
         {
           "declaration": "VerifiedLmfdb.Certification.rankZeroRegulatorValid",
           "module": "VerifiedLmfdb.Verification.Regulator",
-          "line": 14,
+          "line": 19,
           "role": "verify",
           "route": "ec_curvedata.regulator#route:0"
         }
@@ -12300,7 +12300,7 @@
           "check_id": "regulator_facts",
           "verify": [
             {
-              "line": 14,
+              "line": 19,
               "module": "VerifiedLmfdb.Verification.Regulator",
               "name": "VerifiedLmfdb.Certification.rankZeroRegulatorValid"
             }
@@ -12363,7 +12363,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 14,
+              "line": 19,
               "module": "VerifiedLmfdb.Verification.Regulator",
               "name": "VerifiedLmfdb.Certification.rankZeroRegulatorValid",
               "role": "verify"
@@ -33096,7 +33096,7 @@
       "label": "VerifiedLmfdb.Certification.rankZeroRegulatorValid",
       "declaration": "VerifiedLmfdb.Certification.rankZeroRegulatorValid",
       "module": "VerifiedLmfdb.Verification.Regulator",
-      "line": 14,
+      "line": 19,
       "dependency_layer": 0
     },
     {
