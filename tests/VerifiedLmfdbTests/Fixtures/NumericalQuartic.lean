@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.NumericalRankSoundness
+public import VerifiedLmfdb.Verification.NumericalRankSoundness
 public import VerifiedLmfdbTests.Arithmetic.Monomial
 
 @[expose] public section

@@ -1,4 +1,9 @@
-import VerifiedLmfdb.EllipticCurve.DerivativeCore
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Numerics.EllipticCurve.DerivativeCore
 open VerifiedLmfdb VerifiedLmfdb.EllipticCurve VerifiedLmfdb.Numerics
 
 -- Invalid inputs must remain failures, without producing evidence.

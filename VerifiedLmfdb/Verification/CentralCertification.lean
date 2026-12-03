@@ -1,9 +1,14 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Modularity.Prefix
-public import VerifiedLmfdb.EllipticCurve.SemistableArithmetic
-public import VerifiedLmfdb.EllipticCurve.Tate.AdditiveArithmetic
-public import VerifiedLmfdb.EllipticCurve.Modularity.Canonical
+public import VerifiedLmfdb.Verification.Modularity.Prefix
+public import VerifiedLmfdb.Verification.EllipticCurve.SemistableArithmetic
+public import VerifiedLmfdb.Verification.Tate.AdditiveArithmetic
+public import VerifiedLmfdb.Verification.Modularity.Canonical
 public import VerifiedLmfdb.Verification.CentralEvaluator
 
 /-!

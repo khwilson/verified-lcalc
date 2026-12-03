@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MordellWeil.FinitelyGenerated
-public import VerifiedLmfdb.EllipticCurve.Modularity.ArithmeticRealization
+public import VerifiedLmfdb.Verification.Modularity.ArithmeticRealization
 
 /-!
 # Opt-in forward analytic-to-algebraic rank assumption

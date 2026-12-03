@@ -5,11 +5,11 @@ Authors: Kevin Wilson
 -/
 import VerifiedLmfdb.Tactic.Json
 import VerifiedLmfdb.Tactic.CurveDataJson
-import VerifiedLmfdb.EllipticCurve.TorsionBound
-import VerifiedLmfdb.EllipticCurve.TwoFactorTorsion
+import VerifiedLmfdb.Verification.EllipticCurve.TorsionBound
+import VerifiedLmfdb.Verification.EllipticCurve.TwoFactorTorsion
 import VerifiedLmfdb.Verification.CurveData
 import VerifiedLmfdb.Verification.AbcQuality
-import VerifiedLmfdb.EllipticCurve.Tate.TamagawaSpecs
+import VerifiedLmfdb.Numerics.Tate.TamagawaSpecs
 import Mathlib.Data.Int.GCD
 
 /-! Explicit benchmark-only witness search. Its JSON output is untrusted input

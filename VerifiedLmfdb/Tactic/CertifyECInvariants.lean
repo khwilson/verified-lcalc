@@ -9,9 +9,9 @@ module
 public import VerifiedLmfdb.Verification.Support.SerreRecipe
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Regulator
-public import VerifiedLmfdb.EllipticCurve.TorsionBound
-public import VerifiedLmfdb.EllipticCurve.TorsionStructure
-public import VerifiedLmfdb.EllipticCurve.TwoFactorTorsion
+public import VerifiedLmfdb.Verification.EllipticCurve.TorsionBound
+public import VerifiedLmfdb.Upstream.EllipticCurve.TorsionStructure
+public import VerifiedLmfdb.Verification.EllipticCurve.TwoFactorTorsion
 public import VerifiedLmfdb.Verification.Support.Torsion
 public import VerifiedLmfdb.Verification.Support.TorsionPresentation
 public import VerifiedLmfdb.Tactic.CertifyECCommon

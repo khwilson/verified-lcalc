@@ -1,8 +1,13 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.Verification.CentralCertification
 public import VerifiedLmfdb.Verification.NegativeSign
-public import VerifiedLmfdb.EllipticCurve.ReductionArithmetic
+public import VerifiedLmfdb.Verification.EllipticCurve.ReductionArithmetic
 
 /-! # Central enclosures and vanishing for curves with checked wild local data -/
 

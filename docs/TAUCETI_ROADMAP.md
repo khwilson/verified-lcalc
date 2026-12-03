@@ -64,7 +64,7 @@ the global sign product.
 
 ## Assumption boundary
 
-The current custom axiom is `VerifiedLmfdb.Assumptions.ellipticModularity`. Its type, [GeneralEllipticModularity](../VerifiedLmfdb/EllipticCurve/Modularity/ArithmeticRealization.lean), supplies an `ArithmeticModularRealization` for every nonsingular input equation over Q. This includes modular-form existence, coefficient matching and arithmetic normalization; it is not merely semistable FLT-era modularity.
+The current custom axiom is `VerifiedLmfdb.Assumptions.ellipticModularity`. Its type, [GeneralEllipticModularity](../VerifiedLmfdb/Verification/Modularity/ArithmeticRealization.lean), supplies an `ArithmeticModularRealization` for every nonsingular input equation over Q. This includes modular-form existence, coefficient matching and arithmetic normalization; it is not merely semistable FLT-era modularity.
 
 In particular `wildLevel_eq` and `wildSign_eq` identify the level and global sign with computations from a valid wild transcript. Proving that transcript follows integer arithmetic rules does not prove those fields. T2, T3 and the global normalization part of T4 are the missing bridges. Tame compatibility is also an explicit field of the package. M1–M5 improve reusable unconditional arithmetic, but do not by themselves remove this axiom.
 

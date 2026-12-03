@@ -1,4 +1,9 @@
-import VerifiedLmfdb.EllipticCurve.Correctness
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Verification.EllipticCurve.Correctness
 import Lean
 
 open VerifiedLmfdb.EllipticCurve

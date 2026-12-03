@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.Certificate.InvariantSpecs
 public import VerifiedLmfdb.Certificate.Witnesses.InputData
-public import VerifiedLmfdb.EllipticCurve.Modularity.ArithmeticRealizationData
+public import VerifiedLmfdb.Certificate.Modularity.ArithmeticRealizationData
 public import TauCeti.AlgebraicGeometry.EllipticCurve.AbcQuality
 public import Mathlib.RingTheory.Localization.Rat
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm

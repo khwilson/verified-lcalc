@@ -5,10 +5,10 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Modularity.RealizationIndependence
-public import VerifiedLmfdb.EllipticCurve.Modularity.Canonical
+public import VerifiedLmfdb.Verification.Modularity.RealizationIndependence
+public import VerifiedLmfdb.Verification.Modularity.Canonical
 public import VerifiedLmfdb.Verification.CentralEvaluator
-public import VerifiedLmfdb.EllipticCurve.MinimalArithmetic
+public import VerifiedLmfdb.Verification.EllipticCurve.MinimalArithmetic
 public import VerifiedLmfdb.Certificate.Witnesses.Invariants
 
 /-! Soundness results for explicit modular arithmetic compatibility. -/

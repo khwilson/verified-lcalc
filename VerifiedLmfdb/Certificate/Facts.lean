@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.Certificate.Witnesses.FinitePrimes
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
-public import VerifiedLmfdb.EllipticCurve.Tate.PotentialGoodReductionSpec
+public import VerifiedLmfdb.Certificate.Tate.PotentialGoodReductionSpec
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Semistable
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 

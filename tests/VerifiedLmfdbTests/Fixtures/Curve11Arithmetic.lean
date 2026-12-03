@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Correctness
-public import VerifiedLmfdb.EllipticCurve.Euler
+public import VerifiedLmfdb.Verification.EllipticCurve.Correctness
+public import VerifiedLmfdb.Verification.EllipticCurve.Euler
 public import VerifiedLmfdbTests.Arithmetic.Examples
 
 @[expose] public section

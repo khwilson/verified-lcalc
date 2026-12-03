@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.LmfdbSupplement
+public import VerifiedLmfdbTests.Arithmetic.LmfdbSupplement
 public import Mathlib.Data.String.Basic
 public import Mathlib.Data.List.Sort
 

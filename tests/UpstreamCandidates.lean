@@ -1,8 +1,13 @@
-import VerifiedLmfdb.UpstreamCandidates.TauCeti.Minimality
-import VerifiedLmfdb.UpstreamCandidates.TauCeti.TwoAdicMinimality
-import VerifiedLmfdb.UpstreamCandidates.TauCeti.PointCount
-import VerifiedLmfdb.UpstreamCandidates.TauCeti.PointCountOdd
-import VerifiedLmfdb.UpstreamCandidates.TauCeti.LocalModel
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Upstream.TauCeti.Minimality
+import VerifiedLmfdb.Upstream.TauCeti.TwoAdicMinimality
+import VerifiedLmfdb.Upstream.TauCeti.PointCount
+import VerifiedLmfdb.Upstream.TauCeti.PointCountOdd
+import VerifiedLmfdb.Upstream.TauCeti.LocalModel
 import Lean
 
 open Lean Elab Command

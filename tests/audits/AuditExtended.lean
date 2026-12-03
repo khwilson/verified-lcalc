@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import VerifiedLmfdbTests.Arithmetic.BadPrimeExamples
-import VerifiedLmfdb.EllipticCurve.Tate.InvariantMinimality
+import VerifiedLmfdb.Verification.Tate.InvariantMinimality
 import VerifiedLmfdbTests.Arithmetic.LmfdbSupplementProofs
-import VerifiedLmfdb.EllipticCurve.Modularity.FastSign
+import VerifiedLmfdb.Verification.Modularity.FastSign
 
 /-! # Extended curve arithmetic axiom dependencies -/
 

@@ -91,8 +91,8 @@ It restores temporary elaboration state rather than adding declarations to the
 consumer environment. This source-policy check does not certify mathematics;
 the existing Lean verification theorems and axiom audits continue to do that.
 The stronger witness field/constructor documentation and ordinary/opt-in import
-checks remain in `WitnessLayout.lean`. The knowl-keyed reorganization and final
-six-folder migration below remain separate work.
+checks remain in `WitnessLayout.lean`. The source layout is checked separately
+by `CertificateSourceBoundary.lean`.
 
 ## Target directory layout
 
@@ -141,6 +141,14 @@ Proposed destinations:
 one of the six folders or moved to `tests/` or `examples/`. This table is based on
 directory names and file headers. It is not a file-by-file audit, and each file is
 classified when it moves.
+
+The six-folder migration preserves Lean declaration names and changes module
+imports. Mixed mathematical definitions used by witnesses live under
+`Upstream/` or `Numerics/`; theorem and checker implementations live under
+`Verification/`. The contract umbrella is `VerifiedLmfdb.Certificate.Contracts`.
+The fixed demonstrations and reference cases live in the test library.
+Use `uv run --locked verified-lmfdb lean organize-modules` to replay the moves on
+a stacked branch. The file-by-file grouping is recorded in that command.
 
 ## Proposal
 

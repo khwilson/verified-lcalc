@@ -27,7 +27,7 @@ replays from the project pin.
 ## TC-01 — extracted generic minimality criteria
 
 Status: proved source, extracted into
-[`Minimality.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/Minimality.lean).
+[`Minimality.lean`](../VerifiedLmfdb/Upstream/TauCeti/Minimality.lean).
 
 Declarations: `WeierstrassCurve.minimal_of_small_discriminant`,
 `isMinimal_of_small_c4`, `isMinimal_of_small_c6`. They apply over a general DVR
@@ -44,7 +44,7 @@ equivalent lemmas before opening a PR.
 ## TC-02 — extracted special criterion at two
 
 Status: proved source, extracted into
-[`TwoAdicMinimality.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/TwoAdicMinimality.lean).
+[`TwoAdicMinimality.lean`](../VerifiedLmfdb/Upstream/TauCeti/TwoAdicMinimality.lean).
 
 Declarations: `WeierstrassCurve.integral_c4_two_adic_gap` and
 `isMinimal_of_two_adic_c4_six`. An integral c4 is a unit or has valuation at most
@@ -58,7 +58,7 @@ the criterion. Keep the integer divisibility/witness dispatcher in this project.
 ## TC-03 — extracted computable point counts and transport
 
 Status: proved source in
-[`PointCount.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/PointCount.lean).
+[`PointCount.lean`](../VerifiedLmfdb/Upstream/TauCeti/PointCount.lean).
 
 Declarations: `WeierstrassCurve.pointCountFinite`,
 `pointCountFinite_eq_pointCount`, `pointCount_map_equiv`, and
@@ -158,7 +158,7 @@ moving their implementation into an Apache project.
 ## TC-08 — supplied minimal-model bridges
 
 Status: proved source in
-[`LocalModel.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/LocalModel.lean).
+[`LocalModel.lean`](../VerifiedLmfdb/Upstream/TauCeti/LocalModel.lean).
 
 Four generic bridges remain: `isMinimal_of_unit_discriminant`,
 `isMinimal_of_unit_invariants`, `reduction_eq_variableChange`, and
@@ -176,7 +176,7 @@ localization/completion bridge in TC-04.
 ## TC-09 — full torsion reduction at odd rational primes
 
 Status: specialization proved in
-[`TorsionBound.lean`](../VerifiedLmfdb/EllipticCurve/TorsionBound.lean).
+[`TorsionBound.lean`](../VerifiedLmfdb/Verification/EllipticCurve/TorsionBound.lean).
 Candidate upstream API: for an odd prime `p` and any prime `q`, the integer
 `q` lies outside the ideal power `(p)^(q - 1)` in ℤ. Consequently, at
 good reduction of an integral rational model at `p`, the order of the entire
@@ -294,7 +294,7 @@ assumptions explicit, and do not claim a lower bound without the j-inequality.
 ## TC-13 — full rational torsion as two independent cyclic factors
 
 Status: proved in the generic additive-group theorem
-[`TwoFactorTorsion.lean`](../VerifiedLmfdb/EllipticCurve/TwoFactorTorsion.lean)
+[`TwoFactorTorsion.lean`](../VerifiedLmfdb/Verification/EllipticCurve/TwoFactorTorsion.lean)
 and used by `certify_ec` for exact rational two-factor structures. For an
 additive commutative group `A`, a point `P` of exact order two, a point `Q` of
 positive exact order `n`, `P ∉ AddSubgroup.zmultiples Q`, and
@@ -411,7 +411,7 @@ a proved AGM enclosure for its supplied decimal.
 Status: geometric endomorphism ring and minimum-conductor witnesses are accepted
 by the certificate verifier. The proof of the conductor lower bound from the
 denominator of j is in
-[`ConductorDenominator.lean`](../VerifiedLmfdb/UpstreamCandidates/TauCeti/ConductorDenominator.lean).
+[`ConductorDenominator.lean`](../VerifiedLmfdb/Upstream/TauCeti/ConductorDenominator.lean).
 The reduced equation of 37.a1 attains this bound across its quadratic twists.
 
 Target: TauCeti `Isogeny/Hom/ComplexMultiplication.lean` for the geometric

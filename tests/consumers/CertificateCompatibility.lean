@@ -3,9 +3,9 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLmfdb.Analytic
+import VerifiedLmfdb.Verification.Analytic
 import VerifiedLmfdb.Verification.ArtifactCheck
-import VerifiedLmfdb.NumericalRank
+import VerifiedLmfdb.Verification.NumericalRank
 
 /-! Existing checker projections and canonical data instances survive shim deletion. -/
 

@@ -375,6 +375,16 @@ run_cmd do
   logInfo m!"Checked {cases.length} source-classifier fixtures"
 
 run_cmd do
+  let root : System.FilePath := "VerifiedLmfdb"
+  let expected := ["Assumptions", "Certificate", "Numerics", "Tactic", "Upstream", "Verification"]
+  let entries ← root.readDir
+  for entry in entries do
+    unless expected.contains entry.fileName && (← entry.path.isDir) do
+      throwError "Unexpected entry in the production module root: {entry.path}"
+  unless entries.size == expected.length do
+    throwError "The production module root must contain all six folders"
+
+run_cmd do
   let env ← getEnv
   let root : System.FilePath := "VerifiedLmfdb/Certificate"
   let mut seen := []

@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
-public import VerifiedLmfdb.EllipticCurve.Tate.WildArithmetic
+public import VerifiedLmfdb.Verification.Tate.WildArithmetic
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve.WildExamples
 set_option maxRecDepth 100000

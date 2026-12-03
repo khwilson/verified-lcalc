@@ -5,7 +5,7 @@ a separate family of explicit numerical hypotheses.
 
 - [Elliptic modularity](Modularity.lean) declares `ellipticModularity`. For
   every nonsingular integral Weierstrass equation, it provides an
-  [arithmetic modular realization](../EllipticCurve/Modularity/ArithmeticRealization.lean)
+  [arithmetic modular realization](../Verification/Modularity/ArithmeticRealization.lean)
   with coefficient and Fricke-sign matching. Its conductor and root-number
   compatibility includes semistable, tame and wild reduction under the fields'
   stated minimality and transcript hypotheses. The geometric Tate/Ogg and
@@ -25,7 +25,7 @@ a separate family of explicit numerical hypotheses.
   below that gap. An application requires proved enclosures for the relevant
   derivatives. Exact rank also requires nonvanishing of the next derivative.
   The [Mellin log-moment identity](../Numerics/MellinLogMoments.lean) and the
-  [second central derivative formula](../EllipticCurve/Modularity/SecondDerivative.lean)
+  [second central derivative formula](../Verification/Modularity/SecondDerivative.lean)
   give exact integral expressions. Rigorous numerical evaluators for
   derivative orders two and above are still missing.
 
@@ -49,7 +49,7 @@ checks that the low-rank axiom and its verification lemmas are absent.
 
 The ordinary precision policy is in [Precision.lean](../Precision.lean).
 Canonical modular witnesses and analytic proofs live in
-[EllipticCurve/Modularity](../EllipticCurve/Modularity). Certificate and
+[Verification/Modularity](../Verification/Modularity). Certificate and
 conditional precision-upgrade proofs live in [Verification](../Verification).
 A downstream project postulating a gap should name it in an explicitly
 imported file and document the curve, precision, function normalization and

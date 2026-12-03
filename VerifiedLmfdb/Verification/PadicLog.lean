@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.EllipticCurve.OrdinaryPadicSigma
+public import VerifiedLmfdb.Upstream.EllipticCurve.OrdinaryPadicSigma
 import Mathlib.Analysis.Normed.Group.Ultra
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.Positivity

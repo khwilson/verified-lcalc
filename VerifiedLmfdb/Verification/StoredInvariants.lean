@@ -7,9 +7,9 @@ module
 
 public import VerifiedLmfdb.Verification.WildCertification
 public import VerifiedLmfdb.Certificate.LocalReductionSpecs
-public import VerifiedLmfdb.EllipticCurve.Tate.Tamagawa
-public import VerifiedLmfdb.EllipticCurve.Tate.Kodaira
-public import VerifiedLmfdb.EllipticCurve.Tate.PotentialGoodReduction
+public import VerifiedLmfdb.Verification.Tate.Tamagawa
+public import VerifiedLmfdb.Verification.Tate.Kodaira
+public import VerifiedLmfdb.Verification.Tate.PotentialGoodReduction
 public import VerifiedLmfdb.Verification.Support.EllipticWitness
 public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.RingTheory.Localization.Rat

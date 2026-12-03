@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.SemistableArithmetic
+public import VerifiedLmfdb.Verification.EllipticCurve.SemistableArithmetic
 
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve.ArithmeticExamples

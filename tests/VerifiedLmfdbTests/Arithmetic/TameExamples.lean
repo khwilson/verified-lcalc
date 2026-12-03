@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
-public import VerifiedLmfdb.EllipticCurve.Tate.TameArithmetic
+public import VerifiedLmfdb.Verification.Tate.TameArithmetic
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve.TameExamples
 set_option maxRecDepth 100000

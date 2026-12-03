@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Arithmetic
+public import VerifiedLmfdb.Numerics.EllipticCurve.Arithmetic
 
 @[expose] public section
 

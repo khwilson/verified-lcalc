@@ -19,7 +19,7 @@ VerifiedLmfdb.Assumptions.ellipticModularity
 ```
 
 The proposition at that stage was `EllipticModularity`, defined in
-`VerifiedLmfdb/EllipticCurve/Modularity/Realization.lean`. For every integral
+`VerifiedLmfdb/Verification/Modularity/Realization.lean`. For every integral
 Weierstrass equation with nonzero discriminant it asserts the existence of a
 modular realization consisting of:
 

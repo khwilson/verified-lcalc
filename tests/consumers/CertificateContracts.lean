@@ -3,7 +3,7 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLmfdb.Certificates
+import VerifiedLmfdb.Certificate.Contracts
 import VerifiedLmfdb.Certificate.Witnesses
 import Lean
 
@@ -218,16 +218,16 @@ run_cmd do
     `VerifiedLmfdb.Tactic.CertifyECGalois,
     `VerifiedLmfdb.Verification.ModifiedSzpiroRatio,
     `VerifiedLmfdb.Verification.PeriodGeometry,
-    `VerifiedLmfdb.Analytic,
+    `VerifiedLmfdb.Verification.Analytic,
     `VerifiedLmfdb.Verification.TorsionBoundFacts,
-    `VerifiedLmfdb.EllipticCurve.TorsionBound,
-    `VerifiedLmfdb.Scan,
-    `VerifiedLmfdb.CertificateSoundness,
-    `VerifiedLmfdb.NumericalRankSoundness,
-    `VerifiedLmfdb.Precision,
+    `VerifiedLmfdb.Verification.EllipticCurve.TorsionBound,
+    `VerifiedLmfdb.Numerics.Scan,
+    `VerifiedLmfdb.Verification.CertificateSoundness,
+    `VerifiedLmfdb.Verification.NumericalRankSoundness,
+    `VerifiedLmfdb.Numerics.ScanPrecision,
     `VerifiedLmfdb.Verification.ArtifactCheck,
-    `VerifiedLmfdb.EllipticCurve.CentralCore,
-    `VerifiedLmfdb.EllipticCurve.DerivativeCore,
+    `VerifiedLmfdb.Numerics.EllipticCurve.CentralCore,
+    `VerifiedLmfdb.Numerics.EllipticCurve.DerivativeCore,
     `VerifiedLmfdb.Verification.CentralEvaluator,
     `VerifiedLmfdb.Verification.AbcQuality,
     `VerifiedLmfdb.Verification.StoredInvariants,
