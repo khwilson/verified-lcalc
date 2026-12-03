@@ -7,16 +7,26 @@ dependencies = [
     "typer>=0.29.3",
 ]
 
+[project.scripts]
+verified-lmfdb = "verified_lmfdb.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14"]
+build-backend = "uv_build"
+
 [dependency-groups]
 dev = ["pytest>=9,<10", "ruff>=0.17.4,<0.18", "ty>=0.0.100,<0.1", "psycopg>=3.3,<4"]
 
 [tool.uv]
-package = false
+package = true
 environments = ["sys_platform == 'darwin'", "sys_platform == 'linux'"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.uv.build-backend]
+module-name = "verified_lmfdb"
 
 [tool.ruff]
 target-version = "py315"
@@ -27,7 +37,7 @@ extend-exclude = [".lake", "data", "output", "dist"]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B", "ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ANN205", "ANN206"]
 
 [tool.ty.src]
-include = ["scripts", "tests"]
+include = ["scripts", "src", "tests"]
 exclude = []
 
 [tool.ty.environment]

@@ -1,0 +1,28 @@
+"""The `verified-lmfdb` command line: one Typer application with a group per area.
+
+Every tool of the project is a subcommand here. Add new tooling as a subcommand of
+the group it belongs to, not as a standalone script.
+"""
+
+import typer
+
+from verified_lmfdb.queue import sync
+
+# Uncaught errors print a plain traceback, as the scripts this replaces did.
+app = typer.Typer(
+    help="Development tooling for verified-lmfdb.",
+    no_args_is_help=True,
+    pretty_exceptions_enable=False,
+    add_completion=False,
+)
+
+
+def group(name: str, help: str) -> typer.Typer:
+    """Add and return a command group of the main application."""
+    commands = typer.Typer(help=help, no_args_is_help=True)
+    app.add_typer(commands, name=name)
+    return commands
+
+
+queue = group("queue", "Keep the work queue's status labels in step with GitHub.")
+queue.command("sync")(sync.sync)

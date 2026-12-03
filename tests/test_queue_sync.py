@@ -2,20 +2,16 @@
 
 import json
 import subprocess
-import sys
 import unittest
 from collections.abc import Callable
-from pathlib import Path
 from unittest import mock
 from urllib.parse import unquote
 
 from typer.testing import CliRunner
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from scripts import queue_sync  # noqa: E402
-from scripts.queue_sync import (  # noqa: E402
+from verified_lmfdb.cli import app
+from verified_lmfdb.queue import sync as queue_sync
+from verified_lmfdb.queue.sync import (
     Change,
     GhClient,
     Issue,
@@ -476,20 +472,20 @@ class CommandTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def test_dry_run_prints_and_writes_nothing(self) -> None:
-        result = CliRunner().invoke(queue_sync.app, [])
+        result = CliRunner().invoke(app, ["queue", "sync"])
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertIn("#2: +status:ready -status:blocked", result.output)
         self.assertIn("Dry run", result.output)
         self.assertEqual(FakeClient.applied, [])
 
     def test_apply_writes_the_changes(self) -> None:
-        result = CliRunner().invoke(queue_sync.app, ["--apply"])
+        result = CliRunner().invoke(app, ["queue", "sync", "--apply"])
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertEqual([c.number for c in FakeClient.applied], [2])
 
     def test_apply_reports_a_skipped_issue(self) -> None:
         with mock.patch.object(FakeClient, "apply", return_value=False):
-            result = CliRunner().invoke(queue_sync.app, ["--apply"])
+            result = CliRunner().invoke(app, ["queue", "sync", "--apply"])
         self.assertIn("skipped #2", result.output)
 
 
