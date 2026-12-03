@@ -104,7 +104,7 @@ theorem coefficientFromPrimePowers_model_eq_euler (e : (WeierstrassCurve ℤ))
   rw [eulerCoefficient, ite_eq_right hn,
     Finsupp.prod_of_support_subset _ hs _ (by
       intro p _
-      simp [localCoefficient, localPair]),
+      simp [computePrimePowerCoefficient, localCoefficient, localPair]),
     List.prod_toFinset _ (List.nodup_range.filter _)]
   simp [primePowerTable, List.map_map, Function.comp_def, computePrimePowerCoefficient]
 
