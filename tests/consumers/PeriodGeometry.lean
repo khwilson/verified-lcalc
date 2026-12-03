@@ -49,7 +49,7 @@ section
 variable {E : WeierstrassCurve ℚ} [h : SingletonModel E]
 
 example : Period37.certificate.faltingsRatio =
-    some (ratio h.complete) := rfl
+    some (FaltingsAreaRatioFact.ofEvidence (ratio h.complete)) := rfl
 
 example : Period37.certificate.area = none := rfl
 
@@ -57,7 +57,7 @@ example : Period37.witness.area.map DecimalEnclosureClaim.reported =
     some (73381327407895767390707210033 / 10 ^ 28) := rfl
 
 example : ∃ f, Period37.certificate.faltingsRatio = some f ∧
-    f.ratio.val = 1 := ⟨ratio h.complete, rfl, rfl⟩
+    f.ratio.val = 1 := ⟨FaltingsAreaRatioFact.ofEvidence (ratio h.complete), rfl, rfl⟩
 
 example : (1 : ℝ) = complexPeriodArea (source.baseChange ℚ) /
     complexPeriodArea (source.baseChange ℚ) :=

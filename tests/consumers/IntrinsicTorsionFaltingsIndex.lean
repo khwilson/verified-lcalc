@@ -12,7 +12,9 @@ open VerifiedLmfdb VerifiedLmfdbTests.IsogenyClass37
 open VerifiedLmfdbTests.IntrinsicTorsionFaltingsIndex37
 open Lean Elab Command
 
-example : Intrinsic37.certificate.intrinsicTorsion = some Intrinsic37.intrinsic_torsion_fact := rfl
+example : Intrinsic37.certificate.intrinsicTorsion.map
+    IntrinsicTorsionOrderFact.toIntrinsicTorsionFact =
+      some Intrinsic37.intrinsic_torsion_fact := rfl
 
 example : (Intrinsic37.certificate.intrinsicTorsion.get (by rfl)).reported =
     Intrinsic37.claimed_intrinsic_torsion := rfl

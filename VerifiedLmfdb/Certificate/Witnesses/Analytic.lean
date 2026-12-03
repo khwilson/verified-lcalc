@@ -287,29 +287,6 @@ structure ComplexPeriodAreaReport (curve : WeierstrassCurve ℤ) where
   /-- Positive reported area represented as an exact rational decimal. -/
   reported : { a : ℚ // 0 < a }
 
-/-- An enclosure for the analytic BSD quotient using the intrinsic arithmetic factors. -/
-structure AnalyticShaFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- Order of the leading Taylor coefficient at the central point. -/
-  order : ℕ
-  /-- Exact rational representation of the reported analytic quotient. -/
-  reported : ℚ
-  /-- Nonnegative rational enclosure radius. -/
-  error : { ε : ℚ // 0 ≤ ε }
-  /-- The analytic order is identified for each explicit realization of this equation. -/
-  order_correct : ∀ m : ArithmeticModularRealization curve, analyticOrderAt m.formL 1 = order
-  /-- The denominator in the analytic BSD quotient is positive. -/
-  denominator_pos :
-    let E := curve.baseChange ℚ
-    0 < E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)
-  /-- The true analytic quotient lies within the reported error for each realization. -/
-  correct : ∀ m : ArithmeticModularRealization curve,
-    let E := curve.baseChange ℚ
-    |(iteratedDeriv order m.formL 1).re / (order.factorial : ℝ) *
-      (Nat.card (AddCommGroup.torsion E.toAffine.Point) : ℝ) ^ 2 /
-      (E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)) -
-      (reported : ℝ)| ≤ (error.val : ℝ)
-
 /-! ## Reported p-adic data -/
 
 /-- A reported ball for a p-adic regulator on the curve used by the producer.

@@ -98,30 +98,35 @@ private def padicRow (field : String) (claim : List Name) (output : List Name)
     (scope : String) : Route :=
   ⟨["padic"], field, aliases
     (checkedPath [field] claim `stored_padic_regulator_fact
-      ([vl[`EllipticCertificate.storedPadicRegulator]] ++ output) scope
+      ([vl[`EllipticCertificate.storedPadicRegulator], vl[`PadicRegulatorBallFact.correct]] ++
+        output) scope
       [vl[`IntegralCurveProofs.storedPadicRegulator]] vl[`Certification.storedPadicRegulatorFact])
     "padic_regulator"⟩
 
 private def displayedPadic (field : String) (claim : Name) (output : List Name)
     (scope : String) : Path :=
   checkedPath ["padic_regulator", field] [vl[`EllipticWitness.padicRegulator], claim]
-    `padic_regulator_fact ([vl[`EllipticCertificate.padicRegulator]] ++ output)
+    `padic_regulator_fact
+    ([vl[`EllipticCertificate.padicRegulator], vl[`RankZeroPadicRegulatorBallFact.correct]] ++ output)
     scope [] vl[`Certification.rankZeroPadicRegulatorFact]
 
 private def stored : List Route :=
   [
     flat ["curvedata"] "Ciso" vl[`EllipticWitness.cremonaIso] `Ciso
-      [vl[`EllipticCertificate.cremonaCatalogue], vl[`CremonaSingletonFacts.isoLabel]]
+      [vl[`EllipticCertificate.cremonaCatalogue],
+        vl[`CremonaLabelFact.correct], vl[`CremonaSingletonFacts.isoLabel]]
       "Complete singleton conductor roster in the published range."
       [vl[`IntegralCurveProofs.cremonaSingleton]]
       (verify := vl[`CertifyEC.certifyCremona]),
     flat ["curvedata"] "Clabel" vl[`EllipticWitness.cremonaLabel] `Clabel
-      [vl[`EllipticCertificate.cremonaCatalogue], vl[`CremonaSingletonFacts.curveLabel]]
+      [vl[`EllipticCertificate.cremonaCatalogue],
+        vl[`CremonaLabelFact.correct], vl[`CremonaSingletonFacts.curveLabel]]
       "Complete singleton conductor roster and singleton isogeny class in the published range."
       [vl[`IntegralCurveProofs.cremonaSingleton]]
       (verify := vl[`CertifyEC.certifyCremona]) (fact := some `cremona_catalogue_fact),
     flat ["curvedata"] "Cnumber" vl[`EllipticWitness.cremonaNumber] `Cnumber
-      [vl[`EllipticCertificate.cremonaCatalogue], vl[`CremonaSingletonFacts.number]]
+      [vl[`EllipticCertificate.cremonaCatalogue],
+        vl[`CremonaLabelFact.correct], vl[`CremonaSingletonFacts.number]]
       "Complete singleton isogeny class in the published range."
       [vl[`IntegralCurveProofs.cremonaSingleton]]
       (verify := vl[`CertifyEC.certifyCremona]),
@@ -170,13 +175,12 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyIsogenyClass]),
     flat ["curvedata", "classdata"] "class_size" vl[`EllipticWitness.classSize] `class_size
-      [vl[`EllipticCertificate.isogenyClass], `Sigma.fst, vl[`IsogenyClassFacts.toIsogenyClassData],
-        vl[`IsogenyClassData.classSize]]
+      [vl[`EllipticCertificate.isogenyClass], vl[`IsogenyClassFact.correct]]
       "Exact number of rational isomorphism types with exhaustive class evidence."
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyIsogenyClass]),
     flat ["curvedata"] "cm" vl[`EllipticWitness.complexMultiplication] `cm
-      [vl[`EllipticCertificate.complexMultiplication],
+      [vl[`EllipticCertificate.complexMultiplication], vl[`ComplexMultiplicationFact.correct],
         vl[`ComplexMultiplicationFacts.endomorphismRing]]
       "Geometric endomorphism ring as an order of given discriminant, or the integers for zero."
       [vl[`IntegralCurveProofs.complexMultiplication]]
@@ -206,19 +210,22 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "faltings_index" vl[`EllipticWitness.faltingsIndex] `faltings_index
-      [vl[`EllipticCertificate.faltingsIndex], vl[`FaltingsIndexFact.index],
+      [vl[`EllipticCertificate.faltingsIndex],
+        vl[`FaltingsHeightIndexFact.correct], vl[`FaltingsIndexFact.index],
         vl[`FaltingsIndexFact.mem_predecessors]]
       "Exact predecessor count on the complete class, with ties in native order."
       [vl[`IntegralCurveProofs.faltingsIndex]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `faltings_index_fact),
     flat ["curvedata"] "faltings_ratio" vl[`EllipticWitness.faltingsRatio] `faltings_ratio
-      [vl[`EllipticCertificate.faltingsRatio], vl[`FaltingsRatioFact.area_eq]]
+      [vl[`EllipticCertificate.faltingsRatio],
+        vl[`FaltingsAreaRatioFact.correct], vl[`FaltingsRatioFact.area_eq]]
       "Exact ratio of the attained maximal area to the input area in the complete class."
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "intrinsic_torsion" vl[`EllipticWitness.intrinsicTorsion]
       `intrinsic_torsion_fact
-      [vl[`EllipticCertificate.intrinsicTorsion], vl[`IntrinsicTorsionFact.torsion_card]]
+      [vl[`EllipticCertificate.intrinsicTorsion],
+        vl[`IntrinsicTorsionOrderFact.correct], vl[`IntrinsicTorsionFact.torsion_card]]
       "The cardinality is one when the entire rational torsion subgroup is trivial." (fact := some
       `intrinsic_torsion_fact),
     flat ["curvedata"] "iso_nlabel" vl[`EllipticWitness.isoNlabel] `iso_nlabel
@@ -257,7 +264,8 @@ private def stored : List Route :=
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "min_quad_twist_ainvs" vl[`EllipticWitness.minimumTwistEquation]
       `min_quad_twist_ainvs
-      [vl[`EllipticCertificate.minimumQuadraticTwist], vl[`MinimumQuadraticTwistEvidence.minimum],
+      [vl[`EllipticCertificate.minimumQuadraticTwist],
+        vl[`MinimalTwistFact.correct], vl[`MinimumQuadraticTwistEvidence.minimum],
         vl[`MinimumQuadraticTwistFacts.equation]]
       "Minimal model of a least-conductor twist. Producer ties need separate evidence."
       [vl[`IntegralCurveProofs.minimumQuadraticTwist]]
@@ -265,7 +273,8 @@ private def stored : List Route :=
       `minimum_quadratic_twist_evidence),
     flat ["curvedata"] "min_quad_twist_disc" vl[`EllipticWitness.minimumTwistDiscriminant]
       `min_quad_twist_disc
-      [vl[`EllipticCertificate.minimumQuadraticTwist], vl[`MinimumQuadraticTwistEvidence.minimum],
+      [vl[`EllipticCertificate.minimumQuadraticTwist],
+        vl[`MinimalTwistFact.correct], vl[`MinimumQuadraticTwistEvidence.minimum],
         vl[`MinimumQuadraticTwistFacts.discriminant]]
       "Fundamental discriminant of a minimum-conductor twist."
       [vl[`IntegralCurveProofs.minimumQuadraticTwist]]
@@ -278,18 +287,21 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.modPrimeImages]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `modell_images_fact),
     flat ["curvedata"] "modm_images" vl[`EllipticWitness.modulusImages] `modm_images
-      [vl[`EllipticCertificate.modulusImages], vl[`ModulusImageListFact.entries],
+      [vl[`EllipticCertificate.modulusImages],
+        vl[`ModulusImagesFact.correct], vl[`ModulusImageListFact.entries],
         vl[`ModulusImageLabelFact.correct]]
       "Ordered sublist of finite images, with level, index and genus for supported prefixes."
       [vl[`IntegralCurveProofs.modulusImages]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `modm_images_fact),
     flat ["curvedata"] "nonmax_primes" vl[`EllipticWitness.nonmaxPrimes] `nonmax_primes
-      [vl[`EllipticCertificate.nonmaxPrimes], vl[`NonmaxPrimeSupportFact.complete]]
+      [vl[`EllipticCertificate.nonmaxPrimes],
+        vl[`MaximalElladicGaloisRepFact.correct], vl[`NonmaxPrimeSupportFact.complete]]
       "Complete exceptional support of integral images for non-CM curves."
       [vl[`IntegralCurveProofs.nonmaxSupport]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `nonmax_prime_support),
     flat ["curvedata"] "nonmax_rad" vl[`EllipticWitness.nonmaxRadical] `nonmax_rad
-      [vl[`EllipticCertificate.nonmaxPrimes], vl[`NonmaxPrimeSupportFact.primes]]
+      [vl[`EllipticCertificate.nonmaxPrimes],
+        vl[`MaximalElladicGaloisRepFact.correct], vl[`NonmaxPrimeSupportFact.primes]]
       "Exact product over the proved exceptional support."
       [vl[`IntegralCurveProofs.nonmaxSupport]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]),
@@ -319,7 +331,7 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.algebraicRank]]
       (verify := vl[`CertifyEC.certifyProofAttachment]),
     flat ["curvedata"] "regulator" vl[`EllipticWitness.regulator] `regulator_facts
-      [vl[`EllipticCertificate.regulator], vl[`RegulatorFacts.within_error]]
+      [vl[`EllipticCertificate.regulator], vl[`RegulatorFact.correct]]
       "Enclosure of the actual regulator when algebraic rank is proved zero."
       [vl[`IntegralCurveProofs.algebraicRank]]
       (verify := vl[`Certification.rankZeroRegulatorValid]),
@@ -330,16 +342,19 @@ private def stored : List Route :=
       (verify := vl[`EllipticCurve.semistable_iff_coprime_of_isGlobalMinimal]),
     flat ["curvedata"] "serre_invariants" vl[`EllipticWitness.serreInvariants]
       `serre_invariants
-      [vl[`EllipticCertificate.serreInvariants], vl[`SemistableSerreRecipeFact.exactRows]]
+      [vl[`EllipticCertificate.serreInvariants],
+        vl[`SerreInvariantsFact.correct], vl[`SemistableSerreRecipeFact.exactRows]]
       "Serre's exact exceptional triples for semistable curves with good reduction at two."
       [vl[`EllipticWitness.minimality]] (fact := some `serre_invariants_fact),
     flat ["curvedata"] "sha" vl[`EllipticWitness.sha] `sha_rounds
-      [vl[`EllipticCertificate.roundedAnalyticSha], vl[`RoundedAnalyticShaFact.rounds]]
+      [vl[`EllipticCertificate.roundedAnalyticSha],
+        vl[`AnalyticShaOrderFact.correct], vl[`RoundedAnalyticShaFact.rounds]]
       "Analytic quotient strictly inside the rounding cell of a positive integer."
       [vl[`IntegralCurveProofs.analyticSha]]
       (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `rounded_analytic_sha_fact),
     flat ["curvedata"] "sha_primes" vl[`EllipticWitness.shaPrimes] `sha_prime_report_matches
-      [vl[`EllipticCertificate.roundedAnalyticSha], vl[`RoundedAnalyticShaFact.primes]]
+      [vl[`EllipticCertificate.roundedAnalyticSha],
+        vl[`AnalyticShaOrderFact.correct], vl[`RoundedAnalyticShaFact.primes]]
       "Complete distinct prime support of the checked rounded analytic quotient."
       [vl[`IntegralCurveProofs.analyticSha], vl[`EllipticWitness.sha]]
       (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `rounded_analytic_sha_fact),
@@ -360,7 +375,8 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
     flat ["curvedata"] "szpiro_ratio" vl[`EllipticWitness.modifiedSzpiroRatio] `szpiro_ratio_valid
-      [vl[`EllipticCertificate.modifiedSzpiroRatio], vl[`ModifiedSzpiroRatioFacts.within_error]]
+      [vl[`EllipticCertificate.modifiedSzpiroRatio],
+        vl[`SzpiroRatioFact.correct], vl[`ModifiedSzpiroRatioFacts.within_error]]
       "Logarithmic enclosure on the minimal equation with proved algorithmic conductor norm."
       [vl[`IntegralCurveProofs.modifiedSzpiroRatio]]
       (verify := vl[`Certification.modifiedSzpiroRatioValid]) (fact := some `szpiro_ratio_fact),
@@ -370,13 +386,13 @@ private def stored : List Route :=
       [vl[`EllipticWitness.torsionBound]],
     flat ["curvedata"] "torsion_primes" vl[`EllipticWitness.torsionPrimes]
       `torsion_primes_value_valid
-      [vl[`EllipticCertificate.torsionPrimes],
+      [vl[`EllipticCertificate.torsionPrimes], vl[`TorsionPrimeSupportFact.correct],
         vl[`TorsionPrimeSupportFacts.exact_support]]
       "Exact ascending distinct prime support of the proved full rational torsion order."
       [vl[`EllipticWitness.torsionBound]] (verify := vl[`TorsionPrimeSupportFacts.exact_support]),
     flat ["curvedata"] "torsion_structure" vl[`EllipticWitness.torsionStructure]
       `torsion_presentation
-      [vl[`EllipticCertificate.torsionSubgroup],
+      [vl[`EllipticCertificate.torsionSubgroup], vl[`TorsionSubgroupFact.correct],
         vl[`TorsionPresentation.realization]]
       "Full cyclic or two-factor presentation with identified submitted generators."
       [vl[`EllipticWitness.torsionBound]],
@@ -410,7 +426,7 @@ private def stored : List Route :=
       "Ordered rational affine points with curve membership."
       (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
     flat ["mwbsd"] "heights" vl[`EllipticWitness.canonicalHeights] `heights_report_matches
-      [vl[`EllipticCertificate.canonicalHeight], vl[`CanonicalHeightFacts.within_error]]
+      [vl[`EllipticCertificate.canonicalHeight], vl[`CanonicalHeightFact.correct]]
       "Canonical height enclosures for the actual submitted generators in order."
       [vl[`IntegralCurveProofs.canonicalHeights]]
       (verify := vl[`CertifyEC.certifyExtensionData]) (fact := some `canonical_heights_fact),
@@ -449,7 +465,7 @@ private def stored : List Route :=
       (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `tamagawa_product_fact),
     flat ["mwbsd"] "torsion_generators" vl[`EllipticWitness.torsionGeneratorCoordinates]
       `torsion_generators.points_on_curve
-      [vl[`EllipticCertificate.torsionGenerators]]
+      [vl[`EllipticCertificate.torsionGenerators], vl[`MwGeneratorsFact.correct]]
       "Ordered rational points, with exact torsion orders when separately verified."
       (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
     flat ["mwbsd"] "xcoord_integral_points" vl[`EllipticWitness.integralFiberRoots]
@@ -484,12 +500,14 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.modPrimeImage]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `modell_image_fact),
     flat ["iwasawa"] "iwdata" vl[`EllipticWitness.iwasawaData] `iwasawa_fact
-      [vl[`EllipticCertificate.iwasawa], vl[`IwasawaFacts.rows], vl[`IwasawaSeriesOrder.correct]]
+      [vl[`EllipticCertificate.iwasawa],
+        vl[`IwasawaInvariantsFact.correct], vl[`IwasawaFacts.rows], vl[`IwasawaSeriesOrder.correct]]
       "Selected ordinary, signed, or additive evidence. Unknown rows stay as reports."
       [vl[`IntegralCurveProofs.iwasawa]] (verify := vl[`IwasawaPrimeEvidence.encoding])
       (fact := some `iwasawa_fact),
     flat ["iwasawa"] "iwp0" vl[`EllipticWitness.iwasawaThreshold] `iwp0
-      [vl[`EllipticCertificate.iwasawa], vl[`IwasawaFacts.threshold],
+      [vl[`EllipticCertificate.iwasawa],
+        vl[`IwasawaInvariantsFact.correct], vl[`IwasawaFacts.threshold],
         vl[`IwasawaThresholdEvidence.vanishing]]
       "Checked positive threshold for all good primes at or above it. Zero stays a sentinel."
       [vl[`IntegralCurveProofs.iwasawa]] (verify := vl[`IwasawaThresholdEvidence.vanishing]),

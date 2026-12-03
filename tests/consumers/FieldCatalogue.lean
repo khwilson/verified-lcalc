@@ -66,6 +66,28 @@ run_cmd do
     unless column.paths.any (fun path => path.verify.isSome && !path.output.isEmpty) do
       throwError "{location} must specify a verifier and its checked output"
 
+-- Each native slot carries an optional checked Fact. The indexed equation
+-- itself is represented by the curve parameter and nonsingularity proof.
+run_cmd do
+  let env ← getEnv
+  let mut checked : NameSet := {}
+  for column in columns do
+    for route in column.paths do
+      let some slot := route.output.head? | continue
+      if route.check.isNone || checked.contains slot then continue
+      checked := checked.insert slot
+      if slot == ``VerifiedLmfdb.EllipticCertificate.nonsingular then continue
+      let some info := env.find? slot | throwError "Missing native output {slot}"
+      liftTermElabM <| Meta.forallTelescopeReducing info.type fun _ result => do
+        unless result.isAppOfArity ``Option 1 do
+          throwError "Native output {slot} must be an optional Fact"
+        let fact := result.appArg!.getAppFn.constName
+        let some idx := env.getModuleIdxFor? fact | throwError "Missing Fact for {slot}"
+        unless env.allImportedModuleNames[idx.toNat]! == `VerifiedLmfdb.Certificate.Facts do
+          throwError "Native Fact {fact} for {slot} must be defined in Certificate/Facts.lean"
+        unless (getStructureFields env fact).contains `correct do
+          throwError "Native Fact {fact} for {slot} must expose its checked conclusion as correct"
+
 -- The same database column name can be the input to different mathematical checks.
 run_cmd do
   let requirePath (table field : String) (json : List String) : CommandElabM Path := do

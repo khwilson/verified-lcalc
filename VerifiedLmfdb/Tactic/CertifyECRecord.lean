@@ -49,7 +49,9 @@ private def rationalPointsTerm (base : Name) : CommandElabM (TSyntax `term) := d
   unless (← getEnv).contains (base ++ `point) do return ← `(none)
   let coords := rootIdent (base ++ `coordinates)
   let point := rootIdent (base ++ `point)
-  `(some ⟨($coords).length, $point⟩)
+  let sound := rootIdent (base ++ `points_on_curve)
+  `(some ⟨⟨($coords).length, $point⟩, fun i => ($coords)[i], fun i =>
+    ⟨$sound (($coords)[i]).1 (($coords)[i]).2 (List.getElem_mem i.isLt), rfl⟩⟩)
 
 private def infiniteOrderFactsTerm (base : Name) : CommandElabM (TSyntax `term) := do
   let ixName := base ++ `infinite_order_indices
@@ -146,14 +148,7 @@ private def algebraicFactsTerm (base : Name) :
   let fibers ← integralYFiberTerm base
   let completeIntegralPoints ← completeIntegralPointsTerm base
   let integral ← `(IntegralPointsFact.ofChecked $integral $fibers $completeIntegralPoints)
-  let child := base ++ `generators
-  let generators ← if (← getEnv).contains (child ++ `point) then
-    let coords := rootIdent (child ++ `coordinates)
-    let point := rootIdent (child ++ `point)
-    let sound := rootIdent (child ++ `points_on_curve)
-    `(some ⟨⟨($coords).length, $point⟩, fun i => ($coords)[i], fun i =>
-      ⟨$sound (($coords)[i]).1 (($coords)[i]).2 (List.getElem_mem i.isLt), rfl⟩⟩)
-  else `(none)
+  let generators ← rationalPointsTerm (base ++ `generators)
   let heights ← optionalFactTerm base `canonicalHeights
   let infinite ← infiniteOrderFactsTerm base
   let independent ← independenceFactsTerm base `independent_points_eq
@@ -164,10 +159,11 @@ private def algebraicFactsTerm (base : Name) :
   let rank ← `(RankFact.ofChecked $exactRank $lowerBound $rankBounds)
   let regulator ← regulatorFactsTerm base
   pure #[(`integralPoints, integral), (`mwGenerators, generators),
-    (`canonicalHeight, heights), (`infiniteOrderPoints, infinite),
+    (`canonicalHeight, ← `(($heights).map CanonicalHeightFact.ofEvidence)),
+    (`infiniteOrderPoints, infinite),
     (`independentPoints, independent),
     (`independentGeneratorPoints, independentGenerators),
-    (`rank, rank), (`regulator, regulator)]
+    (`rank, rank), (`regulator, ← `(($regulator).map RegulatorFact.ofEvidence))]
 
 private def torsionFactsTerm (base : Name) (curve : Ident) :
     CommandElabM (Array (Name × TSyntax `term)) := do
@@ -207,8 +203,11 @@ private def torsionFactsTerm (base : Name) (curve : Ident) :
       $(rootIdent (base ++ `torsion_primes_exact))⟩)
   else `(none)
   pure #[(`torsionGenerators, generators), (`torsionGeneratorOrders, orders),
-    (`torsionGeneration, generation), (`torsionSubgroup, presentation), (`torsionDivisor, divisor),
-    (`torsionOrder, exactCardinality), (`torsionPrimes, primeSupport)]
+    (`torsionGeneration, generation),
+    (`torsionSubgroup, ← `(($presentation).map TorsionSubgroupFact.ofEvidence)),
+    (`torsionDivisor, divisor),
+    (`torsionOrder, exactCardinality),
+    (`torsionPrimes, ← `(($primeSupport).map TorsionPrimeSupportFact.ofEvidence))]
 
 private def geometryFactsTerm (base : Name) : CommandElabM (Array (Name × TSyntax `term)) := do
   let modular ← optionalFactTerm base `modularDegree
@@ -219,7 +218,8 @@ private def geometryFactsTerm (base : Name) : CommandElabM (Array (Name × TSynt
     (`optimal, ← `(($modular).bind CertifiedModularParametrization.optimalFact)),
     (`area, ← `(($period).bind PeriodGeometryFacts.areaFact)),
     (`faltingsHeight, ← `(($period).bind PeriodGeometryFacts.heightFact)),
-    (`faltingsRatio, ← `(($period).bind PeriodGeometryFacts.ratio))]
+    (`faltingsRatio, ← `((($period).bind PeriodGeometryFacts.ratio).map
+      FaltingsAreaRatioFact.ofEvidence))]
 
 private def galoisFactsTerm (base : Name) :
     CommandElabM (Array (Name × TSyntax `term) × Bool) := do
@@ -245,6 +245,19 @@ private def galoisFactsTerm (base : Name) :
     else
       fields := fields.push (slot, ← `(none))
   pure (fields, noncomputableFact)
+
+private def nativeConstructor (slot : Name) : Option Name :=
+  (#[(`complexMultiplication, ``ComplexMultiplicationFact.ofEvidence),
+    (`intrinsicTorsion, ``IntrinsicTorsionOrderFact.ofEvidence),
+    (`cremonaCatalogue, ``CremonaLabelFact.ofEvidence),
+    (`serreInvariants, ``SerreInvariantsFact.ofEvidence),
+    (`modifiedSzpiroRatio, ``SzpiroRatioFact.ofEvidence),
+    (`roundedAnalyticSha, ``AnalyticShaOrderFact.ofEvidence),
+    (`minimumQuadraticTwist, ``MinimalTwistFact.ofEvidence),
+    (`modulusImages, ``ModulusImagesFact.ofEvidence),
+    (`iwasawa, ``IwasawaInvariantsFact.ofEvidence),
+    (`faltingsIndex, ``FaltingsHeightIndexFact.ofEvidence)] : Array (Name × Name)).findSome?
+    fun (field, ctor) => if slot == field then some ctor else none
 
 -- The specialized assemblers construct indexed records from several
 -- declarations. Direct optional slots reuse one checked record per projection.
@@ -292,6 +305,7 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   else `(none)
   let isogenyClass ← `(show Option (Σ facts : IsogenyClassFacts $curve,
     Option (IsogenyClassOrdering facts.representatives)) from $isogenyClass)
+  let classFact ← `(($isogenyClass).map (fun entry => IsogenyClassFact.ofEvidence entry.1 entry.2))
   let classDegree ← `(($isogenyClass).map (fun entry => IsogenyClassDegreeFact.ofClass entry.1))
   let isogenyMatrix ←
     `(($isogenyClass).map (fun entry => IsogenyMatrixFact.ofClass entry.1 entry.2))
@@ -326,7 +340,7 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   let specialized : Array (Name × TSyntax `term) := #[
     (`nonsingular, ← `($nonsingular)), (`equationFacts, equationFacts),
     (`discriminant, discriminant), (`semistable, semistable),
-    (`isogeny, isogeny), (`isogenyClass, isogenyClass), (`isogenyClassDegree, classDegree),
+    (`isogeny, isogeny), (`isogenyClass, classFact), (`isogenyClassDegree, classDegree),
     (`isogenyMatrix, isogenyMatrix), (`torsionGrowth, growth), (`lmfdbCatalogue, catalogue)]
     ++ rational ++ algebraic ++ arithmetic ++ analytic ++ torsion ++ geometry ++ galois
   let mut fields ← specialized.mapM fun (slot, value) =>
@@ -344,8 +358,14 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   for (slot, fact) in ← directFacts (specialized.map Prod.fst) do
     let decl := base ++ fact
     if env.contains decl then
-      fields := fields.push
-        (← `(structInstField| $(mkIdent slot):ident := some $(rootIdent decl)))
+      let checked := rootIdent decl
+      let fact ← if slot == `nonmaxPrimes then
+        let radical ← invariantValue base `nonmax_rad
+        `(MaximalElladicGaloisRepFact.ofEvidence $checked $radical)
+      else if let some constructor := nativeConstructor slot then
+        `($(rootIdent constructor) $checked)
+      else `($checked)
+      fields := fields.push (← `(structInstField| $(mkIdent slot):ident := some $fact))
       needsNoncomputable := needsNoncomputable || isNoncomputable env decl
   let record ← `({ $fields:structInstField,* })
   if needsNoncomputable then

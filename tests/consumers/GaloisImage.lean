@@ -210,7 +210,9 @@ section
 
 variable {subject : WeierstrassCurve ℤ} [h : CatalogueLocalImages subject]
 
-example : Exceptional338.certificate.nonmaxPrimes = some Exceptional338.nonmax_prime_support := rfl
+example : Exceptional338.certificate.nonmaxPrimes.map
+    MaximalElladicGaloisRepFact.toNonmaxPrimeSupportFact =
+      some Exceptional338.nonmax_prime_support := rfl
 
 example : ¬ (Exceptional338.curve.baseChange ℚ).HasGeometricCM :=
   (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).nonCM
@@ -219,8 +221,10 @@ example (p : Nat.Primes) : ∃ image : PadicGaloisImageFact Exceptional338.curve
     p ∈ proposedSupport ↔ image.image ≠ ⊤ :=
   (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).complete p
 
-example : 14 = (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).primes.prod
-    (fun p => (p : ℕ)) := Exceptional338.nonmax_rad
+/-- The compiled Fact retains the verified radical along with the complete support. -/
+theorem imported_nonmax_radical :
+    14 = (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).primes.prod (fun p => (p : ℕ)) :=
+  (Exceptional338.certificate.nonmaxPrimes.get (by rfl)).correct.2.2 _ rfl
 
 example : Radical338.witness.nonmaxPrimes = none := rfl
 example : Radical338.certificate.nonmaxPrimes.isSome = true := rfl

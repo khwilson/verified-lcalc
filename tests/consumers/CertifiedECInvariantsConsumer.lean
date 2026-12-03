@@ -54,8 +54,10 @@ theorem imported_aggregate_conductor
 
 /-- The checked discriminant valuation is available without using modularity. -/
 theorem imported_aggregate_finite_local_row :
-    Invariants37.curve.Δ.natAbs.factorization 37 = 1 := by
-  let row := Invariants37.certificate.discriminantValuation.checkedPrimeRows[0]'(by decide +kernel)
+    VerifiedLmfdb.LocalPrimeSpec PartialLocal37.curve 37 () ∧
+      PartialLocal37.curve.Δ.natAbs.factorization 37 = 1 := by
+  let row :=
+    PartialLocal37.certificate.discriminantValuation.checkedPrimeRows[0]'(by decide +kernel)
   exact row.correct.2
 
 /-- The complete valuation roster covers precisely the intrinsic bad primes. -/

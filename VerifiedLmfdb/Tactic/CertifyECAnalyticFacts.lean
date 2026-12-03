@@ -5,6 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
+public import VerifiedLmfdb.Verification.KnowlFacts
 public import VerifiedLmfdb.Verification.Support.Analytic
 public import VerifiedLmfdb.Verification.SpecialValue
 public import VerifiedLmfdb.Tactic.CertifyECCommon
@@ -34,10 +35,12 @@ def analyticFactsTerm (base : Name) (curve : Ident) :
     pure (some claim)
   else pure none
   let padicName := base ++ `padic_regulator_fact
-  let padic ← if (← getEnv).contains padicName then `(some $(rootIdent padicName)) else `(none)
+  let padic ← if (← getEnv).contains padicName then
+    `(some (RankZeroPadicRegulatorBallFact.ofEvidence $(rootIdent padicName)))
+  else `(none)
   let storedPadicName := base ++ `stored_padic_regulator_fact
   let storedPadic ← if (← getEnv).contains storedPadicName then
-    `(some $(rootIdent storedPadicName))
+    `(some (PadicRegulatorBallFact.ofEvidence $(rootIdent storedPadicName)))
   else `(none)
   let padicFacts := #[(`padicRegulator, padic), (`storedPadicRegulator, storedPadic)]
   let resultName := base ++ `result

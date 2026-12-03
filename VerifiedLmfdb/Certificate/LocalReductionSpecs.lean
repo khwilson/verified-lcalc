@@ -61,4 +61,8 @@ def ReductionTypeSpec (curve : WeierstrassCurve ℤ) (p : ℕ) (code : ℤ) : Pr
 def ConductorValuationSpec (curve : WeierstrassCurve ℤ) (p n : ℕ) : Prop :=
   ∀ M : Modularity.ArithmeticModularRealization curve, M.level.factorization p = n
 
+/-- A claimed discriminant valuation on the locally minimal model at this prime. -/
+def DiscriminantValuationSpec (curve : WeierstrassCurve ℤ) (p n : ℕ) : Prop :=
+  LocalPrimeSpec curve p () ∧ curve.Δ.natAbs.factorization p = n
+
 end VerifiedLmfdb

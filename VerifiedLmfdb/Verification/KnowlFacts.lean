@@ -221,10 +221,10 @@ def checkedLocalPrimes {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).Is
 /-- Split out the supplied exact discriminant valuations from the verified local rows. -/
 def checkedDiscriminantValuations {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
     (rows : List LocalReductionClaim) (valid : ∀ row ∈ rows, row.Spec curve) :
-    List (LocalValueFact ℕ (fun p n => curve.Δ.natAbs.factorization p = n)) :=
+    List (LocalValueFact ℕ (DiscriminantValuationSpec curve)) :=
   checkedLocalValues rows LocalReductionClaim.discriminantValuation fun row hrow n hn =>
-    let ⟨hp, _, hvalue, _⟩ := valid row hrow
-    ⟨hp, hvalue n (Option.mem_def.mp hn)⟩
+    let ⟨hp, hminimal, hvalue, _⟩ := valid row hrow
+    ⟨hp, hminimal, hvalue n (Option.mem_def.mp hn)⟩
 
 /-- Split out the supplied exact j-denominator valuations from the verified local rows. -/
 def checkedJDenominatorValuations {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
@@ -345,5 +345,114 @@ def LmfdbLabelFact.ofChecked {curve : WeierstrassCurve ℤ} [(curve.baseChange �
     source.curveLabel.map Subtype.val, by
       refine ⟨?_, ?_, ?_, ?_⟩ <;> intro _ h <;>
         obtain ⟨value, _, rfl⟩ := Option.mem_map.mp h <;> exact value.property⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def ComplexMultiplicationFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic]
+    (source : ComplexMultiplicationFacts curve) : ComplexMultiplicationFact curve :=
+  ⟨source, source.endomorphismRing⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def IntrinsicTorsionOrderFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    (source : IntrinsicTorsionFact curve) : IntrinsicTorsionOrderFact curve :=
+  ⟨source, ⟨source.reported_eq_one, source.torsion_card.trans source.reported_eq_one.symm⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def CremonaLabelFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (source : CremonaSingletonFacts curve) : CremonaLabelFact curve :=
+  ⟨source, ⟨fun n _ => n.property, fun s _ => s.property, fun s _ => s.property⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def MaximalElladicGaloisRepFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic]
+    (source : NonmaxPrimeSupportFact curve)
+    (radical : Option { n : ℕ // n = source.primes.prod (fun p => (p : ℕ)) }) :
+    MaximalElladicGaloisRepFact curve :=
+  ⟨source, radical.map Subtype.val, ⟨source.nonCM, source.complete, fun _ h => by
+    obtain ⟨n, _, rfl⟩ := Option.mem_map.mp h
+    exact n.property⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def SerreInvariantsFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (source : SemistableSerreRecipeFact curve) : SerreInvariantsFact curve :=
+  ⟨source, ⟨source.minimal, source.semistable, source.goodAtTwo, source.exactRows⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def SzpiroRatioFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (source : ModifiedSzpiroRatioFacts curve) : SzpiroRatioFact curve :=
+  ⟨source, ⟨source.one_lt_conductor, source.error_nonneg, source.within_error⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def AnalyticShaOrderFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic]
+    (source : RoundedAnalyticShaFact curve) : AnalyticShaOrderFact curve :=
+  ⟨source, ⟨source.value_pos, source.rounds, fun ps _ => ps.property⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def MinimalTwistFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (source : MinimumQuadraticTwistEvidence curve) : MinimalTwistFact curve :=
+  ⟨source, ⟨source.minimum.minimal, source.minimum.conductor_minimal⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def ModulusImagesFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]
+    (source : ModulusImageListFact curve) : ModulusImagesFact curve :=
+  ⟨source, ⟨source.sublist, source.hasEvidence⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def IwasawaInvariantsFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic]
+    (source : IwasawaFacts curve) : IwasawaInvariantsFact curve :=
+  ⟨source, ⟨source.symbols.correct, fun row _ => row.symbol_eq⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def FaltingsHeightIndexFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic]
+    (source : FaltingsIndexFact curve) : FaltingsHeightIndexFact curve :=
+  ⟨source, source.mem_predecessors⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def FaltingsAreaRatioFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic]
+    (source : FaltingsRatioFact curve) : FaltingsAreaRatioFact curve :=
+  ⟨source, source.area_eq⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def RegulatorFact.ofEvidence {W : WeierstrassCurve ℚ} [W.toAffine.IsElliptic]
+    (source : RegulatorFacts W) : RegulatorFact W :=
+  ⟨source, ⟨source.error_nonneg, source.within_error⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def CanonicalHeightFact.ofEvidence {curve : WeierstrassCurve ℚ}
+    [curve.IsElliptic] {n : ℕ} {points : Fin n → curve.toAffine.Point}
+    (source : CanonicalHeightFacts points) : CanonicalHeightFact points :=
+  ⟨source, fun i => ⟨source.error_nonneg i, source.within_error i⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def TorsionSubgroupFact.ofEvidence
+    {curve : WeierstrassCurve ℚ} {n : ℕ} {points : Fin n → curve.toAffine.Point}
+    (source : TorsionPresentation points) : TorsionSubgroupFact points :=
+  ⟨source, ⟨source.factor_nontrivial, source.factors_divide, source.realization⟩⟩
+
+/-- Construct the public Fact from existing checked evidence. -/
+def TorsionPrimeSupportFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    (source : TorsionPrimeSupportFacts curve) : TorsionPrimeSupportFact curve :=
+  ⟨source, ⟨source.nodup, source.exact_support⟩⟩
+
+/-- Expose complete class evidence without requiring a native ordering. -/
+def IsogenyClassFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (evidence : IsogenyClassFacts curve) (ordering : Option (IsogenyClassOrdering
+      evidence.representatives)) : IsogenyClassFact curve :=
+  ⟨evidence, ordering, evidence.distinct, evidence.exhaustive⟩
+
+/-- Project the checked class and prime from the native normalized ball. -/
+def PadicRegulatorBallFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    (source : StoredPadicRegulatorFact curve) : PadicRegulatorBallFact curve :=
+  ⟨source, source.classLabel_eq, source.prime_eq⟩
+
+/-- Project the verified ball containment in the rank-zero case. -/
+def RankZeroPadicRegulatorBallFact.ofEvidence {curve : WeierstrassCurve ℤ}
+    (source : RankZeroPadicRegulatorFact curve) : RankZeroPadicRegulatorBallFact curve :=
+  ⟨source, source.contains⟩
 
 end VerifiedLmfdb

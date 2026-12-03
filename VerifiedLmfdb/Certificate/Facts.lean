@@ -521,6 +521,29 @@ structure TamagawaProductFact (curve : WeierstrassCurve ℤ)
   /-- Equality with the product over all rational finite places. -/
   correct : (curve.baseChange ℚ).tamagawaProduct (R := ℤ) = value
 
+/-- An enclosure for the analytic BSD quotient using the intrinsic arithmetic factors. -/
+structure AnalyticShaFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- Order of the leading Taylor coefficient at the central point. -/
+  order : ℕ
+  /-- Exact rational representation of the reported analytic quotient. -/
+  reported : ℚ
+  /-- Nonnegative rational enclosure radius. -/
+  error : { ε : ℚ // 0 ≤ ε }
+  /-- The analytic order is identified for each explicit realization of this equation. -/
+  order_correct : ∀ m : ArithmeticModularRealization curve, analyticOrderAt m.formL 1 = order
+  /-- The denominator in the analytic BSD quotient is positive. -/
+  denominator_pos :
+    let E := curve.baseChange ℚ
+    0 < E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)
+  /-- The true analytic quotient lies within the reported error for each realization. -/
+  correct : ∀ m : ArithmeticModularRealization curve,
+    let E := curve.baseChange ℚ
+    |(iteratedDeriv order m.formL 1).re / (order.factorial : ℝ) *
+      (Nat.card (AddCommGroup.torsion E.toAffine.Point) : ℝ) ^ 2 /
+      (E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)) -
+      (reported : ℝ)| ≤ (error.val : ℝ)
+
 /-- The analytic quotient's enclosure lies strictly in a single integer rounding cell. -/
 structure RoundedAnalyticShaFact (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
@@ -877,5 +900,182 @@ structure IsogenyMatrixFact (curve : WeierstrassCurve ℤ) [(curve.baseChange �
     degrees = Finset.univ.image (C.isogenyMatrix C.curveIndex) ∧
     ∀ rows ∈ matrix, Nonempty (IsogenyClassOrdering C.representatives) ∧
       rows = List.ofFn fun i => List.ofFn (C.isogenyMatrix i)
+
+/-- Geometric endomorphisms specified by the submitted CM code. -/
+structure ComplexMultiplicationFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic]
+    extends ComplexMultiplicationFacts curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : (discriminant = 0 ∧ Nonempty (ℤ ≃+* (curve.baseChange ℚ).GeometricEnd)) ∨
+      (discriminant < 0 ∧ ∃ h : discriminant % 4 = 0 ∨ discriminant % 4 = 1,
+        Nonempty (QuadraticOrder.toSubalgebra discriminant h ≃+*
+          (curve.baseChange ℚ).GeometricEnd))
+
+/-- Exact intrinsic torsion in the trivial full rational torsion case. -/
+structure IntrinsicTorsionOrderFact (curve : WeierstrassCurve ℤ)
+    extends IntrinsicTorsionFact curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : reported = 1 ∧
+    Nat.card (AddCommGroup.torsion (curve.baseChange ℚ).toAffine.Point) = reported
+
+/-- Cremona fields supported by the proved singleton orderings. -/
+structure CremonaLabelFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
+    extends CremonaSingletonFacts curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : (∀ n ∈ number, evidence.onlyCurve.isSome ∧ n.val = 1) ∧
+    (∀ s ∈ isoLabel, evidence.onlyClass.isSome ∧
+      cremonaSingletonClassLabel evidence.conductor.val = s.val) ∧
+    (∀ s ∈ curveLabel, evidence.onlyClass.isSome ∧ evidence.onlyCurve.isSome ∧
+      cremonaSingletonCurveLabel evidence.conductor.val = s.val)
+
+/-- Complete exceptional integral image support for a non-CM curve. -/
+structure MaximalElladicGaloisRepFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic]
+    extends NonmaxPrimeSupportFact curve where
+  /-- The submitted radical when independently matched to the checked support. -/
+  radical : Option ℕ
+  /-- The actual exceptional support and the reported product, when checked. -/
+  correct : (¬ (curve.baseChange ℚ).HasGeometricCM) ∧
+    (letI := Classical.decEq (AlgebraicClosure ℚ)
+     ∀ p : Nat.Primes, ∃ image : PadicGaloisImageFact curve p,
+       p ∈ primes ↔ image.image ≠ ⊤) ∧
+    ∀ n ∈ radical, n = primes.prod (fun p => (p : ℕ))
+
+/-- Exact exceptional triples with the hypotheses of the semistable recipe. -/
+structure SerreInvariantsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
+    extends SemistableSerreRecipeFact curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ) ∧
+    IsSemistable (𝓞 ℚ) (curve.baseChange ℚ) ∧
+    (¬ 2 ∣ curve.Δ.natAbs) ∧ rows = semistableSerreInvariants curve.Δ.natAbs
+
+/-- Checked modified Szpiro ratio with a positive logarithmic denominator. -/
+structure SzpiroRatioFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
+    extends ModifiedSzpiroRatioFacts curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : 1 < conductor ∧ 0 ≤ error ∧
+    |Real.log (max (curve.c₄.natAbs ^ 3) (curve.c₆.natAbs ^ 2) : ℕ) /
+      Real.log conductor - (reported : ℝ)| ≤ (error : ℝ)
+
+/-- The unique positive integer in whose rounding cell the analytic enclosure lies. -/
+structure AnalyticShaOrderFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic]
+    extends RoundedAnalyticShaFact curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : 0 < value ∧ |analytic.reported - (value : ℚ)| + analytic.error.val < 1 / 2 ∧
+    ∀ ps ∈ primes, ps.val = value.primeFactors
+
+/-- A globally minimal representative of a least-conductor quadratic twist. -/
+structure MinimalTwistFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
+    extends MinimumQuadraticTwistEvidence curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : letI := minimum.elliptic
+    WeierstrassCurve.IsGlobalMinimal ℤ (minimum.equation.baseChange ℚ) ∧
+      ∀ (d : ℚ), d ≠ 0 →
+        let W := (curve.baseChange ℚ).quadraticTwistOf 0 (-d)
+        ∀ hW : W.IsElliptic,
+          letI := hW
+          Ideal.absNorm ((minimum.equation.baseChange ℚ).algorithmicConductor ℤ) ≤
+            Ideal.absNorm (W.algorithmicConductor ℤ)
+
+/-- The checked ordered sublist of composite-modulus image labels. -/
+structure ModulusImagesFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]
+    extends ModulusImageListFact curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : (entries.map ModulusImageLabelFact.label).Sublist reported ∧
+    (reported = [] ∨ entries ≠ [])
+
+/-- Checked Iwasawa evidence uses the normalized modular symbols of this realization. -/
+structure IwasawaInvariantsFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic]
+    extends IwasawaFacts curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct :
+    (∀ r, (symbols.value r : ℝ) = Modularity.normalizedRealModularSymbol symbols.realization r) ∧
+    ∀ row ∈ rows, letI : Fact row.prime.val.Prime := ⟨row.prime.property⟩
+      ∀ r, (row.integralSymbol r : ℚ_[row.prime.val]) = (symbols.value r : ℚ_[row.prime.val])
+
+/-- The exact set of predecessors in the Faltings height order. -/
+structure FaltingsHeightIndexFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic]
+    extends FaltingsIndexFact curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : ∀ i, i ∈ predecessors ↔
+    faltingsPrecedes (fun j =>
+      let _ := model.elliptic j
+      catalogueFaltingsHeight (model.representatives j)) i model.curveIndex
+
+/-- The ratio to the attained maximum area in the complete class. -/
+structure FaltingsAreaRatioFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic]
+    extends FaltingsRatioFact curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : letI := model.elliptic maximizingIndex
+    complexPeriodArea (model.representatives maximizingIndex) =
+      (ratio.val : ℝ) * complexPeriodArea (curve.baseChange ℚ)
+
+/-- Checked interval for the rational Néron–Tate regulator. -/
+structure RegulatorFact (W : WeierstrassCurve ℚ) [W.toAffine.IsElliptic]
+    extends RegulatorFacts W where
+  /-- The exact checked conclusion of the native field. -/
+  correct : 0 ≤ error ∧ |W.toAffine.regulator - (reported : ℝ)| ≤ (error : ℝ)
+
+/-- Checked canonical heights for the indexed points. -/
+structure CanonicalHeightFact {curve : WeierstrassCurve ℚ}
+    [curve.IsElliptic] {n : ℕ}
+    (points : Fin n → curve.toAffine.Point)
+    extends CanonicalHeightFacts points where
+  /-- The exact checked conclusion of the native field. -/
+  correct : ∀ i, 0 ≤ error i ∧ |(points i).canonicalHeight - (reported i : ℝ)| ≤ (error i : ℝ)
+
+/-- Exact invariant factors and the images of their standard generators. -/
+structure TorsionSubgroupFact {curve : WeierstrassCurve ℚ} {n : ℕ}
+    (points : Fin n → curve.toAffine.Point)
+    extends TorsionPresentation points where
+  /-- The exact checked conclusion of the native field. -/
+  correct : (∀ j, 1 < factor j) ∧ (∀ i j, i < j → factor i ∣ factor j) ∧
+    ∃ e : (∀ j, ZMod (factor j)) ≃+ AddCommGroup.torsion curve.toAffine.Point,
+      ∀ j, (e (Pi.single j 1) : curve.toAffine.Point) = points (indices j)
+
+/-- The complete duplicate-free prime support of the exact rational torsion order. -/
+structure TorsionPrimeSupportFact (curve : WeierstrassCurve ℤ)
+    extends TorsionPrimeSupportFacts curve where
+  /-- The exact checked conclusion of the native field. -/
+  correct : primes.Nodup ∧ ∀ p, p ∈ primes ↔ p.Prime ∧
+      p ∣ Nat.card (AddCommGroup.torsion (curve.baseChange ℚ).toAffine.Point)
+
+/-- Complete distinct isogeny class representatives and optional native order. -/
+structure IsogenyClassFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
+  /-- The representatives and the proved minimum degrees between them. -/
+  evidence : IsogenyClassFacts curve
+  /-- Native order, when verified separately. -/
+  ordering : Option (IsogenyClassOrdering evidence.representatives)
+  /-- Distinct representatives cover every rational isomorphism type in the class. -/
+  correct :
+    (∀ i j (C : WeierstrassCurve.VariableChange ℚ),
+      C • evidence.representatives i = evidence.representatives j → i = j) ∧
+    ∀ (W : WeierstrassCurve ℚ), W.IsElliptic →
+      Nonempty (Isogeny (curve.baseChange ℚ).toAffine W.toAffine) →
+        ∃ (i : Fin evidence.classSize) (C : WeierstrassCurve.VariableChange ℚ),
+          C • W = evidence.representatives i
+
+/-- The checked native p-adic regulator ball, including its class binding. -/
+structure PadicRegulatorBallFact (curve : WeierstrassCurve ℤ)
+    extends StoredPadicRegulatorFact curve where
+  /-- The checked class label and the intrinsic prime of the ball. -/
+  correct : lmfdbIsoLabel evidence.roster.conductor evidence.roster.classIndex.val =
+    classLabel ∧ (report.p : ℕ) = evidence.p
+
+/-- The rank-zero regulator ball in canonical storage form. -/
+structure RankZeroPadicRegulatorBallFact (curve : WeierstrassCurve ℤ)
+    extends RankZeroPadicRegulatorFact curve where
+  /-- The p-adic value is in the ball specified by the report. -/
+  correct :
+    letI := elliptic
+    letI : Fact (report.p : ℕ).Prime := ⟨report.p.property⟩
+    ‖rankZeroPadicRegulator (curve.baseChange ℚ) rankZero report.p -
+      (report.p : ℚ_[(report.p : ℕ)]) ^ report.val * (report.unit : ℚ_[(report.p : ℕ)])‖ ≤
+      ((report.p : ℕ) : ℝ) ^ (-report.prec)
 
 end VerifiedLmfdb
