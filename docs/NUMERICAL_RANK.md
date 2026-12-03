@@ -20,7 +20,8 @@ explicit settings, including the exact polynomial demo's precision 0, retain
 their original meaning. A numerical observation must have at least two bits
 and its requested working precision must match its stored policy.
 
-Run `lake exe precision-policy` to inspect the current default.
+The current default is `globalPrecision` in `VerifiedLcalc.NumericalRank`; evaluate
+it with `#eval` to inspect it.
 
 ## Certificate meaning
 
@@ -71,7 +72,6 @@ smallness condition while its actual analytic order is zero.
 
 ```
 lake build
-lake exe precision-policy
 lake env lean tests/VerifiedLcalcTests/Fixtures/NumericalQuartic.lean
 lake env lean tests/consumers/NumericalQuartic.lean
 lake env lean tests/audits/Audit.lean

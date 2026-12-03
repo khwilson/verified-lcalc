@@ -184,8 +184,8 @@ kernel-checks positive, negative, and interval exponential examples.
 an independently proved tail estimate. It includes a rank-zero theorem for an
 analytic function whose actual central real part satisfies that estimate.
 The theorem does not provide an elliptic-curve evaluation formula or tail bound.
-The compiled scalar demo is `lake exe exp-enclosure -1 0 24`, with exact rational
-endpoints. Numerical examples use kernel checking, never native verification.
+Scalar enclosures have exact rational endpoints. Numerical examples use kernel
+checking, never native verification.
 
 ## Mathlib elliptic L-series
 

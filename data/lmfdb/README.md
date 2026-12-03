@@ -24,13 +24,15 @@ The source data is distributed under the Artistic License 2.0, preserved in
 `raw/ECDATA-LICENSE`. The retained `ecdata-files.py` is upstream provenance and
 schema documentation, not executed by this project.
 
-The Lean `import-lmfdb` executable selects the first 1000 source rows not already
-in the baseline. It writes the supplemental JSON and Lean constants. Supplemental
+The retired Lean `import-lmfdb` executable selected the first 1000 source rows not
+already in the baseline and wrote the supplemental JSON and Lean constants. Supplemental
 cases retain source order; the combined list is serialized in label order to
 allow a linear kernel check of uniqueness. Source equations, conductors and
 analytic ranks match exactly in all 300 overlapping direct-API records.
 
-Reproduce with `lake exe import-lmfdb`. Kernel-checked counts and uniqueness
+The importer was removed from the default build with the other Lean executables; the
+committed snapshots and `../SHA256SUMS` are the record, and a Python subcommand will
+replace it. Kernel-checked counts and uniqueness
 are in VerifiedLcalc.LmfdbSupplementProofs. Reference ranks are regression data,
 not analytic certificate evidence. The arithmetic backend receives CurveInput,
 which does not contain the expected rank.

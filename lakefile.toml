@@ -1,6 +1,6 @@
 name = "verified-lcalc"
 version = "0.1.0"
-defaultTargets = ["VerifiedLcalc", "ec-coefficients", "exp-enclosure", "precision-policy", "import-lmfdb"]
+defaultTargets = ["VerifiedLcalc"]
 
 [[require]]
 name = "mathlib"
@@ -101,19 +101,3 @@ needs = [
   "@/witness_tests_fixtures_lmfdb_37_a1_trace_hash",
   "@/torsionFixture120b4",
 ]
-
-[[lean_exe]]
-name = "ec-coefficients"
-root = "EcMain"
-
-[[lean_exe]]
-name = "exp-enclosure"
-root = "ExpMain"
-
-[[lean_exe]]
-name = "precision-policy"
-root = "PrecisionMain"
-
-[[lean_exe]]
-name = "import-lmfdb"
-root = "ImportLmfdbMain"
