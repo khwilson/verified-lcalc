@@ -18132,7 +18132,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.conductorValuation",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 195,
+          "line": 197,
           "role": "claim",
           "route": "ec_localdata.conductor_valuation#route:0"
         },
@@ -18223,7 +18223,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 195,
+              "line": 197,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.conductorValuation"
             }
@@ -18280,7 +18280,7 @@
               "role": "claim"
             },
             {
-              "line": 195,
+              "line": 197,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.conductorValuation",
               "role": "claim"
@@ -18345,7 +18345,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 195,
+              "line": 197,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.conductorValuation"
             }
@@ -18402,7 +18402,7 @@
               "role": "claim"
             },
             {
-              "line": 195,
+              "line": 197,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.conductorValuation",
               "role": "claim"
@@ -18599,7 +18599,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.discriminantValuation",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 193,
+          "line": 195,
           "role": "claim",
           "route": "ec_localdata.discriminant_valuation#route:0"
         },
@@ -18667,7 +18667,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 193,
+              "line": 195,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.discriminantValuation"
             }
@@ -18719,7 +18719,7 @@
               "role": "claim"
             },
             {
-              "line": 193,
+              "line": 195,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.discriminantValuation",
               "role": "claim"
@@ -18778,7 +18778,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 193,
+              "line": 195,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.discriminantValuation"
             }
@@ -18830,7 +18830,7 @@
               "role": "claim"
             },
             {
-              "line": 193,
+              "line": 195,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.discriminantValuation",
               "role": "claim"
@@ -19002,7 +19002,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.jDenominatorValuation",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 197,
+          "line": 199,
           "role": "claim",
           "route": "ec_localdata.j_denominator_valuation#route:0"
         },
@@ -19070,7 +19070,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 197,
+              "line": 199,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.jDenominatorValuation"
             }
@@ -19122,7 +19122,7 @@
               "role": "claim"
             },
             {
-              "line": 197,
+              "line": 199,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.jDenominatorValuation",
               "role": "claim"
@@ -19181,7 +19181,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 197,
+              "line": 199,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.jDenominatorValuation"
             }
@@ -19233,7 +19233,7 @@
               "role": "claim"
             },
             {
-              "line": 197,
+              "line": 199,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.jDenominatorValuation",
               "role": "claim"
@@ -19405,7 +19405,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.kodairaSymbol",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 203,
+          "line": 205,
           "role": "claim",
           "route": "ec_localdata.kodaira_symbol#route:0"
         },
@@ -19473,7 +19473,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 203,
+              "line": 205,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.kodairaSymbol"
             }
@@ -19525,7 +19525,7 @@
               "role": "claim"
             },
             {
-              "line": 203,
+              "line": 205,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.kodairaSymbol",
               "role": "claim"
@@ -19584,7 +19584,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 203,
+              "line": 205,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.kodairaSymbol"
             }
@@ -19636,7 +19636,7 @@
               "role": "claim"
             },
             {
-              "line": 203,
+              "line": 205,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.kodairaSymbol",
               "role": "claim"
@@ -20065,7 +20065,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.prime",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 191,
+          "line": 193,
           "role": "claim",
           "route": "ec_localdata.prime#route:0"
         },
@@ -20133,7 +20133,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 191,
+              "line": 193,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.prime"
             }
@@ -20185,7 +20185,7 @@
               "role": "claim"
             },
             {
-              "line": 191,
+              "line": 193,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.prime",
               "role": "claim"
@@ -20244,7 +20244,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 191,
+              "line": 193,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.prime"
             }
@@ -20296,7 +20296,7 @@
               "role": "claim"
             },
             {
-              "line": 191,
+              "line": 193,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.prime",
               "role": "claim"
@@ -20468,7 +20468,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.reductionType",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 199,
+          "line": 201,
           "role": "claim",
           "route": "ec_localdata.reduction_type#route:0"
         },
@@ -20536,7 +20536,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 199,
+              "line": 201,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.reductionType"
             }
@@ -20588,7 +20588,7 @@
               "role": "claim"
             },
             {
-              "line": 199,
+              "line": 201,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.reductionType",
               "role": "claim"
@@ -20647,7 +20647,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 199,
+              "line": 201,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.reductionType"
             }
@@ -20699,7 +20699,7 @@
               "role": "claim"
             },
             {
-              "line": 199,
+              "line": 201,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.reductionType",
               "role": "claim"
@@ -20871,7 +20871,7 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.rootNumber",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 205,
+          "line": 207,
           "role": "claim",
           "route": "ec_localdata.root_number#route:0"
         },
@@ -20946,7 +20946,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 205,
+              "line": 207,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.rootNumber"
             }
@@ -21003,7 +21003,7 @@
               "role": "claim"
             },
             {
-              "line": 205,
+              "line": 207,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.rootNumber",
               "role": "claim"
@@ -21068,7 +21068,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 205,
+              "line": 207,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.rootNumber"
             }
@@ -21125,7 +21125,7 @@
               "role": "claim"
             },
             {
-              "line": 205,
+              "line": 207,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.rootNumber",
               "role": "claim"
@@ -21303,28 +21303,28 @@
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawaNumber",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 201,
+          "line": 203,
           "role": "claim",
           "route": "ec_localdata.tamagawa_number#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIShift",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 211,
+          "line": 213,
           "role": "claim",
           "route": "ec_localdata.tamagawa_number#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIIShift",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 207,
+          "line": 209,
           "role": "claim",
           "route": "ec_localdata.tamagawa_number#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIVEvidence",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 209,
+          "line": 211,
           "role": "claim",
           "route": "ec_localdata.tamagawa_number#route:0"
         },
@@ -21378,22 +21378,22 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 201,
+              "line": 203,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaNumber"
             },
             {
-              "line": 211,
+              "line": 213,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIShift"
             },
             {
-              "line": 207,
+              "line": 209,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIIShift"
             },
             {
-              "line": 209,
+              "line": 211,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIVEvidence"
             }
@@ -21434,25 +21434,25 @@
               "role": "claim"
             },
             {
-              "line": 201,
+              "line": 203,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaNumber",
               "role": "claim"
             },
             {
-              "line": 211,
+              "line": 213,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIShift",
               "role": "claim"
             },
             {
-              "line": 207,
+              "line": 209,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIIShift",
               "role": "claim"
             },
             {
-              "line": 209,
+              "line": 211,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIVEvidence",
               "role": "claim"
@@ -21499,22 +21499,22 @@
               "name": "VerifiedLmfdb.EllipticWitness.localInvariants"
             },
             {
-              "line": 201,
+              "line": 203,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaNumber"
             },
             {
-              "line": 211,
+              "line": 213,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIShift"
             },
             {
-              "line": 207,
+              "line": 209,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIIShift"
             },
             {
-              "line": 209,
+              "line": 211,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIVEvidence"
             }
@@ -21555,25 +21555,25 @@
               "role": "claim"
             },
             {
-              "line": 201,
+              "line": 203,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaNumber",
               "role": "claim"
             },
             {
-              "line": 211,
+              "line": 213,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIShift",
               "role": "claim"
             },
             {
-              "line": 207,
+              "line": 209,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIIShift",
               "role": "claim"
             },
             {
-              "line": 209,
+              "line": 211,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIVEvidence",
               "role": "claim"
@@ -25466,7 +25466,7 @@
         {
           "declaration": "VerifiedLmfdb.PadicRegulatorClaim.p",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 110,
+          "line": 112,
           "role": "claim",
           "route": "ec_padic.p#route:0"
         },
@@ -25541,7 +25541,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.padicRegulator"
             },
             {
-              "line": 110,
+              "line": 112,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.p"
             }
@@ -25598,7 +25598,7 @@
               "role": "claim"
             },
             {
-              "line": 110,
+              "line": 112,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.p",
               "role": "claim"
@@ -25663,7 +25663,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.padicRegulator"
             },
             {
-              "line": 110,
+              "line": 112,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.p"
             }
@@ -25720,7 +25720,7 @@
               "role": "claim"
             },
             {
-              "line": 110,
+              "line": 112,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.p",
               "role": "claim"
@@ -26134,7 +26134,7 @@
         {
           "declaration": "VerifiedLmfdb.PadicRegulatorClaim.prec",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 112,
+          "line": 114,
           "role": "claim",
           "route": "ec_padic.prec#route:0"
         },
@@ -26209,7 +26209,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.padicRegulator"
             },
             {
-              "line": 112,
+              "line": 114,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.prec"
             }
@@ -26266,7 +26266,7 @@
               "role": "claim"
             },
             {
-              "line": 112,
+              "line": 114,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.prec",
               "role": "claim"
@@ -26331,7 +26331,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.padicRegulator"
             },
             {
-              "line": 112,
+              "line": 114,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.prec"
             }
@@ -26388,7 +26388,7 @@
               "role": "claim"
             },
             {
-              "line": 112,
+              "line": 114,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.prec",
               "role": "claim"
@@ -26802,7 +26802,7 @@
         {
           "declaration": "VerifiedLmfdb.PadicRegulatorClaim.unit",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 116,
+          "line": 118,
           "role": "claim",
           "route": "ec_padic.unit#route:0"
         },
@@ -26884,7 +26884,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.padicRegulator"
             },
             {
-              "line": 116,
+              "line": 118,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.unit"
             }
@@ -26946,7 +26946,7 @@
               "role": "claim"
             },
             {
-              "line": 116,
+              "line": 118,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.unit",
               "role": "claim"
@@ -27017,7 +27017,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.padicRegulator"
             },
             {
-              "line": 116,
+              "line": 118,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.unit"
             }
@@ -27079,7 +27079,7 @@
               "role": "claim"
             },
             {
-              "line": 116,
+              "line": 118,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.unit",
               "role": "claim"
@@ -27499,7 +27499,7 @@
         {
           "declaration": "VerifiedLmfdb.PadicRegulatorClaim.val",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 114,
+          "line": 116,
           "role": "claim",
           "route": "ec_padic.val#route:0"
         },
@@ -27560,7 +27560,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.padicRegulator"
             },
             {
-              "line": 114,
+              "line": 116,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.val"
             }
@@ -27607,7 +27607,7 @@
               "role": "claim"
             },
             {
-              "line": 114,
+              "line": 116,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.val",
               "role": "claim"
@@ -27660,7 +27660,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.padicRegulator"
             },
             {
-              "line": 114,
+              "line": 116,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.val"
             }
@@ -27707,7 +27707,7 @@
               "role": "claim"
             },
             {
-              "line": 114,
+              "line": 116,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.PadicRegulatorClaim.val",
               "role": "claim"
@@ -28109,7 +28109,7 @@
         {
           "declaration": "VerifiedLmfdb.TorsionGrowthFieldClaim.degree",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 88,
+          "line": 90,
           "role": "claim",
           "route": "ec_torsion_growth.degree#route:0"
         },
@@ -28164,7 +28164,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.torsionGrowthField"
             },
             {
-              "line": 88,
+              "line": 90,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.TorsionGrowthFieldClaim.degree"
             }
@@ -28206,7 +28206,7 @@
               "role": "claim"
             },
             {
-              "line": 88,
+              "line": 90,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.TorsionGrowthFieldClaim.degree",
               "role": "claim"
@@ -28628,7 +28628,7 @@
         {
           "declaration": "VerifiedLmfdb.TorsionGrowthFieldClaim.coefficients",
           "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-          "line": 86,
+          "line": 88,
           "role": "claim",
           "route": "ec_torsion_growth.field#route:0"
         },
@@ -28697,7 +28697,7 @@
               "name": "VerifiedLmfdb.EllipticWitness.torsionGrowthField"
             },
             {
-              "line": 86,
+              "line": 88,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.TorsionGrowthFieldClaim.coefficients"
             }
@@ -28749,7 +28749,7 @@
               "role": "claim"
             },
             {
-              "line": 86,
+              "line": 88,
               "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
               "name": "VerifiedLmfdb.TorsionGrowthFieldClaim.coefficients",
               "role": "claim"
@@ -34095,7 +34095,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.prime",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.prime",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 191,
+      "line": 193,
       "dependency_layer": 0
     },
     {
@@ -34131,7 +34131,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.discriminantValuation",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.discriminantValuation",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 193,
+      "line": 195,
       "dependency_layer": 0
     },
     {
@@ -34140,7 +34140,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.jDenominatorValuation",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.jDenominatorValuation",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 197,
+      "line": 199,
       "dependency_layer": 0
     },
     {
@@ -34149,7 +34149,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.reductionType",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.reductionType",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 199,
+      "line": 201,
       "dependency_layer": 0
     },
     {
@@ -34158,7 +34158,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.conductorValuation",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.conductorValuation",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 195,
+      "line": 197,
       "dependency_layer": 0
     },
     {
@@ -34185,7 +34185,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.kodairaSymbol",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.kodairaSymbol",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 203,
+      "line": 205,
       "dependency_layer": 0
     },
     {
@@ -34221,7 +34221,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.tamagawaNumber",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawaNumber",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 201,
+      "line": 203,
       "dependency_layer": 0
     },
     {
@@ -34230,7 +34230,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIShift",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIShift",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 211,
+      "line": 213,
       "dependency_layer": 0
     },
     {
@@ -34239,7 +34239,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIIShift",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIIIShift",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 207,
+      "line": 209,
       "dependency_layer": 0
     },
     {
@@ -34248,7 +34248,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIVEvidence",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIVEvidence",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 209,
+      "line": 211,
       "dependency_layer": 0
     },
     {
@@ -34284,7 +34284,7 @@
       "label": "VerifiedLmfdb.LocalReductionClaim.rootNumber",
       "declaration": "VerifiedLmfdb.LocalReductionClaim.rootNumber",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 205,
+      "line": 207,
       "dependency_layer": 0
     },
     {
@@ -34374,7 +34374,7 @@
       "label": "VerifiedLmfdb.PadicRegulatorClaim.p",
       "declaration": "VerifiedLmfdb.PadicRegulatorClaim.p",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 110,
+      "line": 112,
       "dependency_layer": 0
     },
     {
@@ -34410,7 +34410,7 @@
       "label": "VerifiedLmfdb.PadicRegulatorClaim.prec",
       "declaration": "VerifiedLmfdb.PadicRegulatorClaim.prec",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 112,
+      "line": 114,
       "dependency_layer": 0
     },
     {
@@ -34446,7 +34446,7 @@
       "label": "VerifiedLmfdb.PadicRegulatorClaim.val",
       "declaration": "VerifiedLmfdb.PadicRegulatorClaim.val",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 114,
+      "line": 116,
       "dependency_layer": 0
     },
     {
@@ -34464,7 +34464,7 @@
       "label": "VerifiedLmfdb.PadicRegulatorClaim.unit",
       "declaration": "VerifiedLmfdb.PadicRegulatorClaim.unit",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 116,
+      "line": 118,
       "dependency_layer": 0
     },
     {
@@ -34500,7 +34500,7 @@
       "label": "VerifiedLmfdb.TorsionGrowthFieldClaim.coefficients",
       "declaration": "VerifiedLmfdb.TorsionGrowthFieldClaim.coefficients",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 86,
+      "line": 88,
       "dependency_layer": 0
     },
     {
@@ -34554,7 +34554,7 @@
       "label": "VerifiedLmfdb.TorsionGrowthFieldClaim.degree",
       "declaration": "VerifiedLmfdb.TorsionGrowthFieldClaim.degree",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
-      "line": 88,
+      "line": 90,
       "dependency_layer": 0
     },
     {
