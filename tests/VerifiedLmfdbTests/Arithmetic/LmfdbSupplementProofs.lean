@@ -23,6 +23,7 @@ def sortedAllLabels : List Nat := allCases.map (fun c => labelKey c.input.label)
 set_option maxRecDepth 100000
 
 set_option maxHeartbeats 10000000 in
+-- Kernel reduction computes 1100 label keys and compares all adjacent pairs.
 /-- Adjacent comparisons give a small kernel certificate of global uniqueness. -/
 theorem labels_strictly_sorted : sortedAllLabels.IsChain (· < ·) := by
   unfold sortedAllLabels
