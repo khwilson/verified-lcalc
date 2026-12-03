@@ -113,8 +113,8 @@ example : addOrderOf (TorsionOrderFour.torsion_generators.point ⟨0, by decide�
 private def membershipOnly := TorsionGeneratorCoordinates.certificate
 private def submittedPoints := membershipOnly.torsionGenerators.get (by decide +kernel)
 
-example : submittedPoints.1 = 1 := rfl
-example : submittedPoints.2 ⟨0, by decide +kernel⟩ =
+example : submittedPoints.family.1 = 1 := rfl
+example : submittedPoints.family.2 ⟨0, by decide +kernel⟩ =
     TorsionGeneratorCoordinates.torsion_generators.point ⟨0, by decide +kernel⟩ := rfl
 example : membershipOnly.torsionGeneratorOrders.isNone := by decide +kernel
 example : membershipOnly.torsionGeneration.isNone := by decide +kernel
