@@ -177,6 +177,12 @@ def migrate(root: Path) -> None:
         "tests/consumers/CertificateProofCompanions.lean",
     ):
         add_import(root, name, "VerifiedLmfdb.Numerics.BoxSound")
+    add_import(
+        root,
+        "VerifiedLmfdb/EllipticCurve/Derivative.lean",
+        "VerifiedLmfdb.Numerics.BoxPredicates",
+        public=True,
+    )
     doc = root / "docs/NUMERICAL_RANK.md"
     doc.write_text(
         doc.read_text().replace(
