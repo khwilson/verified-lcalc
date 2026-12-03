@@ -12,10 +12,25 @@ under `examples/certify_ec/` and three small JSON witnesses under `data/witnesse
 Generic request/checker types remain under `VerifiedLcalc/Certificate*`; those
 are library code, not a collection of curve certificates.
 
+The regression tests here, in `consumers/` and in `audits/` form the
+`RegressionTests` library of `lakefile.certificates.lean`. Each module passes
+when it compiles; expected output, including every `#print axioms` result in an
+audit, is pinned with `#guard_msgs`. Run them with
+`lake -f lakefile.certificates.lean test`; Lake reruns only the modules whose
+source, imports or `needs` inputs changed. A test that reads a file while it
+elaborates must add that file to the library's `needs`.
+
 Run `make test-certificates` for command rejection, JSON, precision hypotheses,
 finite cardinalities and compiled proof reuse. Run `make test-lean` for the full
 project build, certificate tests and arithmetic/axiom audits. Python only
 orchestrates those commands; all mathematics and mathematical checks are Lean.
+
+The 37.a1 trace-hash fixture (`VerifiedLcalcTests/Fixtures/TraceHash.lean`) and
+its consumer (`consumers/TraceHash.lean`) are opt-in examples outside both gates,
+because the fixture alone takes about twelve minutes to elaborate. Run them with
+`lake -f lakefile.certificates.lean build VerifiedLcalcTests.Fixtures.TraceHash` and
+`lake -f lakefile.certificates.lean env lean tests/consumers/TraceHash.lean`. The
+production `trace_hash` check in `certify_ec` is unchanged.
 
 `GlobalMinimality.lean` checks the canonical TauCeti predicate on the borderline
 2-adic model 32.a4, a prime outside its witness support, and standard-only axiom
