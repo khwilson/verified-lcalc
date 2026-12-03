@@ -67,8 +67,16 @@ fixture audit, and published curve catalogues together from `main`.
 
 ## Verify and replay a signed release
 
-New releases contain `catalog.json` and `witnesses.jsonl.gz`, both signed by
-the certificate batch workflow on GitHub-hosted runners. The catalog records
+The batch workflow that signed these releases and the replay script have been removed
+from `main`. The signed releases and their attestations remain. This section applies
+only to a signed release that has both `witnesses.jsonl.gz` and
+`provenance.sigstore.json`, such as `ec-certificates-45729516817-1`. Check the asset
+list first. The earlier releases are covered at the end of this section. The commands
+below check out the release's own revision before replaying, and that revision still
+contains `scripts/replay_ec_batch.py`.
+
+A signed release contains `catalog.json` and `witnesses.jsonl.gz`, both signed by the
+removed workflow on GitHub-hosted runners. The catalog records
 the selected input and checked facts, the pinned source and dependency
 revisions, and the archive digest. The compressed JSON Lines archive supplies
 the exact `certify_ec` witnesses for checked curves. The raw benchmark report
@@ -79,7 +87,7 @@ the ten aligned 1,000-curve slices have display labels
 `lmfdb-2026-11-18-batch001` through `lmfdb-2026-11-18-batch010`.
 The companion derives the label from the catalog's snapshot SHA-256, offset,
 and count and displays the exact Lean version recorded in the catalog.
-New releases of these slices use the label and Lean version in their titles.
+Releases of these slices use the label and Lean version in their titles.
 Use the immutable `ec-certificates-RUN_ID-ATTEMPT` release tag when downloading
 or verifying artifacts.
 
@@ -133,13 +141,13 @@ python3 scripts/replay_ec_batch.py "$downloads/catalog.json" "$downloads/witness
 
 Attestation verification establishes the files' provenance and integrity.
 Lean replay checks the mathematical claims under their stated assumptions.
-Older releases published before signing began remain available for compiled
-proof import and checksum verification. Their catalogs predate the signed
-replay records and may lack a witness archive.
-
-The manual workflow publishes the signed catalog and witnesses by default.
-Enable `publish_modules` to include compiled modules and ZIP bundles for
-immediate import. The replay command works for either kind of release.
+Older releases published before signing began, such as `ec-certificates-45681976104-1`
+and `ec-certificates-45681957560-1`, have a catalog, batch `.olean` and ZIP files and
+`SHA256SUMS.txt`, but no witness archive and no attestation bundle. The download,
+attestation and replay commands above do not work on them. Use the compiled proof
+import and checksum verification instead; a release has compiled modules when the
+catalog's checked entries link to a batch `.olean` and a ZIP, as described above.
+No workflow on `main` publishes new releases.
 
 ## Import the existing local certificates
 

@@ -164,7 +164,7 @@ It never reads the fixture's expected rank as backend input.
 The automated semistable batch now generates and kernel-checks certificates,
 including conductor/sign and prefix checks, then proves a generated cache
 registry sound. Its first run certified 18 of the 100 inputs. The other 82
-remain unresolved with explicit reasons. See [BATCH.md](BATCH.md).
+remain unresolved with explicit reasons. See [BATCH.md](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/docs/BATCH.md).
 
 The uniform semistable arithmetic engine now identifies every local factor and
 coefficient prefix without any custom axiom. The conditional batch has grown

@@ -15,8 +15,6 @@ elliptic interpretation obligations.
 
 ```sh
 lake build
-lake exe ec-coefficients --curve 11.a2
-lake exe ec-coefficients --summary
 lake env lean tests/VerifiedLcalcTests/Fixtures/Curve11Arithmetic.lean
 ```
 

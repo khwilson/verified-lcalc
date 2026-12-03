@@ -1,6 +1,6 @@
 # Certificate checking performance
 
-The [1,000-curve benchmark](CERTIFY_EC_DATASET_BENCHMARK.md) subsequently produced
+The [1,000-curve benchmark](https://github.com/khwilson/verified-lcalc/blob/76dd0de33c083847d1feb6f35b9135e2f65ae134/docs/CERTIFY_EC_DATASET_BENCHMARK.md) subsequently produced
 952 certificates in 915 seconds of active validation time, including a retry
 after a serialization fix. The remaining 48 inputs hit insufficient minimality
 criteria. That report separates batch throughput, setup, import reuse and clocks.
