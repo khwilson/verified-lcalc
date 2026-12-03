@@ -56,7 +56,8 @@ assumption-dependent evidence and precision claims.
 ## Module layout and migration
 
 The former `VerifiedLmfdb.Certificates.*` modules now live under
-`VerifiedLmfdb.Certificate.*`, grouped by purpose:
+`VerifiedLmfdb.Certificate.*`, grouped by purpose. Fact helpers that construct
+or project facts have since moved to `VerifiedLmfdb.Verification.Support.*`:
 
 | Previous module | Current module |
 | --- | --- |
@@ -66,10 +67,10 @@ The former `VerifiedLmfdb.Certificates.*` modules now live under
 | `Certificates.AnalyticEvidence`, `.AnalyticRank` | `Certificate.Witnesses.Analytic` |
 | `Certificates.Enclosures`, `.NumericalData`, `.NumericalContracts` | `Certificate.Numerical.Intervals`, `.Outputs`, `.Payloads` |
 | `Certificates.NumericalRanks`, `.NumericalRankContracts`, `.PrecisionPolicy` | `Certificate.Numerical.RankData`, `.RankContracts`, `.Precision` (with records in `Witnesses.InputData`/`Witnesses.Analytic`) |
-| `Certificates.AlgebraicRank`, `.CurveWitness`, `.DegreeTwoIsogeny` | `Certificate.Support.AlgebraicRank`, `Certificate.Support.CurveProofs`, `Certificate.Support.Isogenies` |
+| `Certificates.AlgebraicRank`, `.CurveWitness`, `.DegreeTwoIsogeny` | `Verification.Support.AlgebraicRank`, `Verification.Support.CurveProofs`, `Verification.Support.Isogenies` |
 | `Certificates.IntegralPointCount`, `.IntegralXSupport` | `Certificate.Witnesses.Algebraic`, `Certificate.Witnesses.InputData` |
-| `Certificates.PointFacts`, `.RationalInvariants`, `.Regulator` | `Certificate.Support.Points`, `Certificate.Witnesses.Invariants`, `Certificate.Support.Regulator` |
-| `Certificates.SpecialValue`, `.TorsionFacts`, `.Transcripts`, `.WeierstrassInstances` | `Certificate.Support.SpecialValue`, `Certificate.Support.Torsion`, `Certificate.Support.Transcripts`, `Certificate.Support.WeierstrassInstances` |
+| `Certificates.PointFacts`, `.RationalInvariants`, `.Regulator` | `Verification.Support.Points`, `Certificate.Witnesses.Invariants`, `Certificate.Support.Regulator` |
+| `Certificates.SpecialValue`, `.TorsionFacts`, `.Transcripts`, `.WeierstrassInstances` | `Certificate.Support.SpecialValue`, `Verification.Support.Torsion`, `Certificate.Support.Transcripts`, `Certificate.Support.WeierstrassInstances` |
 
 Backend files formerly in `VerifiedLmfdb.Certification/` are now in
 `VerifiedLmfdb.Verification/`; their declarations remain in the
@@ -107,7 +108,9 @@ constructs evidence about the actual rational torsion subgroup, and the
 turns derivative enclosures into an error bound for the reported coefficient.
 
 The `VerifiedLmfdb.Certificates` umbrella remains available for existing
-consumers. The [layout audit](../tests/consumers/WitnessLayout.lean)
+consumers. It re-exports only data, Props and compatibility shims: the fact
+helpers now under `VerifiedLmfdb.Verification.Support` are imported directly by
+the modules that use them. The [layout audit](../tests/consumers/WitnessLayout.lean)
 parses every witness file with Lean and checks where the main types are defined.
 The [import audit](../tests/consumers/CertificateContracts.lean) exercises the
 lightweight compatibility API, and the [projection tests](../tests/consumers/CertificateCompatibility.lean)

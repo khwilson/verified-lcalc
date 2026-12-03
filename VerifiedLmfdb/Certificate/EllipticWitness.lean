@@ -1,11 +1,11 @@
 module
 
 public import VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate
-public import VerifiedLmfdb.Certificate.Support.CurveProofs
+public import VerifiedLmfdb.Verification.Support.CurveProofs
 public import VerifiedLmfdb.Certificate.Support.SpecialValue
 public import VerifiedLmfdb.Certificate.Witnesses.EllipticWitness
-public import VerifiedLmfdb.Certificate.Support.Torsion
-public import VerifiedLmfdb.Certificate.Support.AlgebraicRank
+public import VerifiedLmfdb.Verification.Support.Torsion
+public import VerifiedLmfdb.Verification.Support.AlgebraicRank
 public import VerifiedLmfdb.Certificate.Support.Regulator
 public import VerifiedLmfdb.EllipticCurve.AlgebraicRank
 public import VerifiedLmfdb.EllipticCurve.DerivativeCore

@@ -1,4 +1,4 @@
-import VerifiedLmfdb.Certificate.Support.Torsion
+import VerifiedLmfdb.Verification.Support.Torsion
 import Lean
 
 /-! The public torsion data import without the checker or proof adapter. -/

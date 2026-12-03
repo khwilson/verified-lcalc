@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Support.Isogenies
+public import VerifiedLmfdb.Verification.Support.Isogenies
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.Velu.Isogeny
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.VariableChange

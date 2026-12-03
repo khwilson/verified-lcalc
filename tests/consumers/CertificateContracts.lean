@@ -5,6 +5,8 @@ Authors: Kevin Wilson
 -/
 import VerifiedLmfdb.Certificates
 import VerifiedLmfdb.Certificate.Witnesses
+import VerifiedLmfdb.Verification.Support.AlgebraicRank
+import VerifiedLmfdb.Verification.Support.ExtensionData
 import Lean
 
 /-! This consumer checks the public data contracts without importing certification backends. -/
@@ -176,6 +178,11 @@ run_cmd do
     `VerifiedLmfdb.Verification.IsogenyClass,
     `VerifiedLmfdb.Verification.LmfdbCatalogue,
     `VerifiedLmfdb.Certificate.Support.GaloisImage,
+    `VerifiedLmfdb.Verification.Support.CurveProofs,
+    `VerifiedLmfdb.Verification.Support.Isogenies,
+    `VerifiedLmfdb.Verification.Support.Points,
+    `VerifiedLmfdb.Verification.Support.Torsion,
+    `VerifiedLmfdb.Verification.Support.TorsionPresentation,
     `VerifiedLmfdb.Tactic.CertifyECGalois,
     `VerifiedLmfdb.Verification.ModifiedSzpiroRatio,
     `VerifiedLmfdb.Verification.PeriodGeometry,
