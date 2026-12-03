@@ -4,13 +4,13 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 import tempfile
 from pathlib import Path
 from typing import Annotated, Any
 
 import typer
 
+from verified_lmfdb.lean import lock
 from verified_lmfdb.paths import ROOT, checkout
 
 LAKE = ["lake", "-f", "lakefile.certificates.lean", "env", "lean"]
@@ -290,8 +290,8 @@ def result(status: str, reason: str) -> dict[str, str]:
 
 
 def invoke(args: list[str]) -> str:
-    process = subprocess.run(
-        [*LAKE, *args], cwd=ROOT, capture_output=True, text=True, check=False
+    process = lock.run(
+        [*LAKE, *args], root=ROOT, cwd=ROOT, capture_output=True, text=True, check=False
     )
     if process.returncode:
         raise ValueError(

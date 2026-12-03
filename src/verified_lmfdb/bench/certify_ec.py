@@ -20,6 +20,7 @@ from typing import Annotated, TypedDict
 
 import typer
 
+from verified_lmfdb.lean import lock
 from verified_lmfdb.paths import ROOT, checkout
 
 LAKE = ["lake", "-f", "lakefile.certificates.lean"]
@@ -76,7 +77,10 @@ def digest(path: Path) -> str:
 
 
 def captured(args: list[str]) -> str:
-    return subprocess.check_output(args, cwd=ROOT, text=True).strip()
+    """Standard output of `args`, run like the measured commands."""
+    return lock.run(
+        args, root=ROOT, cwd=ROOT, stdout=subprocess.PIPE, text=True, check=True
+    ).stdout.strip()
 
 
 def mathlib_revision() -> str:
@@ -100,7 +104,9 @@ def mathlib_revision() -> str:
 def run(args: list[str], log: Path, env: dict[str, str] | None = None) -> Sample:
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
     started = time.perf_counter()
-    result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, env=env)
+    result = lock.run(
+        args, root=ROOT, env=env, cwd=ROOT, capture_output=True, text=True
+    )
     wall = time.perf_counter() - started
     after = resource.getrusage(resource.RUSAGE_CHILDREN)
     log.write_text(result.stdout + result.stderr)
@@ -164,8 +170,24 @@ def main(
     This is process orchestration only. Witness interpretation, computation and proofs
     remain in Lean. Dependencies are built once before measurements; "fresh" means a
     new Lean process and source check, not an emptied operating-system file cache.
+
+    The whole run holds the build lock, so no other Lake run in the same dependency
+    directory overlaps the measurements. Outside CI the measured processes run under
+    the local CPU cap (at most 2 Lean threads, `nice -n 10`), which the timings reflect.
     """
-    checkout()
+    root = checkout()
+    with lock.held_or_exit(root):
+        benchmark(output, repetitions, launcher, profile, cases)
+
+
+def benchmark(
+    output: Path,
+    repetitions: int,
+    launcher: Launcher,
+    profile: bool,
+    cases: list[Case] | None,
+) -> None:
+    """The measurements of `main`, run while it holds the build lock."""
     selected = [case.value for case in cases or []]
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
