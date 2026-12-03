@@ -4,7 +4,7 @@ import json
 import re
 import subprocess
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 
 IMPORT = re.compile(
     r"^(?:(?:public|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?"
@@ -15,6 +15,7 @@ IMPORT = re.compile(
 
 def main() -> None:
     """Print Mathlib cache roots used by tracked Lean sources and their TauCeti imports."""
+    checkout()
     manifest = json.loads((ROOT / "lake-manifest.json").read_text())
     tauceti = ROOT / manifest["packagesDir"] / "TauCeti"
     tracked = subprocess.check_output(

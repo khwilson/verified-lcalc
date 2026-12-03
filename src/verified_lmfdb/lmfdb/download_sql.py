@@ -16,7 +16,7 @@ from typing import Annotated, Any
 
 import typer
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 
 JsonObject = dict[str, Any]
 
@@ -103,6 +103,7 @@ def main(
 
     Data plumbing only; reference ranks are never sent to the Lean producer.
     """
+    checkout()
     host = os.environ.get("LMFDB_HOST", "devmirror.lmfdb.xyz")
     port = int(os.environ.get("LMFDB_PORT", "5432"))
     # Detect unavailable network before asking uv/psycopg to install or connect.

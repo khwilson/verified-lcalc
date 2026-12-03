@@ -20,7 +20,7 @@ from typing import Annotated, TypedDict
 
 import typer
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 
 LAKE = ["lake", "-f", "lakefile.certificates.lean"]
 HEADER = """module
@@ -165,6 +165,7 @@ def main(
     remain in Lean. Dependencies are built once before measurements; "fresh" means a
     new Lean process and source check, not an emptied operating-system file cache.
     """
+    checkout()
     selected = [case.value for case in cases or []]
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)

@@ -13,7 +13,7 @@ from typing import Annotated, Any
 import typer
 
 from verified_lmfdb.lmfdb.capture import replay_capture_bytes
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 from verified_lmfdb.produce import ec_witness as producer
 
 DEFAULT_NATIVE = ROOT / "tests/fixtures/lmfdb/112.a2-native.json"
@@ -615,6 +615,7 @@ def main(
     ] = None,
 ) -> None:
     """Join native LMFDB rows, producer routes, and audited consumer evidence."""
+    checkout()
     manifest = manifest or native.with_suffix(".provenance.json")
     input_paths = [native, manifest, coverage, next_steps]
     if producer:

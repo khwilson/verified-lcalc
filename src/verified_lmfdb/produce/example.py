@@ -9,7 +9,7 @@ from typing import Annotated
 
 import typer
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 
 CLI = [sys.executable, "-m", "verified_lmfdb"]
 CAPTURE = ROOT / "tests/fixtures/lmfdb/112.a2-native.json"
@@ -22,6 +22,7 @@ def main(
     ] = False,
 ) -> None:
     """Reproduce the single-curve native producer evidence used in the roadmap."""
+    checkout()
     with tempfile.TemporaryDirectory(prefix="lmfdb-roadmap-example-") as directory:
         projection = Path(directory) / "projection.json"
         witness = Path(directory) / "witness.json"

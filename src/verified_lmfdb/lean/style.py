@@ -7,6 +7,8 @@ from typing import Annotated
 
 import typer
 
+from verified_lmfdb.paths import checkout
+
 # Runs Mathlib's text linters on the files named on its command line.
 TEXT_STYLE = Path(__file__).with_name("LeanTextStyle.lean")
 CERTIFICATE_LAKE = ["lake", "-f", "lakefile.certificates.lean"]
@@ -29,9 +31,9 @@ run_meta do
 """
 
 
-def header_options(file: str) -> list[str]:
+def header_options(file: str, root: Path) -> list[str]:
     """Recognize the project header while keeping the default for other notices."""
-    lines = Path(file).read_text().splitlines()
+    lines = (root / file).read_text().splitlines()
     if lines[:1] == ["/-"] and lines[2:3] == ["Part of verified-lmfdb."]:
         return ["-Dweak.linter.style.header.license=Part of verified-lmfdb."]
     return []
@@ -78,8 +80,13 @@ def main(
         ),
     ] = False,
 ) -> None:
-    """Run the Mathlib style and declaration documentation checks on a Git range."""
-    sources = changed_lean_files(base, working_tree)
+    """Run the Mathlib style and declaration documentation checks on a Git range.
+
+    Paths, Git queries and Lean runs are relative to the checkout root, wherever in
+    the checkout the command starts.
+    """
+    root = checkout()
+    sources = changed_lean_files(base, working_tree, root)
     files = sorted(sources.union(MATRIX_SOURCES))
     for file in files:
         # The alternate Lake configuration provides the compiled certificate examples.
@@ -95,8 +102,9 @@ def main(
                 "-Dweak.linter.style.longFile=1500",
                 "-Dweak.linter.style.longFileDefValue=1500",
                 "-DwarningAsError=true",
-                *header_options(file),
+                *header_options(file, root),
             ],
+            cwd=root,
             check=True,
         )
     subprocess.run(
@@ -108,6 +116,7 @@ def main(
             str(TEXT_STYLE),
             *files,
         ],
+        cwd=root,
         check=True,
     )
 
@@ -118,13 +127,15 @@ def main(
         if file == "VerifiedLmfdb.lean" or file.startswith("VerifiedLmfdb/")
     ]
     if modules:
-        subprocess.run(["lake", "build", *modules], check=True)
+        subprocess.run(["lake", "build", *modules], cwd=root, check=True)
         imports = "\n".join(f"import {module}" for module in modules)
         targets = ", ".join(f"`{module}" for module in modules)
-        with NamedTemporaryFile(mode="w", suffix=".lean", dir=".lake") as driver:
+        with NamedTemporaryFile(mode="w", suffix=".lean", dir=root / ".lake") as driver:
             driver.write(
                 f"import Mathlib.Tactic.Linter.Lint\n{imports}\n\n"
                 f"private def targets : Array Lean.Name := #[{targets}]\n{DOC_SCAN}"
             )
             driver.flush()
-            subprocess.run([*CERTIFICATE_LAKE, "env", "lean", driver.name], check=True)
+            subprocess.run(
+                [*CERTIFICATE_LAKE, "env", "lean", driver.name], cwd=root, check=True
+            )

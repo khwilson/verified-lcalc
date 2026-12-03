@@ -7,7 +7,7 @@ from typing import Annotated
 
 import typer
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 
 EXPORTER = Path(__file__).with_name("export_lmfdb_dependency_contracts.lean")
 SNAPSHOT = ROOT / "docs/roadmaps/lmfdb-field-contracts.json"
@@ -19,6 +19,7 @@ def main(
     ] = False,
 ) -> None:
     """Verify the companion's Lean field contract locations against the compiler."""
+    checkout()
     compiled = subprocess.run(
         ["lake", "-f", "lakefile.certificates.lean", "env", "lean", str(EXPORTER)],
         cwd=ROOT,

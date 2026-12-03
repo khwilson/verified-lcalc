@@ -7,7 +7,7 @@ from typing import Annotated
 
 import typer
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 
 PROOF = "tests/consumers/FixtureFieldCoverage.lean"
 REPORT = ROOT / "web/certificates/fixture-field-coverage.json"
@@ -19,6 +19,7 @@ def main(
     ] = False,
 ) -> None:
     """Compare the companion's fixture report with the audited Lean declarations."""
+    checkout()
     result = subprocess.run(
         ["lake", "-f", "lakefile.certificates.lean", "env", "lean", PROOF],
         cwd=ROOT,

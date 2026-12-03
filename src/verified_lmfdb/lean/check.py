@@ -10,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 
 # Regression tests and axiom audits are the `RegressionTests` library in
 # lakefile.certificates.lean; `lake test` builds it and Lake caches each module.
@@ -99,6 +99,7 @@ def main(
     ] = None,
 ) -> None:
     """Check Lean style, build the libraries, run the regression tests and fresh replays."""
+    checkout()
     certificates = ["lake", "-f", "lakefile.certificates.lean"]
     if not skip_style:
         # Style failures surface before the build; this builds only the checked files' imports.

@@ -26,7 +26,7 @@ from typing import Annotated, Any
 
 import typer
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 
 TAG = re.compile(r"ec-certificates-[0-9]+-[0-9]+")
 REVISION = re.compile(r"[0-9a-f]{40}")
@@ -320,6 +320,7 @@ def release(
     ],
 ) -> None:
     """Publish a signed batch export as a GitHub prerelease."""
+    checkout()
     publish_release(tag, export_dir)
 
 
@@ -333,4 +334,5 @@ def site(
     site_dir: Annotated[Path, typer.Argument(help="The directory to assemble.")],
 ) -> None:
     """Assemble the Pages companion from web/certificates and published catalogues."""
+    checkout()
     assemble_site(tag, site_dir)

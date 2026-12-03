@@ -11,7 +11,7 @@ from typing import Annotated, Any
 
 import typer
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 
 LAKE = ["lake", "-f", "lakefile.certificates.lean", "env", "lean"]
 MARKER = "EC_WITNESS_CHECK "
@@ -623,6 +623,7 @@ def main(
     output: Annotated[Path, typer.Option()],
 ) -> None:
     """Produce and kernel-check arithmetic evidence for one rational elliptic curve."""
+    checkout()
     report: dict[str, Any] = {"status": "rejected", "fields": {}, "obligations": []}
     try:
         produce(input, output, report)

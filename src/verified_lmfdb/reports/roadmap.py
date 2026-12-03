@@ -11,7 +11,7 @@ from typing import Annotated, Any
 
 import typer
 
-from verified_lmfdb.paths import ROOT
+from verified_lmfdb.paths import ROOT, checkout
 from verified_lmfdb.reports.ledger import build_ledger
 
 OUTPUT = ROOT / "web/certificates/field-dependency-roadmap.json"
@@ -945,6 +945,7 @@ def main(
     output: Annotated[Path, typer.Option(show_default=False)] = OUTPUT,
 ) -> None:
     """Build and audit the table-qualified LMFDB certificate dependency graph."""
+    checkout()
     graph = build_graph()
     data = render(graph)
     if write:
