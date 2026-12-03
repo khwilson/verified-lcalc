@@ -19,19 +19,20 @@ variable {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
   [Finite (IsLocalRing.ResidueField R)]
 
 /-- At bad reduction, the first local coefficient has absolute value at most
-one. This is proved from mathlib's three bad Euler polynomials. -/
+one by the trace formula for each reduction type. -/
 theorem bad_reduction_trace_abs_le_one (W : WeierstrassCurve K)
     (hg : ¬ (W.minimal R).HasGoodReduction R) :
     |((W.minimal R).reduction R).frobeniusTrace| ≤ 1 := by
-  have h := W.localPolynomial_eq_of_not_hasGoodReduction R hg
-  unfold WeierstrassCurve.localPolynomial at h
-  rw [ite_eq_right hg] at h
-  split_ifs at h <;>
-    have he := congrArg (fun P : Polynomial ℤ => P.coeff 1) h <;>
-    simp only [WeierstrassCurve.frobeniusTrace_def, WeierstrassCurve.pointCount_def, Nat.cast_add,
-      Nat.cast_one, add_sub_add_right_eq_sub, ge_iff_le] at he <;>
-    simp only [abs_le, WeierstrassCurve.frobeniusTrace_def,
-      WeierstrassCurve.pointCount_def] <;> push_cast at * <;> omega
+  rcases WeierstrassCurve.hasGoodReduction_or_hasMultiplicativeReduction_or_hasAdditiveReduction R
+      (W := W.minimal R) with hgood | hmult | hadd
+  · exact (hg hgood).elim
+  · by_cases hsplit : (W.minimal R).HasSplitMultiplicativeReduction R
+    · rw [hsplit.frobeniusTrace_reduction_eq_one R]
+      norm_num
+    · rw [hmult.frobeniusTrace_reduction_eq_neg_one R hsplit]
+      norm_num
+  · rw [hadd.frobeniusTrace_reduction_eq_zero R]
+    norm_num
 
 end Local
 
