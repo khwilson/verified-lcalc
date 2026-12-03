@@ -6,6 +6,8 @@ the group it belongs to, not as a standalone script.
 
 import typer
 
+from verified_lmfdb.agent import commands as agent_commands
+from verified_lmfdb.agent import worker as agent_worker
 from verified_lmfdb.bench import certify_ec
 from verified_lmfdb.lean import cache_roots, check, lock, style
 from verified_lmfdb.lmfdb import capture, download_sql
@@ -38,6 +40,13 @@ def group(name: str, help: str, parent: typer.Typer = app) -> typer.Typer:
 
 queue = group("queue", "Keep the work queue's status labels in step with GitHub.")
 queue.command("sync")(sync.sync)
+
+agent = group(
+    "agent",
+    "Run coding-agent harnesses as issue workers and PR reviewers (docs/AGENT_HARNESS.md).",
+)
+agent.command("worker")(agent_worker.worker)
+agent.command("review")(agent_commands.review)
 
 lean = group("lean", "Build and check the Lean libraries.")
 lean.command("check")(check.main)
