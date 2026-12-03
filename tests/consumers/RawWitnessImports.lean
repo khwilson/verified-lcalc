@@ -27,5 +27,6 @@ run_cmd do
   let dataAdapters := #[`VerifiedLmfdb.Certificate.Support.WeierstrassInstances,
     `VerifiedLmfdb.Numerics.InputData]
   for mod in modules do
-    if (`VerifiedLmfdb).isPrefixOf mod && !witnesses.isPrefixOf mod && !dataAdapters.contains mod then
+    if (`VerifiedLmfdb).isPrefixOf mod && !witnesses.isPrefixOf mod &&
+        !dataAdapters.contains mod then
       throwError "raw curve input pulled in project implementation {mod}"

@@ -220,6 +220,11 @@ def migrate(root: Path) -> None:
                 "  let dataAdapters := #[`VerifiedLmfdb.Certificate.Support.WeierstrassInstances,\n"
                 "    `VerifiedLmfdb.Numerics.InputData]",
             ).replace("mod != equationInstances", "!dataAdapters.contains mod")
+            text = text.replace(
+                "    if (`VerifiedLmfdb).isPrefixOf mod && !witnesses.isPrefixOf mod && !dataAdapters.contains mod then",
+                "    if (`VerifiedLmfdb).isPrefixOf mod && !witnesses.isPrefixOf mod &&\n"
+                "        !dataAdapters.contains mod then",
+            )
             if not text.startswith("/-"):
                 text = HEADER + text
         if path == root / "tests/consumers/WitnessLayout.lean":
