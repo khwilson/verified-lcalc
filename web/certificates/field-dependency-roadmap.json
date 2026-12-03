@@ -12467,8 +12467,8 @@
           "status": "scoped_checker",
           "scope": "Boolean equivalence with semistable reduction. The supplied global-minimality Fact belongs to the same indexed curve.",
           "source": {
-            "path": "VerifiedLmfdb/EllipticCurve/Tate/LocalReduction.lean",
-            "line": 99
+            "path": "VerifiedLmfdb/Verification/Tate/LocalReduction.lean",
+            "line": 104
           },
           "accepts_external_evidence": true,
           "external_evidence": [
@@ -12518,8 +12518,8 @@
         },
         {
           "declaration": "VerifiedLmfdb.EllipticCurve.semistable_iff_coprime_of_isGlobalMinimal",
-          "module": "VerifiedLmfdb.EllipticCurve.Tate.LocalReduction",
-          "line": 99,
+          "module": "VerifiedLmfdb.Verification.Tate.LocalReduction",
+          "line": 104,
           "role": "verify",
           "route": "ec_curvedata.semistable#route:0"
         },
@@ -12562,8 +12562,8 @@
           "check_id": "semistable",
           "verify": [
             {
-              "line": 99,
-              "module": "VerifiedLmfdb.EllipticCurve.Tate.LocalReduction",
+              "line": 104,
+              "module": "VerifiedLmfdb.Verification.Tate.LocalReduction",
               "name": "VerifiedLmfdb.EllipticCurve.semistable_iff_coprime_of_isGlobalMinimal"
             }
           ],
@@ -12614,8 +12614,8 @@
               "role": "prerequisites"
             },
             {
-              "line": 99,
-              "module": "VerifiedLmfdb.EllipticCurve.Tate.LocalReduction",
+              "line": 104,
+              "module": "VerifiedLmfdb.Verification.Tate.LocalReduction",
               "name": "VerifiedLmfdb.EllipticCurve.semistable_iff_coprime_of_isGlobalMinimal",
               "role": "verify"
             }
@@ -33078,8 +33078,8 @@
       "node_type": "lean_declaration",
       "label": "VerifiedLmfdb.EllipticCurve.semistable_iff_coprime_of_isGlobalMinimal",
       "declaration": "VerifiedLmfdb.EllipticCurve.semistable_iff_coprime_of_isGlobalMinimal",
-      "module": "VerifiedLmfdb.EllipticCurve.Tate.LocalReduction",
-      "line": 99,
+      "module": "VerifiedLmfdb.Verification.Tate.LocalReduction",
+      "line": 104,
       "dependency_layer": 0
     },
     {
