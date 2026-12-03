@@ -1,0 +1,373 @@
+"""Sync the work queue's status labels with the issues and pull requests on GitHub.
+
+The queue is the set of issues labelled `queue`. This reads them with the `gh` CLI,
+decides which single `status:*` label each open issue should carry, and prints the
+changes. It is a dry run unless `--apply` is given.
+
+Labels follow claims, never the other way round: the claim authority is the active
+claim found by replaying an issue's comments in order (see `AGENTS.md`). GitHub has no
+compare-and-set on labels, so `--apply` rereads what the plan was based on just before
+writing (the issue's state, queue and status labels, decision and action flags, and its
+blockers with their states, and the open PRs that close it) and skips the issue if any
+of it changed. The script adds the new label before removing the old one. An interrupted update therefore leaves two status labels, and the next run
+reduces them to one by the precedence in `STATUS_PRECEDENCE`.
+"""
+
+import json
+import re
+import subprocess
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Annotated
+from urllib.parse import quote
+
+import typer
+
+REPO = "khwilson/verified-lcalc"
+DEFAULT_BRANCH = "main"
+READY = "status:ready"
+IN_PROGRESS = "status:in-progress"
+BLOCKED = "status:blocked"
+IN_REVIEW = "status:in-review"
+# Highest precedence first. A claim (`in-progress`) beats `ready`, so two labels can
+# never put a claimed issue back in the ready queue.
+STATUS_PRECEDENCE = (IN_REVIEW, IN_PROGRESS, BLOCKED, READY)
+STATUS_LABELS = frozenset(STATUS_PRECEDENCE)
+USER_ACTION = "user-action"
+NEEDS_DECISION = "needs-decision"
+
+CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+DIRECTIVE = re.compile(
+    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?[ \t]+#(\d+)", re.I
+)
+BLOCKED_BY = re.compile(r"^Blocked by:?[ \t]*(.*)$", re.I | re.M)
+REFERENCE = re.compile(r"#(\d+)")
+
+PULLS_QUERY = """
+query($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(states: OPEN, first: 50, after: $after) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number baseRefName body
+        closingIssuesReferences(first: 50) {
+          nodes { number repository { nameWithOwner } }
+        }
+      }
+    }
+  }
+}
+"""
+
+
+@dataclass(frozen=True)
+class Issue:
+    """A queue issue as the planner sees it."""
+
+    number: int
+    state: str
+    labels: frozenset[str]
+    body: str
+
+
+@dataclass(frozen=True)
+class Pull:
+    """An open pull request.
+
+    `resolved` holds the issues GitHub itself will close when the PR merges. It is
+    known only for PRs that target the default branch, so it is `None` for a stacked
+    PR, and the planner then falls back to the directives in the body.
+    """
+
+    number: int
+    base: str
+    body: str
+    resolved: frozenset[int] | None = None
+
+
+WATCHED_LABELS = STATUS_LABELS | {"queue", USER_ACTION, NEEDS_DECISION}
+
+
+@dataclass(frozen=True)
+class Basis:
+    """What a plan for one issue was based on, so `apply` can tell if it went stale."""
+
+    state: str
+    labels: frozenset[str]
+    blockers: tuple[tuple[int, str], ...]
+    pulls: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
+class Change:
+    """Labels to add to and remove from one issue, and the basis of the plan."""
+
+    number: int
+    add: tuple[str, ...]
+    remove: tuple[str, ...]
+    reason: str
+    basis: Basis = Basis("", frozenset(), (), ())
+
+
+@dataclass
+class Plan:
+    """The label changes to make and the problems worth a person's attention."""
+
+    changes: list[Change] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+
+def blockers(body: str) -> list[int]:
+    """Return the issue numbers named on the `Blocked by:` lines of an issue body."""
+    found: list[int] = []
+    for line in BLOCKED_BY.findall(body):
+        found.extend(int(number) for number in REFERENCE.findall(line))
+    return found
+
+
+def closing_targets(body: str) -> set[int]:
+    """Return the issues a PR body closes with a directive, ignoring quoted code."""
+    return {int(number) for number in DIRECTIVE.findall(CODE.sub(" ", body))}
+
+
+def closes(pull: Pull) -> set[int]:
+    """Return the issues an open PR closes, by GitHub's references when it has them."""
+    if pull.resolved is not None:
+        return set(pull.resolved)
+    return closing_targets(pull.body)
+
+
+def effective_status(labels: frozenset[str]) -> str | None:
+    """Return the one status label that wins by precedence, or `None` if there is none."""
+    for label in STATUS_PRECEDENCE:
+        if label in labels:
+            return label
+    return None
+
+
+def _relabel(
+    issue: Issue, target: str | None, reason: str, plan: Plan, basis: Basis
+) -> None:
+    current = issue.labels & STATUS_LABELS
+    wanted = frozenset({target}) if target else frozenset()
+    add = tuple(sorted(wanted - current))
+    remove = tuple(sorted(current - wanted))
+    if add or remove:
+        plan.changes.append(Change(issue.number, add, remove, reason, basis))
+
+
+def plan_changes(
+    issues: list[Issue],
+    pulls: list[Pull],
+    lookup: Callable[[int], str | None] = lambda _number: None,
+) -> Plan:
+    """Decide the one status label of every queue issue from the issues and open PRs.
+
+    `lookup` returns the state of an issue that is not in the queue snapshot, or
+    `None` when it cannot be found. A blocker that cannot be found counts as open.
+    """
+    plan = Plan()
+    states = {issue.number: issue.state for issue in issues}
+    closed_by: dict[int, list[int]] = {}
+    for pull in pulls:
+        directives = closing_targets(pull.body)
+        for number in sorted(closes(pull) & states.keys()):
+            closed_by.setdefault(number, []).append(pull.number)
+        if pull.base != DEFAULT_BRANCH:
+            for number in sorted(directives & states.keys()):
+                plan.warnings.append(
+                    f"PR #{pull.number} closes #{number} but targets {pull.base}, "
+                    f"so merging it will not close the issue"
+                )
+
+    def state_of(number: int) -> str | None:
+        if number not in states:
+            states[number] = lookup(number) or ""
+            if not states[number]:
+                plan.warnings.append(
+                    f"could not look up blocker #{number}; treating it as open"
+                )
+        return states[number]
+
+    for issue in sorted(issues, key=lambda item: item.number):
+        labels = issue.labels & WATCHED_LABELS
+        if issue.state != "open":
+            _relabel(
+                issue, None, "issue is closed", plan, Basis(issue.state, labels, ())
+            )
+            continue
+        if USER_ACTION in issue.labels:
+            continue
+        current = effective_status(issue.labels)
+        named = blockers(issue.body)
+        waiting = [n for n in named if state_of(n) != "closed"]
+        basis = Basis(
+            issue.state,
+            labels,
+            tuple((n, state_of(n) or "") for n in named),
+            tuple(sorted(closed_by.get(issue.number, []))),
+        )
+        if issue.number in closed_by:
+            prs = ", ".join(f"#{n}" for n in closed_by[issue.number])
+            _relabel(issue, IN_REVIEW, f"open PR {prs} closes it", plan, basis)
+        elif current == IN_PROGRESS:
+            _relabel(issue, IN_PROGRESS, "claimed", plan, basis)
+        elif waiting:
+            blocked_on = ", ".join(f"#{n}" for n in waiting)
+            _relabel(issue, BLOCKED, f"blocked by open {blocked_on}", plan, basis)
+        elif current in (None, BLOCKED, IN_REVIEW):
+            if current == IN_REVIEW:
+                plan.warnings.append(
+                    f"#{issue.number} was in review but no open PR closes it"
+                )
+            if NEEDS_DECISION in issue.labels:
+                plan.warnings.append(
+                    f"#{issue.number} has no open blockers but needs a decision; "
+                    f"leaving its status alone"
+                )
+                _relabel(issue, current, "needs a decision", plan, basis)
+            else:
+                _relabel(issue, READY, "no open blockers", plan, basis)
+        else:
+            _relabel(issue, current, "ready", plan, basis)
+    return plan
+
+
+Runner = Callable[[list[str]], str]
+
+
+def run_gh(args: list[str]) -> str:
+    """Run `gh api` with the given arguments and return its output."""
+    done = subprocess.run(
+        ["gh", "api", *args], capture_output=True, text=True, check=True
+    )
+    return done.stdout
+
+
+class GhClient:
+    """Read and write the queue through the GitHub API."""
+
+    def __init__(self, repo: str, runner: Runner = run_gh) -> None:
+        self.repo = repo
+        self.runner = runner
+
+    def _pages(self, path: str) -> list[dict]:
+        pages = json.loads(self.runner(["--paginate", "--slurp", path]))
+        return [item for page in pages for item in page]
+
+    def issues(self) -> list[Issue]:
+        """Return every issue labelled `queue`, open or closed."""
+        path = f"repos/{self.repo}/issues?labels=queue&state=all&per_page=100"
+        return [
+            Issue(
+                number=item["number"],
+                state=item["state"],
+                labels=frozenset(label["name"] for label in item["labels"]),
+                body=item.get("body") or "",
+            )
+            for item in self._pages(path)
+            if "pull_request" not in item
+        ]
+
+    def pulls(self) -> list[Pull]:
+        """Return the open pull requests with GitHub's closing references."""
+        owner, name = self.repo.split("/")
+        pulls: list[Pull] = []
+        cursor = ""
+        while True:
+            args = ["graphql", "-f", f"query={PULLS_QUERY}"]
+            args += ["-F", f"owner={owner}", "-F", f"name={name}"]
+            if cursor:
+                args += ["-f", f"after={cursor}"]
+            data = json.loads(self.runner(args))["data"]["repository"]["pullRequests"]
+            for node in data["nodes"]:
+                base = node["baseRefName"]
+                resolved = None
+                if base == DEFAULT_BRANCH:
+                    refs = node["closingIssuesReferences"]["nodes"]
+                    resolved = frozenset(
+                        ref["number"]
+                        for ref in refs
+                        if ref["repository"]["nameWithOwner"].lower()
+                        == self.repo.lower()
+                    )
+                pulls.append(Pull(node["number"], base, node["body"] or "", resolved))
+            if not data["pageInfo"]["hasNextPage"]:
+                return pulls
+            cursor = data["pageInfo"]["endCursor"]
+
+    def _issue(self, number: int) -> dict | None:
+        try:
+            return json.loads(self.runner([f"repos/{self.repo}/issues/{number}"]))
+        except subprocess.CalledProcessError, json.JSONDecodeError:
+            return None
+
+    def issue_state(self, number: int) -> str | None:
+        """Return `open` or `closed` for an issue, or `None` if it cannot be read."""
+        issue = self._issue(number)
+        return issue["state"] if issue else None
+
+    def basis(self, number: int) -> Basis | None:
+        """Read the issue's current basis, or `None` if it cannot be read."""
+        issue = self._issue(number)
+        if issue is None:
+            return None
+        labels = frozenset(label["name"] for label in issue["labels"])
+        named = [] if issue["state"] != "open" else blockers(issue.get("body") or "")
+        return Basis(
+            issue["state"],
+            labels & WATCHED_LABELS,
+            tuple((n, self.issue_state(n) or "") for n in named),
+            ()
+            if issue["state"] != "open"
+            else tuple(sorted(p.number for p in self.pulls() if number in closes(p))),
+        )
+
+    def apply(self, change: Change) -> bool:
+        """Write one change, unless what the plan was based on has changed."""
+        if self.basis(change.number) != change.basis:
+            return False
+        base = f"repos/{self.repo}/issues/{change.number}/labels"
+        if change.add:
+            args = ["-X", "POST", base]
+            for label in change.add:
+                args += ["-f", f"labels[]={label}"]
+            self.runner(args)
+        for label in change.remove:
+            self.runner(["-X", "DELETE", f"{base}/{quote(label, safe='')}"])
+        return True
+
+
+app = typer.Typer(help="Keep the work queue's status labels in step with GitHub.")
+
+
+@app.command()
+def sync(
+    apply: Annotated[
+        bool,
+        typer.Option("--apply", help="Write the changes. The default is a dry run."),
+    ] = False,
+    repo: Annotated[str, typer.Option(help="The repository as owner/name.")] = REPO,
+) -> None:
+    """Print the label changes the queue needs, and make them with --apply."""
+    client = GhClient(repo)
+    plan = plan_changes(client.issues(), client.pulls(), client.issue_state)
+    for change in plan.changes:
+        parts = [f"+{label}" for label in change.add]
+        parts += [f"-{label}" for label in change.remove]
+        typer.echo(f"#{change.number}: {' '.join(parts)}  ({change.reason})")
+        if apply and not client.apply(change):
+            typer.echo(
+                f"skipped #{change.number}: its status labels changed while syncing; "
+                f"run again"
+            )
+    for warning in plan.warnings:
+        typer.echo(f"warning: {warning}")
+    if not plan.changes:
+        typer.echo("The queue labels are up to date.")
+    elif not apply:
+        typer.echo("Dry run. Pass --apply to write these changes.")
+
+
+if __name__ == "__main__":
+    app()

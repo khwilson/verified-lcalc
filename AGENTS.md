@@ -142,6 +142,19 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
 - Status is a label: `status:ready`, `status:in-progress`, `status:blocked` or
   `status:in-review`. `needs-decision` and `user-action` mark items that wait on the
   maintainer. `mechanical` marks a scripted change that touches many files.
+- `python scripts/queue_sync.py` brings the status labels in line with GitHub. It
+  marks an issue `status:in-review` while an open PR closes it, `status:blocked`
+  while a `Blocked by:` issue is open, and `status:ready` once they are closed, and
+  it clears the labels of closed issues. Each issue ends with one status label, by
+  the precedence review, progress, blocked, ready. An issue marked in review that no
+  open PR closes any more returns to blocked or ready. It is a dry run until
+  `--apply`. `--apply` rereads what the plan was based on, including the open PRs
+  that close the issue, before writing, and skips the issue if it changed.
+  A label is never a claim, see the claim rule below.
+- Python tooling is one Typer command line, not loose scripts. The scripts in
+  `scripts/` are moving into the package as subcommands (#127), including
+  `queue_sync.py`, which becomes `queue sync`. Add new tooling as a subcommand once
+  the package exists.
 - The claim authority is the issue's comments, because GitHub orders them by comment
   ID. Replay the comments in order to find the active claim. The issue starts with no
   active claim. A comment whose first line is `Claim: <branch> <checkout>` becomes the
