@@ -118,7 +118,8 @@ def cases : List Regression.Case := [
 
  theorem has_100_cases : cases.length = 100 := by decide
  theorem distinct_labels : (cases.map (fun c => c.input.label)).eraseDups.length = 100 := by decide
- theorem ranks_covered : [0, 1, 2, 3].all (fun r => cases.any (fun c => c.expectedRank == r)) = true := by decide
+theorem ranks_covered :
+    [0, 1, 2, 3].all (fun r => cases.any (fun c => c.expectedRank == r)) = true := by decide
 
 end VerifiedLmfdb.Lmfdb
 

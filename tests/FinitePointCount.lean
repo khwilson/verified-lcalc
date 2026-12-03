@@ -3,6 +3,8 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
+module
+
 import VerifiedLmfdb.Upstream.TauCeti.PointCount
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Field.ZMod

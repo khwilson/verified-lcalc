@@ -20,7 +20,8 @@ theorem minimal_localPolynomial (e : (WeierstrassCurve ℤ))
     (hmin : WeierstrassCurve.IsMinimal ((rationalPlace p).adicCompletionIntegers ℚ)
       ((WeierstrassCurve.baseChange e ((rationalPlace p).adicCompletionIntegers ℚ)).baseChange
         ((rationalPlace p).adicCompletion ℚ))) :
-    ((WeierstrassCurve.baseChange e ℚ).baseChange ((rationalPlace p).adicCompletion ℚ)).localPolynomial
+    ((WeierstrassCurve.baseChange e ℚ).baseChange
+      ((rationalPlace p).adicCompletion ℚ)).localPolynomial
       ((rationalPlace p).adicCompletionIntegers ℚ) =
       1 - Polynomial.C (computeFrobeniusTrace e p) * Polynomial.X +
         Polynomial.C (if goodReduction e p then (p : ℤ) else 0) * Polynomial.X ^ 2 := by
@@ -42,7 +43,8 @@ theorem minimal_localPolynomial (e : (WeierstrassCurve ℤ))
     rw [show algebraMap ℤ K = Int.castRingHom K from Subsingleton.elim _ _]
     change (e.Δ : K) ≠ 0
     exact_mod_cast hn
-  have hinput : (W.map (IsLocalRing.residue R)).map k.toRingHom = WeierstrassCurve.baseChange e (ZMod p) := by
+  have hinput : (W.map (IsLocalRing.residue R)).map k.toRingHom =
+      WeierstrassCurve.baseChange e (ZMod p) := by
     ext <;> simp [W, WeierstrassCurve.baseChange]
   have ht : (W.map (IsLocalRing.residue R)).frobeniusTrace = computeFrobeniusTrace e p := by
     rw [computeFrobeniusTrace_correct, ← hinput, WeierstrassCurve.frobeniusTrace_map_equiv]
@@ -60,9 +62,9 @@ theorem minimal_localPolynomial (e : (WeierstrassCurve ℤ))
       (if goodReduction e p then (p : ℤ) else 0) := by
     by_cases hgood : goodReduction e p = true
     · rw [ite_eq_left (hg.mpr hgood)]
-      simp [computePrimePowerCoefficient, hgood]
+      simp [hgood]
     · rw [ite_eq_right (mt hg.mp hgood)]
-      simp [computePrimePowerCoefficient, hgood]
+      simp [hgood]
   have h := WeierstrassCurve.localPolynomial_of_minimal_input (K := K) W
   rw [ht, hc, hq] at h
   change U.localPolynomial R = _ at h

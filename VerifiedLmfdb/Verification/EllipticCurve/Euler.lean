@@ -18,7 +18,8 @@ satisfy an implementation-specific recurrence. q=0 also gives linear factors. -/
 private theorem quadratic_mul_coefficient_series (a q : Int) :
     (1 - C a * X + C q * X ^ 2) * (PowerSeries.mk (localCoefficient a q)) = 1 := by
   have heq : (1 - C a * X + C q * X ^ 2) * (PowerSeries.mk (localCoefficient a q)) =
-      (PowerSeries.mk (localCoefficient a q)) - C a * (X * (PowerSeries.mk (localCoefficient a q))) +
+      (PowerSeries.mk (localCoefficient a q)) -
+      C a * (X * (PowerSeries.mk (localCoefficient a q))) +
         C q * (X * (X * (PowerSeries.mk (localCoefficient a q)))) := by ring
   rw [heq]
   ext n

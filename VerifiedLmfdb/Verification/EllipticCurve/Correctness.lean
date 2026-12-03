@@ -26,10 +26,10 @@ theorem goodReduction_correct (e : WeierstrassCurve ℤ) (p : Nat) :
 modulus, including composite moduli and characteristic two. -/
 theorem computePointCount_eq_pointCountFinite (e : WeierstrassCurve ℤ) (p : ℕ)
     [NeZero p] : computePointCount e p = (e.baseChange (ZMod p)).pointCountFinite := by
-  simp only [computePointCount, dif_neg (NeZero.ne p)]
+  simp only [computePointCount, dite_eq_right (NeZero.ne p)]
   split
   · next hodd =>
-    letI : Fact (Nat.Prime p) := ⟨hodd.1⟩
+    let : Fact (Nat.Prime p) := ⟨hodd.1⟩
     exact WeierstrassCurve.pointCountOddFinite_correct _
       (by simpa only [ZMod.ringChar_zmod_n] using hodd.2)
   · rfl
@@ -42,7 +42,7 @@ theorem computePointCount_correct (e : WeierstrassCurve ℤ) (p : ℕ) [Fact p.P
 /-- The Q-input trace adapter agrees with TauCeti's existing Frobenius trace. -/
 theorem computeFrobeniusTrace_correct (e : WeierstrassCurve ℤ) (p : ℕ) [Fact p.Prime] :
     computeFrobeniusTrace e p = (e.baseChange (ZMod p)).frobeniusTrace := by
-  simp only [computeFrobeniusTrace, dif_neg (Fact.out : p.Prime).ne_zero]
+  simp only [computeFrobeniusTrace, dite_eq_right (Fact.out : p.Prime).ne_zero]
   rw [computePointCount_correct, WeierstrassCurve.frobeniusTrace_def]
   simp only [Nat.card_eq_fintype_card, ZMod.card]
 
@@ -54,9 +54,9 @@ theorem analysePrime_sound (e : WeierstrassCurve ℤ) (p : Nat) (d : PrimeData)
       d.trace = (p : Int) + 1 - Nat.card (e.baseChange (ZMod p)).toAffine.Point := by
   obtain ⟨hp, hg, hd, hpoints, htrace⟩ := analysePrime_correct e p d h
   have hp' := (isPrime_correct p).mp hp
-  letI : Fact (Nat.Prime p) := ⟨hp'⟩
+  let : Fact (Nat.Prime p) := ⟨hp'⟩
   have hΔ := (goodReduction_correct e p).mp hg
-  letI : (e.baseChange (ZMod p)).IsElliptic := ⟨isUnit_iff_ne_zero.mpr hΔ⟩
+  let : (e.baseChange (ZMod p)).IsElliptic := ⟨isUnit_iff_ne_zero.mpr hΔ⟩
   have ht : computeFrobeniusTrace e p =
       (p : Int) + 1 - Nat.card (e.baseChange (ZMod p)).toAffine.Point := by
     rw [computeFrobeniusTrace_correct, WeierstrassCurve.frobeniusTrace_eq_card_point]

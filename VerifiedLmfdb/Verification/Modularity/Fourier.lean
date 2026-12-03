@@ -19,12 +19,13 @@ theorem ModularRealization.imaginaryFunction_hasSum {e : (WeierstrassCurve ℤ)}
     HasSum (fun n : ℕ => ((WeierstrassCurve.baseChange e ℚ).LFunction n : ℂ) *
       (Real.exp (-(2 * Real.pi / Real.sqrt m.level) * t) : ℂ) ^ n)
       (m.imaginaryFunction t) := by
-  letI : NeZero m.level := ⟨Nat.ne_of_gt m.positiveLevel⟩
+  let : NeZero m.level := ⟨Nat.ne_of_gt m.positiveLevel⟩
   have hs : 0 < Real.sqrt (m.level : ℝ) :=
     Real.sqrt_pos.mpr (by exact_mod_cast m.positiveLevel)
   have him : 0 < (Complex.I * ((t : ℂ) / (Real.sqrt m.level : ℂ))).im := by
     simpa using div_pos ht hs
-  have hp : (1 : ℝ) ∈ (CongruenceSubgroup.Gamma0 m.level : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
+  have hp : (1 : ℝ) ∈ (CongruenceSubgroup.Gamma0 m.level :
+      Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
     simp only [CongruenceSubgroup.strictPeriods_Gamma0]
     exact AddSubgroup.mem_zmultiples_iff.mpr ⟨1, by simp⟩
   have h := ModularForm.hasSum_qExpansion m.form (by norm_num : (0 : ℝ) < 1) hp
@@ -61,7 +62,7 @@ theorem ModularRealization.imaginaryFunction_re_hasSum {e : (WeierstrassCurve �
       Real.exp (-(2 * Real.pi / Real.sqrt m.level) * (j + 1 : ℕ) * t) =
         Real.exp (-(2 * Real.pi / Real.sqrt m.level) * t) ^ (j + 1) := by
     rw [show -(2 * Real.pi / Real.sqrt m.level) * (j + 1 : ℕ) * t =
-      (j + 1 : ℕ) * (-(2 * Real.pi / Real.sqrt m.level) * t) by ring, Real.exp_nat_mul]
+      (j + 1 : ℕ) * (-(2 * Real.pi / Real.sqrt m.level) * t) by ring, Real.exp_natCast_mul]
   simpa only [he, Finset.sum_range_one, ArithmeticFunction.map_zero, Int.cast_zero,
     pow_zero, zero_mul, sub_zero] using h'
 

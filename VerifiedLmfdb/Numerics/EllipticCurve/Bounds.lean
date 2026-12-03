@@ -16,8 +16,8 @@ namespace VerifiedLmfdb.EllipticCurve
 /-- Inherit the shared evaluator's elementary bound for the tail majorant. -/
 theorem computeFrobeniusTrace_abs_le_square (e : WeierstrassCurve ℤ) (p : Nat)
     (hp : 1 ≤ p) : |computeFrobeniusTrace e p| ≤ (p : Int) ^ 2 := by
-  letI : NeZero p := ⟨by omega⟩
-  simpa only [computeFrobeniusTrace, dif_neg (NeZero.ne p),
+  let : NeZero p := ⟨by omega⟩
+  simpa only [computeFrobeniusTrace, dite_eq_right (NeZero.ne p),
     computePointCount_eq_pointCountFinite, WeierstrassCurve.frobeniusTraceFinite, ZMod.card] using
     (e.baseChange (ZMod p)).frobeniusTraceFinite_abs_le_square
 
@@ -40,7 +40,7 @@ theorem localCoefficient_abs_le_cube_power (p : Nat) (hp : 2 ≤ p) (a q : Int)
   induction k using Nat.strongRecOn with
   | ind k ih =>
     cases k with
-    | zero => simp [computePrimePowerCoefficient, localCoefficient, localPair]
+    | zero => simp [localCoefficient, localPair]
     | succ k =>
       cases k with
       | zero =>
@@ -52,7 +52,8 @@ theorem localCoefficient_abs_le_cube_power (p : Nat) (hp : 2 ≤ p) (a q : Int)
         rw [localCoefficient_recurrence a q k]
         calc
           _ ≤ |a * localCoefficient a q (k + 1)| + |q * localCoefficient a q k| :=
-            by simpa only [sub_zero, zero_sub, abs_neg] using (abs_sub_le (a * localCoefficient a q (k + 1)) (0 : Int)
+            by simpa only [sub_zero, zero_sub, abs_neg] using
+              (abs_sub_le (a * localCoefficient a q (k + 1)) (0 : Int)
               (q * localCoefficient a q k))
           _ = |a| * |localCoefficient a q (k + 1)| +
               |q| * |localCoefficient a q k| := by rw [abs_mul, abs_mul]
@@ -103,7 +104,7 @@ theorem coefficientFromPrimePowers_model_eq_euler (e : (WeierstrassCurve ℤ))
   rw [eulerCoefficient, ite_eq_right hn,
     Finsupp.prod_of_support_subset _ hs _ (by
       intro p _
-      simp [computePrimePowerCoefficient, localCoefficient, localPair]),
+      simp [localCoefficient, localPair]),
     List.prod_toFinset _ (List.nodup_range.filter _)]
   simp [primePowerTable, List.map_map, Function.comp_def, computePrimePowerCoefficient]
 

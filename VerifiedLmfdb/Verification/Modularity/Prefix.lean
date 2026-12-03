@@ -38,9 +38,11 @@ only check the finite eligibility predicate and instantiate this result. -/
 theorem ModularRealization.coefficient_of_prefixSupported {e : (WeierstrassCurve ℤ)}
     (m : ModularRealization e) (limit : ℕ) (hs : prefixSupported e limit = true)
     (n : ℕ) (hn : n ≠ 0) (hlim : n ≤ limit) :
-    (WeierstrassCurve.baseChange e ℚ).LFunction n = eulerCoefficient (computePrimePowerCoefficient e) n := by
+    (WeierstrassCurve.baseChange e ℚ).LFunction n =
+      eulerCoefficient (computePrimePowerCoefficient e) n := by
   rw [ArithmeticFunction.IsMultiplicative.multiplicative_factorization _
-    (WeierstrassCurve.baseChange e ℚ).isMultiplicative_LFunction hn, eulerCoefficient, ite_eq_right hn]
+    (WeierstrassCurve.baseChange e ℚ).isMultiplicative_LFunction hn,
+    eulerCoefficient, ite_eq_right hn]
   unfold Finsupp.prod
   apply Finset.prod_congr rfl
   intro p hp
@@ -55,12 +57,14 @@ theorem ModularRealization.coefficient_of_prefixSupported {e : (WeierstrassCurve
   · simp [hk1, ha, computePrimePowerCoefficient, localCoefficient, localPair]
   have hk2 : 2 ≤ n.factorization p := by omega
   have hp2 : p ^ 2 ≤ limit :=
-    (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) ((hprime.pow_dvd_iff_le_factorization hn).mpr hk2)).trans hlim
+    (Nat.le_of_dvd (Nat.pos_of_ne_zero hn)
+      ((hprime.pow_dvd_iff_le_factorization hn).mpr hk2)).trans hlim
   have hlarge : (1 : ℤ) < |computeFrobeniusTrace e p| := by
     have h : (1 : ℤ) < ((computeFrobeniusTrace e p).natAbs : ℤ) := by exact_mod_cast hb hp2
     simpa only [Int.natCast_natAbs] using h
   let : Fact p.Prime := ⟨hprime⟩
-  obtain ⟨q, hq, _, _, hr, hbad⟩ := LFunction_primePower_recurrence (WeierstrassCurve.baseChange e ℚ) p
+  obtain ⟨q, hq, _, _, hr, hbad⟩ :=
+    LFunction_primePower_recurrence (WeierstrassCurve.baseChange e ℚ) p
   have hqp : q = p := by
     rcases hq with hq | hq
     · exact hq

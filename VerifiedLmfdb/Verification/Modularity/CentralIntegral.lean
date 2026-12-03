@@ -21,7 +21,7 @@ theorem ModularRealization.central_mellin {e : (WeierstrassCurve ℤ)}
     (m : ModularRealization e) :
     m.formL 1 = (2 * Real.pi / Real.sqrt m.level : ℂ) *
       mellin m.imaginaryFunction 1 := by
-  letI : NeZero m.level := ⟨Nat.ne_of_gt m.positiveLevel⟩
+  let : NeZero m.level := ⟨Nat.ne_of_gt m.positiveLevel⟩
   have hpos : 0 < Real.sqrt (m.level : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast m.positiveLevel)
   have hscale := mellin_comp_mul_right
     (fun t : ℝ => m.form (UpperHalfPlane.ofComplex (Complex.I * t))) 1
@@ -47,7 +47,7 @@ theorem ModularRealization.central_mellin {e : (WeierstrassCurve ℤ)}
 
 theorem ModularRealization.central_mellin_convergent {e : (WeierstrassCurve ℤ)}
     (m : ModularRealization e) : MellinConvergent m.imaginaryFunction 1 := by
-  letI : NeZero m.level := ⟨Nat.ne_of_gt m.positiveLevel⟩
+  let : NeZero m.level := ⟨Nat.ne_of_gt m.positiveLevel⟩
   have hpos : 0 < (Real.sqrt m.level)⁻¹ := by
     apply inv_pos.mpr
     exact Real.sqrt_pos.mpr (by exact_mod_cast m.positiveLevel)
@@ -66,7 +66,8 @@ theorem ModularRealization.central_upper_mellin {e : (WeierstrassCurve ℤ)}
     Numerics.mellin_one_split m.imaginaryFunction m.rootNumber m.central_mellin_convergent
       (by
         intro t ht
-        simpa [ModularRealization.imaginaryFunction, Complex.ofReal_div, Complex.ofReal_inv] using m.frickeImaginaryAxis t ht)]
+        simpa [ModularRealization.imaginaryFunction, Complex.ofReal_div, Complex.ofReal_inv]
+          using m.frickeImaginaryAxis t ht)]
   ring
 
 /-- Odd Fricke sign forces exact central vanishing. This conclusion follows

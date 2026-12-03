@@ -21,6 +21,7 @@ rather than an enumeration of every potential root. -/
 def squareRootCountOdd (a : F) : Nat :=
   if a = 0 then 1 else if npowBinRec (Fintype.card F / 2) a = 1 then 2 else 0
 
+omit [Fintype F] [DecidableEq F] in
 private theorem binPow_eq_pow (n : Nat) (a : F) : npowBinRec n a = a ^ n := by
   induction n with
   | zero => simp [npowBinRec_zero]

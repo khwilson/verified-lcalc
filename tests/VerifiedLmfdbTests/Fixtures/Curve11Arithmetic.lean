@@ -30,7 +30,8 @@ theorem trace_two :
 theorem euler_factor_two (k : ℕ) :
     localCoefficient (-2) 2 k = PowerSeries.coeff k
       (PowerSeries.invOfUnit
-        (1 - PowerSeries.C (-2 : Int) * PowerSeries.X + PowerSeries.C (2 : Int) * PowerSeries.X ^ 2) 1) :=
+        (1 - PowerSeries.C (-2 : Int) * PowerSeries.X +
+          PowerSeries.C (2 : Int) * PowerSeries.X ^ 2) 1) :=
   localCoefficient_eq_coeff_invOfUnit (-2) 2 k
 
 end VerifiedLmfdbTests.Fixtures.Curve11Arithmetic

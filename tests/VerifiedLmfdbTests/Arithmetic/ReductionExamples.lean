@@ -35,7 +35,8 @@ theorem scaled_equation_not_accepted :
 
 /-- A true curve coefficient at an additive prime, obtained from the proved
 minimal equation and Euler series, without any modularity hypothesis. -/
-theorem curve32_coefficient_four : (WeierstrassCurve.baseChange C32_a4.equation ℚ).LFunction 4 = 0 := by
+theorem curve32_coefficient_four :
+    (WeierstrassCurve.baseChange C32_a4.equation ℚ).LFunction 4 = 0 := by
   have h := minimal_primePower C32_a4.equation (by decide +kernel)
     (minimal_of_witness C32_a4.equation C32_a4.witness C32_a4.witness_valid)
     2 (by decide) 2

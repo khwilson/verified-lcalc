@@ -20,8 +20,10 @@ theorem unit_invariants_of_coprime (e : (WeierstrassCurve ℤ))
     IsUnit (WeierstrassCurve.baseChange e R).Δ ∨ IsUnit (WeierstrassCurve.baseChange e R).c₄ := by
   have h := (Int.isCoprime_iff_gcd_eq_one.mpr hs).map (Int.castRingHom R)
   rcases h with ⟨a, b, hab⟩
-  have hr : a * (WeierstrassCurve.baseChange e R).Δ + b * (WeierstrassCurve.baseChange e R).c₄ = 1 := by
-    simpa only [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ, WeierstrassCurve.map_c₄, eq_intCast, Int.coe_castRingHom] using hab
+  have hr : a * (WeierstrassCurve.baseChange e R).Δ +
+      b * (WeierstrassCurve.baseChange e R).c₄ = 1 := by
+    simpa only [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ, WeierstrassCurve.map_c₄,
+      eq_intCast, Int.coe_castRingHom] using hab
   exact (IsLocalRing.isUnit_or_isUnit_of_add_one hr).imp
     (fun h => isUnit_of_mul_isUnit_right h) (fun h => isUnit_of_mul_isUnit_right h)
 
@@ -39,7 +41,8 @@ theorem semistable_localPolynomial (e : (WeierstrassCurve ℤ))
     (hn : e.Δ ≠ 0)
     (hs : Int.gcd (e.Δ) e.c₄ = 1)
     (p : ℕ) [Fact p.Prime] :
-    ((WeierstrassCurve.baseChange e ℚ).baseChange ((rationalPlace p).adicCompletion ℚ)).localPolynomial
+    ((WeierstrassCurve.baseChange e ℚ).baseChange
+      ((rationalPlace p).adicCompletion ℚ)).localPolynomial
       ((rationalPlace p).adicCompletionIntegers ℚ) =
       1 - Polynomial.C (computeFrobeniusTrace e p) * Polynomial.X +
         Polynomial.C (if goodReduction e p then (p : ℤ) else 0) * Polynomial.X ^ 2 :=

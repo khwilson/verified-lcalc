@@ -59,7 +59,7 @@ theorem LFunction_primePower_recurrence (W : WeierstrassCurve ℚ) (p : ℕ) [Fa
     exact localPowerSeries_coeff_eq Wv a q hpoly k
   have ha : W.LFunction p = a := by simpa [localCoefficient, localPair] using hr 1
   have hab : |a| ≤ (p : ℤ) ^ 2 := by
-    letI : Fintype (IsLocalRing.ResidueField R) := Fintype.ofFinite _
+    let : Fintype (IsLocalRing.ResidueField R) := Fintype.ofFinite _
     simpa only [WeierstrassCurve.frobeniusTraceFinite_eq_frobeniusTrace,
       ← Nat.card_eq_fintype_card, hc] using
       ((Wv.minimal R).reduction R).frobeniusTraceFinite_abs_le_square
@@ -83,7 +83,8 @@ theorem LFunction_abs_le_cube (W : WeierstrassCurve ℚ) (n : ℕ) :
     |W.LFunction n| ≤ (n : ℤ) ^ 3 := by
   by_cases hn : n = 0
   · simp [hn]
-  rw [ArithmeticFunction.IsMultiplicative.multiplicative_factorization _ W.isMultiplicative_LFunction hn]
+  rw [ArithmeticFunction.IsMultiplicative.multiplicative_factorization _
+    W.isMultiplicative_LFunction hn]
   unfold Finsupp.prod
   rw [Finset.abs_prod]
   calc

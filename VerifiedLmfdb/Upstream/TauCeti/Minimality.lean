@@ -21,7 +21,8 @@ private theorem scale_bound (a d : WithZero (Multiplicative ℤ)) (n : ℕ) (_hn
   have ha : 1 < a := lt_of_not_ge ha
   have ha0 : a ≠ 0 := ne_of_gt (lt_trans zero_lt_one ha)
   have hz : 1 ≤ WithZero.log a := by
-    have : WithZero.exp (0 : ℤ) < WithZero.exp (WithZero.log a) := by simpa only [WithZero.exp_zero, WithZero.exp_log ha0] using ha
+    have : WithZero.exp (0 : ℤ) < WithZero.exp (WithZero.log a) := by
+      simpa only [WithZero.exp_zero, WithZero.exp_log ha0] using ha
     have := WithZero.exp_lt_exp.mp this
     omega
   have hea : WithZero.exp (1 : ℤ) ≤ a := by
