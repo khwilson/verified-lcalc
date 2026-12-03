@@ -15,6 +15,7 @@ public import VerifiedLmfdb.Numerics.MellinSplit
 namespace VerifiedLmfdb.Modularity
 open Set MeasureTheory
 
+/-- The modular form on the imaginary axis scaled by the square root of its level. -/
 noncomputable def ModularRealization.imaginaryFunction {e : (WeierstrassCurve ℤ)}
     (m : ModularRealization e) (t : ℝ) : ℂ :=
   m.form (UpperHalfPlane.ofComplex (Complex.I * (t / Real.sqrt m.level)))

@@ -33,9 +33,13 @@ def tameAdditiveRoot (e : (WeierstrassCurve ℤ)) (p : Nat) : Int :=
       else legendreSym p (-1)
   else 0
 
+/-- An executable conductor exponent and local sign at a rational prime. -/
 structure LocalConductorRoot where
+  /-- Prime at which the local data was computed. -/
   prime : Nat
+  /-- Computed local conductor exponent. -/
   exponent : Nat
+  /-- Computed local sign. -/
   root : Int
   deriving Repr, DecidableEq
 
@@ -70,6 +74,7 @@ def localExponent (e : (WeierstrassCurve ℤ)) (p : Nat) : Nat :=
   | .multiplicative => 1
   | .additive => 2
 
+/-- Local sign from the good, multiplicative or tame additive formula. -/
 def localRoot (e : (WeierstrassCurve ℤ)) (p : Nat) : Int :=
   match modelReduction e p with
   | .good => 1
