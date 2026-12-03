@@ -23,7 +23,7 @@ test-certificates: certificates
 	lake -f lakefile.certificates.lean env lean tests/CertifyECData.lean
 	lake -f lakefile.certificates.lean env lean tests/CertifyECInvariants.lean
 	lake -f lakefile.certificates.lean build VerifiedLmfdbTests VerifiedLmfdb.Verification.Precision VerifiedLmfdb.UpstreamCandidates.TauCeti.PointCount \
-		VerifiedLmfdb.Certificate.SerreInvariants
+		VerifiedLmfdb.Verification.Support.SerreInvariants
 	lake -f lakefile.certificates.lean env lean tests/CertifyECPoints.lean
 	lake -f lakefile.certificates.lean env lean tests/CurveHypotheses.lean
 	lake -f lakefile.certificates.lean env lean tests/FinitePointCount.lean

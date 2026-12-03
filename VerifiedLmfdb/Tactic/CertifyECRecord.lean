@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.Certificate.CheckedElliptic
+public import VerifiedLmfdb.Verification.Support.CheckedElliptic
 public import VerifiedLmfdb.Verification.TorsionBoundFacts
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 public import VerifiedLmfdb.Tactic.CertifyECArithmeticFacts

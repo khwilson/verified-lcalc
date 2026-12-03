@@ -79,6 +79,35 @@ a single-file compatibility umbrella. There is no `Certificates/` or
 `Certification/` source directory. `VerifiedLmfdb.Certificate.Witnesses` and
 `VerifiedLmfdb.Tactic.CertifyEC` are the canonical data and command entrypoints.
 
+Group G2 of the [Certificate audit](https://github.com/khwilson/verified-lcalc/issues/130)
+moves the fact builders and the artifact checker as follows. Declaration names,
+namespaces, statements and proofs are unchanged.
+
+| Previous module | Current module |
+| --- | --- |
+| `Certificate.AnalyticFacts` | `Verification.Support.Analytic` |
+| `Certificate.ArithmeticFacts` | `Verification.Support.Arithmetic` |
+| `Certificate.CheckedElliptic` | `Verification.Support.CheckedElliptic` |
+| `Certificate.EllipticWitness` | `Verification.Support.EllipticWitness` |
+| `Certificate.SerreInvariants` | `Verification.Support.SerreInvariants` |
+| `Certificate.Analytic.BSDQuotient` | `Verification.Support.BSDQuotient` |
+| loose `VerifiedLmfdb.Certificate` | `Verification.ArtifactCheck` |
+
+This removes the remaining `Certificate` imports of `Verification`. Numerical
+primitives, theorem/specification splits and general mathematics still await
+later audit groups. The lightweight umbrella re-exports none of the G2 builders.
+The import audit checks all seven, alongside the seven G1 helpers.
+
+After rebasing an open branch, reapply the paths with:
+
+```bash
+uv run --locked verified-lmfdb lean move-certificate-builders
+```
+
+The command refuses conflicting old/new files and is safe to rerun after the move.
+It rewrites tracked source and configuration references while keeping mathematical
+names and historical migration tables intact.
+
 ## Which definitions the checked fields need
 
 The raw `EllipticWitness` uses Mathlib and other witness records. The

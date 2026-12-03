@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.Verification.DegreeTwoIsogeny
@@ -5,12 +10,12 @@ public import VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate
 public import VerifiedLmfdb.Verification.CurveData
 public import VerifiedLmfdb.Verification.IntegralPointCount
 public import VerifiedLmfdb.Verification.TorsionBoundFacts
-public import VerifiedLmfdb.Certificate.ArithmeticFacts
+public import VerifiedLmfdb.Verification.Support.Arithmetic
 public import VerifiedLmfdb.Certificate.Witnesses.Invariants
 public import VerifiedLmfdb.Verification.Support.Points
 public import VerifiedLmfdb.Verification.Support.Torsion
 public import VerifiedLmfdb.Verification.AbcQuality
-public import VerifiedLmfdb.Certificate.AnalyticFacts
+public import VerifiedLmfdb.Verification.Support.Analytic
 public import VerifiedLmfdb.Certificate.Support.Regulator
 public import VerifiedLmfdb.Verification.Support.AlgebraicRank
 public import VerifiedLmfdb.EllipticCurve.PointIndependence

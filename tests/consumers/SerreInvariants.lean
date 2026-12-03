@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import VerifiedLmfdbTests.Fixtures.SerreInvariants
-import VerifiedLmfdb.Certificate.SerreInvariants
+import VerifiedLmfdb.Verification.Support.SerreInvariants
 import Lean
 
 /-! # Imported semistable Serre invariants and conductor identity -/

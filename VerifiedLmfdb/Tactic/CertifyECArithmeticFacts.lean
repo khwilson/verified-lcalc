@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.ArithmeticFacts
+public import VerifiedLmfdb.Verification.Support.Arithmetic
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 
 /-! # Assemble checked arithmetic fields

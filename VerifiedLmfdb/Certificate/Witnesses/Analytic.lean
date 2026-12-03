@@ -30,7 +30,7 @@ public import TauCeti.AlgebraicGeometry.EllipticCurve.Tamagawa.Product
 
 /-! # L-values, derivatives and analytic rank
 
-* `VerifiedLmfdb.Certificate` certifies a finite scan of given boxes.
+* `VerifiedLmfdb.Verification.ArtifactCheck` certifies a finite scan of given boxes.
   `AnalyticCertificate` also proves the exact analytic order for the specified function
   and center. `SpecialLValueFacts` bounds the error in a reported Taylor leading coefficient
   for any arithmetic modular realization of the given curve.

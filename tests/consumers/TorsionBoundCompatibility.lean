@@ -1,4 +1,9 @@
-import VerifiedLmfdb.Certificate.CheckedElliptic
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Verification.Support.CheckedElliptic
 
 /-! The backend compatibility theorem reconstructs the historical Boolean check. -/
 
