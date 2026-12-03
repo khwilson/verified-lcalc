@@ -398,7 +398,8 @@ run_cmd do
       ["Fixture/source identifiers serve as provenance until tied to a checked catalogue ordering."]
       else []
     return Json.mkObj [
-      ("table", toJson column.table), ("field", toJson column.field), ("status", toJson status),
+      ("table", toJson column.table), ("field", toJson column.field), ("knowl", toJson column.knowl),
+      ("status", toJson status),
       ("evidence", toJson evidence), ("checker_scopes", toJson checkerScopes),
       ("report_only_scopes", toJson reports),
       ("metadata_scopes", toJson metadata)]

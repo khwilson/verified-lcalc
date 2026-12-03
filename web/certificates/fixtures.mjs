@@ -50,6 +50,13 @@ function fieldRow(field, source, revision) {
   const title = node("th");
   title.scope = "row";
   title.append(node("code", `${field.table}.${field.field}`));
+  if (field.knowl) {
+    const knowl = node("a", field.knowl);
+    knowl.href = `https://www.lmfdb.org/knowledge/show/${encodeURIComponent(field.knowl)}`;
+    const context = node("div");
+    context.append(knowl);
+    title.append(context);
+  }
   const evidence = node("td");
   if (field.evidence.length) {
     evidence.append(...field.evidence.map(proof => evidenceDetails(proof, source, revision)));
@@ -78,6 +85,7 @@ function render(report) {
   const matches = report.fields.filter(field => {
     if (status.value && field.status !== status.value) return false;
     return `${field.table}.${field.field}`.toLowerCase().includes(query) ||
+      field.knowl?.toLowerCase().includes(query) ||
       field.evidence.some(proof => proof.curve.includes(query));
   });
   const revision = /^[0-9a-f]{40}$/.test(report.git_revision) ? report.git_revision : "main";

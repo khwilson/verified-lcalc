@@ -432,7 +432,7 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.canonicalHeights]]
       (verify := vl[`CertifyEC.certifyExtensionData]) (fact := some `canonical_heights_fact),
     flat ["mwbsd"] "ngens" vl[`EllipticWitness.generatorCount] `generators.count_valid
-      [vl[`EllipticCertificate.mwGenerators], vl[`MwGeneratorsFact.correct]]
+      [vl[`EllipticCertificate.mwGenerators], vl[`MwGeneratorsFact.family]]
       "Length of the checked rational generator list."
       [vl[`EllipticWitness.generatorCoordinates]]
       (verify := vl[`CertifyECData.certify]),
@@ -804,7 +804,8 @@ private def columnKnowl (table field : String) : Option String :=
   | _, "sha" | _, "sha_primes" => some "ec.analytic_sha_order"
   | _, "szpiro_ratio" => some "ec.q.szpiro_ratio"
   | _, "torsion_structure" => some "ec.torsion_subgroup"
-  | _, "gens" | _, "ngens" => some "ec.mordell_weil_group"
+  | "ec_mwbsd", "gens" | "ec_mwbsd", "ngens"
+  | "ec_mwbsd", "torsion_generators" => some "ec.mw_generators"
   | _, "heights" => some "ec.canonical_height"
   | _, "real_period" => some "ec.q.real_period"
   | _, "sha_an" => some "ec.q.analytic_sha_value"
