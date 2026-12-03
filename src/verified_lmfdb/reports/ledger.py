@@ -2,23 +2,20 @@
 
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import os
 import tempfile
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-if __package__:
-    from . import produce_ec_witness as producer
-    from .capture_lmfdb_fixture import replay_capture_bytes
-else:
-    import produce_ec_witness as producer
-    from capture_lmfdb_fixture import replay_capture_bytes
+import typer
 
-ROOT = Path(__file__).resolve().parents[1]
+from verified_lmfdb.lmfdb.capture import replay_capture_bytes
+from verified_lmfdb.paths import ROOT
+from verified_lmfdb.produce import ec_witness as producer
+
 DEFAULT_NATIVE = ROOT / "tests/fixtures/lmfdb/112.a2-native.json"
 DEFAULT_COVERAGE = ROOT / "web/certificates/fixture-field-coverage.json"
 DEFAULT_NEXT_STEPS = ROOT / "docs/roadmaps/lmfdb-producer-next-steps.json"
@@ -607,38 +604,30 @@ def atomic_write(path: Path, content: bytes) -> None:
             staged.unlink(missing_ok=True)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--native", type=Path, default=DEFAULT_NATIVE)
-    parser.add_argument("--manifest", type=Path)
-    parser.add_argument("--coverage", type=Path, default=DEFAULT_COVERAGE)
-    parser.add_argument("--next-steps", type=Path, default=DEFAULT_NEXT_STEPS)
-    parser.add_argument("--producer", type=Path)
-    parser.add_argument(
-        "--output", type=Path, help="write atomically instead of printing JSON"
-    )
-    args = parser.parse_args()
-    manifest = args.manifest or args.native.with_suffix(".provenance.json")
-    input_paths = [args.native, manifest, args.coverage, args.next_steps]
-    if args.producer:
-        input_paths.append(args.producer)
+def main(
+    native: Annotated[Path, typer.Option(show_default=False)] = DEFAULT_NATIVE,
+    manifest: Annotated[Path | None, typer.Option()] = None,
+    coverage: Annotated[Path, typer.Option(show_default=False)] = DEFAULT_COVERAGE,
+    next_steps: Annotated[Path, typer.Option(show_default=False)] = DEFAULT_NEXT_STEPS,
+    producer: Annotated[Path | None, typer.Option()] = None,
+    output: Annotated[
+        Path | None, typer.Option(help="write atomically instead of printing JSON")
+    ] = None,
+) -> None:
+    """Join native LMFDB rows, producer routes, and audited consumer evidence."""
+    manifest = manifest or native.with_suffix(".provenance.json")
+    input_paths = [native, manifest, coverage, next_steps]
+    if producer:
+        input_paths.append(producer)
     try:
-        if args.output and args.output.resolve() in {
-            path.resolve() for path in input_paths
-        }:
+        if output and output.resolve() in {path.resolve() for path in input_paths}:
             raise ValueError("Ledger output must not overwrite any input artifact")
-        ledger = build_ledger(
-            args.native, manifest, args.coverage, args.next_steps, args.producer
-        )
+        ledger = build_ledger(native, manifest, coverage, next_steps, producer)
         rendered = json.dumps(ledger, ensure_ascii=False, indent=2).encode() + b"\n"
-        if args.output:
-            atomic_write(args.output, rendered)
+        if output:
+            atomic_write(output, rendered)
         else:
             print(rendered.decode(), end="")
     except (OSError, TypeError, ValueError, KeyError) as error:
-        parser.error(str(error))
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(2) from error

@@ -13,15 +13,15 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from scripts.capture_lmfdb_fixture import replay_capture_bytes  # noqa: E402
-from scripts.report_lmfdb_field_ledger import (  # noqa: E402
+from verified_lmfdb.lmfdb.capture import replay_capture_bytes
+from verified_lmfdb.reports.ledger import (
     DEFAULT_COVERAGE,
     build_ledger,
     consumer_statuses,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = [sys.executable, "-m", "verified_lmfdb"]
 
 NATIVE = ROOT / "tests/fixtures/lmfdb/112.a2-native.json"
 MANIFEST = ROOT / "tests/fixtures/lmfdb/112.a2-native.provenance.json"
@@ -271,8 +271,9 @@ class FieldLedgerContracts(unittest.TestCase):
             output.write_text("preserve rejected output")
             result = subprocess.run(
                 [
-                    sys.executable,
-                    str(ROOT / "scripts/report_lmfdb_field_ledger.py"),
+                    *CLI,
+                    "reports",
+                    "ledger",
                     "--producer",
                     str(producer),
                     "--output",
@@ -343,7 +344,6 @@ class FieldLedgerContracts(unittest.TestCase):
 
     @contextmanager
     def _synthetic_capture(self) -> Generator[tuple[Path, Path]]:
-        script = ROOT / "scripts/capture_lmfdb_fixture.py"
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             source = read_json(NATIVE)
@@ -360,8 +360,8 @@ class FieldLedgerContracts(unittest.TestCase):
             manifest = base / "manifest.json"
             result = subprocess.run(
                 [
-                    sys.executable,
-                    str(script),
+                    *CLI,
+                    "lmfdb",
                     "capture",
                     str(raw_input),
                     "--output",

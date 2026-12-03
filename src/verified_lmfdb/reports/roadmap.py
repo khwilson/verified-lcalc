@@ -2,20 +2,18 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import os
 import re
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-if __package__:
-    from .report_lmfdb_field_ledger import build_ledger
-else:
-    from report_lmfdb_field_ledger import build_ledger
+import typer
 
-ROOT = Path(__file__).resolve().parents[1]
+from verified_lmfdb.paths import ROOT
+from verified_lmfdb.reports.ledger import build_ledger
+
 OUTPUT = ROOT / "web/certificates/field-dependency-roadmap.json"
 COVERAGE = ROOT / "web/certificates/fixture-field-coverage.json"
 NEXT_STEPS = ROOT / "docs/roadmaps/lmfdb-producer-next-steps.json"
@@ -415,7 +413,7 @@ def field_stages(
             "The current native producer defines no certificate dispatch for this field.",
         ),
     )
-    producer_source = "scripts/produce_ec_witness.py"
+    producer_source = "src/verified_lmfdb/produce/ec_witness.py"
     line = next(
         number
         for number, value in enumerate(
@@ -940,22 +938,18 @@ def dependency_layers(
     return layers
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--write", action="store_true", help="write the generated graph"
-    )
-    parser.add_argument("--output", type=Path, default=OUTPUT)
-    args = parser.parse_args()
+def main(
+    write: Annotated[
+        bool, typer.Option("--write", help="write the generated graph")
+    ] = False,
+    output: Annotated[Path, typer.Option(show_default=False)] = OUTPUT,
+) -> None:
+    """Build and audit the table-qualified LMFDB certificate dependency graph."""
     graph = build_graph()
     data = render(graph)
-    if args.write:
-        atomic_write(args.output, data)
-        return 0
-    if not args.output.exists() or args.output.read_bytes() != data:
-        parser.error(f"{args.output} is stale; regenerate with --write")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+    if write:
+        atomic_write(output, data)
+        return
+    if not output.exists() or output.read_bytes() != data:
+        typer.echo(f"error: {output} is stale; regenerate with --write", err=True)
+        raise typer.Exit(2)

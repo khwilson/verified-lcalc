@@ -11,6 +11,7 @@ from verified_lmfdb.lmfdb import capture, download_sql
 from verified_lmfdb.maintenance import rename
 from verified_lmfdb.produce import ec_witness, example
 from verified_lmfdb.queue import sync
+from verified_lmfdb.reports import contracts, fixture_coverage, ledger, roadmap
 
 # Uncaught errors print a plain traceback, as the scripts this replaces did.
 app = typer.Typer(
@@ -44,6 +45,12 @@ lmfdb.command("replay")(capture.replay)
 produce = group("produce", "Propose witnesses; Lean checks everything they claim.")
 produce.command("ec-witness")(ec_witness.main)
 produce.command("example")(example.main)
+
+reports = group("reports", "Write and check the field ledger, roadmap and snapshots.")
+reports.command("ledger")(ledger.main)
+reports.command("roadmap")(roadmap.main)
+reports.command("fixture-coverage")(fixture_coverage.main)
+reports.command("contracts")(contracts.main)
 
 maintenance = group("maintenance", "One-off repository maintenance.")
 maintenance.command("rename")(rename.main)
