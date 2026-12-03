@@ -106,6 +106,9 @@ def main() -> None:
     for path in sorted(files):
         if not path.is_file() or path.resolve() == Path(__file__).resolve():
             continue
+        # This fixture deliberately contains both old and new module imports.
+        if path == root / "tests/test_move_certificate_builders.py":
+            continue
         if path.suffix not in (".lean", ".py", ".toml") and path.name != "Makefile":
             continue
         before = path.read_text()
