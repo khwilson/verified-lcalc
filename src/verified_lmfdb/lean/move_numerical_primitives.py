@@ -213,6 +213,23 @@ def migrate(root: Path) -> None:
                 "VerifiedLmfdb.Verification.Support.Enclosures",
                 "VerifiedLmfdb.Numerics.BoxSound",
             )
+        if path == root / "tests/consumers/RawWitnessImports.lean":
+            text = text.replace(
+                "  let equationInstances := `VerifiedLmfdb.Certificate.Support.WeierstrassInstances",
+                "  -- Shared rectangle/precision inputs are also an isolated data-only adapter.\n"
+                "  let dataAdapters := #[`VerifiedLmfdb.Certificate.Support.WeierstrassInstances,\n"
+                "    `VerifiedLmfdb.Numerics.InputData]",
+            ).replace("mod != equationInstances", "!dataAdapters.contains mod")
+            if not text.startswith("/-"):
+                text = HEADER + text
+        if path == root / "tests/consumers/WitnessLayout.lean":
+            text = text.replace(
+                "  for path in ← dir.walkDir do",
+                "  let files ← dir.walkDir\n"
+                '  for path in files.push "VerifiedLmfdb/Numerics/InputData.lean" do',
+            )
+            if not text.startswith("/-"):
+                text = HEADER + text
         path.write_text(text)
     for name in (
         "VerifiedLmfdb/Verification/Support/Enclosures.lean",

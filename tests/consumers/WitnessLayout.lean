@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import VerifiedLmfdb.Certificate.Witnesses
 import Lean
 
@@ -108,7 +113,8 @@ run_cmd do
     unless modules[idx.toNat]! == (root ++ subject) do
       throwError "{decl} belongs in {root ++ subject}"
   let dir : System.FilePath := "VerifiedLmfdb/Certificate/Witnesses"
-  for path in ← dir.walkDir do
+  let files ← dir.walkDir
+  for path in files.push "VerifiedLmfdb/Numerics/InputData.lean" do
     if path.extension != some "lean" then continue
     let mod := (path.withExtension "").components.foldl Name.str Name.anonymous
     let optIn := mod == (root ++ `Assumptions)
