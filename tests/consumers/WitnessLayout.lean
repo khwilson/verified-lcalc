@@ -66,7 +66,8 @@ run_cmd do
   for companion in [`VerifiedLmfdb.Verification.Modularity.Realization,
       `VerifiedLmfdb.Verification.Modularity.ArithmeticRealization,
       `VerifiedLmfdb.Verification.Tate.Kodaira, `VerifiedLmfdb.Verification.Tate.Tamagawa,
-      `VerifiedLmfdb.Numerics.EllipticCurve.CentralFinite, `VerifiedLmfdb.Numerics.EllipticCurve.CentralTail,
+      `VerifiedLmfdb.Numerics.EllipticCurve.CentralFinite,
+      `VerifiedLmfdb.Numerics.EllipticCurve.CentralTail,
       `VerifiedLmfdb.Verification.NumericalRankSeparation] do
     if modules.contains companion then
       throwError "ordinary witness structures imported proof companion {companion}"
