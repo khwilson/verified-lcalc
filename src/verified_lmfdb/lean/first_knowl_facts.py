@@ -273,6 +273,11 @@ def migrate(root: Path) -> None:
         pending[umbrella] += WITNESSES
     else:
         raise SystemExit("Edited knowl Witness definitions; reconcile before migrating")
+    replace(
+        "VerifiedLmfdb/Verification/Support/CurveProofs.lean",
+        "def EquationDiscriminantWitness.toProofs {R : Type*} [CommRing R] (w : EquationDiscriminantWitness R) :",
+        "def EquationDiscriminantWitness.toProofs {R : Type*} [CommRing R]\n    (w : EquationDiscriminantWitness R) :",
+    )
     create("VerifiedLmfdb/Certificate/Facts.lean", FACTS)
     create("VerifiedLmfdb/Verification/KnowlFacts.lean", VERIFICATION)
     for old, new in FINITE_FIELDS:
@@ -330,7 +335,7 @@ def migrate(root: Path) -> None:
     replace(
         "VerifiedLmfdb/Tactic/CertifyECRecord.lean",
         "(`rational, rational), (`algebraic, algebraic), (`arithmetic, arithmetic),",
-        "(`rational, rational), (`algebraic, algebraic), (`arithmetic, ← `($arithmeticName)),\n    (`discriminant, ← `(($arithmeticName).minimalModel.bind (·.minimalDiscriminantAbs))),\n    (`semistable, ← `(($arithmeticName).minimalModel.bind (·.semistable))),\n    (`squarefreeDiscriminant, ← `(($arithmeticName).minimalModel.bind (·.squarefreeDiscriminant))),\n    (`potentialGoodReduction, ← `(($arithmeticName).potentialGoodReduction)),\n    (`primeCoefficients, ← `(($arithmeticName).primeCoefficients)),\n    (`dirichletCoefficients, ← `(($arithmeticName).dirichletCoefficients)),",
+        "(`rational, rational), (`algebraic, algebraic), (`arithmetic, ← `($arithmeticName)),\n    (`discriminant, ← `(($arithmeticName).minimalModel.bind (·.minimalDiscriminantAbs))),\n    (`semistable, ← `(($arithmeticName).minimalModel.bind (·.semistable))),\n    (`squarefreeDiscriminant, ←\n      `(($arithmeticName).minimalModel.bind (·.squarefreeDiscriminant))),\n    (`potentialGoodReduction, ← `(($arithmeticName).potentialGoodReduction)),\n    (`primeCoefficients, ← `(($arithmeticName).primeCoefficients)),\n    (`dirichletCoefficients, ← `(($arithmeticName).dirichletCoefficients)),",
     )
     replace(
         "VerifiedLmfdb/Tactic/CertifyECRecord.lean",

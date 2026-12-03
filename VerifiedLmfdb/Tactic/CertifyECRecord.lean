@@ -259,7 +259,8 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
     (`rational, rational), (`algebraic, algebraic), (`arithmetic, ← `($arithmeticName)),
     (`discriminant, ← `(($arithmeticName).minimalModel.bind (·.minimalDiscriminantAbs))),
     (`semistable, ← `(($arithmeticName).minimalModel.bind (·.semistable))),
-    (`squarefreeDiscriminant, ← `(($arithmeticName).minimalModel.bind (·.squarefreeDiscriminant))),
+    (`squarefreeDiscriminant, ←
+      `(($arithmeticName).minimalModel.bind (·.squarefreeDiscriminant))),
     (`potentialGoodReduction, ← `(($arithmeticName).potentialGoodReduction)),
     (`primeCoefficients, ← `(($arithmeticName).primeCoefficients)),
     (`dirichletCoefficients, ← `(($arithmeticName).dirichletCoefficients)),
