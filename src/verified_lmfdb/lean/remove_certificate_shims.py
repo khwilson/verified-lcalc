@@ -81,6 +81,7 @@ SHIMS = {
     ),
 }
 IMPORT = re.compile(r"(?m)^((?:public )?(?:meta )?import (?:all )?)([\w.]+)[ \t]*$")
+MODULE_TOKEN = re.compile(r"(?:[\w']+|«[^»]*»)(?:\.(?:[\w']+|«[^»]*»))*")
 GPL_HEADER = """\
 /-
 Copyright (c) 2026 verified-lcalc contributors. All rights reserved.
@@ -102,20 +103,98 @@ def dependencies(module: str) -> list[str]:
     return [item for child in SHIMS[module][0] for item in dependencies(child)]
 
 
+def skip_trivia(text: str, position: int) -> int:
+    """Skip Lean header whitespace, line comments and nested block comments."""
+    while position < len(text):
+        if text[position].isspace():
+            position += 1
+        elif text.startswith("--", position):
+            end = text.find("\n", position)
+            position = len(text) if end < 0 else end + 1
+        elif text.startswith("/-", position):
+            depth = 1
+            position += 2
+            while position < len(text) and depth:
+                if text.startswith("/-", position):
+                    depth += 1
+                    position += 2
+                elif text.startswith("-/", position):
+                    depth -= 1
+                    position += 2
+                else:
+                    position += 1
+            if depth:
+                raise SystemExit(
+                    "Unterminated Lean header comment; reconcile before migrating"
+                )
+        else:
+            break
+    return position
+
+
+def header_imports(text: str) -> list[tuple[int, int, int, list[str], str]]:
+    """Locate actual header imports, retaining prefix positions and modifier tokens."""
+
+    def token(position: int) -> tuple[str, int, int]:
+        start = skip_trivia(text, position)
+        match = MODULE_TOKEN.match(text, start)
+        return (match[0], start, match.end()) if match else ("", start, start)
+
+    result = []
+    position = 0
+    while True:
+        word, start, end = token(position)
+        if word in ("module", "prelude"):
+            position = end
+            continue
+        words = []
+        if word == "public":
+            words.append(word)
+            word, _, end = token(end)
+        if word == "meta":
+            words.append(word)
+            word, _, end = token(end)
+        if word != "import":
+            return result
+        words.append(word)
+        module, module_start, module_end = token(end)
+        if module == "all":
+            words.append(module)
+            module, module_start, module_end = token(module_end)
+        if not module:
+            raise SystemExit("Missing Lean import module; reconcile before migrating")
+        result.append((start, module_start, module_end, words, module))
+        position = module_end
+
+
 def rewrite(text: str) -> str:
     """Expand shim imports and deduplicate identical import commands."""
-    expanded = IMPORT.sub(
-        lambda m: "\n".join(m[1] + module for module in dependencies(m[2])), text
-    )
+    expanded = text
+    for start, module_start, end, words, module in reversed(header_imports(text)):
+        if module not in SHIMS:
+            continue
+        canonical = dependencies(module)
+        # Keep comments/spacing in the original prefix once, and leave trailing
+        # comments untouched after the final expanded import.
+        replacement = text[start:module_start] + canonical[0]
+        prefix = " ".join(words) + " "
+        replacement += "".join("\n" + prefix + name for name in canonical[1:])
+        expanded = expanded[:start] + replacement + expanded[end:]
     seen: set[str] = set()
-    lines = []
-    for line in expanded.splitlines(keepends=True):
-        if IMPORT.fullmatch(line.rstrip("\n")):
-            if line in seen:
-                continue
-            seen.add(line)
-        lines.append(line)
-    return "".join(lines)
+    removals = []
+    for start, _, end, _, _ in header_imports(expanded):
+        command = expanded[start:end]
+        newline = expanded.find("\n", end)
+        line_end = len(expanded) if newline < 0 else newline
+        # Drop only plain, uncommented duplicate header commands. A body comment
+        # containing the same words is not a header import and stays untouched.
+        if IMPORT.fullmatch(command) and not expanded[end:line_end].strip():
+            if command in seen:
+                removals.append((start, line_end + (newline >= 0)))
+            seen.add(command)
+    for start, end in reversed(removals):
+        expanded = expanded[:start] + expanded[end:]
+    return expanded
 
 
 def migrate(root: Path) -> None:
