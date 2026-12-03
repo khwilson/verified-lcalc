@@ -1,7 +1,14 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.Certificate
+public import VerifiedLmfdb.Verification.ArtifactCheck
 public import VerifiedLmfdb.Demo
+
+/-! # Exact artifact-checking examples for the cubic demonstration -/
 
 @[expose] public section
 
@@ -20,6 +27,7 @@ def cubicRequest : Artifacts.Request :=
 /-- Producer output contains finite evidence rather than a call to the producer. -/
 def cubicArtifact : Artifacts.Artifact := ⟨cubicRequest, 3, cubicBoxes⟩
 
+/-- The cubic demonstration artifact passes its exact finite checker. -/
 theorem cubicArtifact_checks : Artifacts.check cubicRequest cubicArtifact = true := by decide
 
 /-- A different normalization, input, version, or resource plan invalidates reuse. -/

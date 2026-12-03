@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Tactic.CertifyECCommon
-public import VerifiedLmfdb.Certificate.Analytic.BSDQuotient
+public import VerifiedLmfdb.Verification.Support.BSDQuotient
 import VerifiedLmfdb.Verification.StoredInvariants
 
 /-! Check raw period and BSD quotient reports against proofs for the same equation. -/

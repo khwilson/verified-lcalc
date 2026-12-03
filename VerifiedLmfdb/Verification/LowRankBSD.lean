@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Assumptions.LowRankBSD
-public import VerifiedLmfdb.Certificate.AnalyticFacts
+public import VerifiedLmfdb.Verification.Support.Analytic
 
 /-!
 # Opt-in rank-zero and rank-one consequences

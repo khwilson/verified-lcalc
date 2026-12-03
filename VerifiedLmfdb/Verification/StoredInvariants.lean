@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.Verification.WildCertification
@@ -5,7 +10,7 @@ public import VerifiedLmfdb.Certificate.LocalReductionSpecs
 public import VerifiedLmfdb.EllipticCurve.Tate.Tamagawa
 public import VerifiedLmfdb.EllipticCurve.Tate.Kodaira
 public import VerifiedLmfdb.EllipticCurve.Tate.PotentialGoodReduction
-public import VerifiedLmfdb.Certificate.EllipticWitness
+public import VerifiedLmfdb.Verification.Support.EllipticWitness
 public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.RingTheory.Localization.Rat
 

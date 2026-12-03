@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate
+public import VerifiedLmfdb.Verification.ArtifactCheck
 public import VerifiedLmfdb.Analytic
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 

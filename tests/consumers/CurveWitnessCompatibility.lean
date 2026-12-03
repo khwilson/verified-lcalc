@@ -1,6 +1,11 @@
-import VerifiedLmfdb.Certificate.EllipticWitness
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Verification.Support.EllipticWitness
 
-/-! The historical singular import still exposes the moved public witness names. -/
+/-! The moved witness helpers still expose the existing public witness names. -/
 
 open VerifiedLmfdb
 
