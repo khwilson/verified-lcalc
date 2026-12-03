@@ -21,6 +21,8 @@ FRESH_REPLAYS = (
     "tests/VerifiedLmfdbTests/Fixtures/Cubic.lean",
     # Lists VerifiedLmfdb/Certificate/Witnesses; Lake cannot track a directory listing.
     "tests/consumers/WitnessLayout.lean",
+    # The complete source-directory audit must see new and unimported files too.
+    "tests/consumers/CertificateSourceBoundary.lean",
 )
 
 

@@ -188,6 +188,19 @@ umbrella still re-exports no Verification helpers, and the imported contract
 consumer rejects the removed modules and aliases. Reapply this stage with
 `verified-lmfdb lean remove-certificate-shims` after rebasing an open branch.
 
+G7's [source-boundary consumer](../tests/consumers/CertificateSourceBoundary.lean)
+parses every Certificate source, including opt-in and unimported files. It accepts
+data/type/Prop declarations plus the 19 exact D1 specification declarations, and
+rejects proof/helper implementations and executable command syntax. The source
+scan checks ordinary data defaults, standard derivations and proof-free specification
+bodies, and compares specification result-type syntax without source positions.
+Imported declaration provenance and proof-valued result checks are separate, so
+a source-level proof replacement is rejected even with stale compiled imports.
+Positive/negative fixtures use the same classifier. The audit is registered in
+the regression library and replayed fresh by `make test-lean`, so a new source
+cannot hide behind a cached consumer. `WitnessLayout` retains its stronger field,
+constructor, import and axiom checks. This does not complete #131 or #149.
+
 ## Companion imports
 
 The strict witness audit kept the nine subject files and all 123 witness

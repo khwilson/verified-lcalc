@@ -77,12 +77,22 @@
   Document structure data and proof fields and the constructors of inductives.
   Keep witnesses that mention an opt-in assumption in separately importable
   modules.
-- `VerifiedLmfdb/Certificate/` holds only data and Props: structures, inductives
-  and Prop-valued definitions. It contains no checker, helper function,
-  computation, theorem proof, JSON reader or catalogue. Those live elsewhere, and
-  Verification code may depend on other Facts.
+- `VerifiedLmfdb/Certificate/` holds data and Props: structures, inductives,
+  type/Prop-valued definitions, and the narrow specification terms approved in
+  [#130 D1](https://github.com/khwilson/verified-lcalc/issues/130#issuecomment-7366379407).
+  The exact declaration/module allowlist is checked by
+  `tests/consumers/CertificateSourceBoundary.lean`: native label/reference data,
+  the Serre recipe, period/Faltings formulas, abc/modified-Szpiro expressions,
+  the subject center, torsion-growth polynomial and finite central expression.
+  These terms contain no tactic proof blocks, record/proof-field construction or
+  custom instances. Ordinary data derivations and the existing finite payload's
+  derived Decidable are allowed. Checkers, general helpers, numerical algorithms,
+  theorem/proof implementations, JSON readers and catalogue machinery live
+  elsewhere; Verification code may depend on other Facts. The full-directory
+  audit runs from fresh source as well as in the compiled test library.
 - `VerifiedLmfdb/` has six folders and no loose modules: `Assumptions` (axioms and
-  hypotheses a verification may assume), `Certificate` (data and Props),
+  hypotheses a verification may assume), `Certificate` (data, Props and the
+  approved specification terms),
   `Numerics` (numerical verification machinery such as derivatives, quadrature and
   dyadic arithmetic), `Tactic` (metaprograms, including JSON readers and the field
   catalogue), `Upstream` (anything intended for TauCeti or Mathlib) and

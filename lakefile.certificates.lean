@@ -163,6 +163,7 @@ lean_lib RegressionTests where
     .one `consumers.CatalogueAnalyticRank,
     .one `consumers.CertificateCompatibility,
     .one `consumers.CertificateContracts,
+    .one `consumers.CertificateSourceBoundary,
     .one `consumers.CertificateProofCompanions,
     .one `consumers.CertifiedECConsumer,
     .one `consumers.CertifiedECDataConsumer,
