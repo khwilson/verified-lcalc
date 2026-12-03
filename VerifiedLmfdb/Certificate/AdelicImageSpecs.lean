@@ -5,6 +5,8 @@ Authors: Kevin Wilson
 -/
 module
 
+public import Mathlib.Data.Nat.Defs
+
 /-! # Native incomplete adelic image labels -/
 
 @[expose] public section

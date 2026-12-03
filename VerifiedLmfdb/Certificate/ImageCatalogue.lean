@@ -5,6 +5,8 @@ Authors: Kevin Wilson
 -/
 module
 
+public import Mathlib.Data.Nat.Defs
+
 /-! # Native prime-adic and finite-image reference tables -/
 
 @[expose] public section

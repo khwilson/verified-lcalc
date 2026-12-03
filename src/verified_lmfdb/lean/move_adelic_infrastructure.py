@@ -33,6 +33,10 @@ def specification(text: str, title: str) -> str:
     for module in imports:
         text = text.replace(f"public import {module}\n", "")
     text = text.replace("open scoped MatrixGroups\nopen Matrix\n\n", "")
+    if "import Mathlib.Data.Nat.Defs" not in text:
+        text = text.replace(
+            "module\n", "module\n\npublic import Mathlib.Data.Nat.Defs\n", 1
+        )
     text = re.sub(r"/-![\s\S]*?-/", f"/-! {title} -/", text, count=1)
     return re.sub(r"\n{3,}", "\n\n", text)
 
