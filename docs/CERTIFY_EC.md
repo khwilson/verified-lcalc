@@ -157,13 +157,13 @@ missing coefficients, precision, transcripts, or bounds.
 
 ## Attach an exact proof in Lean
 
-An ordinary Lean caller can build a `DiscriminantWitness R` over a commutative
+An ordinary Lean caller can build a `EquationDiscriminantWitness R` over a commutative
 ring. The record carries the equation, the proposed value, and its proof.
 
 ```lean
 open VerifiedLmfdb
 
-def exampleDelta : DiscriminantWitness ℤ where
+def exampleDelta : EquationDiscriminantWitness ℤ where
   curve := ⟨0, 0, 1, -1, 0⟩
   discriminant := 37
   discriminant_eq := by decide +kernel

@@ -714,7 +714,7 @@ private def certifyProofFacts (base : Name) (curve : Ident)
     let witness := rootIdent (base ++ `discriminant_witness)
     let value := rootIdent (base ++ `claimed_discriminant)
     let equality := rootIdent (base ++ `discriminant)
-    emit (← `(def $witness : DiscriminantWitness ℤ := ⟨$curve, $value, $equality⟩))
+    emit (← `(def $witness : EquationDiscriminantWitness ℤ := ⟨$curve, $value, $equality⟩))
   unless b.isNone && c.isNone && d.isNone do
     let missing ← `(none)
     let combined := rootIdent (base ++ `checked_facts)

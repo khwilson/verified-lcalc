@@ -9,7 +9,7 @@ contains their Lean declarations.
 | --- | --- |
 | [EllipticWitness.lean](../VerifiedLmfdb/Certificate/Witnesses/EllipticWitness.lean) | `EllipticWitness` holds the integral Weierstrass equation and the optional input for each check. |
 | [EllipticCertificate.lean](../VerifiedLmfdb/Certificate/Witnesses/EllipticCertificate.lean) | `EllipticCertificate` is the type of `Name.certificate`. This file also defines `IntegralCurveProofs` for supplied proofs that span subjects. |
-| [Invariants.lean](../VerifiedLmfdb/Certificate/Witnesses/Invariants.lean) | `DiscriminantWitness` and `EllipticProofs`, together with exact rational-invariant claims. |
+| [Invariants.lean](../VerifiedLmfdb/Certificate/Witnesses/Invariants.lean) | `EquationDiscriminantWitness` and `EllipticProofs`, together with exact rational-invariant claims. |
 
 ## Mathematical witnesses
 

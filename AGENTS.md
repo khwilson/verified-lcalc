@@ -77,6 +77,11 @@
   Document structure data and proof fields and the constructors of inductives.
   Keep witnesses that mention an opt-in assumption in separately importable
   modules.
+- The first #131 migration group defines its six named Facts in
+  `Certificate/Facts.lean` and matching claim Witnesses in `Certificate/Witnesses.lean`.
+  The command retains its raw Lean/JSON input adapter during the staged migration.
+  Flat output fields and transitional aggregate fields use the same checked records;
+  do not add another Fact type for a migrated knowl.
 - `VerifiedLmfdb/Certificate/` holds data and Props: structures, inductives,
   type/Prop-valued definitions, and the narrow specification terms approved in
   [#130 D1](https://github.com/khwilson/verified-lcalc/issues/130#issuecomment-7366379407).

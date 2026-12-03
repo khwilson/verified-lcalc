@@ -5,6 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
+public import VerifiedLmfdb.Verification.KnowlFacts
 public import VerifiedLmfdb.Verification.Support.Arithmetic
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 
@@ -23,6 +24,14 @@ open Lean Elab Command EllipticCurve
 private def simpleArithmeticFact (base value proof : Name) : CommandElabM (TSyntax `term) := do
   if (← getEnv).contains (base ++ proof) then
     `(some ⟨$(rootIdent (base ++ value)), $(rootIdent (base ++ proof))⟩)
+  else
+    `(none)
+
+private def knowlArithmeticFact (base value proof : Name) (constructor : Name) :
+    CommandElabM (TSyntax `term) := do
+  if (← getEnv).contains (base ++ proof) then
+    `(some ($(rootIdent constructor) ⟨$(rootIdent (base ++ value))⟩
+      $(rootIdent (base ++ proof))))
   else
     `(none)
 
@@ -65,10 +74,15 @@ private def minimalModelFactsTerm (base : Name) (curve : Ident) : CommandElabM (
   let m := rootIdent (base ++ `minimality)
   let hm := rootIdent (base ++ `minimality_valid)
   let hglobal := rootIdent (base ++ `global_minimal)
-  let absD ← simpleArithmeticFact base `claimed_minimal_discriminant_abs `minimal_discriminant_abs
-  let semistable ← simpleArithmeticFact base `claimed_semistable `semistable
-  let squarefree ← simpleArithmeticFact base
-    `claimed_squarefree_discriminant `squarefree_discriminant
+  let absD ← knowlArithmeticFact base `claimed_minimal_discriminant_abs `minimal_discriminant_abs
+    ``DiscriminantWitness.toFact
+  let semistable ← knowlArithmeticFact base `claimed_semistable `semistable
+    ``SemistableWitness.toFact
+  let squarefree ← if env.contains (base ++ `squarefree_discriminant) then
+    `(some (SquarefreeDiscriminantWitness.toFact
+      ⟨$(rootIdent (base ++ `claimed_squarefree_discriminant))⟩
+      ⟨$hglobal, $(rootIdent (base ++ `squarefree_discriminant))⟩))
+  else `(none)
   let numBadPrimes ← simpleArithmeticFact base `claimed_num_bad_primes `num_bad_primes
   let badPrimes ← if env.contains (base ++ `bad_reduction_primes) then
     let hv := rootIdent (base ++ `bad_primes_value_valid)
@@ -118,15 +132,19 @@ def arithmeticFactsTerm (base : Name) (curve : Ident) : CommandElabM (TSyntax `t
       $(rootIdent (base ++ `tamagawa_numbers)))
   else `([])
   let localData ← simpleArithmeticFact base `localData `local_data_valid
-  let pgr ← simpleArithmeticFact base `claimed_potential_good_reduction `potential_good_reduction
+  let pgr ← knowlArithmeticFact base `claimed_potential_good_reduction `potential_good_reduction
+    ``PotentialGoodReductionWitness.toFact
   let ap ← if (← optionalInput (base ++ `witness) `primeCoefficients).isSome then
-    `(some ⟨($witness).primeCoefficients.getD [], $(rootIdent (base ++ `ap_correct))⟩)
+    `(some (PrimeCoefficientsWitness.toFact ⟨($witness).primeCoefficients.getD []⟩
+      $(rootIdent (base ++ `ap_correct))))
   else `(none)
   let an ← if env.contains (base ++ `l_function_coefficients) &&
       !env.contains (base ++ `dirichlet_coefficients) then
-    `(some ⟨($(rootIdent (base ++ `result))).coefficients,
-      $(rootIdent (base ++ `l_function_coefficients))⟩)
-  else simpleArithmeticFact base `claimed_dirichlet_coefficients `dirichlet_coefficients
+    `(some (DirichletCoefficientsWitness.toFact ⟨($(rootIdent (base ++ `result))).coefficients⟩
+      $(rootIdent (base ++ `l_function_coefficients))))
+  else
+    knowlArithmeticFact base `claimed_dirichlet_coefficients `dirichlet_coefficients
+      ``DirichletCoefficientsWitness.toFact
   let modular ← modularFactsTerm base curve
   `(({
     minimalModel := $minimalModel

@@ -106,6 +106,18 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
   /-- Nonsingularity of the supplied integral equation. -/
   nonsingular : curve.Δ ≠ 0
+  /-- Absolute minimal discriminant (`ec.discriminant`). -/
+  discriminant : Option (DiscriminantFact curve) := none
+  /-- Intrinsic semistability (`ec.semistable`). -/
+  semistable : Option (SemistableFact curve) := none
+  /-- Squarefreeness of the checked minimal equation's discriminant. -/
+  squarefreeDiscriminant : Option (SquarefreeDiscriminantFact curve) := none
+  /-- Potential good reduction at every rational prime. -/
+  potentialGoodReduction : Option (PotentialGoodReductionFact curve) := none
+  /-- Exact coefficients at the supplied indices, with no completeness claim. -/
+  primeCoefficients : Option (PrimeCoefficientsFact curve) := none
+  /-- Exact consecutive L-function coefficients starting at one. -/
+  dirichletCoefficients : Option (DirichletCoefficientsFact curve) := none
   /-- Checked ring-valued invariants about the fixed equation. -/
   equationFacts : EllipticProofs curve
   /-- Checked integral or rational invariants. -/

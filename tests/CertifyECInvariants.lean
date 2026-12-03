@@ -381,7 +381,7 @@ run_cmd do
 
 example {R : Type*} [CommRing R] (curve : WeierstrassCurve R) (d : R)
     (h : curve.Δ = d) :
-    (DiscriminantWitness.toProofs ⟨curve, d, h⟩).discriminant = some ⟨d, h⟩ := rfl
+    (EquationDiscriminantWitness.toProofs ⟨curve, d, h⟩).discriminant = some ⟨d, h⟩ := rfl
 
 example {R : Type*} [CommRing R] (curve : WeierstrassCurve R) (d : R) (h : curve.Δ = d) :
     ({ discriminant := some ⟨d, h⟩ } : EllipticProofs curve).discriminant =
@@ -847,6 +847,12 @@ run_cmd do
       some (Name.mkSimple declaration.getString!)
     else none
   cover ``EllipticWitness witnessFields.toArray
+  cover ``DiscriminantWitness #[`value]
+  cover ``SemistableWitness #[`value]
+  cover ``SquarefreeDiscriminantWitness #[`value]
+  cover ``PotentialGoodReductionWitness #[`value]
+  cover ``PrimeCoefficientsWitness #[`rows]
+  cover ``DirichletCoefficientsWitness #[`values]
   cover ``AdelicGeneratorsClaim #[`modulus, `rows]
   cover ``IsogenyEdgeClaim #[`target, `degree, `kernelX]
   cover ``LocalReductionClaim #[`prime, `discriminantValuation, `conductorValuation,

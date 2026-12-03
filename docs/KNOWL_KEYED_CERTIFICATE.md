@@ -1,7 +1,8 @@
 # Design: a certificate keyed only by LMFDB knowl
 
-Status: proposal for review. Nothing here is implemented. This document asks for
-agreement on the shape before any breaking change.
+Status: approved design; implementation is staged. The #130 source-boundary work has
+landed. The first #131 group introduces six named Facts and matching Witnesses, with
+flat certificate outputs alongside the transitional aggregate fields.
 
 ## Problem
 
@@ -294,3 +295,45 @@ into `Facts.lean` together with its Witness. Each step is its own PR.
   imports outweigh the cost, since Lean import times are poor. The build time of the
   modules is still checked after each migration step.
 * The change is large and mechanical. The staged plan above keeps each review small.
+
+## First Fact group (#175)
+
+`Certificate/Facts.lean` now owns `DiscriminantFact` (`ec.discriminant`) and
+`SemistableFact` (`ec.semistable`), plus the column-named
+`SquarefreeDiscriminantFact`, `PotentialGoodReductionFact`, `PrimeCoefficientsFact`
+and `DirichletCoefficientsFact`. Each has its data and exactly one `correct` field.
+The corresponding input Witnesses are in `Certificate/Witnesses.lean`.
+The old ring-generic equation-discriminant attachment is named
+`EquationDiscriminantWitness`, distinguishing an equation's discriminant from
+`ec.discriminant`, the absolute discriminant of a globally minimal equation.
+
+The command retains its current Lean/JSON input adapter and theorem statements.
+Verification-side constructors package the six per-knowl claims with the proofs
+already checked by that dispatch. The six optional flat output fields reuse those
+same checked records; the old aggregate paths remain during this migration stage.
+They will be removed after catalogue/input migration across all groups. The raw
+input record's migration into optional per-knowl Witness fields is still pending;
+this group does not claim that the entire Witness layout is finished.
+
+Both discriminant Facts include global minimality in `correct`; the squarefree
+Fact combines the two existing conclusions without assuming new mathematics.
+The coefficient Facts retain the previous supplied-index and consecutive-prefix
+statements, with no added completeness or prime-index claim. No local-data knowl
+is migrated in this group, so no partial row list is advertised as exhaustive of
+bad primes.
+
+Reapply the mechanical type/projection change after a rebase with
+`uv run --locked verified-lmfdb lean first-knowl-facts`. The command checks all
+source regions before writing and is idempotent. Reports are regenerated separately
+from a clean committed source tree.
+
+The pinned LMFDB curve/class/search/data renderers were scanned at
+`a0c7fdc3b7ab1d7f11d324242e4707896c5b3529`. The curve page uses
+`ec.discriminant` and `ec.semistable`; search uses the broader `ec.reduction`
+for both semistability and potential good reduction. This first group uses the
+dedicated semistability knowl and leaves potential good reduction column-named
+pending the broader reduction grouping. Search also associates `signD` and `absD`
+with `ec.discriminant`. The current discriminant Fact certifies the absolute value;
+folding the existing independent sign-only evidence into that same Fact remains
+a later #131 extension, without creating another Fact for the knowl. The final
+catalogue knowl mapping remains part of #132.

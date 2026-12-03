@@ -10,6 +10,14 @@ The witness modules hold structures with documented data and proof fields,
 and data-only inductives with documented constructors. Companion modules
 hold helper functions, computations and theorem proofs.
 
+The first knowl migration group is defined in [`Facts.lean`](../Facts.lean), with
+matching raw claims in [`Witnesses.lean`](../Witnesses.lean). Its output paths are
+`certificate.discriminant`, `semistable`, `squarefreeDiscriminant`,
+`potentialGoodReduction`, `primeCoefficients` and `dirichletCoefficients`.
+Each optional Fact holds its data and a single `correct` proof. The original
+aggregate fields remain transitional views of the same command-checked records.
+The command still accepts the existing JSON keys and raw Lean input fields.
+
 ## How a field reaches the certificate
 
 To trace a database column in Lean, start with its table and column name in the
@@ -66,7 +74,7 @@ module can import `VerifiedLmfdb.Verification.StoredInvariants`.
 | `Clabel` | `curvedata` | Checked | [`CremonaSingletonFacts.curveLabel`](Algebraic.lean). The conductor and suffix `a1` with both complete singleton orderings. |
 | `Cnumber` | `curvedata` | Checked | [`CremonaSingletonFacts.number`](Algebraic.lean). One with a complete singleton rational isogeny class. |
 | `abc_quality` | `curvedata` | Checked | [`AbcQualityFacts.within_error`](Invariants.lean). The reported rational and its error enclose the curve’s abc quality, using a checked factorization with j distinct from 0 and 1728. |
-| `absD` | `curvedata` | Checked | [`MinimalModelArithmeticFacts.minimalDiscriminantAbs`](FinitePrimes.lean). Absolute discriminant of a model proved globally minimal. |
+| `absD` | `curvedata` | Checked | [`DiscriminantFact.correct`](../Facts.lean). Absolute discriminant of a model proved globally minimal. |
 | `adelic_genus` | `curvedata` | Checked with evidence | [`EllipticWitness.adelicGenus`](EllipticWitness.lean) and [`AdelicGenusFact`](FinitePrimes.lean). Genus of the compactified effective modular quotient. |
 | `adelic_index` | `curvedata` | Checked with evidence | [`EllipticWitness.adelicIndex`](EllipticWitness.lean) and [`AdelicImageFact`](FinitePrimes.lean). Index in the full integral adelic general linear group. |
 | `adelic_level` | `curvedata` | Checked with evidence | [`EllipticWitness.adelicLevel`](EllipticWitness.lean) and [`AdelicImageFact`](FinitePrimes.lean). Least positive modulus with full congruence-kernel containment. |
@@ -99,15 +107,15 @@ module can import `VerifiedLmfdb.Verification.StoredInvariants`.
 | `num_bad_primes` | `curvedata` | Checked | [`MinimalModelArithmeticFacts.numBadPrimes`](FinitePrimes.lean). Cardinality of the set of prime factors of the absolute minimal discriminant. |
 | `num_int_pts` | `curvedata` | Checked | [`CompleteIntegralPointFacts.integralPoints_card`](Algebraic.lean). The count covers every affine integral solution on the supplied model. It requires [`IntegralXSupport.covers`](InputData.lean). |
 | `optimality` | `curvedata` | Mixed | [`CertifiedModularParametrization.optimality`](Algebraic.lean) compares the full integral period image for binary codes. Codes above one stay as raw ambiguity metadata. |
-| `potential_good_reduction` | `curvedata` | Checked | [`ArithmeticFacts.potentialGoodReduction`](FinitePrimes.lean). The Boolean is equivalent to potential good reduction at every rational prime. |
+| `potential_good_reduction` | `curvedata` | Checked | [`PotentialGoodReductionFact.correct`](../Facts.lean). The Boolean is equivalent to potential good reduction at every rational prime. |
 | `rank` | `curvedata` | Checked | [`AlgebraicFacts.rank`](Algebraic.lean). A proved singleton rank interval determines the exact Mordell–Weil rank over ℚ. |
 | `regulator` | `curvedata` | Checked | [`RegulatorFacts.within_error`](Algebraic.lean). The structure bounds the error against TauCeti’s regulator. The command currently constructs it for proved rank zero, where the regulator equals one. |
-| `semistable` | `curvedata` | Checked | [`MinimalModelArithmeticFacts.semistable`](FinitePrimes.lean). The Boolean characterizes semistable reduction of the rational curve using a checked globally minimal model. |
+| `semistable` | `curvedata` | Checked | [`SemistableFact.correct`](../Facts.lean). The Boolean characterizes semistable reduction of the rational curve using a checked globally minimal model. |
 | `serre_invariants` | `curvedata` | Checked semistable recipe | [`EllipticWitness.serreInvariants`](EllipticWitness.lean) carries all exceptional triples. [`SemistableSerreRecipeFact`](FinitePrimes.lean) verifies the full list on a globally minimal semistable equation with good reduction at two. |
 | `sha` | `curvedata` | Checked | [`RoundedAnalyticShaFact.rounds`](Analytic.lean). The enclosure for the analytic BSD quotient singles out the reported nearest integer. Available at `certificate.roundedAnalyticSha`. |
 | `sha_primes` | `curvedata` | Checked | [`RoundedAnalyticShaFact.primes`](Analytic.lean). Prime divisors of that rounded integer. Available at `certificate.roundedAnalyticSha`. |
 | `signD` | `curvedata` | Checked | [`RationalInvariantFacts.discriminantSign`](Invariants.lean). Sign of the integral equation’s discriminant. |
-| `squarefree_disc` | `curvedata` | Checked | [`MinimalModelArithmeticFacts.squarefreeDiscriminant`](FinitePrimes.lean). The Boolean characterizes squarefreeness of the absolute minimal discriminant. |
+| `squarefree_disc` | `curvedata` | Checked | [`SquarefreeDiscriminantFact.correct`](../Facts.lean). The Boolean characterizes squarefreeness of the absolute minimal discriminant. |
 | `stable_faltings_height` | `curvedata` | Checked | [`PeriodGeometryFacts.stableHeight`](Algebraic.lean). Enclosure for the height plus the logarithmic correction from the j-invariant denominator and discriminant. |
 | `szpiro_ratio` | `curvedata` | Checked | [`ModifiedSzpiroRatioFacts.within_error`](Invariants.lean). Enclosure for the modified ratio using the minimal model’s c-invariants and the norm of TauCeti’s algorithmic conductor. Requires arithmetic evidence and an explicit radius. Available at `certificate.modifiedSzpiroRatio`. |
 | `torsion` | `curvedata`, `torsion_growth` | Checked | [`TorsionWitness.cardinality`](Algebraic.lean) is the checked rational torsion order in `curvedata`. [`StoredTorsionGrowthFact`](Algebraic.lean) links the exact row to an additive equivalence onto the full torsion group over the stated extension in `torsion_growth`. |
@@ -118,8 +126,8 @@ module can import `VerifiedLmfdb.Verification.StoredInvariants`.
 
 | LMFDB field | Table(s) | Status | Witness and scope |
 | --- | --- | --- | --- |
-| `anlist` | `classdata` | Checked | [`ArithmeticFacts.dirichletCoefficients`](FinitePrimes.lean). Consecutive coefficients of the rational curve’s L-function, starting at a₁. The JSON decoder checks and removes the initial a₀ = 0. An independently checked prefix from a rank payload is available here when there is no explicit checked coefficient-list claim. |
-| `aplist` | `classdata` | Checked | [`ArithmeticFacts.primeCoefficients`](FinitePrimes.lean). Each supplied prime-indexed coefficient agrees with the represented curve’s L-function. |
+| `anlist` | `classdata` | Checked | [`DirichletCoefficientsFact.correct`](../Facts.lean). Consecutive coefficients of the rational curve’s L-function, starting at a₁. The JSON decoder checks and removes the initial a₀ = 0. An independently checked prefix from a rank payload is available here when there is no explicit checked coefficient-list claim. |
+| `aplist` | `classdata` | Checked | [`PrimeCoefficientsFact.correct`](../Facts.lean). Each supplied prime-indexed coefficient agrees with the represented curve’s L-function. |
 | `isogeny_matrix` | `classdata` | Checked | [`IsogenyClassData.isogenyMatrix`](Algebraic.lean). Each entry is attained by an isogeny and bounds every degree from below for that ordered pair. The check requires the canonical LMFDB ordering of reduced minimal models. |
 | `trace_hash` | `classdata` | Checked | [`TraceHashFact.correct`](FinitePrimes.lean). Exact weighted residue from a full proof of the curve’s prescribed prime coefficients. |
 

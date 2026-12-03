@@ -5,6 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
+public import VerifiedLmfdb.Certificate.Facts
 public import VerifiedLmfdb.Upstream.AdelicImages
 public import VerifiedLmfdb.Certificate.Witnesses.Invariants
 public import VerifiedLmfdb.Certificate.AdelicImageSpecs
@@ -139,13 +140,11 @@ structure MinimalModelArithmeticFacts (curve : WeierstrassCurve ℤ)
   minimality : { m : MinimalityWitness //
     m.Valid curve ∧ IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ) }
   /-- The supplied absolute minimal discriminant. -/
-  minimalDiscriminantAbs : Option { d : ℕ //
-    IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ) ∧ curve.Δ.natAbs = d } := none
+  minimalDiscriminantAbs : Option (DiscriminantFact curve) := none
   /-- Whether the rational curve has semistable reduction. -/
-  semistable : Option { b : Bool //
-    IsSemistable (𝓞 ℚ) (curve.baseChange ℚ) ↔ b = true } := none
+  semistable : Option (SemistableFact curve) := none
   /-- Whether the absolute minimal discriminant is squarefree. -/
-  squarefreeDiscriminant : Option { b : Bool // Squarefree curve.Δ.natAbs ↔ b = true } := none
+  squarefreeDiscriminant : Option (SquarefreeDiscriminantFact curve) := none
   /-- The complete, duplicate-free list of bad primes. -/
   badPrimes : Option { ps : List ℕ //
     ps.Nodup ∧
@@ -172,15 +171,11 @@ structure ArithmeticFacts (curve : WeierstrassCurve ℤ)
   /-- Validity of the supplied finite arithmetic transcripts. -/
   localData : Option { d : WildData // d.Valid curve } := none
   /-- Whether the curve has potential good reduction at every rational prime. -/
-  potentialGoodReduction : Option { b : Bool //
-    HasEverywherePotentialGoodReduction (curve.baseChange ℚ) ↔ b = true } := none
+  potentialGoodReduction : Option (PotentialGoodReductionFact curve) := none
   /-- The supplied prime-indexed coefficients of the actual rational L-function. -/
-  primeCoefficients : Option { rows : List (ℕ × ℤ) //
-    ∀ (p : ℕ) (a : ℤ), (p, a) ∈ rows → (curve.baseChange ℚ).LFunction p = a } := none
+  primeCoefficients : Option (PrimeCoefficientsFact curve) := none
   /-- The supplied consecutive coefficients of the rational L-function. -/
-  dirichletCoefficients : Option { values : List ℤ //
-    (List.range values.length).map (fun n => (curve.baseChange ℚ).LFunction (n + 1)) =
-      values } := none
+  dirichletCoefficients : Option (DirichletCoefficientsFact curve) := none
   /-- Conditional level and sign facts requiring an explicit realization. -/
   modular : ModularArithmeticFacts curve := {}
 

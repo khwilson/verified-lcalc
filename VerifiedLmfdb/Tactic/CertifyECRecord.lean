@@ -253,9 +253,16 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   let catalogue ← if (← getEnv).contains catalogueName then
     `($(rootIdent catalogueName))
   else `({})
+  let arithmeticName := mkIdent (← liftCoreM <| mkFreshUserName `checkedArithmetic)
   let specialized : Array (Name × TSyntax `term) := #[
     (`nonsingular, ← `($nonsingular)), (`equationFacts, equationFacts),
-    (`rational, rational), (`algebraic, algebraic), (`arithmetic, arithmetic),
+    (`rational, rational), (`algebraic, algebraic), (`arithmetic, ← `($arithmeticName)),
+    (`discriminant, ← `(($arithmeticName).minimalModel.bind (·.minimalDiscriminantAbs))),
+    (`semistable, ← `(($arithmeticName).minimalModel.bind (·.semistable))),
+    (`squarefreeDiscriminant, ← `(($arithmeticName).minimalModel.bind (·.squarefreeDiscriminant))),
+    (`potentialGoodReduction, ← `(($arithmeticName).potentialGoodReduction)),
+    (`primeCoefficients, ← `(($arithmeticName).primeCoefficients)),
+    (`dirichletCoefficients, ← `(($arithmeticName).dirichletCoefficients)),
     (`analytic, analytic), (`torsion, torsion), (`isogeny, isogeny),
     (`isogenyClass, isogenyClass), (`lmfdbCatalogue, catalogue)]
   let mut fields ← specialized.mapM fun (slot, value) =>
@@ -268,7 +275,8 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
       fields := fields.push
         (← `(structInstField| $(mkIdent slot):ident := some $(rootIdent decl)))
       needsNoncomputable := needsNoncomputable || isNoncomputable env decl
-  let record ← `({ $fields:structInstField,* })
+  let record ← `(let $arithmeticName:ident : ArithmeticFacts $curve := $arithmetic
+    { $fields:structInstField,* })
   if needsNoncomputable then
     emit (← `(noncomputable def $certificate : EllipticCertificate $curve := $record))
   else

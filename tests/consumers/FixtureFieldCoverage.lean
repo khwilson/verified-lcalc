@@ -185,11 +185,11 @@ theorem dirichlet112 :
 
 /-- The checked certificate identifies all 25 entries from the stored prime-indexed list. -/
 theorem primeCoefficients112 :
-    let facts := LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get (by rfl)
-    facts.val.length = 25 ∧
-      ∀ (p : ℕ) (a : ℤ), (p, a) ∈ facts.val →
+    let facts := LMFDB.C112a2.certificate.primeCoefficients.get (by rfl)
+    facts.rows.length = 25 ∧
+      ∀ (p : ℕ) (a : ℤ), (p, a) ∈ facts.rows →
         (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a :=
-  ⟨rfl, (LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get (by rfl)).property⟩
+  ⟨rfl, (LMFDB.C112a2.certificate.primeCoefficients.get (by rfl)).correct⟩
 
 /-- The stored singleton support is exactly the set of prime divisors of the torsion order. -/
 theorem torsionPrimeSupport112 (p : ℕ) :

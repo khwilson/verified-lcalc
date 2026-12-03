@@ -203,7 +203,7 @@ example : LMFDB.C243a1.curve.toAffine.Equation 1 0 :=
 theorem imported_112a2_anlist :
     (List.range 20).map (fun n => (LMFDB.C112a2.curve.baseChange ℚ).LFunction (n + 1)) =
       [1, 0, -2, 0, -4, 0, -1, 0, 1, 0, 0, 0, 0, 0, 8, 0, -2, 0, 2, 0] :=
-  (LMFDB.C112a2.certificate.arithmetic.dirichletCoefficients.get (by rfl)).property
+  (LMFDB.C112a2.certificate.dirichletCoefficients.get (by rfl)).correct
 
 /-- Taking the first eight entries recovers the shorter coefficient prefix. -/
 theorem imported_112a2_anlist_first_eight :
@@ -229,13 +229,13 @@ private def primeCoefficients112a2 : List (ℕ × ℤ) :=
 
 /-- The decoded list contains exactly the stored prime-indexed entries in their source order. -/
 theorem imported_112a2_aplist_values :
-    LMFDB.C112a2.certificate.arithmetic.primeCoefficients.map Subtype.val =
+    LMFDB.C112a2.certificate.primeCoefficients.map PrimeCoefficientsFact.rows =
       some primeCoefficients112a2 := rfl
 
 /-- Every coefficient in the stored prime-indexed list agrees with the curve's L-function. -/
 theorem imported_112a2_aplist (p : ℕ) (a : ℤ) (h : (p, a) ∈ primeCoefficients112a2) :
     (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a :=
-  (LMFDB.C112a2.certificate.arithmetic.primeCoefficients.get (by rfl)).property p a h
+  (LMFDB.C112a2.certificate.primeCoefficients.get (by rfl)).correct p a h
 
 example :
     analyticOrderAt
@@ -511,3 +511,9 @@ run_cmd do
   for axiomName in ← liftTermElabM (Lean.collectAxioms ``imported_abc_quality_bound) do
     unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
       throwError "Unexpected aggregate axiom: {axiomName}"
+
+/-- The flat potential-good-reduction Fact exports the checked intrinsic equivalence. -/
+theorem imported_112a2_potential_good_reduction :
+    VerifiedLmfdb.EllipticCurve.HasEverywherePotentialGoodReduction
+      (LMFDB.C112a2.curve.baseChange ℚ) ↔ false = true :=
+  (LMFDB.C112a2.certificate.potentialGoodReduction.get (by rfl)).correct

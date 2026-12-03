@@ -23,7 +23,7 @@ theorem imported_local_invariants (row : VerifiedLmfdb.LocalReductionClaim)
     (h : row ∈ Invariants37.claimed_local_invariants) :
     row.Spec Invariants37.curve := Invariants37.local_invariants row h
 
-example : VerifiedLmfdb.DiscriminantWitness ℤ := ProofCarrying37.discriminant_witness
+example : VerifiedLmfdb.EquationDiscriminantWitness ℤ := ProofCarrying37.discriminant_witness
 
 example : ProofCarrying37.discriminant_witness.curve.Δ = 37 :=
   ProofCarrying37.discriminant_witness.discriminant_eq
@@ -68,6 +68,37 @@ theorem imported_aggregate_conductor_valuation
   ((Invariants37.certificate.arithmetic.modular.conductorValuations.get
     (by decide +kernel)).property model (37, 1) (by decide +kernel)).2
 
+
+/-- The flat discriminant Fact retains both minimality and the absolute value. -/
+theorem imported_knowl_discriminant :
+    WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+        (Invariants37.curve.baseChange ℚ) ∧ Invariants37.curve.Δ.natAbs = 37 :=
+  (Invariants37.certificate.discriminant.get (by rfl)).correct
+
+/-- The flat semistability Fact states the same intrinsic predicate. -/
+theorem imported_knowl_semistability :
+    WeierstrassCurve.IsSemistable (NumberField.RingOfIntegers ℚ)
+      (Invariants37.curve.baseChange ℚ) :=
+  (Invariants37.certificate.semistable.get (by rfl)).correct.mpr rfl
+
+/-- The squarefree Fact carries minimality independently of the transitional aggregate. -/
+theorem imported_knowl_squarefree :
+    WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+        (Invariants37.curve.baseChange ℚ) ∧ Squarefree Invariants37.curve.Δ.natAbs :=
+  ⟨(Invariants37.certificate.squarefreeDiscriminant.get (by rfl)).correct.1,
+    (Invariants37.certificate.squarefreeDiscriminant.get (by rfl)).correct.2.mpr rfl⟩
+
+example : Invariants37.certificate.discriminant.map VerifiedLmfdb.DiscriminantFact.value =
+    some 37 := rfl
+example : Invariants37.certificate.semistable.map VerifiedLmfdb.SemistableFact.value =
+    some true := rfl
+example : Invariants37.certificate.squarefreeDiscriminant.map
+    VerifiedLmfdb.SquarefreeDiscriminantFact.value = some true := rfl
+example : Invariants37.certificate.potentialGoodReduction = none := rfl
+example : Invariants37.certificate.primeCoefficients = none := rfl
+example : Invariants37.certificate.dirichletCoefficients.map
+    VerifiedLmfdb.DirichletCoefficientsFact.values = some [1, -2, -3, 2, -2, 6, -1, 0] := rfl
+
 open Lean Elab Command in
 run_cmd do
   let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity
@@ -75,7 +106,8 @@ run_cmd do
   unless conductorAxioms.contains modularity do
     throwError "The mixed certificate lacks its expected modularity-dependent conductor"
   for fact in [``imported_aggregate_discriminant, ``imported_aggregate_conductor,
-      ``imported_aggregate_conductor_valuation, ``imported_aggregate_finite_local_row] do
+      ``imported_aggregate_conductor_valuation, ``imported_aggregate_finite_local_row,
+      ``imported_knowl_discriminant, ``imported_knowl_semistability, ``imported_knowl_squarefree] do
     let finiteAxioms ← liftTermElabM <| Lean.collectAxioms fact
     for name in finiteAxioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains name do
