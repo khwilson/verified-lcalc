@@ -129,6 +129,8 @@ def migrate(root: Path) -> None:
             + "".join(f"import {m}\n" for m in missing)
             + text[position:]
         )
+        if not text.startswith("/-"):
+            text = HEADER + text
         path.write_text(text)
 
 
