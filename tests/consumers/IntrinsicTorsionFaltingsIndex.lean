@@ -29,7 +29,8 @@ section
 
 variable {E : WeierstrassCurve ℚ} [h : SingletonModel E]
 
-example : Index37.certificate.faltingsIndex = some (indexFact h.complete) := rfl
+example : Index37.certificate.faltingsIndex.map
+    FaltingsHeightIndexFact.toFaltingsIndexFact = some (indexFact h.complete) := rfl
 
 example : (Index37.certificate.faltingsIndex.get (by rfl)).index = 0 :=
   Index37.faltings_index
