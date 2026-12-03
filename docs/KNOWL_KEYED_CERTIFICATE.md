@@ -99,7 +99,7 @@ six-folder migration below remain separate work.
 | `Numerics/` | Numerical verification machinery that could become its own library: derivative calculations, quadrature, dyadic arithmetic, interval bounds. |
 | `Tactic/` | Metaprograms, including the JSON readers and the field catalogue. |
 | `Upstream/` | Anything intended to move to TauCeti or Mathlib. |
-| `Verification/` | The theorems and checkers that construct a Fact from a Witness. |
+| `Verification/` | The theorems and checkers that construct Facts from supplied data and checked prerequisites. |
 
 ### Where `EllipticCurve/` goes
 

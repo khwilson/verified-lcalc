@@ -363,7 +363,6 @@ public import VerifiedLmfdb.Certificate.AdelicImageSpecs
     (
         "VerifiedLmfdb/Tactic/CertifyEC.lean",
         """\
-    emit (← `(def $m : MinimalityWitness := $input))
     checked (base ++ `minimality_eq) (← `(($w).minimality = some $m)) (← `(by rfl))
     checked (base ++ `minimality_valid) (← `(($m).Valid $curve)) (← `(by decide +kernel))
     let hm := rootIdent (base ++ `minimality_valid)
@@ -376,45 +375,18 @@ public import VerifiedLmfdb.Certificate.AdelicImageSpecs
     emit (← `(def $d : WildData := $input))
 """,
         """\
-    emit (← `(def $m : MinimalityWitness := $input))
     checked (base ++ `minimality_eq) (← `(($w).minimality = some $m)) (← `(by rfl))
     checked (base ++ `minimality_valid) (← `(($m).Valid $curve)) (← `(by decide +kernel))
-  let attachment := if (← getEnv).contains (base ++ `integral_proofs) then
-    some (rootIdent (base ++ `integral_proofs)) else none
-  let fact := rootIdent (base ++ `global_minimality_fact)
-  if let some supplied ← attachedFact attachment `globalMinimality then
-    emit (← `(def $fact : GlobalMinimalityFact $curve := $supplied))
-  else if (← getEnv).contains (base ++ `minimality_valid) then
+    let hm := rootIdent (base ++ `minimality_valid)
+    let fact := rootIdent (base ++ `global_minimality_fact)
     emit (← `(def $fact : GlobalMinimalityFact $curve :=
-      GlobalMinimalityFact.ofTranscript $(rootIdent (base ++ `minimality))
-        $(rootIdent (base ++ `minimality_valid))))
-  if (← getEnv).contains (base ++ `global_minimality_fact) then
+      GlobalMinimalityFact.ofTranscript $m $hm))
     checked (base ++ `global_minimal)
       (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
         (($curve).baseChange ℚ))) (← `(($fact).correct))
   if let some input ← optionalInput (base ++ `witness) `localData then
     let d := rootIdent (base ++ `localData)
     emit (← `(def $d : WildData := $input))
-""",
-    ),
-    (
-        "VerifiedLmfdb/Tactic/CertifyEC.lean",
-        """\
-  if central.isSome && derivative.isSome then
-    throwError "Conflicting rank candidates: supply at most one central or derivative result"
-  certifyPointFields name independence
-  certifyLocalData base
-  certifyStoredInvariants base (← certifyProofAttachment base proofs)
-  certifyIsogenyEdge base isogeny
-""",
-        """\
-  if central.isSome && derivative.isSome then
-    throwError "Conflicting rank candidates: supply at most one central or derivative result"
-  certifyPointFields name independence
-  let _ ← bindProofAttachment base proofs
-  certifyLocalData base
-  certifyStoredInvariants base (← certifyProofAttachment base proofs)
-  certifyIsogenyEdge base isogeny
 """,
     ),
     (
@@ -620,17 +592,6 @@ private def certifyReductionInvariants (base : Name) (curve hn m hm : Ident)
     (
         "VerifiedLmfdb/Tactic/CertifyECMordellWeil.lean",
         """\
-      have h : ($fact).lower = $n := by decide +kernel
-      exact (($fact).rank_eq_of_equal (by decide +kernel)).trans h))
-
-/-- Elaborate and check the shared proof attachment, then pass the equation proofs on. -/
-def certifyProofAttachment (base : Name) (input : Option (TSyntax `term)) :
-    CommandElabM (Option (TSyntax `term)) := do
-  let curve := rootIdent (base ++ `curve)
-  let attachment ← input.mapM fun raw => do
-    let name := rootIdent (base ++ `integral_proofs)
-    emit (← `(def $name : IntegralCurveProofs $curve := by
-      first
       | exact $raw
       | exact { toEllipticProofs := $raw }))
     pure name
@@ -639,28 +600,19 @@ def certifyProofAttachment (base : Name) (input : Option (TSyntax `term)) :
   certifyIwasawa base attachment
 """,
         """\
-      have h : ($fact).lower = $n := by decide +kernel
-      exact (($fact).rank_eq_of_equal (by decide +kernel)).trans h))
-
-/-- Bind supplied Lean prerequisites before choosing verification routes. -/
-def bindProofAttachment (base : Name) (input : Option (TSyntax `term)) :
-    CommandElabM (Option Ident) := do
-  let curve := rootIdent (base ++ `curve)
-  input.mapM fun raw => do
-    let name := rootIdent (base ++ `integral_proofs)
-    emit (← `(def $name : IntegralCurveProofs $curve := by
-      first
       | exact $raw
       | exact { toEllipticProofs := $raw }))
     pure name
-
-/-- Verify the supplied proof attachments after shared arithmetic prerequisites. -/
-def certifyProofAttachment (base : Name) (input : Option (TSyntax `term)) :
-    CommandElabM (Option (TSyntax `term)) := do
-  let curve := rootIdent (base ++ `curve)
-  let attachment ← if (← getEnv).contains (base ++ `integral_proofs) then
-    pure (some (rootIdent (base ++ `integral_proofs)))
-  else bindProofAttachment base input
+  if let some supplied ← attachedFact attachment `globalMinimality then
+    checked (base ++ `supplied_global_minimality)
+      (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+        (($curve).baseChange ℚ))) (← `(($supplied).correct))
+    unless (← getEnv).contains (base ++ `global_minimality_fact) do
+      let fact := rootIdent (base ++ `global_minimality_fact)
+      emit (← `(def $fact : GlobalMinimalityFact $curve := $supplied))
+      checked (base ++ `global_minimal)
+        (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+          (($curve).baseChange ℚ))) (← `(($fact).correct))
   certifyBSDFacts base attachment
   certifyGeometryFacts base attachment
   certifyIwasawa base attachment

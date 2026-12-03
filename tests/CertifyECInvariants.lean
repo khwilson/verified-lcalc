@@ -394,6 +394,15 @@ private theorem forbiddenDelta : Invariants37.curve.Δ = 37 :=
 private def forbiddenFacts : EllipticProofs Invariants37.curve :=
   { discriminant := some ⟨37, forbiddenDelta⟩ }
 
+private theorem forbiddenMinimality :
+    WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+      (Invariants37.curve.baseChange ℚ) :=
+  (fun _ : Assumptions.GeneralEllipticModularity => Invariants37.global_minimal)
+    Assumptions.ellipticModularity
+
+private def forbiddenMinimalityFacts : IntegralCurveProofs Invariants37.curve :=
+  { globalMinimality := some ⟨forbiddenMinimality⟩ }
+
 example : JZero.discriminant_witness.curve.Δ = -432 :=
   JZero.discriminant_witness.discriminant_eq
 
@@ -429,7 +438,8 @@ meta def invariantRejected (name : Name) (command : Syntax) : CommandElabM Unit 
   unless failed do throwError "Incorrect invariant accepted: {name}"
   for suffix in [`witness, `curve, `nonsingular, `j_invariant, `discriminant,
       `proofs, `integral_proofs, `discriminant_witness, `checked_facts, `certificate,
-      `global_minimality_fact, `claimed_j_invariant, `claimed_j_integral,
+      `global_minimality_fact, `supplied_global_minimality,
+      `claimed_j_invariant, `claimed_j_integral,
       `j_integral, `j_integral_input_eq,
       `j_integral_value_valid, `claimed_discriminant, `global_minimal,
       `claimed_abc_quality, `abc_quality_input_eq, `abc_quality_valid, `abc_quality_defined,
@@ -459,15 +469,21 @@ meta def invariantRejected (name : Name) (command : Syntax) : CommandElabM Unit 
     if env.contains (name ++ suffix) then throwError "Rejected invariant leaked {name ++ suffix}"
 
 run_cmd do
+  invariantRejected `ForbiddenMinimality (← `(certify_ec ForbiddenMinimality from
+    { equation := Invariants37.curve, minimalDiscriminantAbs := some 37 }
+    with_proofs forbiddenMinimalityFacts))
+  invariantRejected `RedundantForbiddenMinimality (← `(certify_ec RedundantForbiddenMinimality from
+    { equation := Invariants37.curve, minimality := some ⟨[37]⟩ }
+    with_proofs forbiddenMinimalityFacts))
   invariantRejected `WrongSharedDiscriminant (← `(certify_ec WrongSharedDiscriminant from
     { equation := Invariants37.curve, minimalDiscriminantAbs := some 38 }
-    with_proofs ({ globalMinimality := some
-      (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl)) } :
+    with_proofs ({ globalMinimality :=
+      some (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl)) } :
         IntegralCurveProofs Invariants37.curve)))
   invariantRejected `WrongSharedSemistability (← `(certify_ec WrongSharedSemistability from
     { equation := Invariants37.curve, semistable := some false }
-    with_proofs ({ globalMinimality := some
-      (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl)) } :
+    with_proofs ({ globalMinimality :=
+      some (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl)) } :
         IntegralCurveProofs Invariants37.curve)))
 
 run_cmd do

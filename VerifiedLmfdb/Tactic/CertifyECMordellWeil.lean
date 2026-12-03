@@ -102,25 +102,27 @@ private def certifyRankClaims (base : Name) (curve : Ident) (attachment : Option
       have h : ($fact).lower = $n := by decide +kernel
       exact (($fact).rank_eq_of_equal (by decide +kernel)).trans h))
 
-/-- Bind supplied Lean prerequisites before choosing verification routes. -/
-def bindProofAttachment (base : Name) (input : Option (TSyntax `term)) :
-    CommandElabM (Option Ident) := do
+/-- Elaborate and check the shared proof attachment, then pass the equation proofs on. -/
+def certifyProofAttachment (base : Name) (input : Option (TSyntax `term)) :
+    CommandElabM (Option (TSyntax `term)) := do
   let curve := rootIdent (base ++ `curve)
-  input.mapM fun raw => do
+  let attachment ← input.mapM fun raw => do
     let name := rootIdent (base ++ `integral_proofs)
     emit (← `(def $name : IntegralCurveProofs $curve := by
       first
       | exact $raw
       | exact { toEllipticProofs := $raw }))
     pure name
-
-/-- Verify the supplied proof attachments after shared arithmetic prerequisites. -/
-def certifyProofAttachment (base : Name) (input : Option (TSyntax `term)) :
-    CommandElabM (Option (TSyntax `term)) := do
-  let curve := rootIdent (base ++ `curve)
-  let attachment ← if (← getEnv).contains (base ++ `integral_proofs) then
-    pure (some (rootIdent (base ++ `integral_proofs)))
-  else bindProofAttachment base input
+  if let some supplied ← attachedFact attachment `globalMinimality then
+    checked (base ++ `supplied_global_minimality)
+      (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+        (($curve).baseChange ℚ))) (← `(($supplied).correct))
+    unless (← getEnv).contains (base ++ `global_minimality_fact) do
+      let fact := rootIdent (base ++ `global_minimality_fact)
+      emit (← `(def $fact : GlobalMinimalityFact $curve := $supplied))
+      checked (base ++ `global_minimal)
+        (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
+          (($curve).baseChange ℚ))) (← `(($fact).correct))
   certifyBSDFacts base attachment
   certifyGeometryFacts base attachment
   certifyIwasawa base attachment
