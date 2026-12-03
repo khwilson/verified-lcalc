@@ -1475,7 +1475,7 @@
     },
     {
       "checker_scopes": [
-        "Ordered singleton isogeny class and reduced minimal representative."
+        "Binds this regulator row to its ordered singleton class and reduced minimal representative."
       ],
       "evidence": [],
       "field": "lmfdb_iso",
