@@ -1,23 +1,39 @@
 """The local CPU cap for Lean and Lake runs: a thread budget and lower priority.
 
-Local runs default to 2 Lean threads and run under `nice -n 10`, so the machine stays
-usable; CI sets its own budget and runs at normal priority.
+Local runs use at most `LOCAL_THREADS` Lean threads in total and run under
+`nice -n 10`, so the machine stays usable. Larger `VERIFIED_LMFDB_JOBS` or
+`LEAN_NUM_THREADS` values are lowered to that maximum. CI (`CI` set) keeps its own
+settings and runs at normal priority.
 """
 
 import os
+
+LOCAL_THREADS = 2
+"""The most Lean threads, and concurrent replays, a local run may use."""
 
 NICENESS = 10
 """How much `niceness` lowers the priority of local runs."""
 
 
+def local_cap(count: int) -> int:
+    """`count`, lowered to `LOCAL_THREADS` outside CI, and at least 1."""
+    return max(1, count if os.environ.get("CI") else min(count, LOCAL_THREADS))
+
+
 def jobs() -> int:
-    """Number of replays to run at once. CI sets VERIFIED_LMFDB_JOBS; the default is 2."""
-    return max(1, int(os.environ.get("VERIFIED_LMFDB_JOBS", "2")))
+    """Number of replays to run at once: VERIFIED_LMFDB_JOBS (CI sets 4), default 2.
+
+    Outside CI it is at most `LOCAL_THREADS`.
+    """
+    return local_cap(int(os.environ.get("VERIFIED_LMFDB_JOBS", str(LOCAL_THREADS))))
 
 
 def thread_budget() -> int:
-    """Total Lean threads for this run: LEAN_NUM_THREADS if set, else the job count."""
-    return max(1, int(os.environ.get("LEAN_NUM_THREADS", str(jobs()))))
+    """Total Lean threads for this run: LEAN_NUM_THREADS if set, else the job count.
+
+    Outside CI it is at most `LOCAL_THREADS`.
+    """
+    return local_cap(int(os.environ.get("LEAN_NUM_THREADS", str(jobs()))))
 
 
 def environment(threads: int | None = None) -> dict[str, str]:

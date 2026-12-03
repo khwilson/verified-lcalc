@@ -41,9 +41,10 @@ command, including `lake env lean` replays, through the build lock:
 uv run --locked verified-lmfdb lean lock -- lake -f lakefile.certificates.lean build CertifiedCurves
 ```
 
-`verified-lmfdb lean check` (`make test-lean`) and `verified-lmfdb lean style` take
-the lock themselves, and the Makefile targets that run Lake (`certificates`,
-`test-certificates`, `test-lmfdb-ci`) run each step through `lean lock`.
+Every package entry point that starts Lake takes the lock itself, including
+`lean check`, `lean style`, `bench certify-ec`, `produce ec-witness` and the
+compiler-backed reports. The Makefile targets that run Lake (`certificates`,
+`test-certificates`, `test-lmfdb-ci`) also wrap each step with `lean lock`.
 
 - The lock belongs to the dependency directory, not the checkout. Its path is
   resolved with `realpath`, so worktrees whose `.lake/packages` is a symlink to one
@@ -51,17 +52,23 @@ the lock themselves, and the Makefile targets that run Lake (`certificates`,
   The Mathlib cache is locked only by commands that run `lake exe cache`, because
   `lake build` does not write it and the setup above shares it between checkouts.
 - The lock is an exclusive `flock` on `<directory>.build-lock`, for example
-  `.lake/packages.build-lock`. The kernel releases it when the holder exits or is
-  killed, so there is no stale lock to delete. The holder records its pid, host,
+  `.lake/packages.build-lock`. Commands inherit its descriptor, so killing only
+  the wrapper leaves the lock held until its command exits. The kernel releases
+  it after the last inherited descriptor closes; there is no stale lock to delete.
+  The holder records its pid, host,
   command, start time and checkout in `<directory>.build-lock.json`.
 - A second run waits and names the holder every 30 seconds. With `--no-wait` it
   exits at once with code 75, and with `--timeout SECONDS` it waits at most that long
   and then exits with 75. `lean check` and `lean style` take the same two options.
 - A run started under the lock, such as the `lean style` that `lean check` starts,
   finds the lock in `VERIFIED_LMFDB_BUILD_LOCK` and does not wait for its parent.
-  It trusts that variable only while the recorded holder is that live process.
-- Commands under the lock get the local CPU cap: `LEAN_NUM_THREADS` defaults to 2
-  and they run under `nice -n 10`, once, even when nested.
+  It validates the inherited descriptor or the live holder record before reuse.
+- All runs acquire package-directory locks before cache locks, then by path.
+  A nested run refuses an extension that would reverse that order, avoiding a
+  deadlock with another cache fetch.
+- Commands under the lock use at most 2 Lean threads and concurrent replays,
+  even when a larger `LEAN_NUM_THREADS` or `VERIFIED_LMFDB_JOBS` is inherited.
+  They run under `nice -n 10`, once, even when nested.
 - In CI (`CI` set) the lock and the cap do nothing: the Makefile calls Lake
   directly and `lean check` keeps its CI thread budget.
 
@@ -79,8 +86,8 @@ compiles, and expected messages such as `#print axioms` output are pinned with
 `#guard_msgs`. `lake -f lakefile.certificates.lean test` builds it, and Lake reruns a
 test only when its source, its imports or a JSON input in the library's `needs` list
 changes. `make test-lean` runs `verified-lmfdb lean check`, which also replays a few files in fresh processes, running them
-`VERIFIED_LMFDB_JOBS` at a time (default 2; CI uses 4). It sets `LEAN_NUM_THREADS`
-to the same number unless it is already set, which also bounds `lake test`, and runs
+`VERIFIED_LMFDB_JOBS` at a time (default and local maximum 2; CI uses 4). It sets
+`LEAN_NUM_THREADS` from that budget or a smaller explicit value, which also bounds `lake test`, and runs
 its Lean and Lake processes under `nice -n 10` outside CI.
 `lake build VerifiedLmfdbTests.Fixtures.Cubic` checks and caches the saved certificate
 module. `lake env lean tests/consumers/Cubic.lean` imports its compiled theorem.

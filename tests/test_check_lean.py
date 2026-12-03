@@ -34,6 +34,10 @@ while len(list(here.iterdir())) < 2:
 def test_concurrent_replays_share_the_thread_budget(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, jobs: str, budget: int
 ) -> None:
+    if budget == 4:
+        monkeypatch.setenv("CI", "1")
+    else:
+        monkeypatch.delenv("CI", raising=False)
     monkeypatch.setenv("VERIFIED_LMFDB_JOBS", jobs)
     monkeypatch.delenv("LEAN_NUM_THREADS", raising=False)
     check_lean.replay(

@@ -10,7 +10,7 @@ from typing import Annotated
 import typer
 
 from verified_lmfdb.lean import lock
-from verified_lmfdb.lean.cpu import environment, jobs, niceness, thread_budget
+from verified_lmfdb.lean.cpu import environment, jobs, thread_budget
 from verified_lmfdb.paths import ROOT, checkout
 
 # Regression tests and axiom audits are the `RegressionTests` library in
@@ -26,7 +26,7 @@ FRESH_REPLAYS = (
 
 def run(args: list[str]) -> None:
     print(shlex.join(args), flush=True)
-    subprocess.run(niceness(args), cwd=ROOT, env=environment(), check=True)
+    lock.run(args, root=ROOT, env=environment(), cwd=ROOT, check=True)
 
 
 def replay(commands: list[list[str]]) -> None:
@@ -35,15 +35,22 @@ def replay(commands: list[list[str]]) -> None:
     The concurrent children share the thread budget, so their Lean threads never
     add up to more than `thread_budget()`.
     """
+    with lock.held_or_exit(ROOT):
+        replay_locked(commands)
+
+
+def replay_locked(commands: list[list[str]]) -> None:
+    """Run replays sharing the lock acquired before any worker thread starts."""
     workers = max(1, min(jobs(), thread_budget(), len(commands)))
     threads = max(1, thread_budget() // workers)
 
     def one(args: list[str]) -> tuple[list[str], int, str, float]:
         start = time.monotonic()
-        done = subprocess.run(
-            niceness(args),
-            cwd=ROOT,
+        done = lock.run(
+            args,
+            root=ROOT,
             env=environment(threads),
+            cwd=ROOT,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
