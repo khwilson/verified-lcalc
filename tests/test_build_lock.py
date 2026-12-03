@@ -329,9 +329,21 @@ def test_lean_check_holds_the_lock_its_style_check_reuses(
     assert done.returncode == 0, done.stderr
     starts = [e for e in runs.events() if e["event"] == "start"]
     # The style check lints each matrix source and runs the text linter, then
-    # `lean check` runs `lake test` and two fresh replays, all at one priority.
-    assert len(starts) == len(style.MATRIX_SOURCES) + 1 + 1 + 2
-    # The two concurrent replays split the budget of 2 threads.
+    # `lean check` runs `lake test` and the three required fresh replays.
+    expected_replays = {
+        "tests/VerifiedLmfdbTests/Fixtures/Cubic.lean",
+        "tests/consumers/WitnessLayout.lean",
+        "tests/consumers/CertificateSourceBoundary.lean",
+    }
+    actual_replays: set[str] = set()
+    for event in starts:
+        args = event["args"]
+        assert isinstance(args, list)
+        if args[:2] == ["env", "lean"]:
+            actual_replays.add(str(args[2]))
+    assert actual_replays == expected_replays
+    assert len(starts) == len(style.MATRIX_SOURCES) + 1 + 1 + len(expected_replays)
+    # At most two replays run concurrently, sharing the budget of 2 threads.
     assert all(int(str(e["threads"])) <= 2 for e in starts)
     assert all(e["priority"] == local_priority() for e in starts)
 
