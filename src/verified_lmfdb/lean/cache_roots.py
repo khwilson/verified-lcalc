@@ -3,6 +3,7 @@
 import json
 import re
 import subprocess
+from pathlib import Path
 
 from verified_lmfdb.paths import ROOT, checkout
 
@@ -13,15 +14,14 @@ IMPORT = re.compile(
 )
 
 
-def main() -> None:
-    """Print Mathlib cache roots used by tracked Lean sources and their TauCeti imports."""
-    checkout()
-    manifest = json.loads((ROOT / "lake-manifest.json").read_text())
-    tauceti = ROOT / manifest["packagesDir"] / "TauCeti"
+def collect(root: Path) -> tuple[list[str], list[str]]:
+    """Return Mathlib roots and visited TauCeti modules for the current checkout."""
+    manifest = json.loads((root / "lake-manifest.json").read_text())
+    tauceti = root / manifest["packagesDir"] / "TauCeti"
     tracked = subprocess.check_output(
-        ["git", "ls-files", "-z", "--", "*.lean"], cwd=ROOT
+        ["git", "ls-files", "-z", "--", "*.lean"], cwd=root
     ).decode()
-    sources = (ROOT / path for path in tracked.split("\0") if path)
+    sources = (root / path for path in tracked.split("\0") if path)
     pending = [path for path in sources if path.is_file()]
     mathlib: set[str] = set()
     visited: set[str] = set()
@@ -34,5 +34,12 @@ def main() -> None:
                 pending.append(
                     tauceti.joinpath(*module.split(".")).with_suffix(".lean")
                 )
-    for module in sorted(mathlib):
+    return sorted(mathlib), sorted(visited)
+
+
+def main() -> None:
+    """Print Mathlib cache roots used by tracked Lean sources and their TauCeti imports."""
+    checkout()
+    mathlib, _ = collect(ROOT)
+    for module in mathlib:
         print(module)
