@@ -28,7 +28,9 @@ theorem bad_reduction_trace_abs_le_one (W : WeierstrassCurve K)
   rw [ite_eq_right hg] at h
   split_ifs at h <;>
     have he := congrArg (fun P : Polynomial ℤ => P.coeff 1) h <;>
-    simp at he <;> simp only [abs_le, WeierstrassCurve.frobeniusTrace_def,
+    simp only [WeierstrassCurve.frobeniusTrace_def, WeierstrassCurve.pointCount_def, Nat.cast_add,
+      Nat.cast_one, add_sub_add_right_eq_sub, ge_iff_le] at he <;>
+    simp only [abs_le, WeierstrassCurve.frobeniusTrace_def,
       WeierstrassCurve.pointCount_def] <;> push_cast at * <;> omega
 
 end Local

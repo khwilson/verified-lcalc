@@ -26,7 +26,10 @@ theorem prefixSupported_correct (e : (WeierstrassCurve ℤ)) (limit : ℕ) :
     exact ⟨hg, fun hpow => by rcases hb with hb | hb <;> omega⟩
   · intro h p hp
     obtain ⟨hg, hb⟩ := h p (by omega) ((isPrime_correct p).mp hp.2)
-    exact ⟨hg, by by_cases hpow : p ^ 2 ≤ limit; exact Or.inr (hb hpow); exact Or.inl (by omega)⟩
+    refine ⟨hg, ?_⟩
+    by_cases hpow : p ^ 2 ≤ limit
+    · exact Or.inr (hb hpow)
+    · exact Or.inl (by omega)
 
 theorem ModularRealization.prime_coefficient {e : (WeierstrassCurve ℤ)}
     (m : ModularRealization e) (p : ℕ) (hp : p.Prime) (hg : goodReduction e p = true) :
