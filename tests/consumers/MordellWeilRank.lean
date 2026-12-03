@@ -20,8 +20,7 @@ example : (Exact.certificate.rank.bind RankFact.exactRank).isSome := by decide
 
 certify_ec RankOneRegulator from
   { equation := Exact.curve, regulator := some ⟨1, none⟩ }
-  with_proofs { algebraicRank :=
-    some ((Exact.certificate.rank.bind RankFact.bounds).get (by decide)) }
+  with_proofs { algebraicRank := Exact.certificate.rank.bind RankFact.bounds }
 
 example : (RankOneRegulator.certificate.rank.bind RankFact.exactRank).isSome := by decide
 example : RankOneRegulator.certificate.regulator.isNone := by decide
