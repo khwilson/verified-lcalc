@@ -4,7 +4,7 @@ import Lean
 
 /-! # Verification and rollback tests for stored elliptic-curve data -/
 
-open Lean Elab Command VerifiedLcalc
+open Lean Elab Command VerifiedLmfdb
 
 set_option maxRecDepth 100000
 
@@ -265,7 +265,7 @@ run_cmd do
       throwError "Missing generator data became a theorem"
   if (← getEnv).contains `TorsionGeneratorCoordinates.torsion_generators.exact_order then
     throwError "Missing torsion orders became a theorem"
-  if (← getEnv).contains `VerifiedLcalc.CurveDataWitness then
+  if (← getEnv).contains `VerifiedLmfdb.CurveDataWitness then
     throwError "The retired aggregate witness type is still present"
 
 namespace Scoped

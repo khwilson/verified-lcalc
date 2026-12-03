@@ -1,9 +1,9 @@
-import VerifiedLcalc.EllipticCurve.TorsionStructure
+import VerifiedLmfdb.EllipticCurve.TorsionStructure
 import Lean
 
 /-! Regression tests for cyclic torsion recovery from exact order and a cardinality divisor. -/
 
-open Lean Elab Command VerifiedLcalc.EllipticCurve
+open Lean Elab Command VerifiedLmfdb.EllipticCurve
 
 example : ∃ e : ZMod 6 ≃+ AddCommGroup.torsion (ZMod 6), (e 1 : ZMod 6) = 1 := by
   apply exists_torsion_addEquiv_of_order_dvd (by decide) (ZMod.addOrderOf_one 6)

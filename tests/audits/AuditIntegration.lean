@@ -1,5 +1,5 @@
-import VerifiedLcalc.EllipticCurve.Modularity.Prefix
-import VerifiedLcalc.Verification.CentralEvaluator
+import VerifiedLmfdb.EllipticCurve.Modularity.Prefix
+import VerifiedLmfdb.Verification.CentralEvaluator
 
 /-! # Arithmetic and analytic integration axioms -/
 
@@ -17,66 +17,66 @@ set_option linter.hashCommand false
 #guard_msgs in
 #print axioms WeierstrassCurve.isMultiplicative_LFunction
 
-/-- info: 'VerifiedLcalc.EllipticCurve.localEulerFactor_apply_pow_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EllipticCurve.localEulerFactor_apply_pow_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms VerifiedLcalc.EllipticCurve.localEulerFactor_apply_pow_eq
+#print axioms VerifiedLmfdb.EllipticCurve.localEulerFactor_apply_pow_eq
 
-/-- info: 'VerifiedLcalc.EllipticCurve.curveCoefficient_abs_le_cube' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EllipticCurve.curveCoefficient_abs_le_cube' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms VerifiedLcalc.EllipticCurve.curveCoefficient_abs_le_cube
+#print axioms VerifiedLmfdb.EllipticCurve.curveCoefficient_abs_le_cube
 
-/-- info: 'VerifiedLcalc.Numerics.hasSum_integral_exponential_series' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.Numerics.hasSum_integral_exponential_series' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms VerifiedLcalc.Numerics.hasSum_integral_exponential_series
+#print axioms VerifiedLmfdb.Numerics.hasSum_integral_exponential_series
 
 /--
-info: 'VerifiedLcalc.Modularity.ModularRealization.imaginaryFunction_hasSum' depends on axioms: [propext,
+info: 'VerifiedLmfdb.Modularity.ModularRealization.imaginaryFunction_hasSum' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms VerifiedLcalc.Modularity.ModularRealization.imaginaryFunction_hasSum
+#print axioms VerifiedLmfdb.Modularity.ModularRealization.imaginaryFunction_hasSum
 
 /--
-info: 'VerifiedLcalc.Modularity.ModularRealization.central_exponential_hasSum' depends on axioms: [propext,
+info: 'VerifiedLmfdb.Modularity.ModularRealization.central_exponential_hasSum' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms VerifiedLcalc.Modularity.ModularRealization.central_exponential_hasSum
+#print axioms VerifiedLmfdb.Modularity.ModularRealization.central_exponential_hasSum
 
 /--
-info: 'VerifiedLcalc.Modularity.ModularRealization.evaluateCentral_contains' depends on axioms: [propext,
+info: 'VerifiedLmfdb.Modularity.ModularRealization.evaluateCentral_contains' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms VerifiedLcalc.Modularity.ModularRealization.evaluateCentral_contains
+#print axioms VerifiedLmfdb.Modularity.ModularRealization.evaluateCentral_contains
 
 /--
-info: 'VerifiedLcalc.Modularity.ModularRealization.analyticOrder_zero_of_centralPayload' depends on axioms: [propext,
+info: 'VerifiedLmfdb.Modularity.ModularRealization.analyticOrder_zero_of_centralPayload' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms VerifiedLcalc.Modularity.ModularRealization.analyticOrder_zero_of_centralPayload
+#print axioms VerifiedLmfdb.Modularity.ModularRealization.analyticOrder_zero_of_centralPayload
 
-/-- info: 'VerifiedLcalc.EulerProduct.apply_prime_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EulerProduct.apply_prime_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms VerifiedLcalc.EulerProduct.apply_prime_pow
+#print axioms VerifiedLmfdb.EulerProduct.apply_prime_pow
 
-/-- info: 'VerifiedLcalc.RationalPrimes.norm_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.RationalPrimes.norm_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms VerifiedLcalc.RationalPrimes.norm_injective
+#print axioms VerifiedLmfdb.RationalPrimes.norm_injective
 
-/-- info: 'VerifiedLcalc.EllipticCurve.LFunction_apply_prime_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EllipticCurve.LFunction_apply_prime_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms VerifiedLcalc.EllipticCurve.LFunction_apply_prime_pow
+#print axioms VerifiedLmfdb.EllipticCurve.LFunction_apply_prime_pow
 
-/-- info: 'VerifiedLcalc.EllipticCurve.LFunction_abs_le_cube' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EllipticCurve.LFunction_abs_le_cube' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms VerifiedLcalc.EllipticCurve.LFunction_abs_le_cube
+#print axioms VerifiedLmfdb.EllipticCurve.LFunction_abs_le_cube
 
-/-- info: 'VerifiedLcalc.Modularity.ModularRealization.prefix_of_supported' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.Modularity.ModularRealization.prefix_of_supported' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.Modularity.ModularRealization.prefix_of_supported
+#print axioms VerifiedLmfdb.Modularity.ModularRealization.prefix_of_supported

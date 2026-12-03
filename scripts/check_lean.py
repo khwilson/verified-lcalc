@@ -15,15 +15,15 @@ ROOT = Path(__file__).resolve().parents[1]
 # These files stay as fresh replays outside that cache.
 FRESH_REPLAYS = (
     # A deliberate source check of the compiled Cubic fixture, independent of its .olean.
-    "tests/VerifiedLcalcTests/Fixtures/Cubic.lean",
-    # Lists VerifiedLcalc/Certificate/Witnesses; Lake cannot track a directory listing.
+    "tests/VerifiedLmfdbTests/Fixtures/Cubic.lean",
+    # Lists VerifiedLmfdb/Certificate/Witnesses; Lake cannot track a directory listing.
     "tests/consumers/WitnessLayout.lean",
 )
 
 
 def jobs() -> int:
-    """Number of replays to run at once. CI sets VERIFIED_LCALC_JOBS; the default is 2."""
-    return max(1, int(os.environ.get("VERIFIED_LCALC_JOBS", "2")))
+    """Number of replays to run at once. CI sets VERIFIED_LMFDB_JOBS; the default is 2."""
+    return max(1, int(os.environ.get("VERIFIED_LMFDB_JOBS", "2")))
 
 
 def thread_budget() -> int:
@@ -111,11 +111,11 @@ def main() -> None:
                 *certificates,
                 "build",
                 "CertifiedCurves",
-                "VerifiedLcalc.Certificates",
-                "VerifiedLcalcTests",
-                "VerifiedLcalc.Verification.Precision",
-                "VerifiedLcalcTests.Fixtures.LmfdbCI",
-                "VerifiedLcalcTests.Fixtures.TwoFactorTorsion",
+                "VerifiedLmfdb.Certificates",
+                "VerifiedLmfdbTests",
+                "VerifiedLmfdb.Verification.Precision",
+                "VerifiedLmfdbTests.Fixtures.LmfdbCI",
+                "VerifiedLmfdbTests.Fixtures.TwoFactorTorsion",
             ]
         )
     run([*certificates, "test"])

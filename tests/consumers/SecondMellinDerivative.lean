@@ -1,9 +1,9 @@
-import VerifiedLcalc.EllipticCurve.Modularity.SecondDerivative
+import VerifiedLmfdb.EllipticCurve.Modularity.SecondDerivative
 import Lean
 
 /-! # Reuse the compiled second Mellin moment and check its axiom dependencies -/
 
-open Lean Elab Command MeasureTheory Set VerifiedLcalc.Modularity
+open Lean Elab Command MeasureTheory Set VerifiedLmfdb.Modularity
 
 example {e : WeierstrassCurve ℤ} (m : ModularRealization e) (h : m.rootNumber = -1) :
     iteratedDeriv 2 (mellin m.imaginaryFunction) 1 = 0 := by
@@ -17,7 +17,7 @@ example {e : WeierstrassCurve ℤ} (m : ModularRealization e) (h : m.rootNumber 
   norm_num
 
 run_cmd do
-  for declaration in [``VerifiedLcalc.Numerics.mellin_iteratedDeriv_of_isBigO_rpow,
+  for declaration in [``VerifiedLmfdb.Numerics.mellin_iteratedDeriv_of_isBigO_rpow,
       ``ModularRealization.mellin_second_derivative,
       ``ModularRealization.mellin_second_derivative_upper] do
     for axiomName in ← liftTermElabM (Lean.collectAxioms declaration) do

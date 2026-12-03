@@ -1,7 +1,7 @@
-import VerifiedLcalc.Tactic.CertifyEC
+import VerifiedLmfdb.Tactic.CertifyEC
 import Lean
 
-open Lean Elab Command Meta VerifiedLcalc VerifiedLcalc.EllipticCurve
+open Lean Elab Command Meta VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 100000000
@@ -35,7 +35,7 @@ run_cmd do
 
 -- The resulting theorem is ordinary mathematical evidence in the caller's file.
 example : analyticOrderAt
-    (VerifiedLcalc.Modularity.modularWitness Serialization245.curve
+    (VerifiedLmfdb.Modularity.modularWitness Serialization245.curve
       Serialization245.nonsingular).formL (1 : ℂ) = 1 :=
   Serialization245.analytic_rank
 

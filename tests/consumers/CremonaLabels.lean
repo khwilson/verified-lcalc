@@ -1,16 +1,16 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.CremonaLabels
-import VerifiedLcalc.Verification.LmfdbCatalogue
+import VerifiedLmfdbTests.Fixtures.CremonaLabels
+import VerifiedLmfdb.Verification.LmfdbCatalogue
 
 /-! # Exact imported Cremona singleton facts and separate prerequisites -/
 
-open VerifiedLcalc EllipticCurve VerifiedLcalcTests.Cremona43
+open VerifiedLmfdb EllipticCurve VerifiedLmfdbTests.Cremona43
 open Lean Elab Command
-open VerifiedLcalcTests.LmfdbCatalogue43 (source model roster CurveComplete RosterComplete)
+open VerifiedLmfdbTests.LmfdbCatalogue43 (source model roster CurveComplete RosterComplete)
 
 section
 
@@ -85,7 +85,7 @@ certify_ec BareMetadata from_json_string
 example : BareMetadata.certificate.cremonaCatalogue.isNone = true := rfl
 
 run_cmd do
-  let modularity := ``VerifiedLcalc.Assumptions.ellipticModularity
+  let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity
   unless (← liftTermElabM <| Lean.collectAxioms ``Checked.conductor).contains modularity do
     throwError "The mixed certificate should retain its modularity-dependent conductor theorem"
   for declaration in [``Checked.certificate, ``imported_cremona_label,

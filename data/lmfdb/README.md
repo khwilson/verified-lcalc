@@ -33,7 +33,7 @@ analytic ranks match exactly in all 300 overlapping direct-API records.
 The importer was removed from the default build with the other Lean executables; the
 committed snapshots and `../SHA256SUMS` are the record, and a Python subcommand will
 replace it. Kernel-checked counts and uniqueness
-are in VerifiedLcalc.LmfdbSupplementProofs. Reference ranks are regression data,
+are in VerifiedLmfdb.LmfdbSupplementProofs. Reference ranks are regression data,
 not analytic certificate evidence. The arithmetic backend receives CurveInput,
 which does not contain the expected rank.
 

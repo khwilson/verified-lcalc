@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: verified-lcalc
+  name: verified-lmfdb
   description: >-
     Lean 4 verification of supplied arithmetic and analytic certificates for
     elliptic curves over the rationals. The project checks exact data for integral
@@ -24,7 +24,7 @@ sources:
   - title: Arithmetic and analytic certificate soundness for rational elliptic curves
     type: original-proof
     id: https://github.com/khwilson/verified-lcalc
-    location: VerifiedLcalc/EllipticCurve/ and VerifiedLcalc/Verification/
+    location: VerifiedLmfdb/EllipticCurve/ and VerifiedLmfdb/Verification/
     relationship: formalizes
     note: The repository specifies the certificate formats and proves the soundness implications.
   - title: "On the Modularity of Elliptic Curves over Q: Wild 3-Adic Exercises"
@@ -92,7 +92,7 @@ status:
     conductor and local sign specifications, and algebraic rank lower bounds
     from proved point independence. The published batch reports nonsingularity
     of the supplied equation, global minimality of its integral model and exact
-    analytic rank [project assumptions: VerifiedLcalc.Assumptions.ellipticModularity].
+    analytic rank [project assumptions: VerifiedLmfdb.Assumptions.ellipticModularity].
     Analytic certification at the
     arithmetic center s = 1 uses nonvanishing of the central value for rank zero
     and exact sign-forced vanishing with nonvanishing of the first derivative
@@ -112,55 +112,55 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    - VerifiedLcalc.Assumptions.ellipticModularity
-    - VerifiedLcalc.Assumptions.analyticOrder_le_one_implies_finrank
+    - VerifiedLmfdb.Assumptions.ellipticModularity
+    - VerifiedLmfdb.Assumptions.analyticOrder_le_one_implies_finrank
   main_results:
-    - declaration: VerifiedLcalc.EllipticCurve.semistable_localPolynomial
-      file: VerifiedLcalc/EllipticCurve/SemistableArithmetic.lean
+    - declaration: VerifiedLmfdb.EllipticCurve.semistable_localPolynomial
+      file: VerifiedLmfdb/EllipticCurve/SemistableArithmetic.lean
       sorry_count: 0
       axioms: &standard_axioms [propext, Classical.choice, Quot.sound]
-    - declaration: VerifiedLcalc.EllipticCurve.wildRoot_correct
-      file: VerifiedLcalc/EllipticCurve/Tate/WildArithmetic.lean
+    - declaration: VerifiedLmfdb.EllipticCurve.wildRoot_correct
+      file: VerifiedLmfdb/EllipticCurve/Tate/WildArithmetic.lean
       sorry_count: 0
       axioms: *standard_axioms
-    - declaration: VerifiedLcalc.EllipticCurve.algebraic_finrank_lower_bound
-      file: VerifiedLcalc/EllipticCurve/AlgebraicRank.lean
+    - declaration: VerifiedLmfdb.EllipticCurve.algebraic_finrank_lower_bound
+      file: VerifiedLmfdb/EllipticCurve/AlgebraicRank.lean
       sorry_count: 0
       axioms: *standard_axioms
-    - declaration: VerifiedLcalc.Modularity.ModularRealization.formL_eq
-      file: VerifiedLcalc/EllipticCurve/Modularity/RealizationIndependence.lean
+    - declaration: VerifiedLmfdb.Modularity.ModularRealization.formL_eq
+      file: VerifiedLmfdb/EllipticCurve/Modularity/RealizationIndependence.lean
       sorry_count: 0
       axioms: *standard_axioms
-    - declaration: VerifiedLcalc.Certification.certifyCentralWithRealization
-      file: VerifiedLcalc/Verification/GeneralCertification.lean
+    - declaration: VerifiedLmfdb.Certification.certifyCentralWithRealization
+      file: VerifiedLmfdb/Verification/GeneralCertification.lean
       sorry_count: 0
       axioms: *standard_axioms
-    - declaration: VerifiedLcalc.Modularity.ModularRealization.analyticOrder_one_of_derivativePayload
-      file: VerifiedLcalc/Verification/DerivativeEvaluator.lean
+    - declaration: VerifiedLmfdb.Modularity.ModularRealization.analyticOrder_one_of_derivativePayload
+      file: VerifiedLmfdb/Verification/DerivativeEvaluator.lean
       sorry_count: 0
       axioms: *standard_axioms
-    - declaration: VerifiedLcalc.Certification.certifyGeneralMinimalCentral
-      file: VerifiedLcalc/Verification/GeneralCertification.lean
+    - declaration: VerifiedLmfdb.Certification.certifyGeneralMinimalCentral
+      file: VerifiedLmfdb/Verification/GeneralCertification.lean
       sorry_count: 0
       axioms: &modularity_axioms
         - propext
         - Classical.choice
         - Quot.sound
-        - VerifiedLcalc.Assumptions.ellipticModularity
-    - declaration: VerifiedLcalc.Certification.certifyDerivativeModel
-      file: VerifiedLcalc/Verification/DerivativeCertification.lean
+        - VerifiedLmfdb.Assumptions.ellipticModularity
+    - declaration: VerifiedLmfdb.Certification.certifyDerivativeModel
+      file: VerifiedLmfdb/Verification/DerivativeCertification.lean
       sorry_count: 0
       axioms: *modularity_axioms
-    - declaration: VerifiedLcalc.Certification.algebraic_finrank_eq_zero_of_analytic_rank_zero
-      file: VerifiedLcalc/Verification/LowRankBSD.lean
+    - declaration: VerifiedLmfdb.Certification.algebraic_finrank_eq_zero_of_analytic_rank_zero
+      file: VerifiedLmfdb/Verification/LowRankBSD.lean
       sorry_count: 0
       axioms: &low_rank_axioms
         - propext
         - Classical.choice
         - Quot.sound
-        - VerifiedLcalc.Assumptions.analyticOrder_le_one_implies_finrank
-    - declaration: VerifiedLcalc.Certification.algebraic_finrank_eq_one_of_analytic_rank_one
-      file: VerifiedLcalc/Verification/LowRankBSD.lean
+        - VerifiedLmfdb.Assumptions.analyticOrder_le_one_implies_finrank
+    - declaration: VerifiedLmfdb.Certification.algebraic_finrank_eq_one_of_analytic_rank_one
+      file: VerifiedLmfdb/Verification/LowRankBSD.lean
       sorry_count: 0
       axioms: *low_rank_axioms
 

@@ -1,15 +1,15 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.IntrinsicTorsionFaltingsIndex
+import VerifiedLmfdbTests.Fixtures.IntrinsicTorsionFaltingsIndex
 import Lean
 
 /-! Reuse the compiled intrinsic torsion and Faltings index proofs. -/
 
-open VerifiedLcalc VerifiedLcalcTests.IsogenyClass37
-open VerifiedLcalcTests.IntrinsicTorsionFaltingsIndex37
+open VerifiedLmfdb VerifiedLmfdbTests.IsogenyClass37
+open VerifiedLmfdbTests.IntrinsicTorsionFaltingsIndex37
 open Lean Elab Command
 
 example : Intrinsic37.certificate.intrinsicTorsion = some Intrinsic37.intrinsic_torsion_fact := rfl

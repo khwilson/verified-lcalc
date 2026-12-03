@@ -1,5 +1,5 @@
 > Historical infrastructure audit. The dyadic-sum prototypes described below
-> have been retired; see `VerifiedLcalc/Numerics/README.md` for the current backend.
+> have been retired; see `VerifiedLmfdb/Numerics/README.md` for the current backend.
 
 # Infrastructure audit: TauCeti and David Ledvinka's intervals
 
@@ -10,7 +10,7 @@ its limits; it does not claim that the entire analytic-rank backend exists.
 
 Selected TauCeti arithmetic proofs were ported and kernel-checked against
 the Mathlib pin in use at the time. See
-[the port provenance](../VerifiedLcalc/Upstream/TauCeti/README.md) and
+[the port provenance](../VerifiedLmfdb/Upstream/TauCeti/README.md) and
 [the integration status](INTEGRATION.md). The default library imports the
 axiom-free arithmetic adapter. The modularity-dependent evaluator interface
 remains opt-in. This supersedes the earlier source-inspection-only status.
@@ -151,7 +151,7 @@ Relevant authored modules:
 and its associated files explicitly attribute David Ledvinka. Git history also
 records his multiplication, absolute-value, power, and integer extensions.
 
-`VerifiedLcalc/Numerics/Dyadic.lean` now provides a proved adapter from four
+`VerifiedLmfdb/Numerics/Dyadic.lean` now provides a proved adapter from four
 bounded dyadic endpoints to our rational complex certificate rectangle. The
 containment theorem identifies its interpretation with Ledvinka's interval
 memberships. It also contains kernel-checked uses of `dyadic_interval` for a
@@ -167,7 +167,7 @@ The earlier audit of Ledvinka's unmerged work covered the following PRs.
   proved dyadic exponential bounds and an `exp_mem` inclusion rule. GitHub's API
   reports the draft closed and unmerged. We ported this source to our pin and
   checked its proofs, preserving the Apache license. See
-  [source provenance](../VerifiedLcalc/Upstream/README.md). The executable
+  [source provenance](../VerifiedLmfdb/Upstream/README.md). The executable
   definitions live in a Std/Init core; proofs use mathlib separately.
 - [PR #40107](https://github.com/leanprover-community/mathlib4/pull/40107),
   branch `interval_arithmetic`, head

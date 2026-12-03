@@ -1,6 +1,6 @@
-import VerifiedLcalcTests.Fixtures.AssumedCurve11Central
+import VerifiedLmfdbTests.Fixtures.AssumedCurve11Central
 
-#check VerifiedLcalcTests.Fixtures.AssumedCurve11Central.analytic_rank_zero
-#print axioms VerifiedLcalcTests.Fixtures.AssumedCurve11Central.analytic_rank_zero
+#check VerifiedLmfdbTests.Fixtures.AssumedCurve11Central.analytic_rank_zero
+#print axioms VerifiedLmfdbTests.Fixtures.AssumedCurve11Central.analytic_rank_zero
 
-#eval VerifiedLcalcTests.Fixtures.AssumedCurve11Central.certifiedRank.val
+#eval VerifiedLmfdbTests.Fixtures.AssumedCurve11Central.certifiedRank.val

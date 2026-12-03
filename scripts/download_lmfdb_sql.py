@@ -125,7 +125,7 @@ def main() -> None:
         user=os.environ.get("LMFDB_USER", "lmfdb"),
         password=os.environ.get("LMFDB_PASSWORD", "lmfdb"),
         connect_timeout=10,
-        application_name="verified-lcalc-snapshot",
+        application_name="verified-lmfdb-snapshot",
     ) as conn:
         with conn.cursor() as cur:
             cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")

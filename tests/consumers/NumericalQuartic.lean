@@ -1,6 +1,6 @@
-import VerifiedLcalcTests.Fixtures.NumericalQuartic
+import VerifiedLmfdbTests.Fixtures.NumericalQuartic
 
-#check VerifiedLcalcTests.Fixtures.NumericalQuartic.certified_small_derivatives
-#check VerifiedLcalcTests.Fixtures.NumericalQuartic.conditional_analytic_lower_bound
-#print axioms VerifiedLcalcTests.Fixtures.NumericalQuartic.certified_small_derivatives
-#print axioms VerifiedLcalcTests.Fixtures.NumericalQuartic.conditional_analytic_lower_bound
+#check VerifiedLmfdbTests.Fixtures.NumericalQuartic.certified_small_derivatives
+#check VerifiedLmfdbTests.Fixtures.NumericalQuartic.conditional_analytic_lower_bound
+#print axioms VerifiedLmfdbTests.Fixtures.NumericalQuartic.certified_small_derivatives
+#print axioms VerifiedLmfdbTests.Fixtures.NumericalQuartic.conditional_analytic_lower_bound

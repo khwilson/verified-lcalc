@@ -3,7 +3,7 @@ import Lean
 
 /-! # Check LMFDB Taylor leading coefficients -/
 
-open Lean Elab Command VerifiedLcalc Modularity
+open Lean Elab Command VerifiedLmfdb Modularity
 
 example : (Curve11.certificate.analytic.specialValue.get (by decide +kernel)).order = 0 :=
   by decide

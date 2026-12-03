@@ -1,4 +1,4 @@
-# verified-lcalc
+# verified-lmfdb
 
 Lean 4 arithmetic, interval evaluation, and proof-producing metaprogramming for
 elliptic-curve analytic ranks. Curves use Mathlib's `WeierstrassCurve ℤ` directly;
@@ -44,7 +44,7 @@ and builds the supplied examples. A certificate module looks like:
 
 ```lean
 module
-public import VerifiedLcalc.Tactic.CertifyEC
+public import VerifiedLmfdb.Tactic.CertifyEC
 @[expose] public section
 
 set_option maxRecDepth 100000
@@ -56,12 +56,12 @@ certify_ec MyCurve from_json "witness.json"
 Use the [single-curve witness producer](docs/CERTIFY_EC.md#produce-a-single-curve-witness-from-joined-lmfdb-data) to prepare and check a witness from a joined LMFDB export.
 
 All inputs use one `EllipticWitness` record with a `WeierstrassCurve ℤ` equation
-and optional fact fields defaulting to `none`. The [witness directory](VerifiedLcalc/Certificate/Witnesses)
+and optional fact fields defaulting to `none`. The [witness directory](VerifiedLmfdb/Certificate/Witnesses)
 contains the input record, the checked `EllipticCertificate` exported as
 `Name.certificate`, and their component structures. Components are grouped by
 subject in `FinitePrimes`, `Analytic`, `Algebraic`, and `Invariants`.
 Shared input records live in `InputData`. Follow a
-[local Tamagawa field from input to proof](VerifiedLcalc/Certificate/Witnesses/README.md#how-a-field-reaches-the-certificate).
+[local Tamagawa field from input to proof](VerifiedLmfdb/Certificate/Witnesses/README.md#how-a-field-reaches-the-certificate).
 For complete rank candidates,
 `EllipticWitness.central result minimality localData` and
 `.derivative result minimality localData` populate this same record.
@@ -108,7 +108,7 @@ precision, derivative prefix and assumed nonzero gap. Conditional rank/lower-bou
 theorems keep that hypothesis visible and require actual derivative enclosures;
 exact rank also requires the next derivative to be nonzero. No blanket gap axiom
 has been installed. See [NUMERICAL_RANK.md](docs/NUMERICAL_RANK.md) and
-[precision assumptions](VerifiedLcalc/Assumptions/README.md).
+[precision assumptions](VerifiedLmfdb/Assumptions/README.md).
 
 The [Tau Ceti roadmap](docs/TAUCETI_ROADMAP.md) separates reusable upstream theory
 from project-specific certificate machinery. The
@@ -135,7 +135,7 @@ make test
 `make test-lean` runs the [axiom audits](tests/audits) along with certificate
 regressions. For an individual audit, build the relevant library modules and run
 `lake env lean tests/audits/Audit.lean` from the repository root. The
-[assumptions guide](VerifiedLcalc/Assumptions/README.md) explains the separate
+[assumptions guide](VerifiedLmfdb/Assumptions/README.md) explains the separate
 modularity and low-rank BSD audits.
 
 Ruff and ty cover the remaining Python download/benchmark plumbing. Mathematical
@@ -152,9 +152,9 @@ Local ignored service state and database volumes were not deleted.
 
 
 The production/test layout is documented in [tests/README.md](tests/README.md).
-Explicit assumptions are isolated in [Assumptions/README.md](VerifiedLcalc/Assumptions/README.md),
-local reduction in [Tate/README.md](VerifiedLcalc/EllipticCurve/Tate/README.md),
-and active numerical modules in [Numerics/README.md](VerifiedLcalc/Numerics/README.md).
+Explicit assumptions are isolated in [Assumptions/README.md](VerifiedLmfdb/Assumptions/README.md),
+local reduction in [Tate/README.md](VerifiedLmfdb/EllipticCurve/Tate/README.md),
+and active numerical modules in [Numerics/README.md](VerifiedLmfdb/Numerics/README.md).
 
 
 The [file-by-file audit and applied cleanup queue](docs/ELLIPTIC_CURVE_FILE_AUDIT.md)

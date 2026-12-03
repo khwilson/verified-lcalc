@@ -22,8 +22,8 @@ NEXT_STEPS = ROOT / "docs/roadmaps/lmfdb-producer-next-steps.json"
 CONTRACTS = ROOT / "docs/roadmaps/lmfdb-field-contracts.json"
 PRODUCER_EXAMPLE = ROOT / "docs/roadmaps/lmfdb-112-a2-producer-example.json"
 SCHEMA = "lcalc.lmfdb-field-dependency-roadmap.v1"
-CATALOGUE = "VerifiedLcalc/Tactic/FieldCatalogue.lean"
-CATALOGUE_SYMBOL = "VerifiedLcalc.FieldCatalogue.columns"
+CATALOGUE = "VerifiedLmfdb/Tactic/FieldCatalogue.lean"
+CATALOGUE_SYMBOL = "VerifiedLmfdb.FieldCatalogue.columns"
 COVERAGE_SOURCE = "tests/consumers/FixtureFieldCoverage.lean"
 
 # These IDs are the stable workstreams named by the project roadmaps. The
@@ -376,7 +376,7 @@ def field_stages(
             ref["name"]
             for path in checked
             for ref in path["prerequisites"]
-            if ref["name"].startswith("VerifiedLcalc.IntegralCurveProofs.")
+            if ref["name"].startswith("VerifiedLmfdb.IntegralCurveProofs.")
         }
     )
     dispatch = entry["dispatch"]["status"]

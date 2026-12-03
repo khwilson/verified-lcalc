@@ -21,7 +21,7 @@ from typing import TypedDict
 ROOT = Path(__file__).resolve().parents[1]
 LAKE = ["lake", "-f", "lakefile.certificates.lean"]
 HEADER = """module
-public import VerifiedLcalc.Tactic.CertifyEC
+public import VerifiedLmfdb.Tactic.CertifyEC
 @[expose] public section
 set_option maxRecDepth 100000
 set_option maxHeartbeats 10000000
@@ -29,7 +29,7 @@ set_option maxHeartbeats 10000000
 CONSUMER = """module
 public import CertifiedCurves.Json
 @[expose] public section
-open VerifiedLcalc VerifiedLcalc.Modularity
+open VerifiedLmfdb VerifiedLmfdb.Modularity
 
 theorem reused_rank :
     analyticOrderAt (modularWitness Curve37.curve Curve37.nonsingular).formL
@@ -170,13 +170,13 @@ def main() -> None:
             captured(["git", "diff"]).encode()
         ).hexdigest(),
         "platform": platform.platform(),
-        "command_sha256": digest(ROOT / "VerifiedLcalc/Tactic/CertifyEC.lean"),
+        "command_sha256": digest(ROOT / "VerifiedLmfdb/Tactic/CertifyEC.lean"),
         "interval_core_sha256": digest(
-            ROOT / "VerifiedLcalc/Numerics/RealIntervalCore.lean"
+            ROOT / "VerifiedLmfdb/Numerics/RealIntervalCore.lean"
         ),
         "source_sha256": {
             str(path.relative_to(ROOT)): digest(path)
-            for path in sorted((ROOT / "VerifiedLcalc").rglob("*.lean"))
+            for path in sorted((ROOT / "VerifiedLmfdb").rglob("*.lean"))
         },
         "results": results,
     }

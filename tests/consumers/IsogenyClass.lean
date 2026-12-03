@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.IsogenyClass
+import VerifiedLmfdbTests.Fixtures.IsogenyClass
 import Lean
 
 /-! Compiled reuse of the isogeny class facts and exact raw input checks. -/
 
-open VerifiedLcalc TauCeti Lean Elab Command VerifiedLcalcTests.IsogenyClass37
+open VerifiedLmfdb TauCeti Lean Elab Command VerifiedLmfdbTests.IsogenyClass37
 
 example (h : Exhaustive) :
     IsLeast (Set.range fun φ : Isogeny (source.baseChange ℚ).toAffine

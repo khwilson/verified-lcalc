@@ -118,7 +118,7 @@ track the rejection rate, and every rejection is triaged as a bug in one side.
 - `a_p` and `a_n`: the checker already has a direct route. A JSON witness
   `"ap": [[p, a]]` is checked by `EllipticWitness.primeCoefficientsValid`, which runs
   `computeFrobeniusTrace` under a local-minimality condition
-  (`VerifiedLcalc/Verification/CurveData.lean`). The JSON-backed tests exercise good
+  (`VerifiedLmfdb/Verification/CurveData.lean`). The JSON-backed tests exercise good
   prime 97 and bad primes 11 and 37 (`tests/CertifyECData.lean`). This is the default
   route, and it also covers the supported bad primes.
 - Sparse isolation is an optimization at good primes: find points, compute their orders,

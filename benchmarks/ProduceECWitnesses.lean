@@ -1,22 +1,22 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalc.Tactic.Json
-import VerifiedLcalc.Tactic.CurveDataJson
-import VerifiedLcalc.EllipticCurve.TorsionBound
-import VerifiedLcalc.EllipticCurve.TwoFactorTorsion
-import VerifiedLcalc.Verification.CurveData
-import VerifiedLcalc.Verification.AbcQuality
-import VerifiedLcalc.EllipticCurve.Tate.TamagawaSpecs
+import VerifiedLmfdb.Tactic.Json
+import VerifiedLmfdb.Tactic.CurveDataJson
+import VerifiedLmfdb.EllipticCurve.TorsionBound
+import VerifiedLmfdb.EllipticCurve.TwoFactorTorsion
+import VerifiedLmfdb.Verification.CurveData
+import VerifiedLmfdb.Verification.AbcQuality
+import VerifiedLmfdb.EllipticCurve.Tate.TamagawaSpecs
 import Mathlib.Data.Int.GCD
 
 /-! Explicit benchmark-only witness search. Its JSON output is untrusted input
 for `certify_ec`; no theorem or certificate is produced by this executable.
 The `--arithmetic` mode proposes evidence for one equation on stdout. -/
 
-open Lean VerifiedLcalc VerifiedLcalc.EllipticCurve
+open Lean VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 private def number (n : Int) : Json := .str (toString n)
 private def natural (n : Nat) : Json := .str (toString n)

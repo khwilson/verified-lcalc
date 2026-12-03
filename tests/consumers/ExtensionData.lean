@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.CanonicalHeight37
-import VerifiedLcalcTests.Fixtures.ExtensionData
+import VerifiedLmfdbTests.Fixtures.CanonicalHeight37
+import VerifiedLmfdbTests.Fixtures.ExtensionData
 
 /-! # Consume checked field degrees, strict growth, and ordered height enclosures -/
 
-open Lean Elab Command VerifiedLcalc ExtensionDataFixture Height37
+open Lean Elab Command VerifiedLmfdb ExtensionDataFixture Height37
 
 private noncomputable def growth :=
   Growth64.certificate.torsionGrowthField.get (by rfl)

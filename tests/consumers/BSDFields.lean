@@ -1,15 +1,15 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.BSDPeriod
-import VerifiedLcalcTests.Fixtures.BSDSha
-import VerifiedLcalc.Certificate.Analytic.BSDQuotient
+import VerifiedLmfdbTests.Fixtures.BSDPeriod
+import VerifiedLmfdbTests.Fixtures.BSDSha
+import VerifiedLmfdb.Certificate.Analytic.BSDQuotient
 
 /-! # Check imported period, Tamagawa, and analytic quotient evidence -/
 
-open Lean Elab Command VerifiedLcalc
+open Lean Elab Command VerifiedLmfdb
 
 theorem imported_minimal_real_period_enclosure :
     let p := Curve17a2.PeriodCertificate.certificate.realPeriod.get (by decide +kernel)

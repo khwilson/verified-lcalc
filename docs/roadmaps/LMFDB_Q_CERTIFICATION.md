@@ -119,7 +119,7 @@ closure, and wild regression cases.
 
 ## Mordell–Weil and integral points
 
-**M1 · Full rational torsion.** The [odd-prime specialization](../../VerifiedLcalc/EllipticCurve/TorsionBound.lean)
+**M1 · Full rational torsion.** The [odd-prime specialization](../../VerifiedLmfdb/EllipticCurve/TorsionBound.lean)
 proves that the full rational torsion order divides each certified point count
 at an odd prime of good reduction. It applies pinned TauCeti's
 [`card_torsion_dvd_card_reduction`](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/Affine/Point/TorsionReduction.lean#L269-L282)
@@ -398,7 +398,7 @@ indexed by the actual Mordell–Weil finrank.
 
 ## From field structures to checked proofs
 
-Every EC/ℚ field now has a [witness or report structure](../../VerifiedLcalc/Certificate/Witnesses/README.md).
+Every EC/ℚ field now has a [witness or report structure](../../VerifiedLmfdb/Certificate/Witnesses/README.md).
 The following upstream targets describe the missing comparisons and constructors. The structures
 were designed against Mathlib `31ce06ea` and TauCeti `e0e414ce`.
 

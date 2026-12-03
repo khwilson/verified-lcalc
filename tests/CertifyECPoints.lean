@@ -1,10 +1,10 @@
 import CertifiedCurves.Direct
-import VerifiedLcalcTests.Fixtures.RationalIndependence
+import VerifiedLmfdbTests.Fixtures.RationalIndependence
 import Lean
 
 /-! # Test point and independence certificate checks -/
 
-open Lean Elab Command VerifiedLcalc VerifiedLcalc.EllipticCurve
+open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 -- Exact computational checks; failure of this sufficient test is inconclusive.
 example : infiniteOrderCheck DirectPoints.curve 6 14 = true := by decide +kernel
@@ -134,7 +134,7 @@ run_cmd do
     (← `(certify_ec UnusedProof from { equation := DirectPoints.curve }
       with_independence DirectPoints.algebraic.points_independent))
 
-open VerifiedLcalcTests.RationalIndependence in
+open VerifiedLmfdbTests.RationalIndependence in
 run_cmd do
   expectPointRejected `ConflictingSources
     (← `(certify_ec ConflictingSources from { Rank189.witness with independentPoints := some [] }

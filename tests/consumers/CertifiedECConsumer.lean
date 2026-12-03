@@ -5,7 +5,7 @@ import CertifiedCurves
 These checks use the compiled certificates for the three JSON fixtures.
 -/
 
-open Lean Elab Command VerifiedLcalc VerifiedLcalc.Modularity
+open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.Modularity
 
 /-- The completed rank-one certificate is usable from another Lean module. -/
 theorem curve37_rank :

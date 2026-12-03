@@ -1,16 +1,16 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.PeriodGeometry
-import VerifiedLcalcTests.Fixtures.SquarePeriod
+import VerifiedLmfdbTests.Fixtures.PeriodGeometry
+import VerifiedLmfdbTests.Fixtures.SquarePeriod
 import Lean
 
 /-! Compiled reuse of the complex period and height certificate contracts. -/
 
-open VerifiedLcalc VerifiedLcalcTests.IsogenyClass37 VerifiedLcalcTests.PeriodGeometry37
-open Lean Elab Command VerifiedLcalcTests.SquarePeriod
+open VerifiedLmfdb VerifiedLmfdbTests.IsogenyClass37 VerifiedLmfdbTests.PeriodGeometry37
+open Lean Elab Command VerifiedLmfdbTests.SquarePeriod
 
 private noncomputable def square := Square32.certificate.periodGeometry.get (by rfl)
 

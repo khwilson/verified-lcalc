@@ -121,7 +121,7 @@ class FieldLedgerContracts(unittest.TestCase):
         self.assertFalse(evidence["capture_hash_bound"])
         self.assertEqual(
             evidence["project_axioms"],
-            ["VerifiedLcalc.Assumptions.ellipticModularity"],
+            ["VerifiedLmfdb.Assumptions.ellipticModularity"],
         )
         self.assertEqual(evidence["extent"], "complete_for_sample")
 
@@ -142,7 +142,7 @@ class FieldLedgerContracts(unittest.TestCase):
         self.assertEqual(consumer_statuses([conditional]), {"conditional_fixture": 1})
         self.assertEqual(
             assumption_backed["project_axioms"],
-            ["VerifiedLcalc.Assumptions.ellipticModularity"],
+            ["VerifiedLmfdb.Assumptions.ellipticModularity"],
         )
         self.assertEqual(
             consumer_statuses([assumption_backed]), {"assumption_backed": 1}

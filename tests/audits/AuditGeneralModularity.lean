@@ -1,30 +1,30 @@
-import VerifiedLcalcTests.Fixtures.GeneralModularityExamples
+import VerifiedLmfdbTests.Fixtures.GeneralModularityExamples
 
 /-! # General modularity axiom dependencies -/
 
 -- This audit intentionally uses `#print axioms` to check proof dependencies.
 set_option linter.hashCommand false
 
-/-- info: 'VerifiedLcalc.Modularity.ModularRealization.formL_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.Modularity.ModularRealization.formL_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.Modularity.ModularRealization.formL_eq
+#print axioms VerifiedLmfdb.Modularity.ModularRealization.formL_eq
 
-/-- info: 'VerifiedLcalc.Modularity.ModularRealization.analyticOrder_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.Modularity.ModularRealization.analyticOrder_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.Modularity.ModularRealization.analyticOrder_eq
+#print axioms VerifiedLmfdb.Modularity.ModularRealization.analyticOrder_eq
 
-/-- info: 'VerifiedLcalc.Certification.certifyCentralWithRealization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.Certification.certifyCentralWithRealization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.Certification.certifyCentralWithRealization
+#print axioms VerifiedLmfdb.Certification.certifyCentralWithRealization
 
-/-- info: 'VerifiedLcalc.Certification.certifyGeneralMinimalCentral' depends on axioms: [propext, Classical.choice, Quot.sound, VerifiedLcalc.Assumptions.ellipticModularity] -/
+/-- info: 'VerifiedLmfdb.Certification.certifyGeneralMinimalCentral' depends on axioms: [propext, Classical.choice, Quot.sound, VerifiedLmfdb.Assumptions.ellipticModularity] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.Certification.certifyGeneralMinimalCentral
+#print axioms VerifiedLmfdb.Certification.certifyGeneralMinimalCentral
 
-/-- info: 'VerifiedLcalcTests.Fixtures.GeneralModularityExamples.additive_modularity' depends on axioms: [propext, Classical.choice, Quot.sound, VerifiedLcalc.Assumptions.ellipticModularity] -/
+/-- info: 'VerifiedLmfdbTests.Fixtures.GeneralModularityExamples.additive_modularity' depends on axioms: [propext, Classical.choice, Quot.sound, VerifiedLmfdb.Assumptions.ellipticModularity] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalcTests.Fixtures.GeneralModularityExamples.additive_modularity
+#print axioms VerifiedLmfdbTests.Fixtures.GeneralModularityExamples.additive_modularity
 
-/-- info: 'VerifiedLcalcTests.Fixtures.GeneralModularityExamples.curve37_via_general_interface' depends on axioms: [propext, Classical.choice, Quot.sound, VerifiedLcalc.Assumptions.ellipticModularity] -/
+/-- info: 'VerifiedLmfdbTests.Fixtures.GeneralModularityExamples.curve37_via_general_interface' depends on axioms: [propext, Classical.choice, Quot.sound, VerifiedLmfdb.Assumptions.ellipticModularity] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalcTests.Fixtures.GeneralModularityExamples.curve37_via_general_interface
+#print axioms VerifiedLmfdbTests.Fixtures.GeneralModularityExamples.curve37_via_general_interface

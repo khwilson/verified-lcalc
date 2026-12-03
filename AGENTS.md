@@ -1,4 +1,4 @@
-# verified-lcalc development
+# verified-lmfdb development
 
 - Keep the mathematical implementation in Lean. Python may download data and
   orchestrate builds, benchmarks and tests; it does not certify mathematics.
@@ -18,7 +18,7 @@
 ## Assumptions and proof boundaries
 
 - User-authorized exception (2026-11-17, clarified 2026-11-18): the temporary
-  axiom `VerifiedLcalc.Assumptions.ellipticModularity` covers every nonsingular
+  axiom `VerifiedLmfdb.Assumptions.ellipticModularity` covers every nonsingular
   elliptic curve over Q, including additive reduction, with coefficient/Fricke
   matching and the documented semistable, tame and wild arithmetic conductor
   and root-number compatibility. Geometric Tate/Ogg and Halberstadt/local
@@ -76,11 +76,11 @@
   Document structure data and proof fields and the constructors of inductives.
   Keep witnesses that mention an opt-in assumption in separately importable
   modules.
-- `VerifiedLcalc/Certificate/` holds only data and Props: structures, inductives
+- `VerifiedLmfdb/Certificate/` holds only data and Props: structures, inductives
   and Prop-valued definitions. It contains no checker, helper function,
   computation, theorem proof, JSON reader or catalogue. Those live elsewhere, and
   Verification code may depend on other Facts.
-- `VerifiedLcalc/` has six folders and no loose modules: `Assumptions` (axioms and
+- `VerifiedLmfdb/` has six folders and no loose modules: `Assumptions` (axioms and
   hypotheses a verification may assume), `Certificate` (data and Props),
   `Numerics` (numerical verification machinery such as derivatives, quadrature and
   dyadic arithmetic), `Tactic` (metaprograms, including JSON readers and the field
@@ -97,8 +97,8 @@
 - Keep realization-dependent facts parameterized over explicit realizations.
   The aggregate itself and new finite downstream projection theorems must
   pass the standard Lean axiom audit on a mixed certificate.
-- Fixed curve proofs and consumers live under `tests/VerifiedLcalcTests/` and
-  `tests/consumers/`. Production modules must not import `VerifiedLcalcTests`.
+- Fixed curve proofs and consumers live under `tests/VerifiedLmfdbTests/` and
+  `tests/consumers/`. Production modules must not import `VerifiedLmfdbTests`.
 - The registry/volunteer service, generated proof corpora, cached-key tables,
   legacy source installers and batch generators are retired. Baseline commit
   `fcdc4f2` preserves them. Generated run output is not tracked: `output/` is

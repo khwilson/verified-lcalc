@@ -1,15 +1,15 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalc.Tactic.FieldCatalogue
-import VerifiedLcalc.Tactic.CertifyEC
+import VerifiedLmfdb.Tactic.FieldCatalogue
+import VerifiedLmfdb.Tactic.CertifyEC
 import Lean
 
 /-! Validate the catalogue against the displayed LMFDB schemas and compiled declarations. -/
 
-open Lean Elab Command VerifiedLcalc.FieldCatalogue
+open Lean Elab Command VerifiedLmfdb.FieldCatalogue
 
 -- From https://www.lmfdb.org/EllipticCurve/Q/data/37.a1, excluding row identifiers.
 -- The schema displays columns even when the corresponding example row omits them.
@@ -76,37 +76,37 @@ run_cmd do
     pure path
   let degree ← requirePath "ec_curvedata" "degree" ["degree"]
   let extensionDegree ← requirePath "ec_torsion_growth" "degree" ["torsion_growth", "degree"]
-  unless degree.claim.contains ``VerifiedLcalc.EllipticWitness.modularDegree &&
-      degree.output.contains ``VerifiedLcalc.CertifiedModularParametrization.degree &&
+  unless degree.claim.contains ``VerifiedLmfdb.EllipticWitness.modularDegree &&
+      degree.output.contains ``VerifiedLmfdb.CertifiedModularParametrization.degree &&
       degree.check == some `modular_degree do
     throwError "Curve degree must describe the checked minimum modular degree"
-  unless extensionDegree.claim.contains ``VerifiedLcalc.TorsionGrowthFieldClaim.degree &&
-      extensionDegree.output.contains ``VerifiedLcalc.EllipticCertificate.torsionGrowthField &&
+  unless extensionDegree.claim.contains ``VerifiedLmfdb.TorsionGrowthFieldClaim.degree &&
+      extensionDegree.output.contains ``VerifiedLmfdb.EllipticCertificate.torsionGrowthField &&
       extensionDegree.check == some `torsion_growth_degree_matches do
     throwError "Extension degree must describe the checked field of strict torsion growth"
   let torsion ← requirePath "ec_curvedata" "torsion" ["torsion"]
   let extensionTorsion ← requirePath "ec_torsion_growth" "torsion" ["torsion_growth", "torsion"]
-  unless extensionTorsion.claim.contains ``VerifiedLcalc.EllipticWitness.torsionGrowthFactors &&
-      extensionTorsion.output.contains ``VerifiedLcalc.EllipticCertificate.torsionGrowth &&
-      extensionTorsion.output.contains ``VerifiedLcalc.StoredTorsionGrowthFact.equivalence &&
+  unless extensionTorsion.claim.contains ``VerifiedLmfdb.EllipticWitness.torsionGrowthFactors &&
+      extensionTorsion.output.contains ``VerifiedLmfdb.EllipticCertificate.torsionGrowth &&
+      extensionTorsion.output.contains ``VerifiedLmfdb.StoredTorsionGrowthFact.equivalence &&
       extensionTorsion.check == some `torsion_growth_factors_match do
     throwError "Extension torsion must describe the full group over the stated field"
-  unless torsion.claim.contains ``VerifiedLcalc.EllipticWitness.torsion &&
-      torsion.output.contains ``VerifiedLcalc.EllipticCertificate.torsion &&
+  unless torsion.claim.contains ``VerifiedLmfdb.EllipticWitness.torsion &&
+      torsion.output.contains ``VerifiedLmfdb.EllipticCertificate.torsion &&
       torsion.check == some `torsion do
     throwError "Curve torsion must describe rational torsion"
   let rank ← requirePath "ec_curvedata" "analytic_rank" ["analytic_rank"]
-  unless rank.claim.contains ``VerifiedLcalc.EllipticWitness.catalogueAnalyticRank &&
-      rank.output.contains ``VerifiedLcalc.ConditionalAnalyticRank.correct &&
+  unless rank.claim.contains ``VerifiedLmfdb.EllipticWitness.catalogueAnalyticRank &&
+      rank.output.contains ``VerifiedLmfdb.ConditionalAnalyticRank.correct &&
       rank.check == some `catalogue_analytic_rank do
     throwError "The stored analytic rank must use the conditional rank comparison"
 
 -- Project JSON aliases are tracked separately from the stored-column count.
 run_cmd do
   let aliases : List (String × Name) :=
-    [("ap", ``VerifiedLcalc.EllipticWitness.primeCoefficients),
-     ("algebraic_rank", ``VerifiedLcalc.EllipticWitness.algebraicRank),
-     ("global_root_number", ``VerifiedLcalc.EllipticWitness.rootNumber)]
+    [("ap", ``VerifiedLmfdb.EllipticWitness.primeCoefficients),
+     ("algebraic_rank", ``VerifiedLmfdb.EllipticWitness.algebraicRank),
+     ("global_root_number", ``VerifiedLmfdb.EllipticWitness.rootNumber)]
   for (key, projection) in aliases do
     unless extensions.any (fun path => path.json == [key] && path.claim.contains projection) do
       throwError "Project JSON alias {key} must retain its typed claim"
@@ -118,7 +118,7 @@ run_cmd do
   let witnessField (projection : Name) : Option Name :=
     match projection with
     | .str parent field =>
-      if parent == ``VerifiedLcalc.EllipticWitness then some (.mkSimple field) else none
+      if parent == ``VerifiedLmfdb.EllipticWitness then some (.mkSimple field) else none
     | _ => none
   for path in native do
     if let ([projection], [key]) := (path.claim, path.json) then
@@ -145,7 +145,7 @@ run_cmd do
 -- These slots construct indexed records from several checked declarations.
 -- Every other aggregate slot needs a direct catalogue route to a checked fact.
 run_cmd do
-  let owner := ``VerifiedLcalc.EllipticCertificate
+  let owner := ``VerifiedLmfdb.EllipticCertificate
   let specialized := #[`nonsingular, `equationFacts, `rational, `algebraic, `arithmetic,
     `analytic, `torsion, `isogeny, `isogenyClass, `lmfdbCatalogue]
   let fields := Lean.getStructureFields (← getEnv) owner

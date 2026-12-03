@@ -2,7 +2,7 @@
 
 `certify_ec` is the public interface for all curve facts. Its single optional-field
 witness supplies point membership data and any stronger point claims to check.
-Import `VerifiedLcalc.Tactic.CertifyEC`; see `CertifiedCurves/Direct.lean` for a
+Import `VerifiedLmfdb.Tactic.CertifyEC`; see `CertifiedCurves/Direct.lean` for a
 compiled example.
 
 ```lean

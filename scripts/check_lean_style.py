@@ -1,13 +1,16 @@
 """Run the Mathlib style and declaration documentation checks on a Git range."""
 
 import argparse
+import importlib.util
 import subprocess
+from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from types import ModuleType
 
 CERTIFICATE_LAKE = ["lake", "-f", "lakefile.certificates.lean"]
 MATRIX_SOURCES = [
-    "tests/VerifiedLcalcTests/Fixtures/LmfdbCI.lean",
+    "tests/VerifiedLmfdbTests/Fixtures/LmfdbCI.lean",
     "tests/consumers/LmfdbCI.lean",
 ]
 DOC_SCAN = """
@@ -28,8 +31,8 @@ run_meta do
 def header_options(file: str) -> list[str]:
     """Recognize the project header while keeping the default for other notices."""
     lines = Path(file).read_text().splitlines()
-    if lines[:1] == ["/-"] and lines[2:3] == ["Part of verified-lcalc."]:
-        return ["-Dweak.linter.style.header.license=Part of verified-lcalc."]
+    if lines[:1] == ["/-"] and lines[2:3] == ["Part of verified-lmfdb."]:
+        return ["-Dweak.linter.style.header.license=Part of verified-lmfdb."]
     return []
 
 
@@ -58,8 +61,50 @@ def changed_lean_files(
     return {
         file
         for file in changed.split("\0")
-        if file and not file.startswith("lakefile.")
+        if file
+        and not file.startswith("lakefile.")
+        # Temporary exception for the verified-lmfdb rename; remove it in #127.
+        and not only_renamed(base, file, working_tree, cwd)
     }
+
+
+def only_renamed(base: str, file: str, working_tree: bool, cwd: Path | None) -> bool:
+    """Whether `file` differs from `base` only by the verified-lmfdb rename (#126).
+
+    The rename touches every Lean source. Without this, the gate would lint all of
+    them against rules they predate. Remove this function and its caller together
+    with scripts/rename_to_verified_lmfdb.py when scripts/ moves into the package
+    (#127).
+    """
+    script = rename_script()
+    old = file
+    for before_name, after_name in script.PATH_RENAMES:
+        old = old.replace(after_name, before_name)
+    before = subprocess.run(
+        ["git", "show", f"{base}:{old}"], cwd=cwd, capture_output=True, check=False
+    )
+    if before.returncode:
+        return False
+    if working_tree:
+        after = (Path(cwd or ".") / file).read_bytes()
+    else:
+        after = subprocess.check_output(["git", "show", f"HEAD:{file}"], cwd=cwd)
+    try:
+        return script.rewrite(before.stdout.decode(), file) == after.decode()
+    except UnicodeDecodeError:
+        return False
+
+
+@cache
+def rename_script() -> ModuleType:
+    """Load the replayable rename script, whichever way this module was imported."""
+    path = Path(__file__).with_name("rename_to_verified_lmfdb.py")
+    spec = importlib.util.spec_from_file_location("rename_to_verified_lmfdb", path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"Cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def main() -> None:
@@ -109,7 +154,7 @@ def main() -> None:
     modules = [
         ".".join(Path(file).with_suffix("").parts)
         for file in files
-        if file == "VerifiedLcalc.lean" or file.startswith("VerifiedLcalc/")
+        if file == "VerifiedLmfdb.lean" or file.startswith("VerifiedLmfdb/")
     ]
     if modules:
         subprocess.run(["lake", "build", *modules], check=True)

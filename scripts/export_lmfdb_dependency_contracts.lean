@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalc.Tactic.CertifyEC
-import VerifiedLcalc.Tactic.FieldCatalogue
+import VerifiedLmfdb.Tactic.CertifyEC
+import VerifiedLmfdb.Tactic.FieldCatalogue
 
 /-! Export the exact EC/Q catalogue routes and Lean declaration locations. -/
 
-open Lean Elab Command VerifiedLcalc.FieldCatalogue
+open Lean Elab Command VerifiedLmfdb.FieldCatalogue
 
 private def declarationJson (decl : Name) : CommandElabM Json := do
   let moduleName ← findModuleOf? decl

@@ -1,5 +1,5 @@
 module
-public import VerifiedLcalc.Tactic.CertifyEC
+public import VerifiedLmfdb.Tactic.CertifyEC
 @[expose] public section
 
 set_option maxRecDepth 100000

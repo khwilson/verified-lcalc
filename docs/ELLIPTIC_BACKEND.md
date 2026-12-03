@@ -15,7 +15,7 @@ elliptic interpretation obligations.
 
 ```sh
 lake build
-lake env lean tests/VerifiedLcalcTests/Fixtures/Curve11Arithmetic.lean
+lake env lean tests/VerifiedLmfdbTests/Fixtures/Curve11Arithmetic.lean
 ```
 
 ## Implemented and proved
@@ -47,7 +47,7 @@ and uniqueness. `Euler.lean` proves that the generated series is the inverse of
 `1 - a*T + q*T^2`, including linear factors when q=0. This does not yet identify
 the whole computed coefficient sequence with mathlib's global `LFunction`.
 
-`tests/VerifiedLcalcTests/Fixtures/Curve11Arithmetic.lean` is an actual elliptic-curve arithmetic
+`tests/VerifiedLmfdbTests/Fixtures/Curve11Arithmetic.lean` is an actual elliptic-curve arithmetic
 certificate: the 11.a2 model has five F₂-points, trace -2, and the computed local
 series inverts its good Euler polynomial. It imports kernel-checked computation
 equations and the universal arithmetic soundness theorems. It makes no analytic

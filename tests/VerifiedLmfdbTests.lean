@@ -1,0 +1,45 @@
+module
+
+public import VerifiedLmfdbTests.Fixtures.AssumedCurve11
+public import VerifiedLmfdbTests.Fixtures.AssumedCurve11Central
+public import VerifiedLmfdbTests.Fixtures.AssumedCurve37
+public import VerifiedLmfdbTests.Fixtures.Cubic
+public import VerifiedLmfdbTests.Fixtures.CanonicalHeight37
+public import VerifiedLmfdbTests.Fixtures.BSDPeriod
+public import VerifiedLmfdbTests.Fixtures.BSDTamagawa
+public import VerifiedLmfdbTests.Fixtures.BSDSha
+public import VerifiedLmfdbTests.Fixtures.DegreeTwoIsogeny
+public import VerifiedLmfdbTests.Fixtures.ExtensionData
+public import VerifiedLmfdbTests.Fixtures.IsogenyClass
+public import VerifiedLmfdbTests.Fixtures.IntrinsicTorsionFaltingsIndex
+public import VerifiedLmfdbTests.Fixtures.ModularParametrization
+public import VerifiedLmfdbTests.Fixtures.Iwasawa
+public import VerifiedLmfdbTests.Fixtures.LmfdbCatalogue
+public import VerifiedLmfdbTests.Fixtures.StoredPadicRegulator
+public import VerifiedLmfdbTests.Fixtures.CremonaLabels
+public import VerifiedLmfdbTests.Fixtures.PeriodGeometry
+public import VerifiedLmfdbTests.Fixtures.SquarePeriod
+public import VerifiedLmfdbTests.Fixtures.GaloisImage
+public import VerifiedLmfdbTests.Fixtures.SerreInvariants
+public import VerifiedLmfdbTests.Fixtures.Curve11Arithmetic
+public import VerifiedLmfdbTests.Fixtures.Curve11Central
+public import VerifiedLmfdbTests.Fixtures.Curve27a3
+public import VerifiedLmfdbTests.Fixtures.GeneralModularityExamples
+public import VerifiedLmfdbTests.Fixtures.Geometry
+public import VerifiedLmfdbTests.Fixtures.MordellWeilRank
+public import VerifiedLmfdbTests.Fixtures.NegativeSigns
+public import VerifiedLmfdbTests.Fixtures.RationalIndependence
+public import VerifiedLmfdbTests.Fixtures.NumericalQuartic
+public import VerifiedLmfdbTests.Arithmetic.ArithmeticExamples
+public import VerifiedLmfdbTests.Arithmetic.BadPrimeExamples
+public import VerifiedLmfdbTests.Arithmetic.CentralExamples
+public import VerifiedLmfdbTests.Arithmetic.Examples
+public import VerifiedLmfdbTests.Arithmetic.LmfdbSupplementProofs
+public import VerifiedLmfdbTests.Arithmetic.Monomial
+public import VerifiedLmfdbTests.Arithmetic.Numerics
+public import VerifiedLmfdbTests.Arithmetic.ReductionExamples
+public import VerifiedLmfdbTests.Arithmetic.TameExamples
+public import VerifiedLmfdbTests.Arithmetic.TorsionBound
+public import VerifiedLmfdbTests.Arithmetic.WildExamples
+
+/-! # Compiled elliptic-curve certificate fixtures and arithmetic examples -/

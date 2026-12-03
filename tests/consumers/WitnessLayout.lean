@@ -1,4 +1,4 @@
-import VerifiedLcalc.Certificate.Witnesses
+import VerifiedLmfdb.Certificate.Witnesses
 import Lean
 
 /-! Check the public witness import and the source of each witness data type. -/
@@ -6,12 +6,12 @@ import Lean
 open Lean Elab Command
 
 -- A direct witness import supplies these instances without proof companions or compatibility shims.
-#synth DecidableEq VerifiedLcalc.EllipticWitness
-#synth Repr VerifiedLcalc.EllipticWitness
-#synth DecidableEq VerifiedLcalc.EllipticCurve.TateWitness
-#synth Repr VerifiedLcalc.EllipticCurve.CentralResult
-#synth DecidableEq VerifiedLcalc.NumericalRanks.Artifact
-#synth Repr VerifiedLcalc.Artifacts.Request
+#synth DecidableEq VerifiedLmfdb.EllipticWitness
+#synth Repr VerifiedLmfdb.EllipticWitness
+#synth DecidableEq VerifiedLmfdb.EllipticCurve.TateWitness
+#synth Repr VerifiedLmfdb.EllipticCurve.CentralResult
+#synth DecidableEq VerifiedLmfdb.NumericalRanks.Artifact
+#synth Repr VerifiedLmfdb.Artifacts.Request
 
 private def isStructureCommand (cmd : Syntax) : Bool :=
   cmd.isOfKind ``Parser.Command.declaration &&
@@ -52,62 +52,62 @@ def rejectedHelper : Nat := 1
 run_cmd do
   let env ← getEnv
   let modules := env.allImportedModuleNames
-  let root := `VerifiedLcalc.Certificate.Witnesses
+  let root := `VerifiedLmfdb.Certificate.Witnesses
   for mod in modules do
-    if (`VerifiedLcalc.Verification).isPrefixOf mod || (`VerifiedLcalc.Tactic).isPrefixOf mod then
+    if (`VerifiedLmfdb.Verification).isPrefixOf mod || (`VerifiedLmfdb.Tactic).isPrefixOf mod then
       throwError "ordinary witness structures imported a checker or command module: {mod}"
   -- The fields use the realization, reduction invariants and series formula themselves.
   -- Their proof companions used to enter through public imports of the checked records.
-  for companion in [`VerifiedLcalc.EllipticCurve.Modularity.Realization,
-      `VerifiedLcalc.EllipticCurve.Modularity.ArithmeticRealization,
-      `VerifiedLcalc.EllipticCurve.Tate.Kodaira, `VerifiedLcalc.EllipticCurve.Tate.Tamagawa,
-      `VerifiedLcalc.EllipticCurve.CentralFinite, `VerifiedLcalc.EllipticCurve.CentralTail,
-      `VerifiedLcalc.NumericalRankSeparation] do
+  for companion in [`VerifiedLmfdb.EllipticCurve.Modularity.Realization,
+      `VerifiedLmfdb.EllipticCurve.Modularity.ArithmeticRealization,
+      `VerifiedLmfdb.EllipticCurve.Tate.Kodaira, `VerifiedLmfdb.EllipticCurve.Tate.Tamagawa,
+      `VerifiedLmfdb.EllipticCurve.CentralFinite, `VerifiedLmfdb.EllipticCurve.CentralTail,
+      `VerifiedLmfdb.NumericalRankSeparation] do
     if modules.contains companion then
       throwError "ordinary witness structures imported proof companion {companion}"
-  for optIn in [`VerifiedLcalc.Assumptions.ellipticModularity,
-      `VerifiedLcalc.Assumptions.analyticOrder_le_one_implies_finrank] do
+  for optIn in [`VerifiedLmfdb.Assumptions.ellipticModularity,
+      `VerifiedLmfdb.Assumptions.analyticOrder_le_one_implies_finrank] do
     if env.contains optIn then throwError "ordinary witnesses imported the axiom {optIn}"
-  for name in [``VerifiedLcalc.EllipticWitness.mk, ``VerifiedLcalc.EllipticCertificate.mk,
-      ``VerifiedLcalc.IntegralCurveProofs.mk] do
+  for name in [``VerifiedLmfdb.EllipticWitness.mk, ``VerifiedLmfdb.EllipticCertificate.mk,
+      ``VerifiedLmfdb.IntegralCurveProofs.mk] do
     for axiomName in ← liftTermElabM (Lean.collectAxioms name) do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
         throwError "Unexpected axiom in ordinary aggregate {name}: {axiomName}"
   -- Re-exporting the legacy declarations would leave their source in the old modules.
-  for decl in [``VerifiedLcalc.EllipticWitness, ``VerifiedLcalc.DiscriminantWitness,
-      ``VerifiedLcalc.EllipticCertificate, ``VerifiedLcalc.ArithmeticFacts,
-      ``VerifiedLcalc.TypeIVTamagawaResidue,
-      ``VerifiedLcalc.AnalyticFacts, ``VerifiedLcalc.EllipticCurve.AlgebraicRankBounds] do
+  for decl in [``VerifiedLmfdb.EllipticWitness, ``VerifiedLmfdb.DiscriminantWitness,
+      ``VerifiedLmfdb.EllipticCertificate, ``VerifiedLmfdb.ArithmeticFacts,
+      ``VerifiedLmfdb.TypeIVTamagawaResidue,
+      ``VerifiedLmfdb.AnalyticFacts, ``VerifiedLmfdb.EllipticCurve.AlgebraicRankBounds] do
     let some idx := env.getModuleIdxFor? decl | throwError "missing witness {decl}"
     let mod := modules[idx.toNat]!
     unless root.isPrefixOf mod do
       throwError "{decl} is defined in {mod}; its witness type belongs in {root}"
   -- Downstream readers can find each family in its mathematical subject module.
-  for (decl, subject) in [(``VerifiedLcalc.LocalTamagawaFact, `FinitePrimes),
-      (``VerifiedLcalc.NonmaxPrimeSupportFact, `FinitePrimes),
-      (``VerifiedLcalc.FiniteGaloisImageFact, `FinitePrimes),
-      (``VerifiedLcalc.SemistableSerreRecipeFact, `FinitePrimes),
-      (``VerifiedLcalc.ModPrimeImageFact, `FinitePrimes),
-      (``VerifiedLcalc.ModPrimeImageCoverage, `FinitePrimes),
-      (``VerifiedLcalc.ModPrimeImageListFact, `FinitePrimes),
-      (``VerifiedLcalc.AdelicImageFact, `FinitePrimes),
-      (``VerifiedLcalc.PadicImageLabelFact, `FinitePrimes),
-      (``VerifiedLcalc.PadicImageListFact, `FinitePrimes),
-      (``VerifiedLcalc.ModulusImageLabelFact, `FinitePrimes),
-      (``VerifiedLcalc.ModulusImageListFact, `FinitePrimes),
-      (``VerifiedLcalc.AdelicGenusFact, `FinitePrimes),
-      (``VerifiedLcalc.AdelicImageCertificate, `FinitePrimes),
-      (``VerifiedLcalc.ConditionalAnalyticRank, `Analytic),
-      (``VerifiedLcalc.TorsionWitness, `Algebraic),
-      (``VerifiedLcalc.PeriodGeometryFacts, `Algebraic),
-      (``VerifiedLcalc.FaltingsRatioFact, `Algebraic),
-      (``VerifiedLcalc.FaltingsIndexFact, `Algebraic),
-      (``VerifiedLcalc.IntrinsicTorsionFact, `Algebraic),
-      (``VerifiedLcalc.DiscriminantWitness, `Invariants)] do
+  for (decl, subject) in [(``VerifiedLmfdb.LocalTamagawaFact, `FinitePrimes),
+      (``VerifiedLmfdb.NonmaxPrimeSupportFact, `FinitePrimes),
+      (``VerifiedLmfdb.FiniteGaloisImageFact, `FinitePrimes),
+      (``VerifiedLmfdb.SemistableSerreRecipeFact, `FinitePrimes),
+      (``VerifiedLmfdb.ModPrimeImageFact, `FinitePrimes),
+      (``VerifiedLmfdb.ModPrimeImageCoverage, `FinitePrimes),
+      (``VerifiedLmfdb.ModPrimeImageListFact, `FinitePrimes),
+      (``VerifiedLmfdb.AdelicImageFact, `FinitePrimes),
+      (``VerifiedLmfdb.PadicImageLabelFact, `FinitePrimes),
+      (``VerifiedLmfdb.PadicImageListFact, `FinitePrimes),
+      (``VerifiedLmfdb.ModulusImageLabelFact, `FinitePrimes),
+      (``VerifiedLmfdb.ModulusImageListFact, `FinitePrimes),
+      (``VerifiedLmfdb.AdelicGenusFact, `FinitePrimes),
+      (``VerifiedLmfdb.AdelicImageCertificate, `FinitePrimes),
+      (``VerifiedLmfdb.ConditionalAnalyticRank, `Analytic),
+      (``VerifiedLmfdb.TorsionWitness, `Algebraic),
+      (``VerifiedLmfdb.PeriodGeometryFacts, `Algebraic),
+      (``VerifiedLmfdb.FaltingsRatioFact, `Algebraic),
+      (``VerifiedLmfdb.FaltingsIndexFact, `Algebraic),
+      (``VerifiedLmfdb.IntrinsicTorsionFact, `Algebraic),
+      (``VerifiedLmfdb.DiscriminantWitness, `Invariants)] do
     let some idx := env.getModuleIdxFor? decl | throwError "missing witness {decl}"
     unless modules[idx.toNat]! == (root ++ subject) do
       throwError "{decl} belongs in {root ++ subject}"
-  let dir : System.FilePath := "VerifiedLcalc/Certificate/Witnesses"
+  let dir : System.FilePath := "VerifiedLmfdb/Certificate/Witnesses"
   for path in ← dir.walkDir do
     if path.extension != some "lean" then continue
     let mod := (path.withExtension "").components.foldl Name.str Name.anonymous

@@ -1,11 +1,11 @@
-import VerifiedLcalc.EllipticCurve.GlobalMinimality
-import VerifiedLcalcTests.Arithmetic.ReductionExamples
+import VerifiedLmfdb.EllipticCurve.GlobalMinimality
+import VerifiedLmfdbTests.Arithmetic.ReductionExamples
 import Lean
 
 /-! # Exact global and local minimality checks and their axiom dependencies -/
 
 open Lean Elab Command NumberField WeierstrassCurve
-open VerifiedLcalc.EllipticCurve VerifiedLcalc.EllipticCurve.ReductionExamples
+open VerifiedLmfdb.EllipticCurve VerifiedLmfdb.EllipticCurve.ReductionExamples
 
 -- This example requires the special c4-at-two criterion: its discriminant
 -- valuation is twelve, so the small-discriminant criterion is insufficient.

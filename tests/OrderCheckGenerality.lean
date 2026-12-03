@@ -1,4 +1,4 @@
-import VerifiedLcalc.Verification.CurveData
+import VerifiedLmfdb.Verification.CurveData
 
 /-!
 # Generic multiplicative and additive order checks
@@ -7,7 +7,7 @@ The multiplicative checker is the source for the generated additive API used by
 the elliptic torsion certificate. These small finite examples exercise both.
 -/
 
-open VerifiedLcalc
+open VerifiedLmfdb
 
 example : EllipticWitness.exactOrderCheckMul (2 : ZMod 5) 4 = true := by decide +kernel
 

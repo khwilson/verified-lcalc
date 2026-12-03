@@ -1,15 +1,15 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalc.Analytic
-import VerifiedLcalc.Certificate
-import VerifiedLcalc.NumericalRank
+import VerifiedLmfdb.Analytic
+import VerifiedLmfdb.Certificate
+import VerifiedLmfdb.NumericalRank
 
 /-! Compatibility projections remain available from the established imports. -/
 
-open VerifiedLcalc
+open VerifiedLmfdb
 
 variable {bs : List Box}
 

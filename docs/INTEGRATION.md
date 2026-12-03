@@ -14,7 +14,7 @@ vanishing principle or extra arithmetic axiom was added.
 
 The project imports TauCeti through the package pinned in the [build guide](BUILD.md).
 The original integration used selected source excerpts. Their [historical
-provenance](../VerifiedLcalc/Upstream/TauCeti/README.md) records those revisions and adaptations.
+provenance](../VerifiedLmfdb/Upstream/TauCeti/README.md) records those revisions and adaptations.
 
 - `EllipticCurve/TauCeti.lean` connects the executable point counts and traces
   with TauCeti's projective-model definitions, including singular reductions.
@@ -45,13 +45,13 @@ provenance](../VerifiedLcalc/Upstream/TauCeti/README.md) records those revisions
 
 ## First complete conditional numerical certificate
 
-`tests/VerifiedLcalcTests/Fixtures/AssumedCurve11Central.lean` proves
+`tests/VerifiedLmfdbTests/Fixtures/AssumedCurve11Central.lean` proves
 
     analyticOrderAt AssumedCurve11.continuedL 1 = 0.
 
 It has no remaining arithmetic or numerical proof arguments. Its only custom
 axiom is the existing `ellipticModularity` assumption. It uses the saved
-53-bit, eight-term payload from `tests/VerifiedLcalcTests/Fixtures/Curve11Central.lean`.
+53-bit, eight-term payload from `tests/VerifiedLmfdbTests/Fixtures/Curve11Central.lean`.
 
 The good-prime fields of the modular realization identify the coefficients at
 2, 3, 5 and 7 with our checked point counts. The actual coefficient at 2 is -2,
@@ -63,8 +63,8 @@ or numerical-zero cutoff participates in the proof.
 
 The theorem is paired with executable data in `certifiedRank`. Run:
 
-    lake build VerifiedLcalcTests.Fixtures.AssumedCurve11Central
-    lake env lean tests/VerifiedLcalcTests/Fixtures/AssumedCurve11Central.lean
+    lake build VerifiedLmfdbTests.Fixtures.AssumedCurve11Central
+    lake env lean tests/VerifiedLmfdbTests/Fixtures/AssumedCurve11Central.lean
     lake env lean tests/consumers/AssumedCurve11Central.lean
 
 The final consumer imports the cached checked theorem, prints its axiom
@@ -104,7 +104,7 @@ precision policy.
 ## Verification
 
     lake build
-    lake build VerifiedLcalc.Verification.NumericalCertification
+    lake build VerifiedLmfdb.Verification.NumericalCertification
     lake env lean tests/audits/AuditArithmetic.lean
     lake env lean tests/audits/AuditIntegration.lean
     lake env lean tests/audits/Audit.lean

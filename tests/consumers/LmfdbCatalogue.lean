@@ -1,13 +1,13 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.LmfdbCatalogue
+import VerifiedLmfdbTests.Fixtures.LmfdbCatalogue
 
 /-! # Imported catalogue label contracts and command regressions -/
 
-open VerifiedLcalc VerifiedLcalc.EllipticCurve VerifiedLcalcTests.LmfdbCatalogue43
+open VerifiedLmfdb VerifiedLmfdb.EllipticCurve VerifiedLmfdbTests.LmfdbCatalogue43
 open Lean Elab Command
 
 example : lmfdbClassCode 0 = "a" := by decide +kernel
@@ -124,7 +124,7 @@ run_cmd do
 end
 
 run_cmd do
-  let modularity := ``VerifiedLcalc.Assumptions.ellipticModularity
+  let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity
   unless (← liftTermElabM <| Lean.collectAxioms ``Checked.conductor).contains modularity do
     throwError "The mixed certificate should retain the modularity-dependent conductor theorem"
   for declaration in [``Checked.certificate, ``imported_lmfdb_iso_label,

@@ -1,10 +1,10 @@
 import CertifiedCurves.Invariants
-import VerifiedLcalc.Tactic.FieldCatalogue
+import VerifiedLmfdb.Tactic.FieldCatalogue
 import Lean
 
 /-! Regression tests for stored invariant checks through `certify_ec`. -/
 
-open Lean Elab Command VerifiedLcalc VerifiedLcalc.EllipticCurve
+open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 -- Native LMFDB rational pairs, canonical strings, exact integer literals, and
 -- partial data all feed the same witness. Missing prerequisites emit no claim.
@@ -733,17 +733,17 @@ run_cmd do
         unless standard.contains ax do throwError "Unexpected invariant axiom: {ax}"
     for suffix in [`conductor, `root_number] do
       let axioms ← liftTermElabM <| Lean.collectAxioms (name ++ suffix)
-      unless axioms.contains ``VerifiedLcalc.Assumptions.ellipticModularity do
+      unless axioms.contains ``VerifiedLmfdb.Assumptions.ellipticModularity do
         throwError "Conditional arithmetic boundary was not recorded"
       for ax in axioms do
-        unless standard.contains ax || ax == ``VerifiedLcalc.Assumptions.ellipticModularity do
+        unless standard.contains ax || ax == ``VerifiedLmfdb.Assumptions.ellipticModularity do
           throwError "Unexpected conditional invariant axiom: {ax}"
 
 run_cmd do
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
   for name in [`JSON37, `DirectConductorValuations] do
     let axioms ← liftTermElabM <| Lean.collectAxioms (name ++ `conductor_valuation)
-    let modularity := ``VerifiedLcalc.Assumptions.ellipticModularity
+    let modularity := ``VerifiedLmfdb.Assumptions.ellipticModularity
     unless axioms.contains modularity do throwError "Conductor exponent lost its assumption"
     for ax in axioms do
       unless standard.contains ax || ax == modularity do

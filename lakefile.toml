@@ -1,6 +1,6 @@
-name = "verified-lcalc"
+name = "verified-lmfdb"
 version = "0.1.0"
-defaultTargets = ["VerifiedLcalc"]
+defaultTargets = ["VerifiedLmfdb"]
 
 [[require]]
 name = "mathlib"
@@ -13,10 +13,10 @@ git = "https://github.com/TauCetiProject/TauCeti"
 rev = "e0e414ce57522ba17560057ad0d7f2edab91bf0c"
 
 [[lean_lib]]
-name = "VerifiedLcalc"
+name = "VerifiedLmfdb"
 
 # Keep the matrix inputs in sync with lakefile.certificates.lean. The `needs` hash is
-# part of every VerifiedLcalcTests module trace, so a difference between the two
+# part of every VerifiedLmfdbTests module trace, so a difference between the two
 # configurations rebuilds the whole test library each time the other one builds it.
 [[input_file]]
 name = "witness_tests_fixtures_lmfdb_112_a2"
@@ -84,7 +84,7 @@ path = "tests/fixtures/torsion/120.b4.json"
 text = true
 
 [[lean_lib]]
-name = "VerifiedLcalcTests"
+name = "VerifiedLmfdbTests"
 srcDir = "tests"
 needs = [
   "@/witness_tests_fixtures_lmfdb_112_a2",

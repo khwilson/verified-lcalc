@@ -20,7 +20,7 @@ def main() -> None:
     result = subprocess.run(
         ["lake", "-f", "lakefile.certificates.lean", "env", "lean", PROOF],
         cwd=ROOT,
-        env={**os.environ, "VERIFIED_LCALC_FIXTURE_COVERAGE": "1"},
+        env={**os.environ, "VERIFIED_LMFDB_FIXTURE_COVERAGE": "1"},
         check=False,
         stdout=subprocess.PIPE,
         text=True,

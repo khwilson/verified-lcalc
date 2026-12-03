@@ -1,13 +1,13 @@
 /-
 Copyright (c) 2026 Kevin Wilson. All rights reserved.
-Part of verified-lcalc.
+Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLcalcTests.Fixtures.MordellWeilRank
+import VerifiedLmfdbTests.Fixtures.MordellWeilRank
 
 /-! # Consume a compiled algebraic rank certificate independently of analytic rank -/
 
-open VerifiedLcalc MordellWeilRankExample Lean Elab Command
+open VerifiedLmfdb MordellWeilRankExample Lean Elab Command
 
 /-- The rank-one result proves the actual rank of the rational point group. -/
 theorem imported_mordell_weil_rank :
@@ -85,13 +85,13 @@ certify_ec RankClaimOnly from_json_string
 run_cmd do
   if (← getEnv).contains `RankClaimOnly.algebraic_rank then
     throwError "Raw rank claims alone must not generate an exact theorem"
-  match VerifiedLcalc.CurveDataJson.parse
+  match VerifiedLmfdb.CurveDataJson.parse
       r#"{"schema":"lcalc.ec-rank.v1","ainvs":[0,0,0,-1,1],"rank":1,"parameters":{}}"# with
   | .ok w =>
     unless w.algebraicRank.isNone && w.derivativeResult.isNone do
       throwError "An incomplete legacy analytic payload was used as an algebraic claim"
   | .error err => throwError err
-  match VerifiedLcalc.CurveDataJson.parse
+  match VerifiedLmfdb.CurveDataJson.parse
       r#"{"ainvs":[0,0,0,-1,1],"rank":1,"coefficients":[]}"# with
   | .ok w =>
     unless w.algebraicRank == some 1 do

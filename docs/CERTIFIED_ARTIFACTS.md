@@ -163,8 +163,8 @@ import Batch0000
 Run it with the local artifacts and pinned dependencies on the search path:
 
 ```sh
-lcalc_library_path="$(lake -f lakefile.certificates.lean env printenv LEAN_PATH)"
-LEAN_PATH="$PWD/.lake/ec-dataset-f93eaf54653e8a2f:$lcalc_library_path" \
+lmfdb_library_path="$(lake -f lakefile.certificates.lean env printenv LEAN_PATH)"
+LEAN_PATH="$PWD/.lake/ec-dataset-f93eaf54653e8a2f:$lmfdb_library_path" \
   lean UseCertificate.lean
 ```
 

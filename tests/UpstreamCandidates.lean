@@ -1,8 +1,8 @@
-import VerifiedLcalc.UpstreamCandidates.TauCeti.Minimality
-import VerifiedLcalc.UpstreamCandidates.TauCeti.TwoAdicMinimality
-import VerifiedLcalc.UpstreamCandidates.TauCeti.PointCount
-import VerifiedLcalc.UpstreamCandidates.TauCeti.PointCountOdd
-import VerifiedLcalc.UpstreamCandidates.TauCeti.LocalModel
+import VerifiedLmfdb.UpstreamCandidates.TauCeti.Minimality
+import VerifiedLmfdb.UpstreamCandidates.TauCeti.TwoAdicMinimality
+import VerifiedLmfdb.UpstreamCandidates.TauCeti.PointCount
+import VerifiedLmfdb.UpstreamCandidates.TauCeti.PointCountOdd
+import VerifiedLmfdb.UpstreamCandidates.TauCeti.LocalModel
 import Lean
 
 open Lean Elab Command

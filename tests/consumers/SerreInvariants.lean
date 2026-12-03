@@ -1,11 +1,11 @@
-import VerifiedLcalcTests.Fixtures.SerreInvariants
-import VerifiedLcalc.Certificate.SerreInvariants
+import VerifiedLmfdbTests.Fixtures.SerreInvariants
+import VerifiedLmfdb.Certificate.SerreInvariants
 import Lean
 
 /-! # Imported semistable Serre invariants and conductor identity -/
 
 open Lean Elab Command
-open VerifiedLcalc VerifiedLcalcTests.SerreInvariants NumberField WeierstrassCurve
+open VerifiedLmfdb VerifiedLmfdbTests.SerreInvariants NumberField WeierstrassCurve
 
 example : (Serre37.certificate.serreInvariants.get (by rfl)).rows = [(37, 38, 1)] := rfl
 

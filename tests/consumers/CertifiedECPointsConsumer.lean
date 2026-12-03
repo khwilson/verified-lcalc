@@ -1,5 +1,5 @@
 import CertifiedCurves.Direct
-import VerifiedLcalcTests.Fixtures.RationalIndependence
+import VerifiedLmfdbTests.Fixtures.RationalIndependence
 
 /-! # Reuse compiled point and numerical facts -/
 
@@ -44,21 +44,21 @@ example : (DirectNumerics.certificate.analytic.central.get (by decide +kernel)).
     true := rfl
 example : DirectNumerics.certificate.analytic.rank.isNone = true := rfl
 
-open VerifiedLcalcTests.RationalIndependence in
+open VerifiedLmfdbTests.RationalIndependence in
 example : Rank189.certificate.algebraic.integralPoints = none := rfl
 
-open VerifiedLcalcTests.RationalIndependence in
+open VerifiedLmfdbTests.RationalIndependence in
 example : Rank189.certificate.algebraic.independentPoints = none := rfl
 
-open VerifiedLcalcTests.RationalIndependence in
+open VerifiedLmfdbTests.RationalIndependence in
 example : Rank189.certificate.algebraic.rankLowerBound.map Subtype.val = some 1 := rfl
 
-open VerifiedLcalcTests.RationalIndependence in
+open VerifiedLmfdbTests.RationalIndependence in
 example : Rank189Lean.certificate.algebraic.rankLowerBound.map Subtype.val = some 1 := rfl
 
 section RationalGenerator
 
-open VerifiedLcalcTests.RationalIndependence
+open VerifiedLmfdbTests.RationalIndependence
 
 example : Rank189Lean.certificate.algebraic.generatorCount = some 1 := rfl
 

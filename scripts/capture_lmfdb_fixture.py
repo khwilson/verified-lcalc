@@ -244,7 +244,7 @@ def _manifest(
 def capture_label(label: str, timeout: int = 30) -> tuple[bytes, dict[str, Any]]:
     _class_label(label)
     request = urllib.request.Request(
-        _source_url(label), headers={"User-Agent": "verified-lcalc fixture capture"}
+        _source_url(label), headers={"User-Agent": "verified-lmfdb fixture capture"}
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         raw, final_url = response.read(), response.geturl()

@@ -1,4 +1,4 @@
-import VerifiedLcalcTests.Arithmetic.ArithmeticExamples
+import VerifiedLmfdbTests.Arithmetic.ArithmeticExamples
 
 /-! # Elliptic curve arithmetic axiom dependencies -/
 
@@ -10,22 +10,22 @@ set_option linter.hashCommand false
 #guard_msgs (whitespace := lax) in
 #print axioms WeierstrassCurve.reduction_eq_variableChange
 
-/-- info: 'VerifiedLcalc.EllipticCurve.semistable_localPolynomial' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EllipticCurve.semistable_localPolynomial' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.EllipticCurve.semistable_localPolynomial
+#print axioms VerifiedLmfdb.EllipticCurve.semistable_localPolynomial
 
-/-- info: 'VerifiedLcalc.EllipticCurve.semistable_primePower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EllipticCurve.semistable_primePower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.EllipticCurve.semistable_primePower
+#print axioms VerifiedLmfdb.EllipticCurve.semistable_primePower
 
-/-- info: 'VerifiedLcalc.EllipticCurve.semistable_prefix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EllipticCurve.semistable_prefix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.EllipticCurve.semistable_prefix
+#print axioms VerifiedLmfdb.EllipticCurve.semistable_prefix
 
-/-- info: 'VerifiedLcalc.EllipticCurve.ArithmeticExamples.curve14_coefficient_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EllipticCurve.ArithmeticExamples.curve14_coefficient_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.EllipticCurve.ArithmeticExamples.curve14_coefficient_four
+#print axioms VerifiedLmfdb.EllipticCurve.ArithmeticExamples.curve14_coefficient_four
 
-/-- info: 'VerifiedLcalc.EllipticCurve.ArithmeticExamples.curve17_coefficient_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'VerifiedLmfdb.EllipticCurve.ArithmeticExamples.curve17_coefficient_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms VerifiedLcalc.EllipticCurve.ArithmeticExamples.curve17_coefficient_four
+#print axioms VerifiedLmfdb.EllipticCurve.ArithmeticExamples.curve17_coefficient_four

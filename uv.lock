@@ -262,7 +262,7 @@ wheels = [
 ]
 
 [[package]]
-name = "verified-lcalc-tools"
+name = "verified-lmfdb-tools"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
