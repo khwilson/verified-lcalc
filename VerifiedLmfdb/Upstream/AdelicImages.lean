@@ -16,9 +16,9 @@ import Mathlib.Tactic.Choose
 
 /-! # Integral adelic matrix groups and finite reduction
 
-Existing product-coordinate adapters for the pinned libraries. The canonical
-upstream adelic group/level API is tracked in TC-24 and TauCeti PR #45304.
-This stage preserves the VerifiedLmfdb namespace and all statements/proofs.
+The integral adelic group is the product of prime-adic GL₂ groups, with surjective
+CRT reduction at positive moduli. Its integral SL₂ pullbacks have effective projective images.
+Index and comap results require containment of the full reduction kernel.
 -/
 
 @[expose] public section

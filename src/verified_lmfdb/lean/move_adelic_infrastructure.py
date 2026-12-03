@@ -95,9 +95,9 @@ def migrate(root: Path) -> None:
             "import TauCeti.NumberTheory.Padics.RingHoms\n"
             "import Mathlib.Tactic.Choose\n\n"
             "/-! # Integral adelic matrix groups and finite reduction\n\n"
-            "Existing product-coordinate adapters for the pinned libraries. The canonical\n"
-            "upstream adelic group/level API is tracked in TC-24 and TauCeti PR #45304.\n"
-            "This stage preserves the VerifiedLmfdb namespace and all statements/proofs.\n"
+            "The integral adelic group is the product of prime-adic GL₂ groups, with surjective\n"
+            "CRT reduction at positive moduli. Its integral SL₂ pullbacks have effective projective images.\n"
+            "Index and comap results require containment of the full reduction kernel.\n"
             "-/\n\n@[expose] public section\n\nnamespace VerifiedLmfdb\n\n"
             "open scoped MatrixGroups\nopen Matrix\n\n"
             + definitions
