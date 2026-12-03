@@ -79,8 +79,9 @@ run_cmd do
       if slot == ``VerifiedLmfdb.EllipticCertificate.nonsingular then continue
       let some info := env.find? slot | throwError "Missing native output {slot}"
       liftTermElabM <| Meta.forallTelescopeReducing info.type fun _ result => do
+        let result ← Meta.whnf result
         unless result.isAppOfArity ``Option 1 do
-          throwError "Native output {slot} must be an optional Fact"
+          throwError "Native output {slot} must be an optional Fact, found {result}"
         let fact := result.appArg!.getAppFn.constName
         let some idx := env.getModuleIdxFor? fact | throwError "Missing Fact for {slot}"
         unless env.allImportedModuleNames[idx.toNat]! == `VerifiedLmfdb.Certificate.Facts do

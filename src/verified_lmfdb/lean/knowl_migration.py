@@ -29,7 +29,17 @@ def main(
         for ref in (before, after)
     ]
     patch = subprocess.check_output(
-        ["git", "diff", "--binary", *revisions, "--", "VerifiedLmfdb", "tests", "src"],
+        [
+            "git",
+            "diff",
+            "--binary",
+            *revisions,
+            "--",
+            "VerifiedLmfdb",
+            "tests",
+            "src",
+            "examples",
+        ],
         cwd=source,
     )
     if not patch:

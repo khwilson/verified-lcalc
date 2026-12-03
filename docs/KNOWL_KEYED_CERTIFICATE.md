@@ -37,7 +37,13 @@ for one matching Witness per knowl is superseded by the constructor design below
 * **Witness** is optional terminology for evidence used by a particular construction
   route. There is no requirement for a Witness type parallel to each Fact.
 
-The curve is a shared parameter, not an equation field repeated in each Fact.
+The curve is the shared parameter of the certificate and each subject Fact.
+The native `ainvs` row is the indexed `WeierstrassCurve ℤ` together with
+`certificate.nonsingular`. This keeps the equation available under Mathlib's
+canonical type without adding a second equation record. The native-field audit
+checks that each other checked output is an optional record in `Facts.lean` with
+a `correct` projection. Project support slots and proof attachments can carry
+their existing indexed evidence structures.
 Transcripts are supplied once, checked once, and their named results are reused.
 Constructors consume already established Facts where appropriate.
 

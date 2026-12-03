@@ -107,7 +107,8 @@ private def displayedPadic (field : String) (claim : Name) (output : List Name)
     (scope : String) : Path :=
   checkedPath ["padic_regulator", field] [vl[`EllipticWitness.padicRegulator], claim]
     `padic_regulator_fact
-    ([vl[`EllipticCertificate.padicRegulator], vl[`RankZeroPadicRegulatorBallFact.correct]] ++ output)
+    ([vl[`EllipticCertificate.padicRegulator], vl[`RankZeroPadicRegulatorBallFact.correct]] ++
+      output)
     scope [] vl[`Certification.rankZeroPadicRegulatorFact]
 
 private def stored : List Route :=
