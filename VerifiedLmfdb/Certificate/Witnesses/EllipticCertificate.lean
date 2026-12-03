@@ -134,8 +134,7 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
   mwGenerators : Option (MwGeneratorsFact curve) := none
   /-- Checked Néron–Tate height enclosures for the generator list in its supplied order. -/
   canonicalHeight :
-    let source : Σ n : ℕ, Fin n → (curve.baseChange ℚ).toAffine.Point :=
-      (mwGenerators.map fun f => ⟨f.coordinates.length, f.points⟩).getD ⟨0, Fin.elim0⟩
+    let source := (mwGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
     Option (CanonicalHeightFacts source.2) := none
   /-- The supplied indexed integral points checked for infinite order. -/
   infiniteOrderPoints :
@@ -147,8 +146,7 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
     Option (IndependentPointFacts (fun i => (source.2 i).val)) := none
   /-- The indexed family from the rational generator list checked for integer independence. -/
   independentGeneratorPoints :
-    let source : Σ n : ℕ, Fin n → (curve.baseChange ℚ).toAffine.Point :=
-      (mwGenerators.map fun f => ⟨f.coordinates.length, f.points⟩).getD ⟨0, Fin.elim0⟩
+    let source := (mwGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
     Option (IndependentPointFacts source.2) := none
   /-- Exact and partial evidence about the rational Mordell–Weil rank. -/
   rank : Option (RankFact curve) := none

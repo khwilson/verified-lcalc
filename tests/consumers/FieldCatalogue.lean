@@ -157,7 +157,8 @@ run_cmd do
     `derivativeNumerics, `analyticRank, `specialValue, `padicRegulator, `storedPadicRegulator,
     `torsionGenerators, `torsionGeneratorOrders, `torsionGeneration, `torsionSubgroup,
     `torsionDivisor, `torsionOrder, `torsionPrimes, `isogeny, `isogenyClass, `lmfdbCatalogue,
-    `modularParametrization, `modularDegree, `maninConstant, `optimal, `area, `faltingsHeight, `faltingsRatio,
+    `modularParametrization, `modularDegree, `maninConstant, `optimal,
+    `area, `faltingsHeight, `faltingsRatio,
     `galoisRepAdelicImage, `galoisRepModellImage, `galoisRepElladicImage,
     `torsionGrowth, `isogenyClassDegree, `isogenyMatrix]
   let fields := Lean.getStructureFields (← getEnv) owner

@@ -71,7 +71,8 @@ example : rationalFamily.rank = 1 := rfl
 example : (rationalFamily.indices ⟨0, by decide +kernel⟩).val = 0 := rfl
 
 example : Rank189.certificate.mwGenerators.map
-    (fun family => List.ofFn family.points) = some [Rank189.generators.point ⟨0, by decide +kernel⟩] :=
+    (fun family => List.ofFn family.family.2) =
+      some [Rank189.generators.point ⟨0, by decide +kernel⟩] :=
   rfl
 example : LinearIndependent ℤ rationalFamily.points := rationalFamily.independent
 example : rationalFamily.points ⟨0, by decide +kernel⟩ =

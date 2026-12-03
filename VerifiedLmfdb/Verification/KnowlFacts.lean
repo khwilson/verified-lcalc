@@ -216,7 +216,7 @@ def checkedLocalPrimes {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).Is
     List (LocalValueFact Unit (LocalPrimeSpec curve)) :=
   checkedLocalValues rows (fun _ => some ()) fun row hrow _ _ =>
     let ⟨hp, hminimal, _⟩ := valid row hrow
-    ⟨hp, fun _ => hminimal⟩
+    ⟨hp, hminimal⟩
 
 /-- Split out the supplied exact discriminant valuations from the verified local rows. -/
 def checkedDiscriminantValuations {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
@@ -240,7 +240,7 @@ def checkedReductionTypes {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ)
     List (LocalValueFact ℤ (ReductionTypeSpec curve)) :=
   checkedLocalValues rows LocalReductionClaim.reductionType fun row hrow code hcode =>
     let ⟨hp, _, _, _, hvalue⟩ := valid row hrow
-    ⟨hp, fun _ _ => hvalue code (Option.mem_def.mp hcode)⟩
+    ⟨hp, hvalue code (Option.mem_def.mp hcode)⟩
 
 /-- Package exact conductor exponents, keeping the realization explicit in each row. -/
 def checkedConductorValuations {curve : WeierstrassCurve ℤ}

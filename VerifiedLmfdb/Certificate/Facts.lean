@@ -350,7 +350,8 @@ structure LmfdbLabelFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).
     (∀ label ∈ isoLabel, roster.map
       (fun r => lmfdbIsoLabel r.conductor r.classIndex.val) = some label) ∧
     (∀ label ∈ curveLabel, (roster.bind fun r => orderedClass.map
-      (fun c => lmfdbCurveLabel r.conductor r.classIndex.val (c.1.curveIndex.val + 1))) = some label)
+      (fun c => lmfdbCurveLabel r.conductor r.classIndex.val (c.1.curveIndex.val + 1))) =
+        some label)
 
 /-- Checked Cremona metadata for orderings whose relevant indexing sets are singleton. -/
 structure CremonaSingletonFacts (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
@@ -730,20 +731,6 @@ structure LocalValueFact (α : Type) (spec : ℕ → α → Prop) where
   /-- Primality and the exact local specification at this prime. -/
   correct : prime.Prime ∧ spec prime value
 
-/-- Local minimality at a supplied prime, including rows with only the prime asserted. -/
-def LocalPrimeSpec (curve : WeierstrassCurve ℤ) (p : ℕ) (_ : Unit) : Prop :=
-  ∀ [Fact p.Prime], IsMinimal (RationalLocalRing p) (curve.baseChange ℚ)
-
-/-- Explains the reported signed reduction type at a rational prime. -/
-def ReductionTypeSpec (curve : WeierstrassCurve ℤ) (p : ℕ) (code : ℤ) : Prop :=
-  ∀ [Fact p.Prime] [IsDiscreteValuationRing (RationalLocalRing p)],
-    let R := RationalLocalRing p
-    ((curve.baseChange ℚ).HasAdditiveReduction R ∧ code = 0 ∨
-        (curve.baseChange ℚ).HasMultiplicativeReduction R ∧
-          (code = 1 ∧ (curve.baseChange ℚ).HasSplitMultiplicativeReduction R ∨
-           code = -1 ∧ ¬ (curve.baseChange ℚ).HasSplitMultiplicativeReduction R)) ∧
-      (curve.baseChange (ZMod p)).frobeniusTrace = code
-
 /-- Validity of the supplied local arithmetic transcripts. -/
 structure LocalTranscriptsFact (curve : WeierstrassCurve ℤ) where
   /-- The checked value. -/
@@ -764,10 +751,6 @@ structure RootNumberFact (curve : WeierstrassCurve ℤ) where
   w : ℤ
   /-- The mathematical specification of the checked value. -/
   correct : ∀ M : Modularity.ArithmeticModularRealization curve, M.rootNumber = w
-
-/-- The claimed prime exponent of the level in each explicit arithmetic realization. -/
-def ConductorValuationSpec (curve : WeierstrassCurve ℤ) (p n : ℕ) : Prop :=
-  ∀ M : Modularity.ArithmeticModularRealization curve, M.level.factorization p = n
 
 /-- The exact order of the rational torsion subgroup. -/
 structure TorsionOrderFact (curve : WeierstrassCurve ℤ) where
@@ -816,13 +799,13 @@ structure FaltingsHeightFact (curve : WeierstrassCurve ℤ) [(curve.baseChange �
 
 /-- Checked membership for the submitted Mordell–Weil generator coordinates. -/
 structure MwGeneratorsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
-  /-- The submitted rational affine coordinates, in source order. -/
-  coordinates : List (ℚ × ℚ)
-  /-- The corresponding points of the rational Weierstrass curve. -/
-  points : Fin coordinates.length → (curve.baseChange ℚ).toAffine.Point
+  /-- The indexed points of the rational Weierstrass curve, in source order. -/
+  family : Σ n : ℕ, Fin n → (curve.baseChange ℚ).toAffine.Point
+  /-- The submitted rational affine coordinates at those indices. -/
+  coordinates : Fin family.1 → ℚ × ℚ
   /-- Each checked point is the affine point with the submitted coordinates at its index. -/
   correct : ∀ i, ∃ h : (curve.baseChange ℚ).toAffine.Equation
-    (coordinates[i]).1 (coordinates[i]).2, points i = .mk h
+    (coordinates i).1 (coordinates i).2, family.2 i = .mk h
 
 /-- Membership, finite fibers and exact completeness (`ec.q.integral_points`). -/
 structure IntegralPointsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where

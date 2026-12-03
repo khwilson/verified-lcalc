@@ -76,7 +76,8 @@ theorem imported_bad_reduction_minimality :
 theorem imported_aggregate_conductor_valuation
     (model : VerifiedLmfdb.Modularity.ArithmeticModularRealization Invariants37.curve) :
     model.level.factorization 37 = 1 :=
-  (Invariants37.certificate.conductorValuation.checkedPrimeRows[0]'(by decide +kernel)).correct.2 model
+  let row := Invariants37.certificate.conductorValuation.checkedPrimeRows[0]'(by decide +kernel)
+  row.correct.2 model
 
 /-- The flat discriminant Fact retains both minimality and the absolute value. -/
 theorem imported_knowl_discriminant :
@@ -123,7 +124,8 @@ run_cmd do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains name do
         throwError "Unexpected aggregate axiom in {fact}: {name}"
 
-example : Invariants37.certificate.jInvariant.map VerifiedLmfdb.JInvariantFact.j = some (110592 / 37) := rfl
+example : Invariants37.certificate.jInvariant.map VerifiedLmfdb.JInvariantFact.j =
+    some (110592 / 37) := rfl
 example : Invariants37.certificate.discriminant.bind VerifiedLmfdb.DiscriminantFact.sign = some 1 :=
   rfl
 example : ProofCarrying37.certificate.equationFacts.discriminant.map Subtype.val = some 37 := rfl

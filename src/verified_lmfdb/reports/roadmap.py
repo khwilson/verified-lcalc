@@ -27,7 +27,10 @@ CATALOGUE_SYMBOL = "VerifiedLmfdb.FieldCatalogue.columns"
 def catalogue_line() -> int:
     """Locate the audited catalogue without a hand-maintained source line."""
     lines = (ROOT / CATALOGUE).read_text(encoding="utf-8").splitlines()
-    return next(i for i, line in enumerate(lines, 1) if line.startswith("def columns :"))
+    return next(
+        i for i, line in enumerate(lines, 1) if line.startswith("def columns :")
+    )
+
 
 COVERAGE_SOURCE = "tests/consumers/FixtureFieldCoverage.lean"
 

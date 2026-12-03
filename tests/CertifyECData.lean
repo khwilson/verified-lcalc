@@ -117,7 +117,9 @@ example : membershipOnly.torsionSubgroup.isNone := by decide +kernel
 
 private def ordersOnly := TorsionOrderThree.certificate
 
-example : ((ordersOnly.torsionGeneratorOrders.get (by decide +kernel) ⟨0, by decide +kernel⟩).val : ℕ) = 3 :=
+example :
+    ((ordersOnly.torsionGeneratorOrders.get (by decide +kernel) ⟨0, by decide +kernel⟩).val : ℕ) =
+      3 :=
   rfl
 example : ordersOnly.torsionGeneration.isNone := by decide +kernel
 example : ordersOnly.torsionSubgroup.isNone := by decide +kernel

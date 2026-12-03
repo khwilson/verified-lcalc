@@ -22,6 +22,6 @@ def IndependentPointFacts.points {curve : WeierstrassCurve ℚ} [curve.IsEllipti
 /-- The number of submitted generator coordinates, derived from their checked membership. -/
 def EllipticCertificate.generatorCount {curve : WeierstrassCurve ℤ}
     [(curve.baseChange ℚ).IsElliptic] (facts : EllipticCertificate curve) : Option Nat :=
-  facts.mwGenerators.map (·.coordinates.length)
+  facts.mwGenerators.map (·.family.1)
 
 end VerifiedLmfdb

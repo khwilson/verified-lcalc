@@ -41,9 +41,11 @@ theorem imported_lmfdb_curve_label :
 certify_ec OnlyFullLabel from { equation := source, lmfdbLabel := some "43.a1" }
   with_proofs (proofs hE hR)
 
-example : OnlyFullLabel.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.classIndex).isNone = true := rfl
-example : OnlyFullLabel.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.number).isNone = true := rfl
-example : OnlyFullLabel.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.isoLabel).isNone = true := rfl
+example : (OnlyFullLabel.certificate.lmfdbCatalogue.bind LmfdbLabelFact.classIndex).isNone = true :=
+  rfl
+example : (OnlyFullLabel.certificate.lmfdbCatalogue.bind LmfdbLabelFact.number).isNone = true := rfl
+example : (OnlyFullLabel.certificate.lmfdbCatalogue.bind LmfdbLabelFact.isoLabel).isNone = true :=
+  rfl
 example : OnlyFullLabel.certificate.lmfdbCatalogue.bind LmfdbLabelFact.curveLabel =
     some "43.a1" :=
   rfl
@@ -59,14 +61,18 @@ certify_ec JustCurveOrder from
   with_proofs ({ isogenyClass := some ⟨model hE, some ordering⟩ } : IntegralCurveProofs source)
 
 example : JustCurveOrder.certificate.lmfdbCatalogue.bind LmfdbLabelFact.number = some 1 := rfl
-example : JustCurveOrder.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.roster).isNone = true := rfl
-example : JustCurveOrder.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.isoLabel).isNone = true := rfl
+example : (JustCurveOrder.certificate.lmfdbCatalogue.bind LmfdbLabelFact.roster).isNone = true :=
+  rfl
+example : (JustCurveOrder.certificate.lmfdbCatalogue.bind LmfdbLabelFact.isoLabel).isNone = true :=
+  rfl
 
 certify_ec WithoutReducedOrder from
   { equation := source, lmfdbNumber := some 1 }
   with_proofs ({ isogenyClass := some ⟨model hE, none⟩ } : IntegralCurveProofs source)
 
-example : WithoutReducedOrder.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.number).isNone = true := rfl
+example :
+    (WithoutReducedOrder.certificate.lmfdbCatalogue.bind LmfdbLabelFact.number).isNone = true :=
+  rfl
 
 end
 
@@ -80,8 +86,10 @@ certify_ec JustRoster from
 
 example : JustRoster.certificate.lmfdbCatalogue.bind LmfdbLabelFact.classIndex = some 0 := rfl
 example : JustRoster.certificate.lmfdbCatalogue.bind LmfdbLabelFact.isoLabel = some "43.a" := rfl
-example : JustRoster.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.curveLabel).isNone = true := rfl
-example : JustRoster.(certificate.lmfdbCatalogue.bind LmfdbLabelFact.orderedClass).isNone = true := rfl
+example : (JustRoster.certificate.lmfdbCatalogue.bind LmfdbLabelFact.curveLabel).isNone = true :=
+  rfl
+example : (JustRoster.certificate.lmfdbCatalogue.bind LmfdbLabelFact.orderedClass).isNone = true :=
+  rfl
 
 end
 

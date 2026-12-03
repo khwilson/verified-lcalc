@@ -151,7 +151,7 @@ private def algebraicFactsTerm (base : Name) :
     let coords := rootIdent (child ++ `coordinates)
     let point := rootIdent (child ++ `point)
     let sound := rootIdent (child ++ `points_on_curve)
-    `(some ⟨$coords, $point, fun i =>
+    `(some ⟨⟨($coords).length, $point⟩, fun i => ($coords)[i], fun i =>
       ⟨$sound (($coords)[i]).1 (($coords)[i]).2 (List.getElem_mem i.isLt), rfl⟩⟩)
   else `(none)
   let heights ← optionalFactTerm base `canonicalHeights

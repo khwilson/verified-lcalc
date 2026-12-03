@@ -117,7 +117,8 @@ def arithmeticFactsTerm (base : Name) (curve : Ident) :
       $(rootIdent (base ++ `bad_primes)), $(rootIdent (base ++ `bad_reduction_primes))⟩)
   else `(none)
   let badReduction ← if env.contains (base ++ `global_minimality_fact) then
-    `(BadReductionFact.ofChecked $(rootIdent (base ++ `global_minimality_fact)) $badPrimes $numBadPrimes)
+    let minimality := rootIdent (base ++ `global_minimality_fact)
+    `(BadReductionFact.ofChecked $minimality $badPrimes $numBadPrimes)
   else `(none)
   let minimalModel ← minimalModelFactsTerm base curve badReduction
   let tamagawa ← if env.contains (base ++ `tamagawa_numbers) then

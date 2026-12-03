@@ -270,7 +270,7 @@ theorem imported_112a2_torsion_primes (p : ℕ) :
 
 /-- The complete stored torsion generator family consists of the literal point `(-2, 0)`. -/
 theorem imported_112a2_torsion_generator_list :
-    LMFDB.C112a2.certificate.torsionGenerators.map (fun family => List.ofFn family.points) =
+    LMFDB.C112a2.certificate.torsionGenerators.map (fun family => List.ofFn family.family.2) =
       some [.mk (LMFDB.C112a2.torsion_generators.points_on_curve (-2) 0
         (by decide +kernel))] := rfl
 
@@ -470,7 +470,7 @@ run_cmd do
         throwError "Unexpected aggregate axiom in {fact}: {name}"
 
 example : LMFDB.C112a2.certificate.mwGenerators.map
-    (fun family => List.ofFn family.points) =
+    (fun family => List.ofFn family.family.2) =
     some [LMFDB.C112a2.generators.point ⟨0, by decide +kernel⟩] := rfl
 
 example : LMFDB.C112a2.certificate.torsionGeneratorOrders.map
