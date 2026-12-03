@@ -193,12 +193,7 @@ def plan_issue(
         raise Stop(str(error), USAGE) from None
     exists = path.exists()
     if exists:
-        current = git(path, "rev-parse", "--abbrev-ref", "HEAD", check=False)
-        if current.returncode != 0 or current.stdout.strip() != branch:
-            raise Stop(
-                f"{path} exists and is not a worktree on {branch}; pass --worktree",
-                USAGE,
-            )
+        check_worker_worktree(ctx.root, path, branch)
     found = git(
         ctx.root, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}", check=False
     )
@@ -224,6 +219,28 @@ def plan_issue(
         exists=exists,
         has_branch=found.returncode == 0,
     )
+
+
+def check_worker_worktree(root: Path, path: Path, branch: str) -> None:
+    """Require this repository's worktree root and claimed branch before launch."""
+    where = git(path, "rev-parse", "--show-toplevel", check=False)
+    common = git(
+        path, "rev-parse", "--path-format=absolute", "--git-common-dir", check=False
+    )
+    current = git(path, "branch", "--show-current", check=False)
+    if (
+        where.returncode
+        or common.returncode
+        or Path(where.stdout.strip()).resolve() != path.resolve()
+        or Path(common.stdout.strip()).resolve() != common_git_dir(root).resolve()
+    ):
+        raise Stop(
+            f"{path} is not a worktree root of this repository; pass --worktree", USAGE
+        )
+    if current.returncode or current.stdout.strip() != branch:
+        raise Stop(
+            f"{path} exists and is not a worktree on {branch}; pass --worktree", USAGE
+        )
 
 
 def check_claims(ctx: Context, plan: Plan, resume_claim: int | None) -> None:
@@ -354,6 +371,8 @@ def work(
     run = run_dir(ctx.root, "worker", n, ctx.chosen.name)
     call = invocation(ctx, plan, run)
     command: Command = command_for(ctx.chosen, call)
+    if plan.exists:
+        check_worker_worktree(ctx.root, plan.path, plan.branch)
     if not available(command):
         raise Stop(f"{command.argv[0]} is not on PATH", NOT_FOUND)
     if plan.base.startswith(f"{ctx.remote}/") and not plan.has_branch:
@@ -380,6 +399,7 @@ def work(
                 f"claim comment {mine}.",
                 USAGE,
             )
+    check_worker_worktree(ctx.root, plan.path, plan.branch)
     ctx.client.mark_in_progress(n)
 
     run.mkdir(parents=True)

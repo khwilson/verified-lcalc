@@ -27,6 +27,10 @@ Multiple open PR bases refuse. Use `--branch` only when the issue has no branch
 line; `--base` defaults to `origin/main`.
 
 The worker creates a worktree beside the checkout (or at `--worktree`) and claims
+only after an existing path is checked as this repository's worktree root on the
+claimed branch. An unrelated repository or a checkout subdirectory refuses before
+any claim or harness launch. It rechecks the boundary immediately before launch.
+It claims
 by the issue-comment protocol: first `Claim:` wins while none is active; a
 `Release: ID` ends that claim. It rereads all comments in ID order and starts only
 if its own claim is active. A losing claimant deletes its comment and exits 4.

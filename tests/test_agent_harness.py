@@ -1045,6 +1045,71 @@ def test_loop_and_single_issue_options_do_not_mix(
 # Regression tests for the review of 06b0606.
 
 
+def test_worker_rejects_an_unrelated_repository_on_the_same_branch(
+    box: Sandbox,
+) -> None:
+    other = Sandbox(box.tmp / "unrelated")
+    other.git("checkout", "-q", "-b", "queue/7-the-thing")
+    before = other.git("rev-parse", "HEAD")
+    result = box.run(
+        "worker",
+        "--issue",
+        "7",
+        "--harness",
+        "fake",
+        "--base",
+        "main",
+        "--worktree",
+        str(other.root),
+    )
+    assert result.returncode == 2, result.stderr
+    assert "not a worktree root of this repository" in result.stderr
+    assert other.git("rev-parse", "HEAD") == before
+    assert not (other.root / "fake-7.txt").exists()
+    assert box.writes() == [] and box.runs() == []
+
+
+def test_worker_rejects_a_subdirectory_of_its_checkout(box: Sandbox) -> None:
+    path = box.worktree()
+    box.git("worktree", "add", "-q", "-b", "queue/7-the-thing", str(path), "main")
+    nested = path / "nested"
+    nested.mkdir()
+    result = box.run(
+        "worker",
+        "--issue",
+        "7",
+        "--harness",
+        "fake",
+        "--base",
+        "main",
+        "--worktree",
+        str(nested),
+    )
+    assert result.returncode == 2, result.stderr
+    assert "not a worktree root of this repository" in result.stderr
+    assert box.writes() == [] and box.runs() == []
+    assert box.git("-C", str(path), "rev-parse", "HEAD").strip() == box.head
+    assert not (nested / "fake-7.txt").exists()
+
+
+def test_worker_reuses_its_own_worktree_root(box: Sandbox) -> None:
+    path = box.worktree()
+    box.git("worktree", "add", "-q", "-b", "queue/7-the-thing", str(path), "main")
+    result = box.run(
+        "worker",
+        "--issue",
+        "7",
+        "--harness",
+        "fake",
+        "--base",
+        "main",
+        "--worktree",
+        str(path),
+    )
+    assert result.returncode == 0, result.stderr
+    assert (path / "fake-7.txt").exists()
+
+
 def review_worktree(box: Sandbox) -> Path:
     return box.root.parent / "checkout-worktrees" / f"review-9-{box.head[:12]}"
 
