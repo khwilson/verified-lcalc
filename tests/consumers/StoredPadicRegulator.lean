@@ -93,7 +93,7 @@ run_cmd do
   unless (← liftTermElabM <| Lean.collectAxioms ``Checked.conductor).contains modularity do
     throwError "Expected the mixed certificate's conductor to depend on modularity"
   for declaration in [``Checked.certificate, ``importedStoredPadicCoordinates,
-      ``importedStoredPadicValuation] do
+      ``importedStoredPadicValuation, ``importedStoredPadicCanonicalUnit] do
     for axiomName in ← liftTermElabM <| Lean.collectAxioms declaration do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
         throwError "Unexpected stored regulator axiom in {declaration}: {axiomName}"

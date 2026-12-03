@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import VerifiedLmfdbTests.Fixtures.TwoFactorTorsion
 
 /-! The compiled fixture exports the full structure and both generator images. -/

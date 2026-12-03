@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import CertifiedCurves.Data
 
 /-! # Reuse the compiled arithmetic certificates for 37.a1 -/

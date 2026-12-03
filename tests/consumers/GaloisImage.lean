@@ -89,9 +89,9 @@ theorem residual37_surjective {subject : WeierstrassCurve ℤ} [h : EmptyListRes
     (p : Nat.Primes) :
     ∃ image : FiniteGaloisImageFact EmptyResidual37.curve,
       (image.modulus : ℕ) = (p : ℕ) ∧ Subgroup.closure {g | g ∈ image.generators} = ⊤ := by
-  obtain ⟨image, hp, hproper⟩ :=
-    (((EmptyResidual37.certificate (h := h)).modPrimeImages.get (by rfl)).coverage.get
-      (by rfl)).down.complete p
+  let listing := ((EmptyResidual37.certificate (h := h)).galoisRepModellImage.bind
+    GaloisRepModellImageFact.listing).get (by rfl)
+  obtain ⟨image, hp, hproper⟩ := (listing.coverage.get (by rfl)).down.complete p
   refine ⟨image, hp, not_ne_iff.mp fun hne => ?_⟩
   obtain ⟨entry, he, _⟩ := hproper.mpr hne
   change entry ∈ ([] : List _) at he
@@ -132,7 +132,8 @@ theorem padic69_preimage :
       action.image = ((residualImageReferenceGroup 2 [(1, 1, 0, 1)]).comap
         (localImageReduction ⟨2, Nat.prime_two⟩ 1)).map (MulAut.conj c).toMonoidHom := by
   obtain ⟨depth, rows, htable, hconj⟩ :=
-    ((PadicRow69.certificate (h := h)).padicImage.get (by rfl)).correct
+    (((PadicRow69.certificate (h := h)).galoisRepElladicImage.bind
+      GaloisRepElladicImageFact.row).get (by rfl)).correct
   change some (2, 1, [(1, 1, 0, 1)]) = some (2, depth, rows) at htable
   simp only [Option.some.injEq, Prod.mk.injEq, true_and] at htable
   rcases htable with ⟨rfl, rfl⟩
@@ -142,8 +143,9 @@ theorem padic69_preimage :
 theorem padic69_coverage (p : Nat.Primes) :
     ∃ image : PadicGaloisImageFact padic69Model p,
       p ∈ ([⟨2, Nat.prime_two⟩] : List Nat.Primes).toFinset ↔ image.image ≠ ⊤ :=
-  (((PadicList69.certificate (h := h)).padicImages.get (by rfl)).coverage.get
-    (by rfl)).val.complete p
+  let listing := ((PadicList69.certificate (h := h)).galoisRepElladicImage.bind
+    GaloisRepElladicImageFact.listing).get (by rfl)
+  (listing.coverage.get (by rfl)).val.complete p
 
 end
 
@@ -156,7 +158,8 @@ include h
 /-- The imported certificate identifies the genuine minimal congruence level. -/
 theorem adelic37_minimal_level :
     IsLeast {N : ℕ+ | (adelicReduction N).ker ≤ exactImage.image} 74 :=
-  let facts := ((AdelicLevel37.certificate (h := h)).adelicImage.get (by rfl)).facts
+  let facts := (((AdelicLevel37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)).facts
   (facts.level.get (by rfl)).property
 
 /-- The same certificate identifies the full inverse image of the finite reduction. -/
@@ -166,7 +169,8 @@ theorem adelic37_full_preimage :
 
 /-- The index statement concerns the full integral adelic subgroup. -/
 theorem adelic37_index : exactImage.image.index = 2 :=
-  let facts := ((AdelicIndex37.certificate (h := h)).adelicImage.get (by rfl)).facts
+  let facts := (((AdelicIndex37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)).facts
   (facts.index.get (by rfl)).property
 
 /-- The group's finite reduction at its proved level has the reported index. -/
@@ -176,24 +180,28 @@ theorem adelic37_finite_index : (exactImage.image.map (adelicReduction 74)).inde
 
 /-- The genus statement concerns the compactified effective projective quotient. -/
 theorem adelic37_genus :
-    let gen := ((AdelicGenus37.certificate (h := h)).adelicImage.get (by rfl)).facts.genus.get
+    let gen := (((AdelicGenus37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)).facts.genus.get
       (by rfl)
     letI : TauCeti.FiniteCWType
         (adelicProjectiveSubgroup exactImage.image).CompactifiedQuotient := gen.finiteCW
     TauCeti.RiemannSurface.genus (adelicProjectiveSubgroup exactImage.image).CompactifiedQuotient =
       0 :=
-  (((AdelicGenus37.certificate (h := h)).adelicImage.get (by rfl)).facts.genus.get
+  ((((AdelicGenus37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)).facts.genus.get
     (by rfl)).genus_eq
 
 /-- The imported label equality compares the three proved invariants with the native format. -/
 theorem adelic37_partial_label :
-    let checked := (PartialAdelic37.certificate (h := h)).adelicImage.get (by rfl)
+    let checked := ((PartialAdelic37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)
     let facts := checked.facts
     (match facts.level.map (fun n => (n.val : ℕ)), facts.index.map (fun i => (i.val : ℕ)),
         facts.genus.map AdelicGenusFact.genus with
       | some n, some i, some g => some (formatPartialAdelicImage n i g)
       | _, _, _ => none) = some "74.2.0.?" :=
-  let checked := (PartialAdelic37.certificate (h := h)).adelicImage.get (by rfl)
+  let checked := ((PartialAdelic37.certificate (h := h)).galoisRepAdelicImage.bind
+      GaloisRepAdelicImageFact.simultaneous).get (by rfl)
   (checked.partialLabel.get (by rfl)).property
 
 omit h
