@@ -229,7 +229,7 @@
     "local_data": {
       "reason": "Kernel-checked certificate theorem",
       "sources": [
-        "Lean producer.local_data"
+        "Python wild Tate path"
       ],
       "status": "checked"
     },
