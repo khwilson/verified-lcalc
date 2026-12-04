@@ -433,6 +433,9 @@ def projection_check(proposal: Proposal) -> str:
             or any(value is None for value in proposal.fields.values())
         ):
             raise ValueError(f"Unexpected witness fields for {knowl}")
+        if knowl == "ec.j_invariant":
+            # Use the same exact fraction encoding for the proof input and the report.
+            reference_rational(proposal.fields["jinv"])
         check = contract.check
         if knowl == "ec.discriminant" and "absD" in proposal.fields:
             check += " && (c.discriminant.bind (·.absolute)).isSome"

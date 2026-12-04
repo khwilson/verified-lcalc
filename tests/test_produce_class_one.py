@@ -116,6 +116,12 @@ def test_rejects_fields_for_a_different_knowl() -> None:
         verify([((0, 1, 0, 0, 4), [candidate])])
 
 
+def test_non_exact_python_rational_is_rejected_before_replay() -> None:
+    candidate = Proposal("ec.j_invariant", fields={"jinv": [1.0, 1]})
+    with pytest.raises(ValueError, match="Expected an exact rational"):
+        verify([((0, 1, 0, 0, 4), [candidate])])
+
+
 def test_large_multiplicative_prime_does_not_use_point_count(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
