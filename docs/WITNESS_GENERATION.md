@@ -367,6 +367,58 @@ Each phase is its own PR, and each leaves `certify_ec` unchanged.
    `ellisomat`, keeping the exhaustion proofs `claim_only` until the theory exists.
 5. Class 3 exhaustion and class 4 as the matching theory lands.
 
+## Benchmark generation and replay separately
+
+Build the checker with `make certificates`, then run the benchmark with a new
+output directory.
+
+```bash
+uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
+  bench witness-pipeline --output-dir /tmp/verified-witnesses-100
+```
+
+The default sample is the first 100 labels of the pinned 10,000-curve snapshot
+in SHA-256 order. The benchmark passes only the equation to the class 1 and
+class 2 proposers and writes one JSON candidate per curve before replay begins.
+Use `--count` for a smoke run and `--batch-size` to change the default ten
+curves per Lean process.
+
+`timings.csv` records generation, Lean command time and allocated Lean wall
+time per curve. Command time covers `certify_ec` and the typed projection
+checks. Each curve receives an equal share of its batch's overhead, measured
+as the batch wall time minus the sum of its command times. This allocates
+startup, imports and other time outside the timed commands, including in a
+short final batch. The allocated times add up to measured validation wall time.
+`report.json` records the inputs and software revisions, coverage by knowl,
+per-batch measurements, and the totals, median and p95 for each timing measure.
+The producer and verifier revisions are recorded separately. The reported command
+uses the imported Python package's checkout as the uv project and the Lean checkout
+as its working directory. The producer must come from a source checkout.
+Any modified or untracked producer source, project configuration, or dependency
+lockfile is listed with its working-file SHA-256. A removed file is recorded as null.
+Rejected candidates remain in the timing and coverage counts. Setup and
+build-lock waits are recorded separately. Run with warm artifacts and keep
+the output directory outside Git.
+
+To diagnose a run, pass the runner's existing exact witness JSON files to the
+separate opt-in profiler. This command needs the built Lean checker and can run
+without PARI.
+
+```bash
+uv run --locked verified-lmfdb bench witness-profile \
+  --output-dir /tmp/verified-witness-profile \
+  /tmp/verified-witnesses-100/curve-0.json /tmp/verified-witnesses-100/curve-1.json
+```
+
+The profiler measures fresh Lean startup with warm artifacts. It compares bare
+Lean, bare Lean through `lake env`, and `lake env` with the checker imported.
+The versioned `report.json` includes the startup samples, each witness hash, the
+profiled `certify_ec` command time, and named proof elaboration and kernel spans.
+The spans can overlap, so use them to locate expensive checks. `--threshold-ms`
+controls which spans appear. `--repetitions` controls the startup sample count.
+Use `bench witness-pipeline` for normal batched throughput measurements.
+Production witness validation and the throughput benchmark run without tracing.
+
 ## Acceptance
 
 - Per-knowl coverage on the 10,000-curve dataset snapshot: the fraction `verified`,
