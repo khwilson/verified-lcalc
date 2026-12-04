@@ -3,10 +3,11 @@
 import json
 import re
 import tempfile
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
-from math import lcm
+from math import lcm, prod
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -42,6 +43,7 @@ MINIMAL = "ec.q.minimal_weierstrass_equation"
 TRANSCRIPTS = "local_data"
 BAD = "ec.bad_reduction"
 CONDUCTOR = "ec.q.conductor"
+SERRE = "ec.q.serre_invariants"
 BOUND = "torsion_bound"
 POINTS = "ec.mw_generators"
 TORSION_ORDER = "ec.torsion_order"
@@ -111,6 +113,7 @@ PROJECTIONS = {
     ),
     "ec.j_invariant": Projection(("jinv",), "c.jInvariant.isSome"),
     "ec.semistable": Projection(("semistable",), "c.semistable.isSome"),
+    SERRE: Projection(("serre_invariants",), "c.serreInvariants.isSome"),
     "squarefree_disc": Projection(
         ("squarefree_disc",), "c.squarefreeDiscriminant.isSome"
     ),
@@ -326,6 +329,24 @@ def reduction_candidates(
         run.omit("ec.tamagawa_number", "non_I1_bad_reduction_requires_a_proved_product")
 
 
+def propose_serre_invariants(factors: list[int]) -> list[list[int]]:
+    """Propose Serre's exceptional triples from the minimal discriminant factors."""
+    valuations = Counter(factors)
+    usual = (2, prod(valuations))
+    exceptional = valuations.keys() | {
+        p for exponent in valuations.values() for p in prime_factors(exponent)
+    }
+    rows = []
+    for p in sorted(exceptional):
+        weight = 2 if valuations[p] % p == 0 else p + 1
+        conductor = prod(
+            q for q, exponent in valuations.items() if q != p and exponent % p
+        )
+        if (weight, conductor) != usual:
+            rows.append([p, weight, conductor])
+    return rows
+
+
 def propose(ainvs: list[int], ap_count: int, an_count: int, pari: Any) -> CurveRun:
     """Build finite proposals without access to the supplied reference row."""
     e = Equation(*ainvs)
@@ -363,6 +384,7 @@ def propose(ainvs: list[int], ap_count: int, an_count: int, pari: Any) -> CurveR
         for knowl in (
             BAD,
             "ec.semistable",
+            SERRE,
             "squarefree_disc",
             "potential_good_reduction",
             AN,
@@ -394,11 +416,20 @@ def propose(ainvs: list[int], ap_count: int, an_count: int, pari: Any) -> CurveR
                 requires=(MINIMAL,),
             )
         )
+        semistable = all(e.c4 % p != 0 for p in bad)
         run.propose(
             "ec.semistable",
-            fields={"semistable": all(e.c4 % p != 0 for p in bad)},
+            fields={"semistable": semistable},
             requires=(MINIMAL,),
         )
+        if semistable and 2 not in bad:
+            run.propose(
+                SERRE,
+                fields={"serre_invariants": propose_serre_invariants(disc.factors)},
+                requires=(MINIMAL,),
+            )
+        else:
+            run.omit(SERRE, "requires_semistability_and_good_reduction_at_two")
         run.propose(
             "squarefree_disc",
             fields={"squarefree_disc": len(bad) == len(disc.factors)},
@@ -638,6 +669,7 @@ def compare(witness: dict[str, Any], reference: dict[str, Any]) -> dict[str, Any
         "minimality",
         "torsion_bound",
         "torsion_generator_orders",
+        "serre_invariants",
     }:
         observed = reference[name]
         if observed is None:

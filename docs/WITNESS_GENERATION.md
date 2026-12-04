@@ -31,7 +31,9 @@ These come from `AGENTS.md` and the existing producer, and the plan does not rel
   equation. It calls `certify_ec`, checks for the expected typed certificate projections, and
   compares supplied LMFDB values after verification.
 - `verified-lmfdb produce class-two` proposes analytic order zero or one, the leading Taylor
-  coefficient and abc quality. Lean checks each candidate before publication.
+  coefficient and abc quality. For sign minus one, the proposer can search shorter
+  quadrature intervals with several grid densities. Lean checks the tail bound and
+  requires an enclosure that excludes zero before publication.
 - `verified-lmfdb produce ec-witness` checks native row joins and treats supplied values
   as assertions. It uses the same Python arithmetic proposals. The remaining Lean benchmark
   proposes abc factorization and central-value or first-derivative enclosures for rank search.
@@ -166,6 +168,7 @@ catalogue, and checked fixture library.
 | Conductor and root numbers | `conductor`, `global_root_number`, and local rows with `minimality` and applicable `local_data` | Uses the current arithmetic verification routes and the documented modularity assumption where required. |
 | Euler coefficients | `ap` or `aplist`, and `anlist` | Prime coefficients require checked local minimality at the supplied indices. The full Dirichlet prefix uses the relevant coefficient and local-factor prerequisites. The native `trace_hash` is a separate proof-attachment route. |
 | Torsion and point orders | `torsion_bound`, `torsion_generators`, `torsion_generator_orders`, `torsion`, and `torsion_structure` | Membership, exact point order and divisibility bounds are separate conclusions. An exact group result requires a matching checked bound and sufficient generating evidence. |
+| Exceptional Serre triples | `serre_invariants` with `minimality` | The generator uses the discriminant's prime exponents on semistable equations with good reduction at 2. Lean checks completeness for the arithmetic Serre recipe. |
 | Trace hash and Cremona singleton label | Proof attachment | The single-knowl producer reports `not_attempted` with `needs_lean_proof_attachment` for these routes. |
 
 A partial result is a valid certificate: the failed knowls are absent optional fields.

@@ -12,7 +12,7 @@ from verified_lmfdb.produce import class_two
 from verified_lmfdb.produce.class_two import ABC, ATTACHMENTS, RANK, SPECIAL
 from verified_lmfdb.produce.equation import primes
 from verified_lmfdb.produce.knowl import Status
-from verified_lmfdb.produce.numeric_recipe import rank_recipe
+from verified_lmfdb.produce.numeric_recipe import choose_rank_recipe, rank_recipe
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN_REQUIRED = pytest.mark.skipif(
@@ -23,6 +23,7 @@ CURVES = {
     "37a1": [0, 0, 1, -1, 0],
     "112a2": [0, 1, 0, 0, 4],
 }
+RANK_ONE_286_B1 = [1, 1, 0, -33, 61]
 
 
 @pytest.mark.parametrize("label", CURVES)
@@ -56,6 +57,24 @@ def test_reference_decimal_parsing() -> None:
     assert class_two.report_reference("1e1000000", Fraction(1), Fraction(0)) == {
         "status": "invalid"
     }
+
+
+def test_rank_one_schedule_above_old_conductor_range() -> None:
+    recipe = choose_rank_recipe(RANK_ONE_286_B1, 286, -1)
+    assert recipe is not None
+    assert recipe.order == 1
+    assert recipe.special_bounds[0] > 0
+    assert int(recipe.body["parameters"]["cutoff"]) < 33
+
+
+@LEAN_REQUIRED
+def test_replay_recovered_rank_one_and_special_value() -> None:
+    rank, special = class_two.propose_analytic(RANK_ONE_286_B1)
+    assert rank["analytic_rank"] == 1
+    candidate = class_two.witness(
+        tuple(RANK_ONE_286_B1), {RANK: rank, SPECIAL: special}
+    )
+    class_two.verify(candidate, [RANK, SPECIAL])
 
 
 def test_keeps_independent_abc_when_analytic_route_rejects(
