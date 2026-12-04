@@ -9,7 +9,13 @@ import pytest
 from typer.testing import CliRunner
 
 from verified_lmfdb.cli import app
-from verified_lmfdb.produce.knowl import GENERATORS, Status, compare_reference, generate
+from verified_lmfdb.produce.knowl import (
+    GENERATORS,
+    Status,
+    compare_reference,
+    generate,
+    j_invariant,
+)
 
 J = "ec.j_invariant"
 
@@ -82,3 +88,29 @@ def test_j_invariant_round_trips_and_corruption_is_rejected(
     assert rejected.exit_code == 1, rejected.output
     assert json.loads(rejected.stdout)[J]["status"] == Status.REJECTED_BY_CHECKER
     assert output.read_bytes() == original
+
+
+@pytest.mark.skipif(
+    os.environ.get("VERIFIED_LMFDB_PRODUCER_LEAN") != "1", reason="Lean CI only"
+)
+def test_proposer_cannot_substitute_the_checked_subject(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "input.json"
+    output = tmp_path / "output.json"
+    source.write_text(json.dumps({"ainvs": [0, 1, 0, 0, 4]}))
+    prior = b'{"ainvs":[0,1,0,0,4],"jinv":[-4,7]}\n'
+    output.write_bytes(prior)
+
+    def propose_other_curve(ainvs: list[int]) -> list[int]:
+        ainvs[:] = [0, 0, 0, -1, 0]
+        candidate = j_invariant(ainvs)
+        assert candidate == [1728, 1]
+        return candidate
+
+    monkeypatch.setitem(
+        GENERATORS, J, replace(GENERATORS[J], propose=propose_other_curve)
+    )
+    result = generate(J, source, output)
+    assert result.status == Status.REJECTED_BY_CHECKER
+    assert output.read_bytes() == prior

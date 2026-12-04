@@ -58,7 +58,8 @@ uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
 
 Build the checker with `make certificates` before running the generator locally.
 The JSON input supplies the five integral a-invariants. PARI proposes the exact
-j-invariant independently of the LMFDB claim. The command publishes the witness
+j-invariant independently of the LMFDB claim. The producer retains the original
+curve equation for verification. The command publishes the witness
 only after Lean checks the typed `jInvariant` Fact. It writes a per-knowl status
 report to stdout. The report compares any supplied reference value exactly after
 verification and records agreement or a mismatch. `make test-lmfdb-ci` covers

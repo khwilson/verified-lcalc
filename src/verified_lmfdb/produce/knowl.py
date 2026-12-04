@@ -155,7 +155,8 @@ def generate(knowl: str, source: Path, output: Path) -> Report:
             or any(type(value) is not int for value in ainvs)
         ):
             raise ValueError("Expected exactly five integral a-invariants")
-        candidate = entry.propose(ainvs)
+        # The submitted subject stays separate from the untrusted proposer.
+        candidate = entry.propose(ainvs.copy())
         witness = {"ainvs": ainvs, entry.field: candidate}
         data = (json.dumps(witness, indent=2) + "\n").encode("utf-8")
     except (OSError, ValueError) as error:
