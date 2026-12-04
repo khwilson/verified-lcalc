@@ -5,9 +5,9 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Modularity.Canonical
+public import VerifiedLmfdb.Verification.Modularity.Canonical
 public import VerifiedLmfdb.Certificate.Witnesses.Assumptions
-public import VerifiedLmfdb.NumericalRankSoundness
+public import VerifiedLmfdb.Verification.NumericalRankSoundness
 public import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-! Opt-in modular interpretations of exact and numerical certificate evidence. -/

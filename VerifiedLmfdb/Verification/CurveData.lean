@@ -5,8 +5,8 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.EllipticCurve.MinimalArithmetic
-public import VerifiedLmfdb.EllipticCurve.ReductionArithmetic
+public import VerifiedLmfdb.Verification.EllipticCurve.MinimalArithmetic
+public import VerifiedLmfdb.Verification.EllipticCurve.ReductionArithmetic
 public import VerifiedLmfdb.Verification.Support.EllipticWitness
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Formula.Chord
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.Integral

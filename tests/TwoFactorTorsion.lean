@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import VerifiedLmfdb.Verification.CurveData
-import VerifiedLmfdb.EllipticCurve.TorsionBound
-import VerifiedLmfdb.EllipticCurve.TwoFactorTorsion
+import VerifiedLmfdb.Verification.EllipticCurve.TorsionBound
+import VerifiedLmfdb.Verification.EllipticCurve.TwoFactorTorsion
 import Lean
 
 /-!

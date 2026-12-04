@@ -1,9 +1,14 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Modularity.Canonical
-public import VerifiedLmfdb.EllipticCurve.Modularity.FastSign
-public import VerifiedLmfdb.EllipticCurve.Modularity.CentralIntegral
-public import VerifiedLmfdb.Analytic
+public import VerifiedLmfdb.Verification.Modularity.Canonical
+public import VerifiedLmfdb.Verification.Modularity.FastSign
+public import VerifiedLmfdb.Verification.Modularity.CentralIntegral
+public import VerifiedLmfdb.Verification.Analytic
 
 /-!
 # Negative-sign analytic certification

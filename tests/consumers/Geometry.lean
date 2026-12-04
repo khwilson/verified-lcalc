@@ -4,7 +4,7 @@ Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
 import VerifiedLmfdbTests.Fixtures.Geometry
-import VerifiedLmfdb.UpstreamCandidates.TauCeti.ConductorDenominator
+import VerifiedLmfdb.Upstream.TauCeti.ConductorDenominator
 
 /-! Import the normalized twist, geometric-endomorphism, and Szpiro contracts. -/
 

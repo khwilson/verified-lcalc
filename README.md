@@ -155,7 +155,7 @@ Local ignored service state and database volumes were not deleted.
 
 The production/test layout is documented in [tests/README.md](tests/README.md).
 Explicit assumptions are isolated in [Assumptions/README.md](VerifiedLmfdb/Assumptions/README.md),
-local reduction in [Tate/README.md](VerifiedLmfdb/EllipticCurve/Tate/README.md),
+local reduction in [Tate/README.md](VerifiedLmfdb/Verification/Tate/README.md),
 and active numerical modules in [Numerics/README.md](VerifiedLmfdb/Numerics/README.md).
 
 
@@ -169,7 +169,7 @@ contains the extracted, compiled upstream candidates and separate proof obligati
 
 Original project code is available under the [MIT License](LICENSE), except where
 a file or directory specifies another license. Third-party material retains its
-existing terms and attribution, including the [PARI-derived wild root-number tables](VerifiedLmfdb/EllipticCurve/Tate/WildRootCore.lean)
+existing terms and attribution, including the [PARI-derived wild root-number tables](VerifiedLmfdb/Numerics/Tate/WildRootCore.lean)
 ([GPL-2.0-or-later](LICENSES/PARI-GPL-2.0-or-later.txt)), the
 [Apache-2.0 upstream ports](VerifiedLmfdb/Upstream/LICENSE) and their
 [attribution notices](VerifiedLmfdb/Upstream/TauCeti/NOTICE.md), and the

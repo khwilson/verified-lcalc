@@ -1,4 +1,6 @@
-# Historical TauCeti port provenance
+# TauCeti candidates and historical port provenance
+
+The [active candidate modules](CANDIDATES.md) sit alongside these provenance records.
 
 The elliptic-curve adapters import the published TauCeti package directly.
 The [build guide](../../../docs/BUILD.md) gives the active commit and cache instructions.

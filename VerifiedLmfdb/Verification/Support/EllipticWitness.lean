@@ -12,9 +12,9 @@ public import VerifiedLmfdb.Certificate.Witnesses.EllipticWitness
 public import VerifiedLmfdb.Verification.Support.Torsion
 public import VerifiedLmfdb.Verification.Support.AlgebraicRank
 public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
-public import VerifiedLmfdb.EllipticCurve.AlgebraicRank
-public import VerifiedLmfdb.EllipticCurve.DerivativeCore
-public import VerifiedLmfdb.EllipticCurve.Tate.WildRootCore
+public import VerifiedLmfdb.Verification.EllipticCurve.AlgebraicRank
+public import VerifiedLmfdb.Numerics.EllipticCurve.DerivativeCore
+public import VerifiedLmfdb.Numerics.Tate.WildRootCore
 
 /-! # Input for elliptic-curve certification
 

@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.InfiniteOrder
-public import VerifiedLmfdb.EllipticCurve.PointIndependence
+public import VerifiedLmfdb.Verification.EllipticCurve.InfiniteOrder
+public import VerifiedLmfdb.Verification.EllipticCurve.PointIndependence
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 public meta import Lean
 

@@ -1,8 +1,15 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Correctness
-public import VerifiedLmfdb.EllipticCurve.Euler
+public import VerifiedLmfdb.Verification.EllipticCurve.Correctness
+public import VerifiedLmfdb.Verification.EllipticCurve.Euler
 public import VerifiedLmfdbTests.Arithmetic.Examples
+
+/-! # Point, trace and local-factor checks for the conductor-11 fixture -/
 
 @[expose] public section
 open VerifiedLmfdb
@@ -25,7 +32,8 @@ theorem trace_two :
 theorem euler_factor_two (k : ℕ) :
     localCoefficient (-2) 2 k = PowerSeries.coeff k
       (PowerSeries.invOfUnit
-        (1 - PowerSeries.C (-2 : Int) * PowerSeries.X + PowerSeries.C (2 : Int) * PowerSeries.X ^ 2) 1) :=
+        (1 - PowerSeries.C (-2 : Int) * PowerSeries.X +
+          PowerSeries.C (2 : Int) * PowerSeries.X ^ 2) 1) :=
   localCoefficient_eq_coeff_invOfUnit (-2) 2 k
 
 end VerifiedLmfdbTests.Fixtures.Curve11Arithmetic

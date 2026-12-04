@@ -8,7 +8,7 @@ module
 public import VerifiedLmfdb.Certificate.Witnesses.ArtifactData
 public import VerifiedLmfdb.Certificate.Analytic.EvidencePredicates
 public import VerifiedLmfdb.Certificate.Analytic.EnclosurePredicates
-public import VerifiedLmfdb.EllipticCurve.Modularity.Canonical
+public import VerifiedLmfdb.Verification.Modularity.Canonical
 
 /-! # Opt-in analytic evidence for the modularity assumption
 

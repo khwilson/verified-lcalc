@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Tactic.CertifyEC
-import VerifiedLmfdb.EllipticCurve.Modularity.Realization
+import VerifiedLmfdb.Verification.Modularity.Realization
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.WorkedExamples.Reduced
 
 /-! # Conditional interpolation checks for the LMFDB 11.a2 Iwasawa row
