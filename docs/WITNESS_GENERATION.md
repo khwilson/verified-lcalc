@@ -363,11 +363,15 @@ uv run --locked verified-lmfdb store reuse ec.j_invariant \
 Lean audit. An optional `--provenance` JSON object carries source or generator metadata.
 `replay` and `reuse` recheck the original bytes against the current request. Both return
 the validation recorded at storage and the new validation. `reuse` also publishes the
-checked bytes. Replacing a row for the same exact request requires a successful new
-validation.
+checked bytes. For grouped discriminant and bad-reduction facts, each submitted
+component needs its own checked value in the typed result. Replacing a row for the same
+exact request requires a successful new validation. Keep the database and the sibling
+SQLite journal, WAL and shared-memory paths separate from the inputs and output.
 
 Each validation names the verifier Git revision and the typed proof selected for that
-knowl. It records the proof's explicit hypotheses, its kernel axiom dependencies and
+knowl. The store asks Lake to refresh the checker under the shared build lock before
+loading its modules. Commit changes to the verifier and its build inputs before replay.
+The audit records the proof's explicit hypotheses, its kernel axiom dependencies and
 the project-specific assumptions actually used. When the checker also emits an
 unconditional legacy theorem, its axiom dependencies are shown separately. For example,
 a typed conductor or analytic rank proof can take an explicit arithmetic modular

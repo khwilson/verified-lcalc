@@ -153,6 +153,22 @@ def check_destination(destination: Path, *protected: Path) -> None:
         raise ValueError("Destination aliases a protected input")
 
 
+def sqlite_paths(database: Path) -> tuple[Path, ...]:
+    """Include the main file and sidecars SQLite may create or remove."""
+    bases = dict.fromkeys((database, database.resolve()))
+    return tuple(
+        path.with_name(f"{path.name}{suffix}")
+        for path in bases
+        for suffix in ("", "-journal", "-wal", "-shm")
+    )
+
+
+def check_database(database: Path, *inputs: Path) -> None:
+    """Keep candidate and request files out of SQLite's file namespace."""
+    for path in sqlite_paths(database):
+        check_destination(path, *inputs)
+
+
 def save(
     database: Path,
     knowl: str,
@@ -266,7 +282,7 @@ def put(
     checkout()
     try:
         protected = (request, witness, provenance) if provenance else (request, witness)
-        check_destination(database, *protected)
+        check_database(database, *protected)
         metadata = parse(provenance.read_bytes(), "provenance") if provenance else None
         show(
             save(database, knowl, Request.read(request), witness.read_bytes(), metadata)
@@ -280,6 +296,7 @@ def replay_command(knowl: str, request: RequestPath, database: Database) -> None
     """Recheck the stored candidate and report historic and fresh proof dependencies."""
     checkout()
     try:
+        check_database(database, request)
         _, report = replay(database, knowl, Request.read(request))
         show(report)
     except (OSError, ValueError, SQLAlchemyError) as error:
@@ -296,9 +313,10 @@ def reuse(
     """Publish a stored candidate to a file after checking it again."""
     checkout()
     try:
-        check_destination(output, request, database)
+        check_database(database, request, output)
+        check_destination(output, request, *sqlite_paths(database))
         candidate, report = replay(database, knowl, Request.read(request))
-        check_destination(output, request, database)
+        check_destination(output, request, *sqlite_paths(database))
         atomic_write(output, candidate)
         show(report)
     except (OSError, ValueError, SQLAlchemyError) as error:
