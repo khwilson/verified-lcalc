@@ -65,3 +65,4 @@ test-lmfdb-ci:
 	$(LOCK) uv run --locked verified-lmfdb reports contracts
 	$(LOCK) uv run --locked verified-lmfdb produce example
 	VERIFIED_LMFDB_PRODUCER_LEAN=1 $(LOCK) uv run --locked python tests/test_produce_ec_witness.py
+	VERIFIED_LMFDB_PRODUCER_LEAN=1 $(LOCK) uv run --locked --extra pari --no-build-package cypari2 pytest -q tests/test_produce_knowl.py

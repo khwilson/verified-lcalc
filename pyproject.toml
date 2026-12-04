@@ -10,6 +10,8 @@ dependencies = [
 [project.optional-dependencies]
 # `verified-lmfdb lmfdb download-sql` connects to the LMFDB SQL mirror.
 sql = ["psycopg[binary]>=3.3,<4"]
+# Published wheels bundle PARI 2.19.1, which the generator checks at runtime.
+pari = ["cypari2==2.2.9"]
 
 [project.scripts]
 verified-lmfdb = "verified_lmfdb.cli:app"

@@ -41,6 +41,31 @@ These come from `AGENTS.md` and the existing producer, and the plan does not rel
 The plan below organizes that existing work by what evidence LMFDB kept, and says what
 is missing.
 
+## Run the first knowl generator
+
+Use the pinned `cypari2` 2.2.9 wheels on macOS 15+ and Linux. The wheels bundle
+PARI 2.19.1 and the generator checks both loaded versions. The lockfile records
+the wheel hashes. CI uses the wheel-only install so a suitable prebuilt wheel
+loads the same PARI release across platforms. See the
+[cypari2 release files](https://pypi.org/project/cypari2/2.2.9/#files) and the
+[PARI release](https://pari.math.u-bordeaux.fr/download.html).
+
+```bash
+uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
+  produce knowl ec.j_invariant tests/fixtures/lmfdb/112.a2.json \
+  --output /tmp/112.a2-j.json
+```
+
+Build the checker with `make certificates` before running the generator locally.
+The JSON input supplies the five integral a-invariants. PARI proposes the exact
+j-invariant independently of the LMFDB claim. The producer retains the original
+curve equation for verification. The command publishes the witness
+only after Lean checks the typed `jInvariant` Fact. It writes a per-knowl status
+report to stdout. The report compares any supplied reference value exactly after
+verification and records agreement or a mismatch. `make test-lmfdb-ci` covers
+valid input, an altered reference
+claim, and a corrupted proposed invariant.
+
 ## What LMFDB keeps and discards
 
 I grouped the 101 columns by the sentence in `lmfdb-producer-next-steps.json`. The
