@@ -9,7 +9,7 @@ import pytest
 from typer.testing import CliRunner
 
 from verified_lmfdb.cli import app
-from verified_lmfdb.produce.knowl import GENERATORS, Status, generate
+from verified_lmfdb.produce.knowl import GENERATORS, Status, compare_reference, generate
 
 J = "ec.j_invariant"
 
@@ -21,17 +21,32 @@ def test_invalid_equation_reports_generation_failure(
     source = tmp_path / "input.json"
     output = tmp_path / "output.json"
     source.write_text(json.dumps({"ainvs": ainvs}))
-    status, _ = generate(J, source, output)
-    assert status == Status.GENERATION_FAILED
+    result = generate(J, source, output)
+    assert result.status == Status.GENERATION_FAILED
     assert not output.exists()
 
 
 def test_unregistered_knowl_is_not_attempted(tmp_path: Path) -> None:
     source = tmp_path / "input.json"
     output = tmp_path / "output.json"
-    status, _ = generate("ec.unregistered", source, output)
-    assert status == Status.NOT_ATTEMPTED
+    result = generate("ec.unregistered", source, output)
+    assert result.status == Status.NOT_ATTEMPTED
     assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("-4/7", "match"),
+        (["-8", "14"], "match"),
+        (0, "mismatch"),
+        ([-4, 0], "invalid"),
+        (False, "invalid"),
+        (None, "not_provided"),
+    ],
+)
+def test_reference_comparison_is_exact(value: object, expected: str) -> None:
+    assert compare_reference(value, [-4, 7])["status"] == expected
 
 
 @pytest.mark.skipif(
@@ -44,13 +59,18 @@ def test_j_invariant_round_trips_and_corruption_is_rejected(
     output = tmp_path / "output.json"
     command = ["produce", "knowl", J, str(source), "--output", str(output)]
     runner = CliRunner()
-    for claim in ([-4, 7], [999, 1]):
+    for claim, comparison in (([-4, 7], "match"), ([999, 1], "mismatch")):
         source.write_text(json.dumps({"ainvs": [0, 1, 0, 0, 4], "jinv": claim}))
         result = runner.invoke(app, command)
         assert result.exit_code == 0, result.output
         row = json.loads(result.stdout)[J]
         assert row["status"] == Status.VERIFIED
         assert row["provenance"]["pari"] == "2.19.1"
+        assert row["reference"] == {
+            "status": comparison,
+            "claimed": claim,
+            "verified": [-4, 7],
+        }
         assert json.loads(output.read_text()) == {
             "ainvs": [0, 1, 0, 0, 4],
             "jinv": [-4, 7],

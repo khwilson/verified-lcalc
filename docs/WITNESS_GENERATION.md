@@ -60,7 +60,9 @@ Build the checker with `make certificates` before running the generator locally.
 The JSON input supplies the five integral a-invariants. PARI proposes the exact
 j-invariant independently of the LMFDB claim. The command publishes the witness
 only after Lean checks the typed `jInvariant` Fact. It writes a per-knowl status
-report to stdout. `make test-lmfdb-ci` covers valid input, an altered reference
+report to stdout. The report compares any supplied reference value exactly after
+verification and records agreement or a mismatch. `make test-lmfdb-ci` covers
+valid input, an altered reference
 claim, and a corrupted proposed invariant.
 
 ## What LMFDB keeps and discards

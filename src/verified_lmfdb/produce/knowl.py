@@ -1,10 +1,12 @@
 """Propose a knowl-keyed JSON witness and publish it after Lean checks the Fact."""
 
 import json
+import re
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from fractions import Fraction
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
@@ -81,11 +83,57 @@ GENERATORS = {
 }
 
 
-def generate(knowl: str, source: Path, output: Path) -> tuple[Status, str]:
+@dataclass(frozen=True)
+class Report:
+    """One knowl's verification status and optional post-check comparison."""
+
+    status: Status
+    reason: str
+    reference: dict[str, object] | None = None
+
+
+def reference_rational(value: object) -> Fraction:
+    """Read the exact rational encodings used by the LMFDB j-invariant claim."""
+    if isinstance(value, str) and "/" in value:
+        terms: Sequence[object] = value.split("/")
+    elif isinstance(value, list):
+        terms = value
+    else:
+        terms = [value, 1]
+    if len(terms) != 2 or any(
+        type(part) is not int
+        and (
+            not isinstance(part, str) or not re.fullmatch(r"-?(?:0|[1-9][0-9]*)", part)
+        )
+        for part in terms
+    ):
+        raise ValueError("Expected an exact rational")
+    numerator, denominator = (int(str(part)) for part in terms)
+    if denominator <= 0:
+        raise ValueError("Expected a positive denominator")
+    return Fraction(numerator, denominator)
+
+
+def compare_reference(value: object, verified: list[int]) -> dict[str, object]:
+    """Report reference agreement without affecting the checked witness."""
+    if value is None:
+        return {"status": "not_provided"}
+    try:
+        claimed = reference_rational(value)
+    except ValueError:
+        return {"status": "invalid", "supplied": value}
+    return {
+        "status": "match" if claimed == Fraction(*verified) else "mismatch",
+        "claimed": [claimed.numerator, claimed.denominator],
+        "verified": verified,
+    }
+
+
+def generate(knowl: str, source: Path, output: Path) -> Report:
     """Verify one generated witness, and save it only when its Fact is present."""
     entry = GENERATORS.get(knowl)
     if entry is None:
-        return Status.NOT_ATTEMPTED, "No generator is registered for this knowl"
+        return Report(Status.NOT_ATTEMPTED, "No generator is registered for this knowl")
     try:
         if source.resolve() == output.resolve() or (
             output.exists() and source.samefile(output)
@@ -96,6 +144,7 @@ def generate(knowl: str, source: Path, output: Path) -> tuple[Status, str]:
                 source.read_text(encoding="utf-8"),
                 object_pairs_hook=unique_object,
                 parse_constant=invalid_constant,
+                parse_float=str,
             ),
             "input",
         )
@@ -106,10 +155,11 @@ def generate(knowl: str, source: Path, output: Path) -> tuple[Status, str]:
             or any(type(value) is not int for value in ainvs)
         ):
             raise ValueError("Expected exactly five integral a-invariants")
-        witness = {"ainvs": ainvs, entry.field: entry.propose(ainvs)}
+        candidate = entry.propose(ainvs)
+        witness = {"ainvs": ainvs, entry.field: candidate}
         data = (json.dumps(witness, indent=2) + "\n").encode("utf-8")
     except (OSError, ValueError) as error:
-        return Status.GENERATION_FAILED, str(error)
+        return Report(Status.GENERATION_FAILED, str(error))
     with tempfile.TemporaryDirectory(prefix="produce-knowl-") as directory:
         work = Path(directory)
         (work / "witness.json").write_bytes(data)
@@ -126,12 +176,16 @@ example : Generated.certificate.{entry.projection}.isSome = true := rfl
         try:
             invoke([str(check)])
         except ValueError as error:
-            return Status.REJECTED_BY_CHECKER, str(error)
+            return Report(Status.REJECTED_BY_CHECKER, str(error))
     try:
         atomic_write(output, data)
     except OSError as error:
-        return Status.GENERATION_FAILED, str(error)
-    return Status.VERIFIED, f"Lean emitted the typed {entry.projection} Fact"
+        return Report(Status.GENERATION_FAILED, str(error))
+    return Report(
+        Status.VERIFIED,
+        f"Lean emitted the typed {entry.projection} Fact",
+        compare_reference(subject.get(entry.field), candidate),
+    )
 
 
 def main(
@@ -141,10 +195,11 @@ def main(
 ) -> None:
     """Generate and verify a JSON witness for one LMFDB knowl."""
     checkout()
-    status, reason = generate(knowl, input, output)
-    report: dict[str, object] = {"status": status, "reason": reason}
-    if status == Status.VERIFIED:
+    result = generate(knowl, input, output)
+    report: dict[str, object] = {"status": result.status, "reason": result.reason}
+    if result.status == Status.VERIFIED:
         report["provenance"] = GENERATORS[knowl].provenance
-    typer.echo(json.dumps({knowl: report}, sort_keys=True))
-    if status != Status.VERIFIED:
+        report["reference"] = result.reference
+    typer.echo(json.dumps({knowl: report}, sort_keys=True, allow_nan=False))
+    if result.status != Status.VERIFIED:
         raise typer.Exit(1)
