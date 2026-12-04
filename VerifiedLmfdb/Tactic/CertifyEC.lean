@@ -6,6 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.DerivativeCertification
+public import VerifiedLmfdb.Verification.NumericalPrimePrefix
 public import VerifiedLmfdb.Verification.PrattMinimality
 public import VerifiedLmfdb.Tactic.CertifyECData
 public import VerifiedLmfdb.Tactic.CertifyECPoints
@@ -17,7 +18,6 @@ public import VerifiedLmfdb.Tactic.CertifyECCremona
 public import VerifiedLmfdb.Tactic.CertifyECRecord
 public import VerifiedLmfdb.Tactic.CertifyECCatalogueRank
 public import VerifiedLmfdb.Tactic.CertifyECMordellWeil
-import VerifiedLmfdb.Verification.NumericalPrimePrefix
 public meta import VerifiedLmfdb.Tactic.FieldCatalogue
 public meta import Lean
 
