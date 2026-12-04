@@ -1,3 +1,5 @@
+import { catalogueLink, loadCurve, loadWitness, witnessLabel } from "./catalogue-source.mjs";
+
 const JSON_TOKEN = /"(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})|[^"\\\u0000-\u001f])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}\[\]:,]|[ \t\r\n]+/g;
 
 export function formatWitness(raw) {
@@ -86,18 +88,15 @@ const replayStatus = {
 };
 
 async function showWitness() {
-  const label = location.pathname.split("/")[2];
+  const label = witnessLabel();
   byId("label").textContent = label;
   byId("back").textContent = "Back to " + label;
-  byId("back").href = "/?q=" + label + "&curve=" + label;
+  byId("back").href = catalogueLink(label);
   byId("assumptions").href = byId("back").href + "#assumptions";
   document.title = label + " · Exact witness";
-  const api = "/api/curves/" + label;
-  const [detailResponse, witnessResponse] = await Promise.all([
-    fetch(api), fetch(api + "/witness.json"),
+  const [curve, witnessResponse] = await Promise.all([
+    loadCurve(label), loadWitness(label),
   ]);
-  if (!detailResponse.ok) throw new Error("The curve could not be loaded.");
-  const curve = await detailResponse.json();
   if (witnessResponse.status === 404 && !curve.witness_sha256) {
     byId("summary").textContent = "No witness has been generated for this curve.";
     return;

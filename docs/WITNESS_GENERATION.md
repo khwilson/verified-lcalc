@@ -398,6 +398,11 @@ startup, imports and other time outside the timed commands, including in a
 short final batch. The allocated times add up to measured validation wall time.
 `report.json` records the inputs and software revisions, coverage by knowl,
 per-batch measurements, and the totals, median and p95 for each timing measure.
+The producer and verifier revisions are recorded separately. The reported command
+uses the imported Python package's checkout as the uv project and the Lean checkout
+as its working directory. The producer must come from a source checkout.
+Any modified or untracked producer source, project configuration, or dependency
+lockfile is listed with its working-file SHA-256. A removed file is recorded as null.
 Rejected candidates remain in the timing and coverage counts. Setup and
 build-lock waits are recorded separately. Run with warm artifacts and keep
 the output directory outside Git.
@@ -467,7 +472,10 @@ uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
 
 The command stages one exact JSON candidate per curve before beginning Lean
 replay. It publishes each completed batch transactionally. Use `--generate-only`
-to stage candidates without running Lean. For a local reader, `lmfdb_curves_v1`
+to stage candidates before hydrating Lean's dependencies. Replay checks the
+hydrated dependencies against the committed pins. You can resume with a different
+Lean thread cap or host while keeping the same snapshot and verifier.
+For a local reader, `lmfdb_curves_v1`
 contains the original SQL row, normalized equation, reference analytic rank,
 candidate JSON and replay status. `lmfdb_knowl_results_v1` joins by `label`
 and records which individual projections verified, were omitted, or failed.
@@ -492,7 +500,10 @@ download against the SHA-256 digest recorded for the candidate.
 SQLite. Each verified result shows its checked values and can display its
 Lean statement, axiom dependencies and explicit hypotheses. The analytic
 rank row also shows the evaluator settings and exact rational bounds.
-Completed audits are cached beside the database. To audit while a bulk replay
+Completed audits and audit errors are recorded in SQLite's
+`lmfdb_proof_audits_v1` table, keyed by witness digest and verifier revision.
+The catalogue imports matching reports from the previous sidecar cache on startup.
+To audit while a bulk replay
 runs, use a verifier checkout at the recorded revision with its own
 `.lake/packages` directory. Audits against a shared directory wait for its
 Lake build lock.
@@ -502,6 +513,31 @@ Run the same audit over a complete snapshot with
 The command skips cached audits, follows newly replayed curves, and records
 errors per curve so the remaining audits can proceed. Restarting the command
 reuses finished reports and retries errors.
+
+### Publishing the catalogue on GitHub Pages
+
+Export the first 10,000 curves in snapshot order. The exporter reads a single
+committed SQLite transaction, including its saved proof audits, so it can run
+while local generation and replay continue.
+
+```bash
+uv run --locked verified-lmfdb store export-pages \
+  output/lmfdb-sql-10000.sqlite output/witness-catalogue.zip
+shasum -a 256 output/witness-catalogue.zip
+```
+
+The ZIP contains a search directory with 100-curve chunks, on-demand curve details, exact witness JSON,
+saved proof audits, and a manifest with source and verifier pins and file
+digests. GitHub Pages uses the same search and witness screens as the local
+browser. It fetches only the search chunks needed by the selected filters and page.
+Proof disclosures show the reports saved at export time.
+
+Attach the reviewed ZIP as `witness-catalogue.zip` to a GitHub release. On
+`main`, run **Refresh certificate companion** with the release tag and the
+ZIP's SHA-256. The workflow verifies the ZIP, checks the full uncompressed site
+against the 1 GB Pages limit, and keeps the previous certificate catalogue at
+`published.html`. Pass the same inputs on later refreshes to keep serving that
+extract. Leave both inputs empty to assemble the original companion by itself.
 
 Use the local SQLite store to save a candidate you want to replay later. Build the
 checker with `make certificates`. The request file contains an integral `ainvs` array and

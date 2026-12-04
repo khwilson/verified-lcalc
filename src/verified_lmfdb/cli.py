@@ -32,6 +32,7 @@ from verified_lmfdb.produce import (
     ec_witness,
     example,
     knowl,
+    pages_snapshot,
     populate_store,
     store,
     store_browser,
@@ -107,6 +108,7 @@ app.add_typer(store.app, name="store")
 store.app.command("populate")(populate_store.main)
 store.app.command("browse")(store_browser.main)
 store.app.command("audit-all")(audit_all.main)
+store.app.command("export-pages")(pages_snapshot.main)
 
 reports = group("reports", "Write and check the field ledger, roadmap and snapshots.")
 reports.command("ledger")(ledger.main)

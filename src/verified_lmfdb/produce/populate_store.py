@@ -3,6 +3,7 @@
 import fcntl
 import hashlib
 import json
+import platform
 import sqlite3
 import subprocess
 import tempfile
@@ -12,8 +13,8 @@ from typing import Annotated, Any
 
 import typer
 
-from verified_lmfdb.bench.witness_pipeline import Curve, generate, toolchain, validate
-from verified_lmfdb.lean import lock
+from verified_lmfdb.bench.witness_pipeline import Candidate, Curve, generate, validate
+from verified_lmfdb.lean import cpu, lock
 from verified_lmfdb.lmfdb.download_sql import validate_rows
 from verified_lmfdb.paths import ROOT, checkout
 from verified_lmfdb.produce.knowl import Status
@@ -21,6 +22,7 @@ from verified_lmfdb.produce.pari import CYPARI_VERSION, PARI_VERSION, session
 from verified_lmfdb.produce.store import check_database, digest
 from verified_lmfdb.produce.store_replay import (
     CHECKER_BUILD,
+    dependency_pins,
     pinned_dependencies,
     revision,
 )
@@ -102,8 +104,23 @@ def seed(
     existing = conn.execute("SELECT metadata_json FROM lmfdb_snapshot_v1").fetchone()
     encoded = json.dumps(metadata, sort_keys=True)
     if existing is not None:
-        if existing[0] != encoded:
+        previous = json.loads(existing[0])
+        identity = ("verifier_revision", "lean", "dependencies")
+        if (
+            previous["schema"] != metadata["schema"]
+            or previous["snapshot"] != metadata["snapshot"]
+            or any(
+                previous["verifier"][key] != metadata["verifier"][key]
+                for key in identity
+            )
+        ):
             raise ValueError("SQLite run is pinned to a different snapshot or verifier")
+        if existing[0] != encoded:
+            with conn:
+                conn.execute(
+                    "UPDATE lmfdb_snapshot_v1 SET metadata_json = ? WHERE id = 1",
+                    (encoded,),
+                )
         return
     with conn:
         conn.execute("INSERT INTO lmfdb_snapshot_v1 VALUES (1, ?)", (encoded,))
@@ -113,6 +130,30 @@ def seed(
             VALUES (?, ?, ?, ?, ?, ?)""",
             rows,
         )
+
+
+def snapshot_metadata(root: Path, provenance: dict[str, Any]) -> dict[str, Any]:
+    """Record the intended verifier before hydration and separate execution settings."""
+    commit = revision(root)
+    dependencies = dependency_pins(
+        json.loads((root / "lake-manifest.json").read_bytes())
+    )
+    return {
+        "schema": "verified-lmfdb.snapshot-store.v1",
+        "snapshot": provenance,
+        "verifier": {
+            "verifier_revision": commit,
+            "lean": (root / "lean-toolchain").read_text().strip(),
+            "dependencies": dependencies,
+        },
+        "execution": {
+            "machine": platform.platform(),
+            "lean_threads": cpu.thread_budget(),
+            "pari": PARI_VERSION,
+            "cypari2": CYPARI_VERSION,
+        },
+        "verification": "certify_ec with its axiom audits and per-knowl typed projection checks",
+    }
 
 
 def populate(
@@ -129,18 +170,7 @@ def populate(
         ),
     )
     provenance, rows = load_snapshot(snapshot)
-    metadata = {
-        "schema": "verified-lmfdb.snapshot-store.v1",
-        "snapshot": provenance,
-        "verifier": {
-            **toolchain(),
-            "verifier_revision": revision(ROOT),
-            "dependencies": pinned_dependencies(ROOT),
-        },
-        "pari": PARI_VERSION,
-        "cypari2": CYPARI_VERSION,
-        "verification": "certify_ec with its axiom audits and per-knowl typed projection checks",
-    }
+    metadata = snapshot_metadata(ROOT, provenance)
     database.parent.mkdir(parents=True, exist_ok=True)
     with database.with_name(database.name + ".populate-lock").open("a") as guard:
         try:
@@ -155,7 +185,15 @@ def populate(
             with tempfile.TemporaryDirectory(prefix="verified-lmfdb-populate-") as temp:
                 stage(conn, rows, Path(temp), pari, cypari.PariError)
                 if not generate_only:
-                    replay(conn, rows, Path(temp), pari, cypari.PariError, batch_size)
+                    replay(
+                        conn,
+                        rows,
+                        Path(temp),
+                        pari,
+                        cypari.PariError,
+                        batch_size,
+                        metadata["verifier"],
+                    )
             return dict(
                 conn.execute(
                     "SELECT status, count(*) FROM lmfdb_curves_v1 GROUP BY status"
@@ -205,6 +243,46 @@ def stage(
         )
 
 
+def check_replay_pins(verifier: dict[str, Any]) -> None:
+    """Verify the checkout and hydrated dependencies against the snapshot."""
+    if revision(ROOT) != verifier["verifier_revision"]:
+        raise ValueError("The checker changed since staging began")
+    if pinned_dependencies(ROOT) != verifier["dependencies"]:
+        raise ValueError(
+            "The hydrated checker dependencies differ from the snapshot pins"
+        )
+
+
+def store_batch(conn: sqlite3.Connection, batch: list[Candidate]) -> None:
+    """Write per-curve results in the caller's transaction."""
+    for candidate in batch:
+        statuses = {row["status"] for row in candidate.outcomes.values()}
+        if candidate.command_error:
+            state = "rejected"
+        elif statuses & {Status.GENERATION_FAILED, Status.REJECTED_BY_CHECKER}:
+            state = "partial"
+        else:
+            state = "checked" if Status.VERIFIED in statuses else "unverified"
+        conn.execute(
+            """UPDATE lmfdb_curves_v1 SET status = ?, validation_command_seconds = ?,
+            validation_wall_seconds = ?, command_error = ? WHERE label = ?""",
+            (
+                state,
+                candidate.validation_seconds,
+                candidate.validation_wall_seconds,
+                candidate.command_error,
+                candidate.label,
+            ),
+        )
+        conn.executemany(
+            "INSERT INTO lmfdb_knowl_results_v1 VALUES (?, ?, ?, ?)",
+            [
+                (candidate.label, knowl, row["status"], json.dumps(row))
+                for knowl, row in candidate.outcomes.items()
+            ],
+        )
+
+
 def replay(
     conn: sqlite3.Connection,
     rows: list[tuple[Any, ...]],
@@ -212,13 +290,19 @@ def replay(
     pari: Any,
     pari_error: type[Exception],
     batch_size: int,
+    verifier: dict[str, Any],
 ) -> None:
     """Check the exact stored bytes and commit each completed batch for the app."""
     pending = conn.execute(
         "SELECT count(*) FROM lmfdb_curves_v1 WHERE status = 'generated'"
     ).fetchone()[0]
     if pending:
-        lock.run(list(CHECKER_BUILD), cwd=ROOT, root=ROOT, check=True)
+        with lock.build_lock(ROOT, CHECKER_BUILD):
+            if revision(ROOT) != verifier["verifier_revision"]:
+                raise ValueError("The checker changed since staging began")
+            pinned_dependencies(ROOT, allow_missing=True)
+            lock.run(list(CHECKER_BUILD), cwd=ROOT, root=ROOT, check=True)
+            check_replay_pins(verifier)
     for start in range(0, pending, batch_size):
         stored = conn.execute(
             """SELECT ordinal, witness_json, witness_sha256 FROM lmfdb_curves_v1
@@ -238,38 +322,16 @@ def replay(
             if digest(payload) != checksum or candidate.path.read_bytes() != payload:
                 raise ValueError(f"Candidate for {label} changed since generation")
             batch.append(candidate)
-        try:
-            validate(batch, 0, work)
-        except ValueError as error:
-            log = (work / "batch-0.log").read_text(encoding="utf-8")
-            raise ValueError(f"{error}\n{log[-6000:]}") from error
-        with conn:
-            for candidate in batch:
-                statuses = {row["status"] for row in candidate.outcomes.values()}
-                if candidate.command_error:
-                    state = "rejected"
-                elif statuses & {Status.GENERATION_FAILED, Status.REJECTED_BY_CHECKER}:
-                    state = "partial"
-                else:
-                    state = "checked" if Status.VERIFIED in statuses else "unverified"
-                conn.execute(
-                    """UPDATE lmfdb_curves_v1 SET status = ?, validation_command_seconds = ?,
-                    validation_wall_seconds = ?, command_error = ? WHERE label = ?""",
-                    (
-                        state,
-                        candidate.validation_seconds,
-                        candidate.validation_wall_seconds,
-                        candidate.command_error,
-                        candidate.label,
-                    ),
-                )
-                conn.executemany(
-                    "INSERT INTO lmfdb_knowl_results_v1 VALUES (?, ?, ?, ?)",
-                    [
-                        (candidate.label, knowl, row["status"], json.dumps(row))
-                        for knowl, row in candidate.outcomes.items()
-                    ],
-                )
+        with lock.build_lock(ROOT, CHECKER_BUILD):
+            check_replay_pins(verifier)
+            try:
+                validate(batch, 0, work)
+            except ValueError as error:
+                log = (work / "batch-0.log").read_text(encoding="utf-8")
+                raise ValueError(f"{error}\n{log[-6000:]}") from error
+            with conn:
+                store_batch(conn, batch)
+                check_replay_pins(verifier)
         typer.echo(
             f"Replayed {len(rows) - pending + start + len(batch)}/{len(rows)}", err=True
         )
