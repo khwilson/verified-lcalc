@@ -6,11 +6,11 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Certificate.Facts
-public import VerifiedLmfdb.EllipticCurve.Arithmetic
+public import VerifiedLmfdb.Numerics.EllipticCurve.Arithmetic
 import VerifiedLmfdb.Verification.PadicLog
 import Mathlib.Analysis.Normed.Group.Ultra
 public import Mathlib.Data.Nat.Log
-import VerifiedLmfdb.EllipticCurve.Correctness
+import VerifiedLmfdb.Verification.EllipticCurve.Correctness
 import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.Frobenius.Supersingular
 
 /-! # Verification of rank-zero ordinary p-adic regulator balls -/

@@ -1,4 +1,9 @@
-import VerifiedLmfdb.EllipticCurve.Modularity.SecondDerivative
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Verification.Modularity.SecondDerivative
 import Lean
 
 /-! # Reuse the compiled second Mellin moment and check its axiom dependencies -/

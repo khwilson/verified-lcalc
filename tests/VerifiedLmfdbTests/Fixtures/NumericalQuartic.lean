@@ -1,7 +1,14 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.NumericalRankSoundness
+public import VerifiedLmfdb.Verification.NumericalRankSoundness
 public import VerifiedLmfdbTests.Arithmetic.Monomial
+
+/-! # Numerical order checks on exact quartic examples -/
 
 @[expose] public section
 open VerifiedLmfdb
@@ -97,7 +104,8 @@ theorem small_does_not_imply_rank_four :
   constructor
   · intro k hk
     by_cases hz : k = 0 <;> norm_num [iteratedDeriv_const, hz]
-  · apply (analyticAt_const : AnalyticAt ℂ (fun _ : ℂ => (1 / 67108864 : ℂ)) 0).analyticOrderAt_eq_zero.mpr
+  · have h : AnalyticAt ℂ (fun _ : ℂ => (1 / 67108864 : ℂ)) 0 := analyticAt_const
+    apply h.analyticOrderAt_eq_zero.mpr
     norm_num
 
 end VerifiedLmfdbTests.Fixtures.NumericalQuartic

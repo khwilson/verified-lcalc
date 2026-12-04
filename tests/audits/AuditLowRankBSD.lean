@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 import VerifiedLmfdb.Verification.LowRankBSD
-import VerifiedLmfdb.EllipticCurve.AlgebraicRank
+import VerifiedLmfdb.Verification.EllipticCurve.AlgebraicRank
 
 /-! # Opt-in low-rank BSD axiom dependencies -/
 

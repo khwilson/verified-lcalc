@@ -24,7 +24,7 @@ sources:
   - title: Arithmetic and analytic certificate soundness for rational elliptic curves
     type: original-proof
     id: https://github.com/khwilson/verified-lcalc
-    location: VerifiedLmfdb/EllipticCurve/ and VerifiedLmfdb/Verification/
+    location: VerifiedLmfdb/Verification/EllipticCurve/ and VerifiedLmfdb/Verification/Modularity/
     relationship: formalizes
     note: The repository specifies the certificate formats and proves the soundness implications.
   - title: "On the Modularity of Elliptic Curves over Q: Wild 3-Adic Exercises"
@@ -116,19 +116,19 @@ status:
     - VerifiedLmfdb.Assumptions.analyticOrder_le_one_implies_finrank
   main_results:
     - declaration: VerifiedLmfdb.EllipticCurve.semistable_localPolynomial
-      file: VerifiedLmfdb/EllipticCurve/SemistableArithmetic.lean
+      file: VerifiedLmfdb/Verification/EllipticCurve/SemistableArithmetic.lean
       sorry_count: 0
       axioms: &standard_axioms [propext, Classical.choice, Quot.sound]
     - declaration: VerifiedLmfdb.EllipticCurve.wildRoot_correct
-      file: VerifiedLmfdb/EllipticCurve/Tate/WildArithmetic.lean
+      file: VerifiedLmfdb/Verification/Tate/WildArithmetic.lean
       sorry_count: 0
       axioms: *standard_axioms
     - declaration: VerifiedLmfdb.EllipticCurve.algebraic_finrank_lower_bound
-      file: VerifiedLmfdb/EllipticCurve/AlgebraicRank.lean
+      file: VerifiedLmfdb/Verification/EllipticCurve/AlgebraicRank.lean
       sorry_count: 0
       axioms: *standard_axioms
     - declaration: VerifiedLmfdb.Modularity.ModularRealization.formL_eq
-      file: VerifiedLmfdb/EllipticCurve/Modularity/RealizationIndependence.lean
+      file: VerifiedLmfdb/Verification/Modularity/RealizationIndependence.lean
       sorry_count: 0
       axioms: *standard_axioms
     - declaration: VerifiedLmfdb.Certification.certifyCentralWithRealization

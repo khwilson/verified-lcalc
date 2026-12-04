@@ -423,7 +423,8 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `period_geometry_fact),
     flat ["mwbsd"] "gens" vl[`EllipticWitness.generatorCoordinates] `generators.points_on_curve
-      [vl[`EllipticCertificate.mwGenerators], vl[`MwGeneratorsFact.correct]]
+      [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
+        vl[`MwGeneratorsFact.correct]]
       "Ordered rational affine points with curve membership."
       (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
     flat ["mwbsd"] "heights" vl[`EllipticWitness.canonicalHeights] `heights_report_matches
@@ -432,7 +433,8 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.canonicalHeights]]
       (verify := vl[`CertifyEC.certifyExtensionData]) (fact := some `canonical_heights_fact),
     flat ["mwbsd"] "ngens" vl[`EllipticWitness.generatorCount] `generators.count_valid
-      [vl[`EllipticCertificate.mwGenerators], vl[`MwGeneratorsFact.correct]]
+      [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
+        vl[`MwGeneratorsFact.family]]
       "Length of the checked rational generator list."
       [vl[`EllipticWitness.generatorCoordinates]]
       (verify := vl[`CertifyECData.certify]),
@@ -466,7 +468,8 @@ private def stored : List Route :=
       (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `tamagawa_product_fact),
     flat ["mwbsd"] "torsion_generators" vl[`EllipticWitness.torsionGeneratorCoordinates]
       `torsion_generators.points_on_curve
-      [vl[`EllipticCertificate.torsionGenerators], vl[`MwGeneratorsFact.correct]]
+      [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.torsion],
+        vl[`TorsionGeneratorFamilyFact.points], vl[`MwGeneratorsFact.correct]]
       "Ordered rational points, with exact torsion orders when separately verified."
       (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
     flat ["mwbsd"] "xcoord_integral_points" vl[`EllipticWitness.integralFiberRoots]
@@ -685,7 +688,8 @@ def extensions : List Path :=
       (verify := vl[`Certification.torsionDivisorFacts_of_check]),
     checkedPath ["torsion_generator_orders"] [vl[`EllipticWitness.torsionGeneratorOrders]]
       `torsion_generators.exact_order
-      [vl[`EllipticCertificate.torsionGeneratorOrders]]
+      [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.torsion],
+        vl[`TorsionGeneratorFamilyFact.orders]]
       "Exact orders on the indexed submitted generators."
       (verify := vl[`EllipticWitness.exactOrderCheck_sound]),
     checkedPath ["infinite_order_points"] [vl[`EllipticWitness.infiniteOrderPoints]]
@@ -804,7 +808,8 @@ private def columnKnowl (table field : String) : Option String :=
   | _, "sha" | _, "sha_primes" => some "ec.analytic_sha_order"
   | _, "szpiro_ratio" => some "ec.q.szpiro_ratio"
   | _, "torsion_structure" => some "ec.torsion_subgroup"
-  | _, "gens" | _, "ngens" => some "ec.mordell_weil_group"
+  | "ec_mwbsd", "gens" | "ec_mwbsd", "ngens"
+  | "ec_mwbsd", "torsion_generators" => some "ec.mw_generators"
   | _, "heights" => some "ec.canonical_height"
   | _, "real_period" => some "ec.q.real_period"
   | _, "sha_an" => some "ec.q.analytic_sha_value"

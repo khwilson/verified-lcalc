@@ -6,9 +6,9 @@ Authors: Kevin Wilson
 module
 
 import VerifiedLmfdb.Numerics.BoxSound
-public import VerifiedLmfdb.EllipticCurve.Modularity.FirstDerivative
-public import VerifiedLmfdb.EllipticCurve.Derivative
-public import VerifiedLmfdb.EllipticCurve.GlobalBounds
+public import VerifiedLmfdb.Verification.Modularity.FirstDerivative
+public import VerifiedLmfdb.Verification.EllipticCurve.Derivative
+public import VerifiedLmfdb.Verification.EllipticCurve.GlobalBounds
 
 /-! # Soundness of first-derivative enclosures for a modular realization -/
 

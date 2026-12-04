@@ -130,11 +130,12 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
   abcQuality : Option (AbcQualityFacts curve) := none
   /-- The checked integral points at the available proof strength. -/
   integralPoints : Option (IntegralPointsFact curve) := none
-  /-- Membership for the supplied rational generator coordinates. -/
-  mwGenerators : Option (MwGeneratorsFact curve) := none
+  /-- Checked free and torsion generator families, when supplied. -/
+  mwGenerators : Option (MordellWeilGeneratorsFact curve) := none
   /-- Checked Néron–Tate height enclosures for the generator list in its supplied order. -/
   canonicalHeight :
-    let source := (mwGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
+    let source := ((mwGenerators.bind MordellWeilGeneratorsFact.free).map
+      MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
     Option (CanonicalHeightFact source.2) := none
   /-- The supplied indexed integral points checked for infinite order. -/
   infiniteOrderPoints :
@@ -146,7 +147,8 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
     Option (IndependentPointFacts (fun i => (source.2 i).val)) := none
   /-- The indexed family from the rational generator list checked for integer independence. -/
   independentGeneratorPoints :
-    let source := (mwGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
+    let source := ((mwGenerators.bind MordellWeilGeneratorsFact.free).map
+      MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
     Option (IndependentPointFacts source.2) := none
   /-- Exact and partial evidence about the rational Mordell–Weil rank. -/
   rank : Option (RankFact curve) := none
@@ -200,20 +202,16 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
   padicRegulator : Option (RankZeroPadicRegulatorBallFact curve) := none
   /-- The checked normalized regulator ball for the producer's rank-one class model. -/
   storedPadicRegulator : Option (PadicRegulatorBallFact curve) := none
-  /-- The submitted rational points in input order. -/
-  torsionGenerators : Option (MwGeneratorsFact curve) := none
-  /-- Positive exact orders at the submitted indices, when checked. -/
-  torsionGeneratorOrders :
-    let source := (torsionGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
-    Option ((i : Fin source.1) → {m : ℕ+ // addOrderOf (source.2 i) = (m : ℕ)}) := none
   /-- The submitted points generate the full rational torsion subgroup, when proved. -/
   torsionGeneration :
-    let source := (torsionGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
+    let source := ((mwGenerators.bind MordellWeilGeneratorsFact.torsion).map
+      (·.points.family)).getD ⟨0, Fin.elim0⟩
     Option (PLift (AddSubgroup.closure (Set.range source.2) =
       AddCommGroup.torsion (curve.baseChange ℚ).toAffine.Point)) := none
   /-- The verified invariant factors and their images in the supplied family. -/
   torsionSubgroup :
-    let source := (torsionGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
+    let source := ((mwGenerators.bind MordellWeilGeneratorsFact.torsion).map
+      (·.points.family)).getD ⟨0, Fin.elim0⟩
     Option (TorsionSubgroupFact source.2) := none
   /-- Evidence that the full torsion order divides a checked positive bound. -/
   torsionDivisor : Option (TorsionDivisorFacts curve) := none

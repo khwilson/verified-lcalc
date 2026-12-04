@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 import VerifiedLmfdb.Verification.Support.AlgebraicRank
 import VerifiedLmfdb.Verification.Support.ExtensionData
 
-/-! This consumer uses the fact helpers that `VerifiedLmfdb.Certificates` no longer re-exports.
+/-! This consumer imports fact helpers outside the `VerifiedLmfdb.Certificate.Contracts` umbrella.
 
 `CertificateContracts` checks that the umbrella imports none of the `Verification.Support`
 helpers, so the examples that need them live here. -/

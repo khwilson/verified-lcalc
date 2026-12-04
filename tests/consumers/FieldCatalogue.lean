@@ -39,6 +39,16 @@ private def displayedSchema : List (String × List String) :=
    ("ec_torsion_growth", "degree field lmfdb_label torsion".splitOn " "),
    ("ec_iwasawa", "iwdata iwp0 lmfdb_label".splitOn " ")]
 
+-- These columns keep their table-qualified native names. The pinned renderers
+-- have no dedicated displayed knowl for them.
+private def nativeNameColumns : List (String × String) :=
+  [("ec_curvedata", "faltings_index"), ("ec_curvedata", "faltings_ratio"),
+   ("ec_curvedata", "modm_images"), ("ec_curvedata", "potential_good_reduction"),
+   ("ec_curvedata", "squarefree_disc"), ("ec_curvedata", "torsion_primes"),
+   ("ec_classdata", "anlist"), ("ec_classdata", "aplist"), ("ec_classdata", "trace_hash"),
+   ("ec_mwbsd", "area"), ("ec_localdata", "prime"), ("ec_galrep", "prime"),
+   ("ec_padic", "p"), ("ec_padic", "prec"), ("ec_padic", "val"), ("ec_padic", "unit")]
+
 run_cmd do
   let expected := displayedSchema.flatMap fun (table, fields) => fields.map (table, ·)
   let actual := columns.map fun col => (col.table, col.field)
@@ -48,6 +58,31 @@ run_cmd do
       (actual.map Prod.snd).eraseDups.length == 85 do
     throwError (m!"LMFDB schema mismatch ({actual.length} columns), " ++
       m!"missing {repr missing}, unexpected {repr unexpected}")
+  let native := columns.filterMap fun col =>
+    if col.knowl.isNone then some (col.table, col.field) else none
+  let unmapped := native.filter fun key => !nativeNameColumns.contains key
+  let newlyMapped := nativeNameColumns.filter fun key => !native.contains key
+  unless unmapped.isEmpty && newlyMapped.isEmpty do
+    throwError "Knowl mapping changed: missing {repr unmapped}, newly mapped {repr newlyMapped}"
+  let expectedKnowls := [
+    ("ec_curvedata", "absD", "ec.discriminant"),
+    ("ec_curvedata", "signD", "ec.discriminant"),
+    ("ec_curvedata", "degree", "ec.q.modular_degree"),
+    ("ec_torsion_growth", "degree", "ec.q.torsion_growth"),
+    ("ec_mwbsd", "gens", "ec.mw_generators"),
+    ("ec_mwbsd", "ngens", "ec.mw_generators"),
+    ("ec_mwbsd", "torsion_generators", "ec.mw_generators")]
+  for (table, field, knowl) in expectedKnowls do
+    unless columns.any (fun col =>
+        col.table == table && col.field == field && col.knowl == some knowl) do
+      throwError "Expected the displayed knowl {knowl} for {table}.{field}"
+  for field in ["gens", "ngens", "torsion_generators"] do
+    let some column := columns.find? (fun col => col.table == "ec_mwbsd" && col.field == field)
+      | throwError "Missing generator column {field}"
+    let expected := ``VerifiedLmfdb.EllipticCertificate.mwGenerators
+    unless column.paths.any (fun path => path.output.head? == some expected) &&
+        column.paths.all (fun path => path.output.isEmpty || path.output.head? == some expected) do
+      throwError "Generator column {field} must route to the shared generator Fact"
   let env ← getEnv
   let resolve (location : String) (path : Path) : CommandElabM Unit := do
     if path.scope.isEmpty then throwError "{location} has no documented scope"
@@ -178,7 +213,7 @@ run_cmd do
     `tamagawaNumbers, `localTranscripts, `conductor, `rootNumber, `conductorValuation,
     `potentialGoodReduction, `primeCoefficients, `dirichletCoefficients, `centralNumerics,
     `derivativeNumerics, `analyticRank, `specialValue, `padicRegulator, `storedPadicRegulator,
-    `torsionGenerators, `torsionGeneratorOrders, `torsionGeneration, `torsionSubgroup,
+    `torsionGeneration, `torsionSubgroup,
     `torsionDivisor, `torsionOrder, `torsionPrimes, `isogeny, `isogenyClass, `lmfdbCatalogue,
     `modularParametrization, `modularDegree, `maninConstant, `optimal,
     `area, `faltingsHeight, `faltingsRatio,

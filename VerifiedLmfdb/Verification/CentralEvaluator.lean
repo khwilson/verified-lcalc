@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Modularity.CentralSeries
-public import VerifiedLmfdb.EllipticCurve.Central
+public import VerifiedLmfdb.Verification.Modularity.CentralSeries
+public import VerifiedLmfdb.Verification.EllipticCurve.Central
 
 /-! # Soundness of central-value enclosures for a modular realization -/
 

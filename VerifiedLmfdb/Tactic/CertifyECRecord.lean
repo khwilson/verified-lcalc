@@ -45,12 +45,11 @@ private def integralPointsTerm (base : Name) : CommandElabM (TSyntax `term) := d
   let integral := rootIdent (base ++ `point_integral)
   `(some ⟨(($w).integralCoordinates.getD []).length, fun i => ⟨$point i, $integral i⟩⟩)
 
-private def rationalPointsTerm (base : Name) : CommandElabM (TSyntax `term) := do
-  unless (← getEnv).contains (base ++ `point) do return ← `(none)
+private def generatorFamilyTerm (base : Name) : CommandElabM (TSyntax `term) := do
   let coords := rootIdent (base ++ `coordinates)
   let point := rootIdent (base ++ `point)
   let sound := rootIdent (base ++ `points_on_curve)
-  `(some ⟨⟨($coords).length, $point⟩, fun i => ($coords)[i], fun i =>
+  `(⟨⟨($coords).length, $point⟩, fun i => ($coords)[i], fun i =>
     ⟨$sound (($coords)[i]).1 (($coords)[i]).2 (List.getElem_mem i.isLt), rfl⟩⟩)
 
 private def infiniteOrderFactsTerm (base : Name) : CommandElabM (TSyntax `term) := do
@@ -148,7 +147,18 @@ private def algebraicFactsTerm (base : Name) :
   let fibers ← integralYFiberTerm base
   let completeIntegralPoints ← completeIntegralPointsTerm base
   let integral ← `(IntegralPointsFact.ofChecked $integral $fibers $completeIntegralPoints)
-  let generators ← rationalPointsTerm (base ++ `generators)
+  let freeBase := base ++ `generators
+  let free ← if (← getEnv).contains (freeBase ++ `point) then
+    let family ← generatorFamilyTerm freeBase
+    `(some $family)
+  else `(none)
+  let torsionBase := base ++ `torsion_generators
+  let torsion ← if (← getEnv).contains (torsionBase ++ `point) then
+    let family ← generatorFamilyTerm torsionBase
+    let orders ← torsionGeneratorOrderTerm base
+    `(some ⟨$family, $orders⟩)
+  else `(none)
+  let generators ← `(MordellWeilGeneratorsFact.ofChecked $free $torsion)
   let heights ← optionalFactTerm base `canonicalHeights
   let infinite ← infiniteOrderFactsTerm base
   let independent ← independenceFactsTerm base `independent_points_eq
@@ -168,8 +178,6 @@ private def algebraicFactsTerm (base : Name) :
 private def torsionFactsTerm (base : Name) (curve : Ident) :
     CommandElabM (Array (Name × TSyntax `term)) := do
   let child := base ++ `torsion_generators
-  let generators ← rationalPointsTerm child
-  let orders ← torsionGeneratorOrderTerm base
   let generation ← if (← getEnv).contains (child ++ `generates_torsion) then
     `(some ⟨$(rootIdent (child ++ `generates_torsion))⟩)
   else `(none)
@@ -202,8 +210,7 @@ private def torsionFactsTerm (base : Name) (curve : Ident) :
       $(rootIdent (base ++ `torsion_primes_nodup)),
       $(rootIdent (base ++ `torsion_primes_exact))⟩)
   else `(none)
-  pure #[(`torsionGenerators, generators), (`torsionGeneratorOrders, orders),
-    (`torsionGeneration, generation),
+  pure #[(`torsionGeneration, generation),
     (`torsionSubgroup, ← `(($presentation).map TorsionSubgroupFact.ofEvidence)),
     (`torsionDivisor, divisor),
     (`torsionOrder, exactCardinality),

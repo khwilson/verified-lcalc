@@ -1,7 +1,14 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Central
+public import VerifiedLmfdb.Verification.EllipticCurve.Central
 public import VerifiedLmfdbTests.Arithmetic.Examples
+
+/-! # Finite central-value and coefficient-prefix examples -/
 
 @[expose] public section
 

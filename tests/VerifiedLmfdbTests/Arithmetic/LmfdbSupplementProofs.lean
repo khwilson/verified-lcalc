@@ -1,8 +1,15 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.LmfdbSupplement
+public import VerifiedLmfdbTests.Arithmetic.LmfdbSupplement
 public import Mathlib.Data.String.Basic
 public import Mathlib.Data.List.Sort
+
+/-! # Kernel-checked label uniqueness for the full reference fixture -/
 
 @[expose] public section
 namespace VerifiedLmfdb.Lmfdb
@@ -14,8 +21,9 @@ def labelKey (s : String) : Nat :=
 def sortedAllLabels : List Nat := allCases.map (fun c => labelKey c.input.label)
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 10000000
 
+set_option maxHeartbeats 10000000 in
+-- Kernel reduction computes 1100 label keys and compares all adjacent pairs.
 /-- Adjacent comparisons give a small kernel certificate of global uniqueness. -/
 theorem labels_strictly_sorted : sortedAllLabels.IsChain (· < ·) := by
   unfold sortedAllLabels

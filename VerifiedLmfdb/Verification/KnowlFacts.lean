@@ -290,6 +290,13 @@ def IntegralPointsFact.ofChecked {curve : WeierstrassCurve ℤ} [(curve.baseChan
     some ⟨points, fibers, complete, h⟩
   else none
 
+/-- Combine independent generator families without strengthening their evidence. -/
+def MordellWeilGeneratorsFact.ofChecked {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (free : Option (MwGeneratorsFact curve))
+    (torsion : Option (TorsionGeneratorFamilyFact curve)) :
+    Option (MordellWeilGeneratorsFact curve) :=
+  if h : (free.isSome || torsion.isSome) = true then some ⟨free, torsion, h⟩ else none
+
 /-- Combine checked residual image routes without inferring coverage from a single row. -/
 def GaloisRepModellImageFact.ofChecked {curve : WeierstrassCurve ℤ}
     [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]

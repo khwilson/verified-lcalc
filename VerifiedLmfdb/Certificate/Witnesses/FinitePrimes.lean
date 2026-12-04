@@ -12,10 +12,10 @@ public import VerifiedLmfdb.Certificate.ImageCatalogue
 public import VerifiedLmfdb.Certificate.LocalReductionSpecs
 public import VerifiedLmfdb.Certificate.ResidualImageLabels
 public import VerifiedLmfdb.Certificate.SerreInvariantSpecs
-public import VerifiedLmfdb.EllipticCurve.LmfdbTraceHash
-public import VerifiedLmfdb.EllipticCurve.Tate.ArithmeticSpecs
-public import VerifiedLmfdb.EllipticCurve.Tate.KodairaSpecs
-public import VerifiedLmfdb.EllipticCurve.Tate.PotentialGoodReductionSpec
+public import VerifiedLmfdb.Numerics.EllipticCurve.LmfdbTraceHash
+public import VerifiedLmfdb.Upstream.Tate.ArithmeticSpecs
+public import VerifiedLmfdb.Upstream.Tate.KodairaSpecs
+public import VerifiedLmfdb.Certificate.Tate.PotentialGoodReductionSpec
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.Galois

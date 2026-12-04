@@ -846,7 +846,8 @@ run_cmd do
     throwError "Missing registered order check FullCyclicFamily.{suffix}"
 
 private def fullCyclicPoints :=
-  (fullCyclicFamily.torsionGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
+  ((fullCyclicFamily.mwGenerators.bind MordellWeilGeneratorsFact.torsion).get
+    (by decide +kernel)).points.family
 private def fullCyclicPresentation := fullCyclicFamily.torsionSubgroup.get (by decide +kernel)
 
 example : fullCyclicPoints.1 = 2 := rfl
@@ -862,16 +863,22 @@ certify_ec TrivialTorsionFamily from
     torsionGeneratorCoordinates := some [] }
 
 example : TrivialTorsionFamily.certificate.torsionGeneration.isSome := by decide +kernel
-example : TrivialTorsionFamily.certificate.torsionGeneratorOrders.isNone := by decide +kernel
-example : TrivialTorsionFamily.certificate.torsionGenerators.map (·.family.1) = some 0 := rfl
-example : TrivialTorsion.certificate.torsionGenerators.isNone := by decide +kernel
+private def trivialFamily :=
+  (TrivialTorsionFamily.certificate.mwGenerators.bind MordellWeilGeneratorsFact.torsion).get
+    (by decide +kernel)
+
+example : trivialFamily.orders.isNone := by decide +kernel
+example : trivialFamily.points.family.1 = 0 := rfl
+example : (TrivialTorsion.certificate.mwGenerators.bind
+  MordellWeilGeneratorsFact.torsion).isNone := by decide +kernel
 example : TrivialTorsion.certificate.torsionGeneration.isNone := by decide +kernel
 example : List.ofFn (TrivialTorsion.certificate.torsionSubgroup.get
     (by decide +kernel)).factor = [] := rfl
 
 private def twoByTwo := NoncyclicTorsion.certificate.torsionSubgroup.get (by decide +kernel)
 
-example : NoncyclicTorsion.certificate.torsionGenerators.map (·.family.1) = some 3 := rfl
+example : (NoncyclicTorsion.certificate.mwGenerators.bind
+  MordellWeilGeneratorsFact.torsion).map (·.points.family.1) = some 3 := rfl
 example : NoncyclicTorsion.certificate.torsionGeneration.isSome := by decide +kernel
 example : List.ofFn twoByTwo.factor = [2, 2] := rfl
 example : List.ofFn (fun i => (twoByTwo.indices i).val) = [0, 1] := rfl

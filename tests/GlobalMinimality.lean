@@ -1,4 +1,9 @@
-import VerifiedLmfdb.EllipticCurve.GlobalMinimality
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Verification.EllipticCurve.GlobalMinimality
 import VerifiedLmfdbTests.Arithmetic.ReductionExamples
 import Lean
 

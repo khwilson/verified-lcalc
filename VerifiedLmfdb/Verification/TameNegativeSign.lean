@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.Verification.NegativeSign
-public import VerifiedLmfdb.EllipticCurve.ReductionArithmetic
+public import VerifiedLmfdb.Verification.EllipticCurve.ReductionArithmetic
 
 /-! # Central vanishing and a rank bound from a negative tame root number -/
 

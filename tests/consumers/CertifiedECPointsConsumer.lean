@@ -75,7 +75,7 @@ private def rationalFamily :=
 example : rationalFamily.rank = 1 := rfl
 example : (rationalFamily.indices ⟨0, by decide +kernel⟩).val = 0 := rfl
 
-example : Rank189.certificate.mwGenerators.map
+example : (Rank189.certificate.mwGenerators.bind MordellWeilGeneratorsFact.free).map
     (fun family => List.ofFn family.family.2) =
       some [Rank189.generators.point ⟨0, by decide +kernel⟩] :=
   rfl

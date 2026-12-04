@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Arithmetic
+public import VerifiedLmfdb.Numerics.EllipticCurve.Arithmetic
 public import Mathlib.Data.Nat.PadicValNat
 
 /-! Exact finite coefficient computation used by numerical payload contracts. -/

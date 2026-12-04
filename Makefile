@@ -27,7 +27,7 @@ test-certificates: certificates
 	$(LAKE) -f lakefile.certificates.lean env lean tests/CertifyECJson.lean
 	$(LAKE) -f lakefile.certificates.lean env lean tests/CertifyECData.lean
 	$(LAKE) -f lakefile.certificates.lean env lean tests/CertifyECInvariants.lean
-	$(LAKE) -f lakefile.certificates.lean build VerifiedLmfdbTests VerifiedLmfdb.Verification.Precision VerifiedLmfdb.UpstreamCandidates.TauCeti.PointCount \
+	$(LAKE) -f lakefile.certificates.lean build VerifiedLmfdbTests VerifiedLmfdb.Verification.Precision VerifiedLmfdb.Upstream.TauCeti.PointCount \
 		VerifiedLmfdb.Verification.Support.SerreInvariants
 	$(LAKE) -f lakefile.certificates.lean env lean tests/CertifyECPoints.lean
 	$(LAKE) -f lakefile.certificates.lean env lean tests/CurveHypotheses.lean

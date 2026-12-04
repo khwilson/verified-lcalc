@@ -1,6 +1,6 @@
 # Precision policy and numerical rank observations
 
-The global default is defined once in `VerifiedLmfdb/Precision.lean`:
+The global default is defined once in `VerifiedLmfdb/Numerics/ScanPrecision.lean`:
 
 ```
 precisionBits = 53
