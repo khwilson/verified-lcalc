@@ -24,8 +24,8 @@ def PrattNode.factorAvailable (proven : List Nat) (p : Nat) : Bool :=
   proven.contains p || (decide (p ≤ 4096) && isPrime p)
 
 private theorem prime_of_available {proven : List Nat}
-    (hproven : ∀ p ∈ proven, p.Prime) {p : Nat} (h : PrattNode.factorAvailable proven p = true) :
-    p.Prime := by
+    (hproven : ∀ p ∈ proven, p.Prime) {p : Nat}
+    (h : PrattNode.factorAvailable proven p = true) : p.Prime := by
   rcases Bool.or_eq_true_iff.mp h with hm | hs
   · exact hproven p (List.contains_iff_mem.mp hm)
   · exact (isPrime_correct p).mp (Bool.and_eq_true_iff.mp hs).2
@@ -74,7 +74,8 @@ private theorem primes_of_prattCheck (nodes : List PrattNode)
     · exact hproven p hp
 
 /-- Check the factor primality using supplied Lucas nodes or the ordinary decision procedure. -/
-def MinimalityWitness.primesCheck (w : MinimalityWitness) (pratt : Option (List PrattNode)) : Bool :=
+def MinimalityWitness.primesCheck (w : MinimalityWitness)
+    (pratt : Option (List PrattNode)) : Bool :=
   match pratt with
   | none => w.primes.all isPrime
   | some nodes => PrattNode.checkList [] nodes w.primes

@@ -11,7 +11,7 @@ Unknown metadata does not become a theorem. -/
 
 @[expose] public section
 namespace VerifiedLmfdb.CurveDataJson
-open Lean CertificateJson
+open Lean CertificateJson EllipticCurve
 
 /-- Accept canonical decimal strings and exact JSON integer literals. -/
 def integer (j : Json) : Except String Int := do
@@ -114,7 +114,7 @@ def prattNode (j : Json) : Except String EllipticCurve.PrattNode := do
 
 /-- Decode optional minimality data independently of numerical payloads. -/
 def minimalityField (j : Json) :
-    Except String (Option (EllipticCurve.MinimalityWitness × Option (List EllipticCurve.PrattNode))) := do
+    Except String (Option (MinimalityWitness × Option (List PrattNode))) := do
   let source := (optional j "analytic_witness").getD j
   let legacy := (optional source "arithmetic").bind (optional · "minimality")
   let value := (optional j "minimality").orElse (fun _ => legacy)
