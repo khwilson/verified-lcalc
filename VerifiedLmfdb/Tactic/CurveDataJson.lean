@@ -125,7 +125,7 @@ def minimalityField (j : Json) :
     let p ← integer value
     unless 0 ≤ p do throw "Expected a nonnegative prime factor"
     return p.toNat
-  let pratt ← (optional value "pratt").mapM fun data => do
+  let pratt ← (optionalData value "pratt").mapM fun data => do
     let nodes ← array data 256
     nodes.toList.mapM prattNode
   return some (⟨primes⟩, pratt)

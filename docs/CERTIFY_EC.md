@@ -75,7 +75,8 @@ same list under `primes` and a `pratt` array. Each node gives its `prime`, a
 primitive-root candidate `root`, and the `factors` of `prime - 1` as
 `[prime, exponent]` pairs. Order nodes so dependencies occur before the nodes that use them.
 With this array present, any prime above 4096 must have a checked node. Smaller
-primes can use decidable primality directly.
+primes can use decidable primality directly. An omitted or null `pratt` field
+selects the ordinary primality check. An empty array supplies no Lucas nodes.
 
 ```bash
 uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \

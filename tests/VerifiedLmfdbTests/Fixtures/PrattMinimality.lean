@@ -26,4 +26,22 @@ certify_ec Curve from_json_string r#"{
   }
 }"#
 
+certify_ec NullPratt from_json_string r#"{
+  "ainvs":[0,1,0,0,4],
+  "minimality":{"primes":[2,2,2,2,2,2,2,2,2,2,7],"pratt":null}
+}"#
+
+example : NullPratt.witness.minimalityPratt = none := rfl
+
+example : NullPratt.certificate.minimalWeierstrassEquation.isSome = true := rfl
+
+certify_ec EmptyPratt from_json_string r#"{
+  "ainvs":[0,1,0,0,4],
+  "minimality":{"primes":[2,2,2,2,2,2,2,2,2,2,7],"pratt":[]}
+}"#
+
+example : EmptyPratt.witness.minimalityPratt = some [] := rfl
+
+example : EmptyPratt.certificate.minimalWeierstrassEquation.isSome = true := rfl
+
 end VerifiedLmfdbTests.PrattMinimality
