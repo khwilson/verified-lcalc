@@ -391,6 +391,11 @@ startup, imports and other time outside the timed commands, including in a
 short final batch. The allocated times add up to measured validation wall time.
 `report.json` records the inputs and software revisions, coverage by knowl,
 per-batch measurements, and the totals, median and p95 for each timing measure.
+The producer and verifier revisions are recorded separately. The reported command
+uses the imported Python package's checkout as the uv project and the Lean checkout
+as its working directory. The producer must come from a source checkout.
+Any modified or untracked producer source, project configuration, or dependency
+lockfile is listed with its working-file SHA-256. A removed file is recorded as null.
 Rejected candidates remain in the timing and coverage counts. Setup and
 build-lock waits are recorded separately. Run with warm artifacts and keep
 the output directory outside Git.
