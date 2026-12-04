@@ -28,7 +28,12 @@ from verified_lmfdb.produce.ec_witness import (
     unique_object,
 )
 from verified_lmfdb.produce.equation import Equation, primes, valuation
-from verified_lmfdb.produce.knowl import PROOF_ATTACHMENTS, Status, compare_reference
+from verified_lmfdb.produce.knowl import (
+    PROOF_ATTACHMENTS,
+    Status,
+    compare_reference,
+    reference_rational,
+)
 from verified_lmfdb.produce.pari import CYPARI_VERSION, PARI_VERSION, session
 from verified_lmfdb.produce.tate import tame_tamagawa, wild_data
 from verified_lmfdb.produce.torsion import point_order, torsion_bound
@@ -628,7 +633,10 @@ def compare(witness: dict[str, Any], reference: dict[str, Any]) -> dict[str, Any
         if observed is None:
             continue
         if name == "jinv":
-            compared[name] = compare_reference(observed, witness[name])
+            checked = reference_rational(witness[name])
+            compared[name] = compare_reference(
+                observed, [checked.numerator, checked.denominator]
+            )
         elif name == AN:
             checked = witness[name]
             compared[name] = compare_coefficients(
@@ -690,6 +698,20 @@ def check_destinations(sources: list[Path], destinations: list[Path]) -> None:
         raise ValueError("Output must differ from every input")
 
 
+def check_output_names(output_dir: Path, names: list[str]) -> None:
+    """Check uniqueness with the destination filesystem's own name rules."""
+    with tempfile.TemporaryDirectory(
+        prefix=".verified-lmfdb-names-", dir=output_dir
+    ) as staging:
+        for name in names:
+            try:
+                (Path(staging) / name).touch(exist_ok=False)
+            except FileExistsError as error:
+                raise ValueError(
+                    f"Output names collide in the destination directory: {name}"
+                ) from error
+
+
 def load_reference(source: Path) -> dict[str, Any]:
     """Validate joined identity and keep flat reference values for later comparison."""
     raw = object_value(
@@ -716,8 +738,9 @@ def generate_batch(
         raise ValueError("Input file names must be unique")
     destinations = [output_dir / name for name in names]
     check_destinations(sources, destinations)
-    cypari, pari = session()
     output_dir.mkdir(parents=True, exist_ok=True)
+    check_output_names(output_dir, names)
+    cypari, pari = session()
     reports: list[dict[str, Any]] = []
     ready = []
     for source, output in zip(sources, destinations, strict=True):
@@ -734,6 +757,13 @@ def generate_batch(
                 )
             ainvs = tuple(coefficients)
             run = propose(list(ainvs), ap_count, an_count, pari)
+            # A proposer can explain omissions, but only the verifier records a check outcome.
+            run.results = {
+                knowl: record
+                for knowl, record in run.results.items()
+                if record.get("status")
+                in (Status.GENERATION_FAILED, Status.NOT_ATTEMPTED)
+            }
         except (KeyError, OSError, TypeError, ValueError, cypari.PariError) as error:
             reports.append({"input": str(source), "error": str(error), "knowls": {}})
         else:
@@ -763,7 +793,8 @@ def generate_batch(
             else:
                 report["error"] = "No class 1 projection verified"
             for knowl, omitted in run.omitted_primes.items():
-                run.results[knowl]["omitted_primes"] = omitted
+                if knowl in run.results:
+                    run.results[knowl]["omitted_primes"] = omitted
             reports.append(report)
     return {"curves": reports, "knowls": summarize(reports)}
 

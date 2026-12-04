@@ -5,6 +5,7 @@ import os
 from collections.abc import Sequence
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -86,6 +87,27 @@ def test_rejects_cross_input_output_alias(tmp_path: Path, link: str) -> None:
     assert not (out / second.name).exists()
 
 
+def test_output_names_follow_destination_filesystem_rules(tmp_path: Path) -> None:
+    probe = tmp_path / "name-probe"
+    probe.touch()
+    names = ["curve.json", "Curve.json"]
+    if not (tmp_path / "NAME-PROBE").exists():
+        class_one.check_output_names(tmp_path, names)
+    else:
+        lower = tmp_path / "a"
+        upper = tmp_path / "b"
+        lower.mkdir()
+        upper.mkdir()
+        first = lower / names[0]
+        second = upper / names[1]
+        first.write_text('{"ainvs":[0,1,0,0,4]}')
+        second.write_text('{"ainvs":[0,0,0,-1,0]}')
+        out = tmp_path / "checked"
+        with pytest.raises(ValueError, match="Output names collide"):
+            generate_batch([first, second], out, 1, 1)
+        assert not list(out.iterdir())
+
+
 def test_rejects_fields_for_a_different_knowl() -> None:
     candidate = Proposal(CONDUCTOR, fields={"jinv": [-4, 7]})
     with pytest.raises(
@@ -120,6 +142,59 @@ def test_large_multiplicative_prime_does_not_use_point_count(
         item for item in run.proposals if item.knowl == "ec.q.reduction_type"
     )
     assert reduction.rows[prime]["reduction_type"] == 1
+
+
+def test_batch_does_not_trust_proposer_check_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "input.json"
+    source.write_text('{"ainvs":[0,1,0,0,4]}')
+    run = CurveRun(
+        proposals=[Proposal("ec.j_invariant", {"jinv": [-4, 7]})],
+        results={
+            CONDUCTOR: {"status": Status.VERIFIED},
+            BOUND: {"status": Status.REJECTED_BY_CHECKER},
+            AP: {"status": Status.NOT_ATTEMPTED, "reason": "omitted"},
+        },
+    )
+
+    def verify(candidates: list[tuple[Sequence[int], list[Proposal]]]) -> None:
+        assert [candidate.knowl for candidate in candidates[0][1]] == ["ec.j_invariant"]
+
+    monkeypatch.setattr(
+        class_one, "session", lambda: (SimpleNamespace(PariError=RuntimeError), None)
+    )
+    monkeypatch.setattr(class_one, "propose", lambda *args: run)
+    monkeypatch.setattr(class_one, "verify", verify)
+    report = generate_batch([source], tmp_path / "checked", 1, 1)
+    assert report["knowls"]["ec.j_invariant"]["verified"] == 1
+    assert report["knowls"][AP]["not_attempted"] == 1
+    assert CONDUCTOR not in report["knowls"]
+    assert BOUND not in report["knowls"]
+
+
+@LEAN_REQUIRED
+def test_string_rational_witness_does_not_interrupt_other_curves(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    subjects = [([0, 1, 0, 0, 4], [-4, 7]), ([0, 0, 0, -1, 0], [1728, 1])]
+    sources = []
+    for index, (ainvs, j) in enumerate(subjects):
+        source = tmp_path / f"curve-{index}.json"
+        source.write_text(json.dumps({"ainvs": ainvs, "jinv": j}))
+        sources.append(source)
+
+    def propose(ainvs: list[int], ap_count: int, an_count: int, pari: Any) -> CurveRun:
+        j = ["-4", "7"] if ainvs == subjects[0][0] else [1728, 1]
+        return CurveRun(proposals=[Proposal("ec.j_invariant", {"jinv": j})])
+
+    monkeypatch.setattr(class_one, "propose", propose)
+    report = generate_batch(sources, tmp_path / "checked", 1, 1)
+    assert len(report["curves"]) == 2
+    for curve in report["curves"]:
+        assert curve["reference"]["jinv"]["status"] == "match"
+        assert Path(curve["output"]).is_file()
 
 
 @LEAN_REQUIRED
