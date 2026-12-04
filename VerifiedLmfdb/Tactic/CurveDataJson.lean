@@ -112,8 +112,8 @@ def prattNode (j : Json) : Except String EllipticCurve.PrattNode := do
     return (← nonnegativeInteger factor, ← nonnegativeInteger exponent)
   return ⟨prime, root, factors⟩
 
-/-- Decode optional minimality data independently of numerical payloads. -/
-def minimalityField (j : Json) :
+/-- Decode optional minimality factors and their Lucas certificates. -/
+def minimalityFields (j : Json) :
     Except String (Option (MinimalityWitness × Option (List PrattNode))) := do
   let source := (optional j "analytic_witness").getD j
   let legacy := (optional source "arithmetic").bind (optional · "minimality")
@@ -129,6 +129,10 @@ def minimalityField (j : Json) :
     let nodes ← array data 256
     nodes.toList.mapM prattNode
   return some (⟨primes⟩, pratt)
+
+/-- Decode the minimality factor list for consumers that only need the factors. -/
+def minimalityField (j : Json) : Except String (Option MinimalityWitness) :=
+  (minimalityFields j).map (·.map Prod.fst)
 
 /-- Preserve absence of local data; explicit null transcripts describe a
 supplied `WildData` record and are checked for the curve in the usual way. -/
@@ -511,7 +515,7 @@ def decode (j : Json) : Except String EllipticWitness := do
         integralFiberRoots.isSome then
       some integralCoordinates.toList
     else none
-  let minimalityData ← minimalityField j
+  let minimalityData ← minimalityFields j
   let minimality := minimalityData.map Prod.fst
   let minimalityPratt := minimalityData.bind Prod.snd
   let localData ← localDataField j
