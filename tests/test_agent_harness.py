@@ -85,6 +85,9 @@ def issue(n):
     return item
 def public(pull):
     return {{k: v for k, v in pull.items() if k not in ("diff", "reviews", "files")}}
+if path == "user":
+    out({{"id": 502, "login": "me"}})
+    sys.exit(0)
 repo = parts[1] + "/" + parts[2]
 rest = parts[3:]
 if repo == "TauCetiProject/TauCetiReview":
@@ -181,6 +184,7 @@ elif rest[0] == "pulls" and rest[2] == "reviews" and method == "POST":
     review = {{
         "id": state["next_id"], "commit_id": fields["commit_id"],
         "body": fields["body"], "state": "COMMENTED", "event": fields["event"],
+        "user": {{"id": 502, "login": "me"}},
     }}
     pull["reviews"].append(review)
     save(); out(review)
@@ -756,7 +760,7 @@ def add_pull(box: Sandbox, reviews: list | None = None, state: str = "open") -> 
         "state": state,
         "merged": False,
         "head": {"sha": box.head, "ref": "queue/7-the-thing"},
-        "base": {"ref": "main"},
+        "base": {"ref": "main", "sha": box.head},
         "body": "Closes #7.",
         "diff": "diff --git a/x b/x\n+added line\n",
         "reviews": reviews or [],
@@ -800,12 +804,52 @@ def test_review_runs_once_per_head(box: Sandbox) -> None:
     assert "already has an agent review" in again.stderr
 
 
+def test_same_head_can_be_reviewed_again_after_retargeting(box: Sandbox) -> None:
+    add_pull(box)
+    box.state["pulls"]["9"]["base"]["ref"] = "queue/base"
+    box.save()
+    first = box.run("review", "--pr", "9", "--harness", "fake")
+    assert first.returncode == 0, first.stderr
+    state = box.load()
+    state["pulls"]["9"]["base"]["ref"] = "main"
+    box.state = state
+    box.save()
+    second = box.run("review", "--pr", "9", "--harness", "fake")
+    assert second.returncode == 0, second.stderr
+    reviews = box.load()["pulls"]["9"]["reviews"]
+    assert [entry["body"].splitlines()[1] for entry in reviews] == [
+        "Base: queue/base",
+        "Base: main",
+    ]
+
+
+def test_fake_harness_review_does_not_block_a_real_reviewer(box: Sandbox) -> None:
+    add_pull(box)
+    result = box.run("review", "--pr", "9", "--harness", "fake")
+    assert result.returncode == 0, result.stderr
+    [review] = box.load()["pulls"]["9"]["reviews"]
+    assert review["body"].splitlines()[0] == "Simulation: Approve"
+    real = box.run("review", "--pr", "9", "--harness", "codex", "--dry-run")
+    assert real.returncode == 0, real.stderr
+
+
 def test_a_head_with_an_agent_review_on_github_is_refused(box: Sandbox) -> None:
     marker = github.REVIEW_MARKER.format(head=box.head)
-    add_pull(box, reviews=[{"commit_id": box.head, "body": marker + "\nFine."}])
+    body = f"Simulation: Approve\nBase: main\nBase commit: {box.head}\n{marker}\nFine."
+    add_pull(box, reviews=[{"commit_id": box.head, "body": body, "user": {"id": 502}}])
     result = box.run("review", "--pr", "9", "--harness", "fake", "--dry-run")
     assert result.returncode == 3
     assert "already has an agent review" in result.stderr
+
+
+def test_matching_review_from_another_account_does_not_block_the_runner(
+    box: Sandbox,
+) -> None:
+    marker = github.REVIEW_MARKER.format(head=box.head)
+    body = f"Verdict: Approve\nBase: main\nBase commit: {box.head}\n{marker}\nCopied."
+    add_pull(box, reviews=[{"commit_id": box.head, "body": body, "user": {"id": 503}}])
+    result = box.run("review", "--pr", "9", "--harness", "codex", "--dry-run")
+    assert result.returncode == 0, result.stderr
 
 
 def test_a_closed_pull_request_is_refused(box: Sandbox) -> None:
@@ -1170,7 +1214,12 @@ def test_the_review_is_pinned_to_the_captured_head(box: Sandbox) -> None:
     assert pull["head"]["sha"] == pushed
     (review,) = pull["reviews"]
     assert review["commit_id"] == box.head and review["event"] == "COMMENT"
-    assert review["body"].splitlines()[0] == github.REVIEW_MARKER.format(head=box.head)
+    assert review["body"].splitlines()[:4] == [
+        "Simulation: Approve",
+        "Base: main",
+        f"Base commit: {box.head}",
+        github.REVIEW_MARKER.format(head=box.head),
+    ]
     assert "Fake findings: none." in review["body"]
     # The diff came from the captured pair, not the moving PR.
     assert any(
@@ -1186,7 +1235,8 @@ def test_the_review_is_pinned_to_the_captured_head(box: Sandbox) -> None:
 def test_a_marker_for_another_head_does_not_count(box: Sandbox) -> None:
     old = "e" * 40
     marker = github.REVIEW_MARKER.format(head=old)
-    add_pull(box, reviews=[{"commit_id": box.head, "body": marker + "\nOld."}])
+    body = f"Simulation: Approve\nBase: main\nBase commit: {box.head}\n{marker}\nOld."
+    add_pull(box, reviews=[{"commit_id": box.head, "body": body}])
     result = box.run("review", "--pr", "9", "--harness", "fake", "--dry-run")
     assert result.returncode == 0, result.stderr
 
@@ -1348,7 +1398,10 @@ def test_a_review_that_writes_no_findings_posts_nothing_and_can_retry(
 
 def test_a_reservation_of_a_dead_run_is_recovered(box: Sandbox) -> None:
     add_pull(box)
-    reservation = box.root / ".agent-runs" / "reviews" / f"9-{box.head}.json"
+    from verified_lmfdb.agent.commands import Reservation
+
+    pull = github.pull_info(box.state["pulls"]["9"])
+    reservation = Reservation(box.root, pull, simulated=True).path
     reservation.parent.mkdir(parents=True)
     reservation.write_text(json.dumps({"status": "running", "pid": 999999}))
     result = box.run("review", "--pr", "9", "--harness", "fake")
@@ -1364,8 +1417,10 @@ def test_a_reservation_of_a_dead_run_is_recovered(box: Sandbox) -> None:
 def test_review_reservation_rechecks_ownership_after_preflight(box: Sandbox) -> None:
     from verified_lmfdb.agent.commands import Reservation
 
-    first = Reservation(box.root, 9, box.head)
-    second = Reservation(box.root, 9, box.head)
+    add_pull(box)
+    pull = github.pull_info(box.state["pulls"]["9"])
+    first = Reservation(box.root, pull)
+    second = Reservation(box.root, pull)
     assert first.problem() is None and second.problem() is None
     first.take(box.tmp / "first")
     # Both passed preflight, but only the first may reserve the head. Even

@@ -80,17 +80,20 @@ for any omitted portion.
 The review checkout must belong to this repository, be detached at the exact
 captured head, and be clean. Existing empty directories, other repositories,
 other commits, branches and modified checkouts refuse before harness launch.
-The harness writes `review.md` to its run directory. The parent posts it as a
-`COMMENT` review with explicit `commit_id=HEAD` and the marker
-`<!-- verified-lmfdb agent review head=SHA -->`. A later push cannot attach old
-findings to the new head. A GitHub review counts as completed only when its
-marker matches its recorded commit.
+The harness writes `review.md` to its run directory, beginning with
+`Verdict: Approve` or `Verdict: Changes Requested`. The parent posts a `COMMENT`
+review using explicit `commit_id=HEAD` and adds the reviewed base branch and
+commit plus the marker `<!-- verified-lmfdb agent review head=SHA -->`. A review
+is bound to the exact pinned base and head. Only the runner's own reviews
+count toward review completion. A retargeted PR can be reviewed
+again at the same head. Fake harness runs publish `Simulation:` results that
+cannot authorize a merge and do not block a real reviewer.
 
-A per-head reservation is serialized under a file lock. Active runs refuse,
-even with `--force`; dead reservations can be reclaimed. Failed harness runs,
-missing findings and failed posts release the reservation for a normal retry.
-Only a confirmed review becomes a completed reservation. `--force` can rerun a
-completed head or a closed PR, but cannot displace an active reviewer.
+A reservation for each base and head is serialized under a file lock. Active
+runs refuse, even with `--force`. Dead reservations can be reclaimed. Failed
+harness runs, missing findings and failed posts release the reservation for a
+normal retry. Only a confirmed review becomes a completed reservation.
+`--force` can rerun a completed diff or a closed PR.
 
 ## Harnesses and credentials
 
