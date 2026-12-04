@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.Modularity.ArithmeticRealization
+public import VerifiedLmfdb.Verification.Modularity.ArithmeticRealization
+
+/-! # The authorized elliptic modularity assumption over the rationals -/
 
 @[expose] public section
 namespace VerifiedLmfdb.Assumptions

@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.TorsionBound
+public import VerifiedLmfdb.Verification.EllipticCurve.TorsionBound
 public import TauCeti.AlgebraicGeometry.EllipticCurve.WorkedExamples
 
 /-! # Rational torsion of 37.a1 from two finite-field point counts -/

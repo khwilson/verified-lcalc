@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Tactic.CertifyEC
-import VerifiedLmfdb.EllipticCurve.Tate.Tamagawa
+import VerifiedLmfdb.Verification.Tate.Tamagawa
 
 /-! # The intrinsic Tamagawa product of 37.a1
 

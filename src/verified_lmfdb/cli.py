@@ -20,6 +20,7 @@ from verified_lmfdb.lean import (
     move_certificate_builders,
     move_numerical_primitives,
     move_proof_companions,
+    organize_modules,
     remove_certificate_shims,
     style,
 )
@@ -74,6 +75,7 @@ lean.command("move-adelic-infrastructure")(move_adelic_infrastructure.main)
 lean.command("remove-certificate-shims")(remove_certificate_shims.main)
 lean.command("first-knowl-facts")(first_knowl_facts.main)
 lean.command("knowl-migration")(knowl_migration.main)
+lean.command("organize-modules")(organize_modules.main)
 # The wrapped command's own options pass through: `lean lock lake -f FILE build`.
 lean.command(
     "lock",

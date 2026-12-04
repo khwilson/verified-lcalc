@@ -15,11 +15,11 @@ open Lean Elab Command
 
 run_cmd do
   let imported := (← getEnv).allImportedModuleNames
-  for implementation in [`VerifiedLmfdb.EllipticCurve.CoefficientCore,
-    `VerifiedLmfdb.EllipticCurve.CentralDefinitions,
-    `VerifiedLmfdb.EllipticCurve.DerivativeDefinitions,
-    `VerifiedLmfdb.EllipticCurve.CentralCore,
-    `VerifiedLmfdb.EllipticCurve.DerivativeCore,
+  for implementation in [`VerifiedLmfdb.Numerics.EllipticCurve.CoefficientCore,
+    `VerifiedLmfdb.Numerics.EllipticCurve.CentralDefinitions,
+    `VerifiedLmfdb.Numerics.EllipticCurve.DerivativeDefinitions,
+    `VerifiedLmfdb.Numerics.EllipticCurve.CentralCore,
+    `VerifiedLmfdb.Numerics.EllipticCurve.DerivativeCore,
     `VerifiedLmfdb.Verification.CentralEvaluator,
     `VerifiedLmfdb.Verification.DerivativeEvaluator] do
     if imported.contains implementation then

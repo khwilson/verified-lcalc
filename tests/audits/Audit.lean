@@ -8,14 +8,14 @@ import VerifiedLmfdb.Verification.Support.Evidence
 import VerifiedLmfdb.Verification.Support.ArtifactContracts
 import VerifiedLmfdb.Verification.Support.SerreRecipe
 import VerifiedLmfdb.Verification.Support.Enclosures
-import VerifiedLmfdb.EllipticCurve.Bounds
+import VerifiedLmfdb.Numerics.EllipticCurve.Bounds
 import VerifiedLmfdb.Numerics.MellinSplit
 import VerifiedLmfdbTests.Arithmetic.CentralExamples
 import VerifiedLmfdbTests.Fixtures.Curve11Central
 import VerifiedLmfdbTests.Fixtures.NumericalQuartic
 import VerifiedLmfdbTests.Arithmetic.Monomial
 import VerifiedLmfdbTests.Arithmetic.Numerics
-import VerifiedLmfdb.Lmfdb
+import VerifiedLmfdbTests.Arithmetic.Lmfdb
 import VerifiedLmfdbTests.Fixtures.Cubic
 import VerifiedLmfdbTests.Fixtures.Curve11Arithmetic
 

@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Tactic.CertifyEC
-import VerifiedLmfdb.EllipticCurve.SparsePointCount
+import VerifiedLmfdb.Verification.EllipticCurve.SparsePointCount
 
 /-! # The published 37.a1 trace-hash report and its full coefficient vector
 

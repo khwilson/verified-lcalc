@@ -18,7 +18,7 @@ public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Support.Analytic
 public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
 public import VerifiedLmfdb.Verification.Support.AlgebraicRank
-public import VerifiedLmfdb.EllipticCurve.PointIndependence
+public import VerifiedLmfdb.Verification.EllipticCurve.PointIndependence
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Data.Nat.Factors
 

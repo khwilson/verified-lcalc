@@ -1,9 +1,14 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.Numerics.CoefficientDefinitions
 public import VerifiedLmfdb.Numerics.Intervals
-public import VerifiedLmfdb.EllipticCurve.CentralDefinitions
-public import VerifiedLmfdb.EllipticCurve.DerivativeDefinitions
+public import VerifiedLmfdb.Numerics.EllipticCurve.CentralDefinitions
+public import VerifiedLmfdb.Numerics.EllipticCurve.DerivativeDefinitions
 
 /-! Exact payload predicates that connect raw numerical records to their
 specified coefficient and interval pipelines. -/

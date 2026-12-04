@@ -111,19 +111,23 @@ example : addOrderOf (TorsionOrderFour.torsion_generators.point ⟨0, by decide�
   TorsionOrderFour.torsion_generators.exact_order _
 
 private def membershipOnly := TorsionGeneratorCoordinates.certificate
-private def submittedPoints := membershipOnly.torsionGenerators.get (by decide +kernel)
+private def membershipFamily :=
+  (membershipOnly.mwGenerators.bind MordellWeilGeneratorsFact.torsion).get (by decide +kernel)
+private def submittedPoints := membershipFamily.points
 
 example : submittedPoints.family.1 = 1 := rfl
 example : submittedPoints.family.2 ⟨0, by decide +kernel⟩ =
     TorsionGeneratorCoordinates.torsion_generators.point ⟨0, by decide +kernel⟩ := rfl
-example : membershipOnly.torsionGeneratorOrders.isNone := by decide +kernel
+example : membershipFamily.orders.isNone := by decide +kernel
 example : membershipOnly.torsionGeneration.isNone := by decide +kernel
 example : membershipOnly.torsionSubgroup.isNone := by decide +kernel
 
 private def ordersOnly := TorsionOrderThree.certificate
+private def orderFamily :=
+  (ordersOnly.mwGenerators.bind MordellWeilGeneratorsFact.torsion).get (by decide +kernel)
 
 example :
-    ((ordersOnly.torsionGeneratorOrders.get (by decide +kernel) ⟨0, by decide +kernel⟩).val : ℕ) =
+    ((orderFamily.orders.get (by decide +kernel) ⟨0, by decide +kernel⟩).val : ℕ) =
       3 :=
   rfl
 example : ordersOnly.torsionGeneration.isNone := by decide +kernel

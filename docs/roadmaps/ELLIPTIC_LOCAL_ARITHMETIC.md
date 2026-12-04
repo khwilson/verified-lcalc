@@ -4,7 +4,7 @@ Companion to [the audit and version matrix](../TAUCETI_ROADMAP.md). Statements b
 
 ## M1: arithmetic Euler-product extraction (Mathlib)
 
-[Current proof](../../VerifiedLmfdb/EllipticCurve/EulerProduct.lean), namespace `VerifiedLmfdb.EulerProduct`, proves `ofPowerSeries_apply_of_coprime`, `mul_apply_congr_right`, `prod_apply_eq_one_on_divisors`, then this result:
+[Current proof](../../VerifiedLmfdb/Upstream/EllipticCurve/EulerProduct.lean), namespace `VerifiedLmfdb.EulerProduct`, proves `ofPowerSeries_apply_of_coprime`, `mul_apply_congr_right`, `prod_apply_eq_one_on_divisors`, then this result:
 
 ```lean
 -- Existing local signature; open ArithmeticFunction.
@@ -20,7 +20,7 @@ Target `Mathlib/NumberTheory/ArithmeticFunction/LFunction.lean` or a small adjac
 
 ## M2: DVR minimality (TauCeti, eventually Mathlib)
 
-Relevant local files: [LocalModel](../../VerifiedLmfdb/UpstreamCandidates/TauCeti/LocalModel.lean), [AdditiveArithmetic](../../VerifiedLmfdb/EllipticCurve/Tate/AdditiveArithmetic.lean), [InvariantMinimality](../../VerifiedLmfdb/EllipticCurve/Tate/InvariantMinimality.lean), [TwoAdicMinimality](../../VerifiedLmfdb/EllipticCurve/Tate/TwoAdicMinimality.lean).
+Relevant local files: [LocalModel](../../VerifiedLmfdb/Upstream/TauCeti/LocalModel.lean), [AdditiveArithmetic](../../VerifiedLmfdb/Verification/Tate/AdditiveArithmetic.lean), [InvariantMinimality](../../VerifiedLmfdb/Verification/Tate/InvariantMinimality.lean), [TwoAdicMinimality](../../VerifiedLmfdb/Verification/Tate/TwoAdicMinimality.lean).
 
 The reusable scope is `WeierstrassCurve K`, a DVR `R`, fraction field `K`, and an integral-model hypothesis. For example this is the existing c4 criterion:
 
@@ -41,9 +41,9 @@ Target existing `TauCeti/AlgebraicGeometry/EllipticCurve/MinimalModel/` files. A
 
 ## M3–M5: reduction, coefficients and explicit growth
 
-At the pinned TauCeti revision, `PointCount.lean`, `SingularPointCount.lean`, `LocalPolynomial.lean` and the `MinimalModel/` directory already supply the foundations. [Local adapters](../../VerifiedLmfdb/EllipticCurve/TauCeti.lean) include `pointCount_map_equiv`, `frobeniusTrace_map_equiv`, `localPolynomial_eq_computed`, and `localPowerSeries_coeff_eq`. General field-equivalence invariance belongs upstream; integer-array encoding of an input equation does not.
+At the pinned TauCeti revision, `PointCount.lean`, `SingularPointCount.lean`, `LocalPolynomial.lean` and the `MinimalModel/` directory already supply the foundations. [Local adapters](../../VerifiedLmfdb/Verification/EllipticCurve/TauCeti.lean) include `pointCount_map_equiv`, `frobeniusTrace_map_equiv`, `localPolynomial_eq_computed`, and `localPowerSeries_coeff_eq`. General field-equivalence invariance belongs upstream; integer-array encoding of an input equation does not.
 
-[GlobalCoefficients](../../VerifiedLmfdb/EllipticCurve/GlobalCoefficients.lean) proves:
+[GlobalCoefficients](../../VerifiedLmfdb/Verification/EllipticCurve/GlobalCoefficients.lean) proves:
 
 ```lean
 -- Existing Q-specific statement; namespace/open declarations omitted.
@@ -54,9 +54,9 @@ theorem LFunction_apply_prime_pow (W : WeierstrassCurve ℚ)
         ((rationalPlace p).adicCompletionIntegers ℚ))
 ```
 
-Its prerequisites are `completion_residue_card`, `rationalPlace_norm`, and `LFunction_apply_norm_pow`; see [RationalPrimes](../../VerifiedLmfdb/EllipticCurve/RationalPrimes.lean). The norm-injectivity argument is specific to Q. Over a general number field, different primes can have equal norms and several local factors contribute to a rational-prime coefficient. A correct generalization groups all places over the prime and accounts for residue degrees; it cannot simply replace Q by K in the displayed theorem.
+Its prerequisites are `completion_residue_card`, `rationalPlace_norm`, and `LFunction_apply_norm_pow`; see [RationalPrimes](../../VerifiedLmfdb/Upstream/EllipticCurve/RationalPrimes.lean). The norm-injectivity argument is specific to Q. Over a general number field, different primes can have equal norms and several local factors contribute to a rational-prime coefficient. A correct generalization groups all places over the prime and accounts for residue degrees; it cannot simply replace Q by K in the displayed theorem.
 
-[GlobalBounds](../../VerifiedLmfdb/EllipticCurve/GlobalBounds.lean) proves `bad_reduction_trace_abs_le_one`, `LFunction_primePower_recurrence`, and:
+[GlobalBounds](../../VerifiedLmfdb/Verification/EllipticCurve/GlobalBounds.lean) proves `bad_reduction_trace_abs_le_one`, `LFunction_primePower_recurrence`, and:
 
 ```lean
 theorem LFunction_abs_le_cube (W : WeierstrassCurve ℚ) (n : ℕ) :
@@ -69,7 +69,7 @@ This bound is deliberately weak and explicit, and is independent of modularity. 
 
 The pinned TauCeti `TateCurve/Basic.lean` and `TateCurve/Specialization.lean` concern the formal Tate q-curve and specialization. They are relevant infrastructure, but are not a complete Tate reduction algorithm. A targeted search of the pinned elliptic subtree found no dedicated full Tate-algorithm implementation; current branches and PRs still need checking.
 
-Current local sources [WildTateCore](../../VerifiedLmfdb/EllipticCurve/Tate/WildTateCore.lean) and [WildArithmetic](../../VerifiedLmfdb/EllipticCurve/Tate/WildArithmetic.lean) check transformations, divisibility, polynomial conditions and wild paths. `tateWitness_valid_correct` equates `TateWitness.Valid` with an `ArithmeticSpec` involving additive reduction, a path, and a discriminant-valuation bound. It does **not** identify a geometric fiber, Artin conductor or local epsilon factor. Search soundness (`tateWitness?_sound`, `wildData?_sound`) is distinct from algorithm completeness.
+Current local sources [WildTateCore](../../VerifiedLmfdb/Numerics/Tate/WildTateCore.lean) and [WildArithmetic](../../VerifiedLmfdb/Verification/Tate/WildArithmetic.lean) check transformations, divisibility, polynomial conditions and wild paths. `tateWitness_valid_correct` equates `TateWitness.Valid` with an `ArithmeticSpec` involving additive reduction, a path, and a discriminant-valuation bound. It does **not** identify a geometric fiber, Artin conductor or local epsilon factor. Search soundness (`tateWitness?_sound`, `wildData?_sound`) is distinct from algorithm completeness.
 
 Proposed upstream output:
 
@@ -89,7 +89,7 @@ These require genuine new mathematical objects. Proposed *statement shapes*, del
 2. For that local representation with fixed additive character and measure normalization: `localEpsilonSign representation character = computedLocalRoot transcript`. State and prove independence of auxiliary choices in the normalized root number. Character conventions at 2, 3 and the archimedean place affect the global product.
 3. For E/Q: the global arithmetic conductor is the product of prime powers from these exponents, and the global root is the product of local signs. Then prove the normalized modular realization has that level and sign. Distinguish the minimal newform level from an arbitrary higher-level realization of the same L-series.
 
-The current assumption fields [wildLevel_eq / wildSign_eq](../../VerifiedLmfdb/EllipticCurve/Modularity/ArithmeticRealization.lean) shortcut all these layers. The algorithmic lemmas `wildExponent_correct` and `wildLocalRoot_correct` identify code with arithmetic formulas, while the similarly named fast-path equalities identify two computational definitions. None supplies the representation-theoretic identities above.
+The current assumption fields [wildLevel_eq / wildSign_eq](../../VerifiedLmfdb/Verification/Modularity/ArithmeticRealization.lean) shortcut all these layers. The algorithmic lemmas `wildExponent_correct` and `wildLocalRoot_correct` identify code with arithmetic formulas, while the similarly named fast-path equalities identify two computational definitions. None supplies the representation-theoretic identities above.
 
 Coordinate T2 with the existing Néron-model/conductor workstream; do not build an incompatible geometric model just to close a record field. T3 deserves its own roadmap/owner because epsilon-factor normalization is not a corollary of transcript correctness. Full normalized modularity remains an additional global theorem even after T2/T3.
 

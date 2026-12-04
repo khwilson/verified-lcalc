@@ -16,7 +16,7 @@ At the inspected TauCeti pin:
 
 Mathlib already supplies modular-form `L`, Mellin transforms, gamma identities and analytic-order characterizations. Reuse these definitions rather than introducing a second L-function or rank type. TauCeti's [modular-form roadmap](https://github.com/TauCetiProject/TauCetiRoadmap/blob/main/TauCetiRoadmap/ModularForms/README.md) owns this analytic continuation/Fricke setting; the [L-function roadmap](https://github.com/TauCetiProject/TauCetiRoadmap/blob/main/TauCetiRoadmap/LFunctions/README.md) supplies a broader Mellin/functional-equation setting. These are existing workstreams, not missing foundations to rebuild.
 
-A1 is an immediate adapter opportunity: [RealizationIndependence](../../VerifiedLmfdb/EllipticCurve/Modularity/RealizationIndependence.lean) proves `ModularRealization.formL_eq` and `analyticOrder_eq` using continuation uniqueness. Route it through the existing `HasEntireExtension.unique` where compatible. Agreement of Dirichlet coefficients plus continuation is sufficient; the chosen modular realization need not be definitionally unique. Acceptance: no custom modularity axiom when the two realizations are supplied as arguments.
+A1 is an immediate adapter opportunity: [RealizationIndependence](../../VerifiedLmfdb/Verification/Modularity/RealizationIndependence.lean) proves `ModularRealization.formL_eq` and `analyticOrder_eq` using continuation uniqueness. Route it through the existing `HasEntireExtension.unique` where compatible. Agreement of Dirichlet coefficients plus continuation is sufficient; the chosen modular realization need not be definitionally unique. Acceptance: no custom modularity axiom when the two realizations are supplied as arguments.
 
 ## A2: central evaluation, split into two PRs
 
@@ -32,7 +32,7 @@ theorem mellin_one_split (f : ℝ → ℂ) (w : ℂ)
 
 This lemma is not elliptic-curve theory. Check whether the current Mellin functional-equation API already makes it a short corollary. Keep the inversion normalization explicit.
 
-Second generalize [CentralIntegral](../../VerifiedLmfdb/EllipticCurve/Modularity/CentralIntegral.lean), [Fourier](../../VerifiedLmfdb/EllipticCurve/Modularity/Fourier.lean) and [CentralSeries](../../VerifiedLmfdb/EllipticCurve/Modularity/CentralSeries.lean) to a weight-two cusp form. The input should be the existing `CuspForm` type at an appropriate Γ0(N), positive N, its Fricke relation, real Fourier coefficients `a n`, zero constant term, and an explicit summable growth majorant. Avoid a new “EC series” structure containing the desired conclusion.
+Second generalize [CentralIntegral](../../VerifiedLmfdb/Verification/Modularity/CentralIntegral.lean), [Fourier](../../VerifiedLmfdb/Verification/Modularity/Fourier.lean) and [CentralSeries](../../VerifiedLmfdb/Verification/Modularity/CentralSeries.lean) to a weight-two cusp form. The input should be the existing `CuspForm` type at an appropriate Γ0(N), positive N, its Fricke relation, real Fourier coefficients `a n`, zero constant term, and an explicit summable growth majorant. Avoid a new “EC series” structure containing the desired conclusion.
 
 With `F(t) = f(i t / √N)`, `α = 2π / √N`, functional-equation sign `w`, and the arithmetic L-function normalization, the intended real-valued output is:
 
@@ -46,7 +46,7 @@ Acceptance: derive integrability, justify swapping sum and integral, prove the f
 
 ## A3: first derivative and the gamma cancellation
 
-[FirstDerivative](../../VerifiedLmfdb/EllipticCurve/Modularity/FirstDerivative.lean) already proves:
+[FirstDerivative](../../VerifiedLmfdb/Verification/Modularity/FirstDerivative.lean) already proves:
 
 - `mellin_first_derivative`: log-weighted integrability and the derivative of the Mellin transform at 1.
 - `mellin_log_upper`: the negative-sign reduction to twice the integral on `(1,∞)`.
@@ -79,7 +79,7 @@ Build in this dependency order:
 proves convergence and the log-moment formula for every order inside the
 original strict strip. The induction uses a slightly narrower strip for each
 additional log weight. For the scaled cusp form (f(it/\sqrt{N})), the
-[central split](../../VerifiedLmfdb/EllipticCurve/Modularity/SecondDerivative.lean)
+[central split](../../VerifiedLmfdb/Verification/Modularity/SecondDerivative.lean)
 gives (M''(1)=(1+\varepsilon)\int_1^\infty (\log t)^2f(it/\sqrt{N})\,dt).
 The gamma and level prefactor cancels out of the lower terms in the
 second-derivative product rule only when (M(1)=M'(1)=0) exactly.
@@ -104,7 +104,7 @@ An upstream numeric PR should use Mathlib's interval conventions, prove inclusio
 
 ## V1: numerical smallness versus exact vanishing
 
-This mathematical gap is independent of modularity, Tate reduction, and interval rounding. The new [NumericalRankSeparation](../../VerifiedLmfdb/NumericalRankSeparation.lean) defines the explicit hypothesis:
+This mathematical gap is independent of modularity, Tate reduction, and interval rounding. The new [NumericalRankSeparation](../../VerifiedLmfdb/Verification/NumericalRankSeparation.lean) defines the explicit hypothesis:
 
 ```lean
 def NonzeroDerivativeGap (f : ℂ → ℂ) (center : ℂ) (n : Nat) (gap : Rat) : Prop :=

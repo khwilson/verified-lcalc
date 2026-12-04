@@ -1,4 +1,9 @@
-import VerifiedLmfdb.EllipticCurve.TorsionStructure
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Upstream.EllipticCurve.TorsionStructure
 import Lean
 
 /-! Regression tests for cyclic torsion recovery from exact order and a cardinality divisor. -/

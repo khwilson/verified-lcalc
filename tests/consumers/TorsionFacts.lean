@@ -18,6 +18,6 @@ example (curve : WeierstrassCurve ℤ) : Type := TorsionOrderFact curve
 run_cmd do
   let imported := (← getEnv).allImportedModuleNames
   for backend in [`VerifiedLmfdb.Verification.TorsionBoundFacts,
-    `VerifiedLmfdb.EllipticCurve.TorsionBound] do
+    `VerifiedLmfdb.Verification.EllipticCurve.TorsionBound] do
     if imported.contains backend then
       throwError m!"torsion contract imported backend module {backend}"

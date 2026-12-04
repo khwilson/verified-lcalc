@@ -1,10 +1,17 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.Analytic
+public import VerifiedLmfdb.Verification.Analytic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import VerifiedLmfdb.Demo
-public import VerifiedLmfdb.CertificateDemo
-public import VerifiedLmfdb.CertificateSoundness
+public import VerifiedLmfdbTests.Arithmetic.Demo
+public import VerifiedLmfdbTests.Arithmetic.CertificateDemo
+public import VerifiedLmfdb.Verification.CertificateSoundness
+
+/-! # Exact order and enclosure proofs for the cubic fixture -/
 
 @[expose] public section
 

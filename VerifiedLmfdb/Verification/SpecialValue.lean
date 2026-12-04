@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.Certificate.Facts
 public import VerifiedLmfdb.Verification.Support.Analytic
-public import VerifiedLmfdb.NumericalRankSoundness
+public import VerifiedLmfdb.Verification.NumericalRankSoundness
 
 /-! # Verify a reported Taylor leading coefficient
 

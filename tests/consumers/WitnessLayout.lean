@@ -63,11 +63,12 @@ run_cmd do
       throwError "ordinary witness structures imported a checker or command module: {mod}"
   -- The fields use the realization, reduction invariants and series formula themselves.
   -- Their proof companions used to enter through public imports of the checked records.
-  for companion in [`VerifiedLmfdb.EllipticCurve.Modularity.Realization,
-      `VerifiedLmfdb.EllipticCurve.Modularity.ArithmeticRealization,
-      `VerifiedLmfdb.EllipticCurve.Tate.Kodaira, `VerifiedLmfdb.EllipticCurve.Tate.Tamagawa,
-      `VerifiedLmfdb.EllipticCurve.CentralFinite, `VerifiedLmfdb.EllipticCurve.CentralTail,
-      `VerifiedLmfdb.NumericalRankSeparation] do
+  for companion in [`VerifiedLmfdb.Verification.Modularity.Realization,
+      `VerifiedLmfdb.Verification.Modularity.ArithmeticRealization,
+      `VerifiedLmfdb.Verification.Tate.Kodaira, `VerifiedLmfdb.Verification.Tate.Tamagawa,
+      `VerifiedLmfdb.Numerics.EllipticCurve.CentralFinite,
+      `VerifiedLmfdb.Numerics.EllipticCurve.CentralTail,
+      `VerifiedLmfdb.Verification.NumericalRankSeparation] do
     if modules.contains companion then
       throwError "ordinary witness structures imported proof companion {companion}"
   for optIn in [`VerifiedLmfdb.Assumptions.ellipticModularity,

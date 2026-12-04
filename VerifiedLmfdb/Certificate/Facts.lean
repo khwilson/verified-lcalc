@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.Certificate.Witnesses.FinitePrimes
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
-public import VerifiedLmfdb.EllipticCurve.Tate.PotentialGoodReductionSpec
+public import VerifiedLmfdb.Certificate.Tate.PotentialGoodReductionSpec
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Semistable
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 
@@ -829,6 +829,25 @@ structure MwGeneratorsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ
   /-- Each checked point is the affine point with the submitted coordinates at its index. -/
   correct : ∀ i, ∃ h : (curve.baseChange ℚ).toAffine.Equation
     (coordinates i).1 (coordinates i).2, family.2 i = .mk h
+
+/-- The submitted torsion family, with exact orders when separately checked. -/
+structure TorsionGeneratorFamilyFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- Membership and submitted coordinates in source order. -/
+  points : MwGeneratorsFact curve
+  /-- Positive exact orders indexed by this same point family. -/
+  orders : Option ((i : Fin points.family.1) →
+    {m : ℕ+ // addOrderOf (points.family.2 i) = (m : ℕ)})
+
+/-- Checked generator families for the `ec.mw_generators` knowl. -/
+structure MordellWeilGeneratorsFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- Membership for the submitted free-generator list. -/
+  free : Option (MwGeneratorsFact curve)
+  /-- Membership and optional exact orders for the submitted torsion-generator list. -/
+  torsion : Option (TorsionGeneratorFamilyFact curve)
+  /-- At least one submitted family was checked. The families carry their own proofs. -/
+  correct : (free.isSome || torsion.isSome) = true
 
 /-- Membership, finite fibers and exact completeness (`ec.q.integral_points`). -/
 structure IntegralPointsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where

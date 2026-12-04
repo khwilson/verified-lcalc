@@ -67,7 +67,7 @@ or project facts have since moved to `VerifiedLmfdb.Verification.Support.*`:
 
 Backend files formerly in `VerifiedLmfdb.Certification/` are now in
 `VerifiedLmfdb.Verification/`; their declarations remain in the
-`VerifiedLmfdb.Certification` namespace. `VerifiedLmfdb.Certificates` remains as
+`VerifiedLmfdb.Certification` namespace. `VerifiedLmfdb.Certificate.Contracts` remains as
 a single-file compatibility umbrella. There is no `Certificates/` or
 `Certification/` source directory. `VerifiedLmfdb.Certificate.Witnesses` and
 `VerifiedLmfdb.Tactic.CertifyEC` are the canonical data and command entrypoints.
@@ -115,7 +115,7 @@ analytic rank quantifies over a modular realization with coefficient, conductor 
 root-number compatibility. Central-value and derivative payloads record the
 exact coefficient list, interval computations and error bounds that the
 verifier checked. Their field types name those definitions so clients can
-recover the full statements. See the [arithmetic realization](../VerifiedLmfdb/EllipticCurve/Modularity/ArithmeticRealizationData.lean),
+recover the full statements. See the [arithmetic realization](../VerifiedLmfdb/Certificate/Modularity/ArithmeticRealizationData.lean),
 [finite payloads](../VerifiedLmfdb/Certificate/Numerical/Payloads.lean)
 and [TauCeti roadmap](TAUCETI_ROADMAP.md).
 
@@ -129,7 +129,7 @@ constructs evidence about the actual rational torsion subgroup, and the
 [special-value checker](../VerifiedLmfdb/Verification/SpecialValue.lean)
 turns derivative enclosures into an error bound for the reported coefficient.
 
-The `VerifiedLmfdb.Certificates` umbrella remains available for existing
+The `VerifiedLmfdb.Certificate.Contracts` umbrella remains available for existing
 consumers. It no longer re-exports the seven fact helpers that moved to
 `VerifiedLmfdb.Verification.Support` (`AlgebraicRank`, `CurveProofs`,
 `ExtensionData`, `Isogenies`, `Points`, `Torsion` and `TorsionPresentation`);
@@ -211,7 +211,7 @@ stay the same.
 
 | Previous module | Current module |
 | --- | --- |
-| `VerifiedLmfdb.EllipticCurve.CremonaLabel` | `VerifiedLmfdb.EllipticCurve.LmfdbLabel` |
+| `VerifiedLmfdb.EllipticCurve.CremonaLabel` | `VerifiedLmfdb.Upstream.EllipticCurve.LmfdbLabel` |
 | `VerifiedLmfdb.Verification.CremonaSingleton` | `VerifiedLmfdb.Verification.LmfdbCatalogue` |
 | `VerifiedLmfdb.Verification.IntrinsicTorsion` | `VerifiedLmfdb.Verification.TorsionBoundFacts` |
 | `VerifiedLmfdb.Verification.TraceHash` | `VerifiedLmfdb.Verification.CurveData` |
