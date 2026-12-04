@@ -987,7 +987,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -1241,7 +1241,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -1478,7 +1478,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -1703,7 +1703,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -1926,7 +1926,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -2151,7 +2151,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -2376,7 +2376,7 @@
           "scope": "Uses the native value to join source records.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 70
+            "line": 73
           },
           "example_status": "not_reported"
         }
@@ -2601,7 +2601,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -2826,7 +2826,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -3069,7 +3069,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -3312,7 +3312,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -3553,7 +3553,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -3790,7 +3790,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -4100,7 +4100,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -4379,7 +4379,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -4640,7 +4640,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -4899,7 +4899,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -5085,7 +5085,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -5361,7 +5361,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -5586,7 +5586,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -5811,7 +5811,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -6036,7 +6036,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -6277,7 +6277,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -6537,7 +6537,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -6762,7 +6762,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -7023,7 +7023,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -7266,7 +7266,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -7527,7 +7527,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -7768,7 +7768,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -7992,7 +7992,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -8217,7 +8217,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -8440,7 +8440,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -8628,7 +8628,7 @@
           "scope": "Uses the native value to join source records.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 70
+            "line": 73
           },
           "example_status": "not_reported"
         }
@@ -8854,7 +8854,7 @@
           "scope": "Uses the native value to join source records.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 70
+            "line": 73
           },
           "example_status": "not_reported"
         }
@@ -9097,7 +9097,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -9322,7 +9322,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -9547,7 +9547,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -9808,7 +9808,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -10069,7 +10069,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -10330,7 +10330,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -10591,7 +10591,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -10834,7 +10834,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -11075,7 +11075,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -11300,7 +11300,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "partial"
         }
@@ -11543,7 +11543,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -11766,7 +11766,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -11972,7 +11972,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -12199,7 +12199,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -12481,7 +12481,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -12796,7 +12796,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -13039,7 +13039,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -13282,7 +13282,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -13541,7 +13541,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -13745,7 +13745,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -13967,7 +13967,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -14210,7 +14210,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -14451,7 +14451,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -14687,7 +14687,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -14959,7 +14959,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -15233,7 +15233,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -15505,7 +15505,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -15757,7 +15757,7 @@
           "scope": "Passes the curve conductor as a candidate in the Galois-representation source scope.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 187
+            "line": 191
           },
           "example_status": "checked"
         }
@@ -15998,7 +15998,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -16253,7 +16253,7 @@
           "scope": "Uses the native value to join source records.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 70
+            "line": 73
           },
           "example_status": "not_reported"
         }
@@ -16510,7 +16510,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -16764,7 +16764,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -17296,7 +17296,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -17555,7 +17555,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -17815,7 +17815,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -18056,7 +18056,7 @@
           "scope": "Combines local exponent evidence for the conductor when coverage and checks succeed.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 60
+            "line": 63
           },
           "example_status": "checked"
         }
@@ -18295,7 +18295,7 @@
           "scope": "Dispatches local claim candidates by prime. Supported reduction cases determine which checks succeed.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 60
+            "line": 63
           },
           "example_status": "checked"
         }
@@ -18734,7 +18734,7 @@
           "scope": "Dispatches local claim candidates by prime. Supported reduction cases determine which checks succeed.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 60
+            "line": 63
           },
           "example_status": "checked"
         }
@@ -19080,7 +19080,7 @@
           "scope": "Dispatches local claim candidates by prime. Supported reduction cases determine which checks succeed.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 60
+            "line": 63
           },
           "example_status": "checked"
         }
@@ -19426,7 +19426,7 @@
           "scope": "Dispatches local claim candidates by prime. Supported reduction cases determine which checks succeed.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 60
+            "line": 63
           },
           "example_status": "mixed_results"
         }
@@ -19775,7 +19775,7 @@
           "scope": "Uses the native value to join source records.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 70
+            "line": 73
           },
           "example_status": "not_reported"
         }
@@ -20030,7 +20030,7 @@
           "scope": "Dispatches local claim candidates by prime. Supported reduction cases determine which checks succeed.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 60
+            "line": 63
           },
           "example_status": "checked"
         }
@@ -20376,7 +20376,7 @@
           "scope": "Dispatches local claim candidates by prime. Supported reduction cases determine which checks succeed.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 60
+            "line": 63
           },
           "example_status": "checked"
         }
@@ -20722,7 +20722,7 @@
           "scope": "Dispatches local claim candidates by prime. Supported reduction cases determine which checks succeed.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 60
+            "line": 63
           },
           "example_status": "checked"
         }
@@ -21097,7 +21097,7 @@
           "scope": "Dispatches local claim candidates by prime. Supported reduction cases determine which checks succeed.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 60
+            "line": 63
           },
           "example_status": "mixed_results"
         }
@@ -21501,7 +21501,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -21742,7 +21742,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -21965,7 +21965,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "partial"
         }
@@ -22220,7 +22220,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -22446,7 +22446,7 @@
           "scope": "Uses the native value to join source records.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 70
+            "line": 73
           },
           "example_status": "not_reported"
         }
@@ -22687,7 +22687,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "partial"
         }
@@ -22961,7 +22961,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -23222,7 +23222,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -23447,7 +23447,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -23670,7 +23670,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "partial"
         }
@@ -23913,7 +23913,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "unsupported"
         }
@@ -24136,7 +24136,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "checked"
         }
@@ -24407,7 +24407,7 @@
           "scope": "Dispatches native values as claim candidates. Verification still requires the checker's hypotheses.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "partial"
         }
@@ -24662,7 +24662,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -25246,7 +25246,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -25915,7 +25915,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -26584,7 +26584,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -27282,7 +27282,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -27893,7 +27893,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -28431,7 +28431,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -29006,7 +29006,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
@@ -29527,7 +29527,7 @@
           "scope": "The current native producer defines no certificate dispatch for this field.",
           "source": {
             "path": "src/verified_lmfdb/produce/ec_witness.py",
-            "line": 72
+            "line": 75
           },
           "example_status": "not_reported"
         }
