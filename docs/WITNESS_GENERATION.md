@@ -389,14 +389,17 @@ class 2 proposers and writes one JSON candidate per curve before replay begins.
 Use `--count` for a smoke run and `--batch-size` to change the default ten
 curves per Lean process.
 
-`timings.csv` records generation and Lean command time per curve.
-`report.json` adds the inputs and software revisions, coverage by knowl, totals,
-median, and p95. Per-curve Lean time covers the timed `certify_ec` command and
-the typed projection checks. The total measured validation wall time also
-includes each batch's Lean startup and imports. One attempt per exact
-candidate keeps rejected candidates in the timing and coverage counts. Setup
-and build-lock waits are recorded separately. Run with warm artifacts and
-keep the output directory outside Git.
+`timings.csv` records generation, Lean command time and allocated Lean wall
+time per curve. Command time covers `certify_ec` and the typed projection
+checks. Each curve receives an equal share of its batch's overhead, measured
+as the batch wall time minus the sum of its command times. This allocates
+startup, imports and other time outside the timed commands, including in a
+short final batch. The allocated times add up to measured validation wall time.
+`report.json` records the inputs and software revisions, coverage by knowl,
+per-batch measurements, and the totals, median and p95 for each timing measure.
+Rejected candidates remain in the timing and coverage counts. Setup and
+build-lock waits are recorded separately. Run with warm artifacts and keep
+the output directory outside Git.
 
 To diagnose a run, pass the runner's existing exact witness JSON files to the
 separate opt-in profiler. This command needs the built Lean checker and can run

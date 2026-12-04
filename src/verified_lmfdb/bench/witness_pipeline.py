@@ -47,6 +47,7 @@ class Candidate:
     outcomes: dict[str, dict[str, Any]]
     omitted_primes: dict[str, list[int]]
     validation_seconds: float = 0
+    validation_wall_seconds: float = 0
     command_error: str | None = None
 
 
@@ -175,7 +176,21 @@ def read_replay(
             candidate.outcomes[knowl] = {"status": Status.VERIFIED}
 
 
-def validate(batch: list[Candidate], index: int, directory: Path) -> dict[str, float]:
+def allocate_batch_wall(batch: list[Candidate], wall: float) -> float:
+    """Give each curve an equal share of the batch time outside its timed commands."""
+    command_time = math.fsum(candidate.validation_seconds for candidate in batch)
+    overhead = wall - command_time
+    overhead_share = overhead / len(batch)
+    for candidate in batch:
+        candidate.validation_wall_seconds = (
+            candidate.validation_seconds + overhead_share
+        )
+    return overhead
+
+
+def validate(
+    batch: list[Candidate], index: int, directory: Path
+) -> dict[str, int | float]:
     """Replay the staged files together and measure wall time outside lock waiting."""
     source, commands = replay_source(batch)
     script = directory / f"batch-{index}.lean"
@@ -192,14 +207,20 @@ def validate(batch: list[Candidate], index: int, directory: Path) -> dict[str, f
         read_replay(result.stdout, result.returncode, commands)
     except ValueError as error:
         raise ValueError(f"{error}. See {log}") from error
-    return {"wall_seconds": wall, "lock_wait_seconds": started - waiting}
+    overhead = allocate_batch_wall(batch, wall)
+    return {
+        "curve_count": len(batch),
+        "wall_seconds": wall,
+        "overhead_seconds": overhead,
+        "lock_wait_seconds": started - waiting,
+    }
 
 
 def summarize(samples: list[float]) -> dict[str, float]:
     """Summarize individual timings using the nearest-rank p95."""
     ordered = sorted(samples)
     return {
-        "total_seconds": sum(ordered),
+        "total_seconds": math.fsum(ordered),
         "median_seconds": statistics.median(ordered),
         "p95_seconds": ordered[math.ceil(len(ordered) * 0.95) - 1],
     }
@@ -254,6 +275,7 @@ def benchmark(
             "label": candidate.label,
             "generation_seconds": candidate.generation_seconds,
             "validation_command_seconds": candidate.validation_seconds,
+            "validation_wall_seconds": candidate.validation_wall_seconds,
             "verified": sum(
                 row["status"] == Status.VERIFIED for row in candidate.outcomes.values()
             ),
@@ -309,8 +331,14 @@ def benchmark(
         "validation_commands": summarize(
             [candidate.validation_seconds for candidate in candidates]
         ),
-        "validation_wall_seconds": sum(batch["wall_seconds"] for batch in batches),
-        "validation_lock_wait_seconds": sum(
+        "validation_wall": summarize(
+            [candidate.validation_wall_seconds for candidate in candidates]
+        ),
+        "validation_wall_seconds": math.fsum(
+            batch["wall_seconds"] for batch in batches
+        ),
+        "validation_batches": batches,
+        "validation_lock_wait_seconds": math.fsum(
             batch["lock_wait_seconds"] for batch in batches
         ),
         "outcomes": counts,
@@ -358,6 +386,7 @@ def main(
                     "curve_count",
                     "generation",
                     "validation_commands",
+                    "validation_wall",
                     "validation_wall_seconds",
                     "outcomes",
                 )
