@@ -1,0 +1,69 @@
+"""Check sample stability and the attribution of Lean replay diagnostics."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from verified_lmfdb.bench.witness_pipeline import (
+    Candidate,
+    read_replay,
+    replay_source,
+    sample_curves,
+)
+from verified_lmfdb.produce.knowl import Status
+
+
+def test_sample_is_stable_and_discards_references() -> None:
+    data = [
+        {"label": label, "ainvs": [0, -1, 1, -10, -20], "analytic_rank": rank}
+        for rank, label in enumerate(("11.a1", "37.a1", "112.a2"))
+    ]
+    original = sample_curves(json.dumps({"inputs": data}).encode(), 2)
+    data.reverse()
+    for row in data:
+        row["analytic_rank"] = 10
+    assert sample_curves(json.dumps({"inputs": data}).encode(), 2) == original
+    assert len(original) == 2
+
+
+def message(line: int, data: str, severity: str = "information") -> str:
+    return json.dumps({"pos": {"line": line}, "data": data, "severity": severity})
+
+
+def test_replay_reports_each_projection_and_curve_failure(tmp_path: Path) -> None:
+    first = Candidate(
+        "11.a1",
+        tmp_path / "curve-0.json",
+        0.1,
+        {"rank": "c.analyticRank.isSome", "abc": "c.abcQuality.isSome"},
+        {},
+        {},
+    )
+    second = Candidate(
+        "37.a1",
+        tmp_path / "curve-1.json",
+        0.2,
+        {"abc": "c.abcQuality.isSome"},
+        {},
+        {},
+    )
+    source, commands = replay_source([first, second])
+    assert 'from_json "curve-0.json"' in source
+    messages = [message(number, "time: 10ms") for number in commands]
+    messages.extend(
+        [message(5, "missing abc", "error"), message(6, "bad JSON", "error")]
+    )
+    read_replay("\n".join(messages), 1, commands)
+    assert first.outcomes["rank"]["status"] == Status.VERIFIED
+    assert first.outcomes["abc"]["status"] == Status.REJECTED_BY_CHECKER
+    assert first.validation_seconds == pytest.approx(0.03)
+    assert second.command_error == "bad JSON"
+    assert second.outcomes["abc"]["reason"] == "Curve check failed"
+
+
+def test_replay_does_not_count_missing_timings_as_verified(tmp_path: Path) -> None:
+    candidate = Candidate("11.a1", tmp_path / "curve-0.json", 0.1, {}, {}, {})
+    _, commands = replay_source([candidate])
+    with pytest.raises(ValueError, match="complete command timings"):
+        read_replay("", 0, commands)

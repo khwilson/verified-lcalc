@@ -208,18 +208,14 @@ def report_reference(
     }
 
 
-def generate(source: Path, output: Path) -> dict[str, Any]:
-    """Propose independently, isolate rejected routes, and publish checked JSON."""
-    check_destinations([source], [output])
-    reference = load_reference(source)
-    raw = reference.get("ainvs")
-    if (
-        not isinstance(raw, list)
-        or len(raw) != 5
-        or any(type(a) is not int for a in raw)
-    ):
-        raise ValueError("Expected five integer Weierstrass coefficients in ainvs")
-    ainvs = tuple(raw)
+def propose_curve(
+    ainvs: tuple[int, ...],
+) -> tuple[
+    dict[str, dict[str, Any]],
+    dict[str, dict[str, Any]],
+    dict[str, tuple[Fraction, Fraction]],
+]:
+    """Propose the numerical claims and report omissions without invoking Lean."""
     e = Equation(*ainvs)
     if not e.discriminant:
         raise ValueError("singular_input")
@@ -261,6 +257,23 @@ def generate(source: Path, output: Path) -> dict[str, Any]:
                     }
                 else:
                     proposals[knowl] = fields
+
+    return proposals, results, comparisons
+
+
+def generate(source: Path, output: Path) -> dict[str, Any]:
+    """Propose independently, isolate rejected routes, and publish checked JSON."""
+    check_destinations([source], [output])
+    reference = load_reference(source)
+    raw = reference.get("ainvs")
+    if (
+        not isinstance(raw, list)
+        or len(raw) != 5
+        or any(type(a) is not int for a in raw)
+    ):
+        raise ValueError("Expected five integer Weierstrass coefficients in ainvs")
+    ainvs = tuple(raw)
+    proposals, results, comparisons = propose_curve(ainvs)
 
     accepted = proposals
     if proposals:

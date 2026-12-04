@@ -367,6 +367,31 @@ Each phase is its own PR, and each leaves `certify_ec` unchanged.
    `ellisomat`, keeping the exhaustion proofs `claim_only` until the theory exists.
 5. Class 3 exhaustion and class 4 as the matching theory lands.
 
+## Benchmark generation and replay separately
+
+Build the checker with `make certificates`, then run the benchmark with a new
+output directory.
+
+```bash
+uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
+  bench witness-pipeline --output-dir /tmp/verified-witnesses-100
+```
+
+The default sample is the first 100 labels of the pinned 10,000-curve snapshot
+in SHA-256 order. The benchmark passes only the equation to the class 1 and
+class 2 proposers and writes one JSON candidate per curve before replay begins.
+Use `--count` for a smoke run and `--batch-size` to change the default ten
+curves per Lean process.
+
+`timings.csv` records generation and Lean command time per curve.
+`report.json` adds the inputs and software revisions, coverage by knowl, totals,
+median, and p95. Per-curve Lean time covers the timed `certify_ec` command and
+the typed projection checks. The total measured validation wall time also
+includes each batch's Lean startup and imports. One attempt per exact
+candidate keeps rejected candidates in the timing and coverage counts. Setup
+and build-lock waits are recorded separately. Run with warm artifacts and
+keep the output directory outside Git.
+
 ## Acceptance
 
 - Per-knowl coverage on the 10,000-curve dataset snapshot: the fraction `verified`,
