@@ -12,6 +12,7 @@ import typer
 
 from verified_lmfdb.lean import lock
 from verified_lmfdb.paths import ROOT, checkout
+from verified_lmfdb.produce.discriminant import Discriminant, MinimalityInconclusive
 
 LAKE = ["lake", "-f", "lakefile.certificates.lean", "env", "lean"]
 MARKER = "EC_WITNESS_CHECK "
@@ -87,7 +88,7 @@ TABLE_FIELDS["ec_curvedata"] = (
     - {"integral_points"}
 ) | {"conductor"}
 EVIDENCE_PROOFS = {"minimality": "global_minimal", "local_data": "local_data_valid"}
-GENERATED_EVIDENCE = EVIDENCE_PROOFS.keys() | {
+GENERATED_EVIDENCE = (EVIDENCE_PROOFS.keys() - {"minimality"}) | {
     "ap",
     "abc_quality_evidence",
     "torsion_bound",
@@ -502,6 +503,12 @@ def produce(source: Path, output: Path, report: dict[str, Any]) -> None:
             field, result("rejected", "No theorem published for this claim")
         )
         fields[field]["sources"] = list(dict.fromkeys(sources[field]))
+    try:
+        minimality = Discriminant.propose(witness["ainvs"]).factors
+    except MinimalityInconclusive:
+        pass
+    else:
+        witness["minimality"] = [str(factor) for factor in minimality]
     with tempfile.TemporaryDirectory(prefix="produce-ec-witness-") as temporary:
         work = Path(temporary)
         flat = work / "input.json"
@@ -612,7 +619,11 @@ def produce(source: Path, output: Path, report: dict[str, Any]) -> None:
                 f"{omitted_ap} supplied prime coefficients lack local minimality evidence",
             )
         for name in EVIDENCE_PROOFS.keys() & witness.keys():
-            fields[name]["sources"] = [f"Lean producer.{name}"]
+            fields[name]["sources"] = [
+                "Python discriminant factorization"
+                if name == "minimality"
+                else f"Lean producer.{name}"
+            ]
         for field, origins in sources.items():
             fields[field]["sources"] = list(dict.fromkeys(origins))
         atomic_write(output, data)

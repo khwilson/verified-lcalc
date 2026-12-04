@@ -66,6 +66,13 @@ verification and records agreement or a mismatch. `make test-lmfdb-ci` covers
 valid input, an altered reference
 claim, and a corrupted proposed invariant.
 
+The discriminant generator runs without the PARI extra.
+
+```bash
+uv run --locked verified-lmfdb produce knowl ec.discriminant \
+  tests/fixtures/lmfdb/112.a2.json --output /tmp/112.a2-discriminant.json
+```
+
 ## What LMFDB keeps and discards
 
 I grouped the 101 columns by the sentence in `lmfdb-producer-next-steps.json`. The
@@ -116,6 +123,22 @@ labels need `IntegralCurveProofs.cremonaSingleton` in the same way. Such a route
 format and a soundness theorem exist. The first step of phase 2 is to list which class 1
 routes are JSON-only today.
 
+### Class 1 route inventory
+
+The following inventory describes checker input, independent of which proposer
+currently supplies it. Conditions come from the current JSON reader, field
+catalogue, and checked fixture library.
+
+| Group | JSON route | Scope |
+| --- | --- | --- |
+| Equation and discriminant | `ainvs`, `minimality`, `absD`, `signD` | The sign is for the submitted equation. Absolute minimal discriminant requires verified global minimality. The Python proposer now factors the absolute discriminant of the supplied equation, without reading the LMFDB discriminant or its reported bad primes. |
+| Bad primes and squarefreeness | `bad_primes`, `num_bad_primes`, `squarefree_disc` with `minimality` | The shared repeated prime list must pass primality, full-product, and local minimality checks. |
+| Tate, local reduction and Tamagawa | `local_data` with `at_two` and `at_three`, plus `local_invariants` | Per-prime facts depend on the supported local route. The exact additive Kodaira and Tamagawa cases require the corresponding evidence. Partial rows can omit unsupported fields. |
+| Conductor and root numbers | `conductor`, `global_root_number`, and local rows with `minimality` and applicable `local_data` | Uses the current arithmetic verification routes and the documented modularity assumption where required. |
+| Euler coefficients | `ap` or `aplist`, and `anlist` | Prime coefficients require checked local minimality at the supplied indices. The full Dirichlet prefix uses the relevant coefficient and local-factor prerequisites. The native `trace_hash` is a separate proof-attachment route. |
+| Torsion and point orders | `torsion_bound`, `torsion_generators`, `torsion_generator_orders`, `torsion`, and `torsion_structure` | Membership, exact point order and divisibility bounds are separate conclusions. An exact group result requires a matching checked bound and sufficient generating evidence. |
+| Trace hash and Cremona singleton label | Proof attachment | The single-knowl producer reports `not_attempted` with `needs_lean_proof_attachment` for these routes. |
+
 A partial result is a valid certificate: the failed knowls are absent optional fields.
 
 ## Strategy per class
@@ -133,14 +156,11 @@ checker. We accept that. The duplicate is the point of an untrusted generator, a
 risk is disagreement, which shows up as a checker rejection. The acceptance checks below
 track the rejection rate, and every rejection is triaged as a bug in one side.
 
-- Discriminant: factor `Δ`. The witness carries the prime list, the exponents and a
-  primality proof for each prime. LMFDB's `bad_primes` is a hint for the candidate list,
-  and the checker multiplies the full product, so a wrong hint only costs time. For
-  large primes we need a primality certificate (Pratt or similar) or a decidable bound.
-  The repo currently reflects Mathlib's decidable primality predicate
-  (`EllipticCurve/Arithmetic.lean`), and I found no Pratt-style certificate code, so I
-  do not know how large a prime it can handle. See "Primality numbers" below. Large-prime
-  certificates are an optional witness, which is decided.
+- Discriminant: the Python proposer computes `Δ` from the equation and supplies
+  the factors of its absolute value with repetition. Lean checks primality, the
+  full product, and local minimality at every factor. No stored discriminant,
+  conductor, or bad-prime claim guides the proposal. For larger prime factors,
+  see the optional primality certificate plan below.
 - `a_p` and `a_n`: the checker already has a direct route. A JSON witness
   `"ap": [[p, a]]` is checked by `EllipticWitness.primeCoefficientsValid`, which runs
   `computeFrobeniusTrace` under a local-minimality condition

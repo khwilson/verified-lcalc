@@ -3,7 +3,7 @@
 import json
 import re
 import tempfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from fractions import Fraction
@@ -15,6 +15,7 @@ from typing import Annotated
 import typer
 
 from verified_lmfdb.paths import checkout
+from verified_lmfdb.produce.discriminant import Discriminant, MinimalityInconclusive
 from verified_lmfdb.produce.ec_witness import (
     atomic_write,
     invalid_constant,
@@ -58,28 +59,57 @@ def j_invariant(ainvs: list[int]) -> list[int]:
         raise ValueError(f"PARI ellinit failed: {error}") from error
 
 
+type WitnessFields = dict[str, int | list[int]]
+
+
+def propose_j(ainvs: list[int]) -> WitnessFields:
+    """Encode PARI's rational candidate using the curve-data JSON key."""
+    return {"jinv": j_invariant(ainvs)}
+
+
+def propose_discriminant(ainvs: list[int]) -> WitnessFields:
+    """Propose the discriminant and the shared minimality data it needs."""
+    return Discriminant.propose(ainvs).witness()
+
+
 @dataclass(frozen=True)
 class Generator:
     """An untrusted JSON proposer and the typed Lean fact its witness must emit."""
 
-    field: str
+    fields: frozenset[str]
     projection: str
-    propose: Callable[[list[int]], list[int]]
+    propose: Callable[[list[int]], WitnessFields]
     provenance: dict[str, str]
+    reference_fields: tuple[str, ...]
+    components: tuple[str, ...] = ()
 
 
 GENERATORS = {
     "ec.j_invariant": Generator(
-        "jinv",
+        frozenset({"jinv"}),
         "jInvariant",
-        j_invariant,
+        propose_j,
         {
             "kind": "oracle",
             "cypari2": CYPARI_VERSION,
             "pari": PARI_VERSION,
             "function": "ellinit",
         },
+        ("jinv",),
     ),
+    "ec.discriminant": Generator(
+        frozenset({"minimality", "absD", "signD"}),
+        "discriminant",
+        propose_discriminant,
+        {"kind": "computed", "function": "discriminant trial division"},
+        ("absD", "signD"),
+        ("absolute", "sign"),
+    ),
+}
+
+PROOF_ATTACHMENTS = {
+    "trace_hash": "IntegralCurveProofs.traceHashCoefficients",
+    "ec.q.cremona_label": "IntegralCurveProofs.cremonaSingleton",
 }
 
 
@@ -89,7 +119,7 @@ class Report:
 
     status: Status
     reason: str
-    reference: dict[str, object] | None = None
+    reference: Mapping[str, object] | None = None
 
 
 def reference_rational(value: object) -> Fraction:
@@ -129,11 +159,36 @@ def compare_reference(value: object, verified: list[int]) -> dict[str, object]:
     }
 
 
+def reference_pair(candidate: int | list[int]) -> list[int]:
+    """Embed an integral candidate in the exact rational comparison format."""
+    return [candidate, 1] if isinstance(candidate, int) else candidate
+
+
+def certificate_check(entry: Generator, name: str, witness_file: str) -> str:
+    """Check the generated certificate slot and all required grouped components."""
+    projection = f"{name}.certificate.{entry.projection}"
+    checks = [
+        f"certify_ec {name} from_json {json.dumps(witness_file)}",
+        f"example : {projection}.isSome = true := rfl",
+    ]
+    checks.extend(
+        f"example : ({projection}.bind (·.{field})).isSome = true := rfl"
+        for field in entry.components
+    )
+    return "\n".join(checks) + "\n"
+
+
 def generate(knowl: str, source: Path, output: Path) -> Report:
     """Verify one generated witness, and save it only when its Fact is present."""
     entry = GENERATORS.get(knowl)
     if entry is None:
-        return Report(Status.NOT_ATTEMPTED, "No generator is registered for this knowl")
+        attachment = PROOF_ATTACHMENTS.get(knowl)
+        reason = (
+            f"needs_lean_proof_attachment: {attachment}"
+            if attachment
+            else "No generator is registered for this knowl"
+        )
+        return Report(Status.NOT_ATTEMPTED, reason)
     try:
         if source.resolve() == output.resolve() or (
             output.exists() and source.samefile(output)
@@ -157,8 +212,14 @@ def generate(knowl: str, source: Path, output: Path) -> Report:
             raise ValueError("Expected exactly five integral a-invariants")
         # The submitted subject stays separate from the untrusted proposer.
         candidate = entry.propose(ainvs.copy())
-        witness = {"ainvs": ainvs, entry.field: candidate}
+        if candidate.keys() != entry.fields:
+            raise ValueError(
+                "The proposer did not supply exactly its registered fields"
+            )
+        witness = {**candidate, "ainvs": ainvs}
         data = (json.dumps(witness, indent=2) + "\n").encode("utf-8")
+    except MinimalityInconclusive as error:
+        return Report(Status.NOT_ATTEMPTED, str(error))
     except (OSError, ValueError) as error:
         return Report(Status.GENERATION_FAILED, str(error))
     with tempfile.TemporaryDirectory(prefix="produce-knowl-") as directory:
@@ -166,12 +227,8 @@ def generate(knowl: str, source: Path, output: Path) -> Report:
         (work / "witness.json").write_bytes(data)
         check = work / "Check.lean"
         check.write_text(
-            f"""import VerifiedLmfdb.Tactic.CertifyEC
-
-certify_ec Generated from_json "witness.json"
-
-example : Generated.certificate.{entry.projection}.isSome = true := rfl
-""",
+            "import VerifiedLmfdb.Tactic.CertifyEC\n\n"
+            + certificate_check(entry, "Generated", "witness.json"),
             encoding="utf-8",
         )
         try:
@@ -182,10 +239,15 @@ example : Generated.certificate.{entry.projection}.isSome = true := rfl
         atomic_write(output, data)
     except OSError as error:
         return Report(Status.GENERATION_FAILED, str(error))
+    comparisons = {
+        field: compare_reference(subject.get(field), reference_pair(candidate[field]))
+        for field in entry.reference_fields
+    }
+    reference = (
+        next(iter(comparisons.values())) if len(comparisons) == 1 else comparisons
+    )
     return Report(
-        Status.VERIFIED,
-        f"Lean emitted the typed {entry.projection} Fact",
-        compare_reference(subject.get(entry.field), candidate),
+        Status.VERIFIED, f"Lean emitted the typed {entry.projection} Fact", reference
     )
 
 

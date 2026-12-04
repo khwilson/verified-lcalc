@@ -31,18 +31,6 @@ private def tateJson : Option TateWitness → Json
       ("quadraticRoot", number w.quadraticRoot), ("chain", toJson (w.chain.map number)),
       ("kodaira", number w.kodaira)]
 
--- The witness checker verifies the full discriminant product for every candidate list.
-private def proposeMinimality (e : WeierstrassCurve ℤ) (j : Json) : Option MinimalityWitness :=
-  let badPrimes := (do
-    let values ← j.getObjValAs? (Array Json) "bad_primes"
-    values.toList.mapM CurveDataJson.nonnegativeInteger).toOption
-  let hinted := badPrimes.bind fun ps => minimalityWitness? e ((ps.filter (1 < ·)).eraseDups)
-  hinted.orElse fun _ =>
-    let conductor := (j.getObjVal? "conductor" >>= CurveDataJson.nonnegativeInteger).toOption
-    let hinted := conductor.bind fun n =>
-      if n > 0 then minimalityWitness? e n.primeFactorsList.eraseDups else none
-    hinted.orElse fun _ => minimalityWitness? e e.Δ.natAbs.primeFactorsList.eraseDups
-
 -- Preserve every supported value so that the verifier still rejects a wrong coefficient.
 private def partialNativeAp (e : WeierstrassCurve ℤ) (ainvs j : Json) : Option Json := do
   let values ← (j.getObjVal? "aplist").toOption
@@ -212,10 +200,9 @@ private def proposeArithmetic (j : Json) : Except String Json := do
   let ainvs ← j.getObjVal? "ainvs"
   let e ← CurveDataJson.equationOfAinvs (← CurveDataJson.ainvs ainvs)
   if h : e.Δ = 0 then throw "singular_input" else
-  let m := proposeMinimality e j
-  let (minimality, minimalityObligations) := match m with
-    | some m => ([("minimality", toJson (m.primes.map natural))], ([] : List String))
-    | none => ([], ["minimality_inconclusive"])
+  -- The Python entry point supplies a candidate; certify_ec performs the check.
+  let m ← CurveDataJson.minimalityField j
+  let minimalityObligations := if m.isNone then ["minimality_inconclusive"] else []
   let (localData, localObligations) := match wildData? e with
     | some d => ([("local_data", Json.mkObj
         [("at_two", tateJson d.atTwo), ("at_three", tateJson d.atThree)])],
@@ -230,7 +217,7 @@ private def proposeArithmetic (j : Json) : Except String Json := do
   let tamagawa ← proposeTamagawa e j
   return Json.mkObj [
     ("evidence", Json.mkObj
-      (minimality ++ localData ++ coefficients ++ abcQuality ++ torsion ++ tamagawa)),
+      (localData ++ coefficients ++ abcQuality ++ torsion ++ tamagawa)),
     ("obligations", toJson
       (minimalityObligations ++ localObligations ++ coefficientObligations ++ abcObligations ++
         torsionObligations))]
