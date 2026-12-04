@@ -231,6 +231,10 @@ async function showAudit(label, box, proofBoxes, start = false) {
     const report = await loadAudit(label, start);
     if (selected !== label || !box.isConnected) return;
     if (report.status === "complete") showAuditedProofs(box, report.audit, proofBoxes);
+    else if (published && report.status === "partial") {
+      showAuditedProofs(box, report.audit, proofBoxes);
+      box.prepend(element("p", "The generator proofs await a new Lean audit."));
+    }
     else if (published) {
       const message = {
         missing: "No proof audit was saved for this witness.",

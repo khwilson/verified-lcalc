@@ -115,6 +115,17 @@ def revision(root: Path) -> str:
         raise ValueError("Unable to identify the verifier Git revision") from error
 
 
+def dependency_pins(manifest: dict[str, Any]) -> dict[str, str]:
+    """Read the committed Git dependency pins without opening the checkouts."""
+    pins = {}
+    for package in manifest["packages"]:
+        name = package["name"]
+        if package["type"] != "git":
+            raise ValueError(f"Lake dependency {name} has no Git revision pin")
+        pins[name] = package["rev"]
+    return pins
+
+
 def pinned_dependencies(root: Path, *, allow_missing: bool = False) -> dict[str, str]:
     """Check that Lake will load clean Git sources at the committed dependency pins."""
     manifest = json.loads((root / "lake-manifest.json").read_text(encoding="utf-8"))
@@ -123,10 +134,7 @@ def pinned_dependencies(root: Path, *, allow_missing: bool = False) -> dict[str,
         raise ValueError("Lake package overrides prevent pinned witness replay")
     packages = root / manifest["packagesDir"]
     revisions = {}
-    for package in manifest["packages"]:
-        name = package["name"]
-        if package["type"] != "git":
-            raise ValueError(f"Lake dependency {name} has no Git revision pin")
+    for name, pin in dependency_pins(manifest).items():
         path = packages / name
         if allow_missing and not path.exists() and not path.is_symlink():
             continue  # Lake can initialize a missing checkout from the manifest.
@@ -137,7 +145,7 @@ def pinned_dependencies(root: Path, *, allow_missing: bool = False) -> dict[str,
                 text=True,
                 stderr=subprocess.PIPE,
             ).splitlines()
-            if Path(toplevel).resolve() != path.resolve() or actual != package["rev"]:
+            if Path(toplevel).resolve() != path.resolve() or actual != pin:
                 raise ValueError(
                     f"Lake dependency {name} is not at its pinned Git revision"
                 )

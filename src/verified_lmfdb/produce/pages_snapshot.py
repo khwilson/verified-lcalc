@@ -13,8 +13,13 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import typer
 
+from verified_lmfdb.produce.audit_reports import (
+    needs_generator_recheck,
+    valid_audit_report,
+)
 from verified_lmfdb.produce.browser_audit import AUDIT_VERSION
 from verified_lmfdb.produce.browser_values import curve_detail
+from verified_lmfdb.produce.class_one import POINTS
 from verified_lmfdb.produce.store_browser import PAGE_SIZE, SEARCH_COLUMNS, curve_knowls
 
 SCHEMA = "verified-lmfdb.pages-snapshot.v1"
@@ -49,12 +54,13 @@ def saved_audit(
     if row[0] is None:
         return {"status": "error", "message": "The saved Lean audit did not complete."}
     report = json.loads(row[0])
-    if (
-        report.get("witness_sha256") != curve["witness_sha256"]
-        or report.get("verifier_revision") != revision
-        or report.get("version") != AUDIT_VERSION
-    ):
-        raise ValueError(f"Saved audit identity mismatch for {curve['label']}")
+    if not valid_audit_report(report, curve["witness_sha256"], revision):
+        return {"status": "missing"}
+    if needs_generator_recheck(report):
+        del report["proofs"][POINTS]
+        if not report["proofs"] and not report["named_theorems"]:
+            return {"status": "missing"}
+        return {"status": "partial", "audit": report}
     return {"status": "complete", "audit": report}
 
 

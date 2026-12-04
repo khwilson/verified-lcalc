@@ -10,6 +10,7 @@ from zipfile import ZipFile
 import pytest
 
 from verified_lmfdb.produce.audit_reports import AUDIT_VERSION, AuditReports
+from verified_lmfdb.produce.class_one import POINTS
 from verified_lmfdb.produce.pages_snapshot import export_snapshot
 from verified_lmfdb.produce.populate_store import SCHEMA
 from verified_lmfdb.reports.pages_snapshot import install_snapshot
@@ -60,6 +61,9 @@ def test_export_is_exact_and_stable_when_later_curves_are_added(tmp_path: Path) 
         "witness_sha256": checksum,
         "verifier_revision": REVISION,
         "version": AUDIT_VERSION,
+        "kernel_axioms": ["propext"],
+        "certificate_axioms": ["propext"],
+        "named_theorems": {},
         "proofs": {
             "anlist": {
                 "statement": "exact coefficients",
@@ -157,3 +161,32 @@ def test_search_index_groups_at_most_one_hundred_curves(tmp_path: Path) -> None:
         assert [len(group) for group in rows] == [100, 2]
         assert chunks[1]["min_conductor"] == 112
         assert chunks[1]["facets"] == [["pending", None, 2]]
+
+
+def test_export_omits_presence_only_generator_proof(tmp_path: Path) -> None:
+    database = tmp_path / "catalogue.sqlite"
+    checksum = seed_database(database)
+    AuditReports(database, REVISION)
+    proof = {"statement": "checked proposition", "axioms": [], "hypotheses": []}
+    report = {
+        "witness_sha256": checksum,
+        "verifier_revision": REVISION,
+        "version": AUDIT_VERSION,
+        "proofs": {"anlist": proof, POINTS: proof},
+        "kernel_axioms": [],
+        "certificate_axioms": [],
+        "named_theorems": {},
+    }
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute(
+            """INSERT INTO lmfdb_proof_audits_v1
+            (witness_sha256, verifier_revision, audit_version, report_json)
+            VALUES (?, ?, ?, ?)""",
+            (checksum, REVISION, AUDIT_VERSION, json.dumps(report)),
+        )
+    snapshot = tmp_path / "catalogue.zip"
+    assert export_snapshot(database, snapshot)["audits"]["partial"] == 1
+    with ZipFile(snapshot) as archive:
+        audit = json.loads(archive.read("curves/11.a1/audit.json"))
+        assert audit["status"] == "partial"
+        assert audit["audit"]["proofs"] == {"anlist": proof}
