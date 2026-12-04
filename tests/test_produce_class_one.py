@@ -20,6 +20,7 @@ from verified_lmfdb.produce.class_one import (
     INTRINSIC_TORSION,
     MINIMAL,
     POINTS,
+    SERRE,
     TRANSCRIPTS,
     CurveRun,
     Proposal,
@@ -45,6 +46,25 @@ LEAN_REQUIRED = pytest.mark.skipif(
 def ci_curves() -> list[Path]:
     entries = MATRIX.read_text().split(' from_json "../../fixtures/lmfdb/')[1:11]
     return [ROOT / "fixtures" / "lmfdb" / entry.split('"', 1)[0] for entry in entries]
+
+
+def test_semistable_serre_proposals_include_valuation_primes() -> None:
+    assert class_one.propose_serre_invariants([11] * 5) == [[5, 2, 1], [11, 12, 1]]
+    assert class_one.propose_serre_invariants([37]) == [[37, 38, 1]]
+
+
+@LEAN_REQUIRED
+def test_semistable_serre_proposal_replays_without_reference_values() -> None:
+    _, pari = session()
+    equation = [0, -1, 1, -10, -20]
+    proposed = propose(equation, 1, 1, pari)
+    selected = [p for p in proposed.proposals if p.knowl in (MINIMAL, SERRE)]
+    assert {p.knowl for p in selected} == {MINIMAL, SERRE}
+    assert payload(equation, selected)["serre_invariants"] == [[5, 2, 1], [11, 12, 1]]
+    verify([(equation, selected)])
+
+    proposed = propose([0, 0, 0, -1, 0], 1, 1, pari)
+    assert proposed.results[SERRE]["status"] == Status.NOT_ATTEMPTED
 
 
 def test_isolates_checker_rejection_with_its_dependents(
