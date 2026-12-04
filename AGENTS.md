@@ -144,10 +144,17 @@
   rubrics for correctness, reuse, scope, hypotheses, API, naming, placement,
   proof quality, documentation and attribution. Record findings on the PR and
   recheck affected rubrics after revisions.
-- Merge through a PR after the required GitHub checks pass on the candidate,
-  including the ten-curve certificate suite. Use the ordinary protected-branch
-  merge path. Check the axiom dependencies of new mathematical conclusions
-  against this project's explicit assumptions above.
+- A PR targeting `main` needs an explicit GitHub **Approve** review from a
+  different account with write access. The approval must cover the current
+  changes. Keep one required approving review, stale approval dismissal, and
+  the existing required GitHub checks on `main`, including the Lean job with
+  the ten-curve certificate suite. The maintainer activates the approval
+  requirement once a separate eligible account is available.
+- For a ready PR targeting `main`, the maintainer can enable GitHub auto-merge
+  while approval or CI is pending. GitHub merges when the approval and all
+  required checks pass. The maintainer may also merge through the ordinary
+  protected path once the gates pass. Check the axiom dependencies of new
+  mathematical conclusions against this project's explicit assumptions above.
 
 See the [TauCeti contributor rules](https://github.com/TauCetiProject/TauCeti/blob/main/AGENTS.md)
 and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/rubrics).
@@ -192,10 +199,11 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
 - One owner and one branch per issue. An agent touches only its own branch. A PR is
   based on `main`, unless it depends on an unmerged PR: then it is based on that PR's
   branch, says so in its description, and is not merged before its base. The
-  maintainer merges a base first. GitHub then retargets the dependent PR to `main`,
-  because head branches are deleted on merge, and the author rechecks its diff
-  against `main`. Agents never merge, never use `--admin`, and never change branch
-  protection or repository settings. The maintainer merges.
+  maintainer lands a base first. GitHub then retargets the dependent PR to `main`,
+  because head branches are deleted on merge. Recheck the diff against `main`
+  before approving the dependent PR or enabling its auto-merge. The maintainer
+  controls merges and auto-merge. Agents never merge, never use `--admin`, and
+  never change branch protection or repository settings.
 - One Lake build owner per writable dependency directory (the project's
   `.lake/packages` and the Mathlib cache) at a time, not per checkout. Worktrees
   that share writable dependencies share one owner. Worktrees with independent
@@ -207,8 +215,9 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   names it; `--no-wait` refuses at once with exit code 75. See
   [the build lock](docs/BUILD.md#the-build-lock).
 - Announce a mechanical change in its issue before starting and name a freeze
-  window: no other PR merges until it lands. Commit the script so open branches
-  rebase by re-running it.
+  window. Only PRs in the announced merge order can land during the freeze.
+  The maintainer keeps auto-merge disabled on other PRs. Commit the script so
+  open branches rebase by re-running it.
 - Regenerate snapshots only from a clean tree, because they record declaration line
   numbers.
 - Astra reviews PRs from #119 on. Before changing anything for a finding, check the
