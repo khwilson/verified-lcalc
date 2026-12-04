@@ -26,6 +26,7 @@ from urllib.parse import quote
 import typer
 
 from verified_lmfdb.queue.claims import Comment, active_claim
+from verified_lmfdb.queue.refresh import push_refresh
 
 REPO = "khwilson/verified-lcalc"
 DEFAULT_BRANCH = "main"
@@ -510,10 +511,12 @@ class GhClient:
         )
 
     def can_refresh(self, pull: Pull, issues: list[Issue]) -> bool:
-        """Allow GitHub's branch update only when its merge preview preserves the tree."""
+        """Allow a branch update only when GitHub's preview preserves the head tree."""
         if (
             pull.merge_state != "BEHIND"
             or not pull.same_repository
+            or not pull.head_ref
+            or pull.head_ref == DEFAULT_BRANCH
             or not self.approved_candidate(pull, issues, require_pin=True)
         ):
             return False
@@ -577,13 +580,21 @@ query($owner: String!, $name: String!, $number: Int!) {
         )
 
     def refresh(self, planned: Pull) -> bool:
-        """Request an ordinary merge from the base with an exact expected head."""
+        """Push a history-only refresh from the fixed preview and expected head."""
         if not self.can_refresh(planned, self.issues()) or not self._still_current(
             planned
         ):
             return False
-        endpoint = f"repos/{self.repo}/pulls/{planned.number}/update-branch"
-        self.runner(["-X", "PUT", endpoint, "-f", f"expected_head_sha={planned.head}"])
+        tree = self._tree(planned.head)
+        if tree is None:
+            return False
+        push_refresh(
+            f"https://github.com/{self.repo}.git",
+            planned.head_ref,
+            planned.head,
+            planned.base_commit,
+            tree,
+        )
         return True
 
     def required_ci_passed(self, head: str) -> bool:
@@ -648,8 +659,9 @@ def _advance(
     while True:
         pending = False
         stack = awaiting_retarget.keys() | awaiting_refresh.keys()
-        candidates = [pull for pull in pulls if not stack or pull.number in stack]
-        for pull in sorted(candidates, key=lambda item: item.number):
+        for pull in sorted(
+            pulls, key=lambda item: (item.number not in stack, item.number)
+        ):
             try:
                 if (
                     awaiting_retarget.get(pull.number) == pull.base
@@ -670,12 +682,9 @@ def _advance(
                         typer.echo(
                             f"PR #{pull.number}: merged approved head {pull.head}"
                         )
-                        if pull.same_repository and pull.head_ref:
-                            awaiting_retarget.update(
-                                (child.number, child.base)
-                                for child in pulls
-                                if child.base == pull.head_ref
-                            )
+                        awaiting_retarget.pop(pull.number, None)
+                        awaiting_refresh.pop(pull.number, None)
+                        awaiting_retarget.update(client.reviewed_children(pull, pulls))
                         break
                     typer.echo(
                         f"skipped PR #{pull.number}: merge prerequisites changed"
@@ -683,14 +692,12 @@ def _advance(
                 elif client.can_refresh(pull, issues):
                     if not apply:
                         typer.echo(
-                            f"PR #{pull.number}: would request unchanged-tree update"
+                            f"PR #{pull.number}: would push unchanged-tree update"
                         )
                         continue
                     attempted.add(pull)
                     if client.refresh(pull):
-                        typer.echo(
-                            f"PR #{pull.number}: requested unchanged-tree update"
-                        )
+                        typer.echo(f"PR #{pull.number}: pushed unchanged-tree update")
                         awaiting_refresh[pull.number] = pull.head
                         break
                     typer.echo(
@@ -705,13 +712,9 @@ def _advance(
                     and client.approved_candidate(pull, issues, require_pin=True)
                 ):
                     pending = True
-            except subprocess.CalledProcessError, json.JSONDecodeError:
+            except subprocess.SubprocessError, ValueError:
                 typer.echo(f"warning: could not confirm or advance PR #{pull.number}")
         else:
-            if stack and not pending:
-                awaiting_retarget.clear()
-                awaiting_refresh.clear()
-                continue
             remaining = deadline - time.monotonic()
             if not pending or remaining <= 0:
                 if apply and pending:

@@ -211,7 +211,8 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   run `uv run --locked verified-lmfdb queue sync --apply --wait-seconds 300` to
   follow approved children through retargeting and fresh CI checks in one run.
   If strict protection requires updating a PR branch, sync requests the update
-  only when GitHub's merge preview preserves the approved head tree. Issue
+  only when GitHub's merge preview preserves the approved head tree. The
+  update pins both preview parents and checks the current branch head. Issue
   workers and reviewers do not merge PRs, use `--admin`, or change branch
   protection or repository settings.
 - One Lake build owner per writable dependency directory (the project's

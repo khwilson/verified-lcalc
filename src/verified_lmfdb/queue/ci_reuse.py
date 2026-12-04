@@ -95,6 +95,7 @@ class Check:
         checkout = os.environ["GITHUB_SHA"]
         actual = output("git", "rev-list", "--parents", "-n", "1", "HEAD").split()
         if actual != [checkout, base, head]:
+            print("The tested checkout does not match the PR event's base and head.")
             return None
 
         inputs = {
