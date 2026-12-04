@@ -17,6 +17,7 @@ reduces them to one by the precedence in `STATUS_PRECEDENCE`.
 import json
 import re
 import subprocess
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Annotated
@@ -51,6 +52,7 @@ DIRECTIVE = re.compile(
 )
 BLOCKED_BY = re.compile(r"^Blocked by:?[ \t]*(.*)$", re.I | re.M)
 REFERENCE = re.compile(r"#(\d+)")
+OID = re.compile(r"[0-9a-f]{40}")
 
 PULLS_QUERY = """
 query($owner: String!, $name: String!, $after: String) {
@@ -59,6 +61,7 @@ query($owner: String!, $name: String!, $after: String) {
       pageInfo { hasNextPage endCursor }
       nodes {
         number baseRefName body headRefOid baseRefOid isDraft mergeStateStatus
+        headRefName isCrossRepository
         closingIssuesReferences(first: 50) {
           pageInfo { hasNextPage }
           nodes { number repository { nameWithOwner } }
@@ -98,6 +101,8 @@ class Pull:
     draft: bool = False
     merge_state: str = ""
     references_complete: bool = False
+    head_ref: str = ""
+    same_repository: bool = False
 
 
 WATCHED_LABELS = STATUS_LABELS | {"queue", USER_ACTION, NEEDS_DECISION}
@@ -303,6 +308,7 @@ class GhClient:
     def __init__(self, repo: str, runner: Runner = run_gh) -> None:
         self.repo = repo
         self.runner = runner
+        self._trees: dict[str, str] = {}
 
     def _pages(self, path: str) -> list[dict]:
         pages = json.loads(self.runner(["--paginate", "--slurp", path]))
@@ -356,6 +362,8 @@ class GhClient:
                         node.get("isDraft", False),
                         node.get("mergeStateStatus", ""),
                         closing.get("pageInfo", {}).get("hasNextPage") is False,
+                        node.get("headRefName") or "",
+                        node.get("isCrossRepository") is False,
                     )
                 )
             if not data["pageInfo"]["hasNextPage"]:
@@ -413,8 +421,29 @@ class GhClient:
             is not None
         )
 
-    def latest_verdict(self, pull: Pull) -> str | None:
-        """Read the latest trusted verdict for this head and base, if it is current."""
+    def _tree(self, commit: str) -> str | None:
+        if not OID.fullmatch(commit):
+            return None
+        if commit not in self._trees:
+            path = f"repos/{self.repo}/git/commits/{commit}"
+            try:
+                data = json.loads(self.runner([path]))
+                tree = (data.get("tree") or {}).get("sha") or ""
+            except subprocess.CalledProcessError, json.JSONDecodeError:
+                return None
+            if data.get("sha") != commit or not OID.fullmatch(tree):
+                return None
+            self._trees[commit] = tree
+        return self._trees[commit]
+
+    def _same_tree(self, first: str, second: str) -> bool:
+        if first == second:
+            return OID.fullmatch(first) is not None
+        first_tree = self._tree(first)
+        return first_tree is not None and first_tree == self._tree(second)
+
+    def latest_verdict(self, pull: Pull, *, require_pin: bool = False) -> str | None:
+        """Use the newest trusted verdict if its reviewed inputs still match."""
         path = f"repos/{self.repo}/pulls/{pull.number}/reviews?per_page=100"
         for review in sorted(
             self._pages(path),
@@ -423,10 +452,10 @@ class GhClient:
         ):
             lines = (review.get("body") or "").splitlines()
             if (
-                review.get("commit_id") != pull.head
-                or len(lines) < 2
+                len(lines) < 2
                 or lines[0] not in VERDICTS
-                or lines[1] != f"Base: {pull.base}"
+                or not lines[1].startswith("Base: ")
+                or not lines[1].removeprefix("Base: ").strip()
                 or review.get("state") == "PENDING"
             ):
                 continue
@@ -439,11 +468,19 @@ class GhClient:
             permission = json.loads(self.runner([collaborator])).get("permission")
             if permission not in {"admin", "maintain", "write"}:
                 continue
-            # A stale verdict still supersedes older reviews of this head and branch.
-            if (
-                len(lines) >= 3
-                and lines[2].startswith("Base commit: ")
-                and lines[2] != f"Base commit: {pull.base_commit}"
+            # A stale trusted verdict supersedes older reviews too.
+            reviewed_head = review.get("commit_id") or ""
+            if len(lines) >= 3 and lines[2].startswith("Base commit:"):
+                reviewed_base = lines[2].removeprefix("Base commit:").strip()
+                if not (
+                    self._same_tree(reviewed_head, pull.head)
+                    and self._same_tree(reviewed_base, pull.base_commit)
+                ):
+                    return None
+            elif (
+                require_pin
+                or reviewed_head != pull.head
+                or lines[1] != f"Base: {pull.base}"
             ):
                 return None
             if review.get("state") not in {"COMMENTED", "APPROVED"}:
@@ -451,21 +488,103 @@ class GhClient:
             return lines[0]
         return None
 
+    def approved_candidate(
+        self, pull: Pull, issues: list[Issue], *, require_pin: bool = False
+    ) -> bool:
+        """Check review and queue prerequisites common to merge and refresh."""
+        return (
+            pull.base == DEFAULT_BRANCH
+            and bool(pull.head and pull.base_commit)
+            and not pull.draft
+            and pull.references_complete
+            and permitted_by_queue(pull, issues, self.issue_state, self.has_claim)
+            and self.latest_verdict(pull, require_pin=require_pin) == APPROVE
+        )
+
     def can_merge(self, pull: Pull, issues: list[Issue]) -> bool:
         """Require a current approval, CI-gated GitHub readiness, and queue eligibility."""
+        return (
+            pull.merge_state == "CLEAN"
+            and self.approved_candidate(pull, issues)
+            and self.required_ci_passed(pull.head)
+        )
+
+    def can_refresh(self, pull: Pull, issues: list[Issue]) -> bool:
+        """Allow GitHub's branch update only when its merge preview preserves the tree."""
         if (
-            pull.base != DEFAULT_BRANCH
-            or not pull.head
-            or not pull.base_commit
-            or pull.draft
-            or pull.merge_state != "CLEAN"
-            or not pull.references_complete
-            or not permitted_by_queue(pull, issues, self.issue_state, self.has_claim)
+            pull.merge_state != "BEHIND"
+            or not pull.same_repository
+            or not self.approved_candidate(pull, issues, require_pin=True)
         ):
             return False
-        if self.latest_verdict(pull) != APPROVE:
+        owner, name = self.repo.split("/")
+        query = """
+query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      potentialMergeCommit { tree { oid } parents(first: 3) { nodes { oid } } }
+    }
+  }
+}
+"""
+        data = json.loads(
+            self.runner(
+                [
+                    "graphql",
+                    "-f",
+                    f"query={query}",
+                    "-F",
+                    f"owner={owner}",
+                    "-F",
+                    f"name={name}",
+                    "-F",
+                    f"number={pull.number}",
+                ]
+            )
+        )
+        pr = data["data"]["repository"]["pullRequest"]
+        preview = (pr or {}).get("potentialMergeCommit")
+        return (
+            preview is not None
+            and [parent["oid"] for parent in preview["parents"]["nodes"]]
+            == [pull.base_commit, pull.head]
+            and preview["tree"]["oid"] == self._tree(pull.head)
+        )
+
+    def reviewed_children(self, parent: Pull, pulls: list[Pull]) -> dict[int, str]:
+        """Find reviewed children to prioritize after landing a same-repo parent."""
+        children: dict[int, str] = {}
+        if not parent.same_repository or not parent.head_ref:
+            return children
+        for child in pulls:
+            if (
+                child.base != parent.head_ref
+                or child.draft
+                or not child.same_repository
+            ):
+                continue
+            try:
+                if self.latest_verdict(child, require_pin=True) == APPROVE:
+                    children[child.number] = child.base
+            except subprocess.CalledProcessError, json.JSONDecodeError:
+                continue
+        return children
+
+    def _still_current(self, planned: Pull) -> bool:
+        return (
+            next((pull for pull in self.pulls() if pull.number == planned.number), None)
+            == planned
+        )
+
+    def refresh(self, planned: Pull) -> bool:
+        """Request an ordinary merge from the base with an exact expected head."""
+        if not self.can_refresh(planned, self.issues()) or not self._still_current(
+            planned
+        ):
             return False
-        return self.required_ci_passed(pull.head)
+        endpoint = f"repos/{self.repo}/pulls/{planned.number}/update-branch"
+        self.runner(["-X", "PUT", endpoint, "-f", f"expected_head_sha={planned.head}"])
+        return True
 
     def required_ci_passed(self, head: str) -> bool:
         """Require both configured GitHub Actions jobs to succeed on the exact head."""
@@ -499,10 +618,7 @@ class GhClient:
         """Recheck eligibility and ask GitHub to merge only the approved SHA."""
         if not self.can_merge(planned, self.issues()):
             return False
-        current = next(
-            (pull for pull in self.pulls() if pull.number == planned.number), None
-        )
-        if current != planned:
+        if not self._still_current(planned):
             return False
         endpoint = f"repos/{self.repo}/pulls/{planned.number}/merge"
         data = json.loads(
@@ -521,6 +637,92 @@ class GhClient:
         return data.get("merged") is True
 
 
+def _advance(
+    client: GhClient, apply: bool, wait_seconds: int
+) -> tuple[list[Issue], list[Pull]]:
+    issues, pulls = client.issues(), client.pulls()
+    deadline = time.monotonic() + wait_seconds
+    attempted: set[Pull] = set()
+    awaiting_retarget: dict[int, str] = {}
+    awaiting_refresh: dict[int, str] = {}
+    while True:
+        pending = False
+        stack = awaiting_retarget.keys() | awaiting_refresh.keys()
+        candidates = [pull for pull in pulls if not stack or pull.number in stack]
+        for pull in sorted(candidates, key=lambda item: item.number):
+            try:
+                if (
+                    awaiting_retarget.get(pull.number) == pull.base
+                    or awaiting_refresh.get(pull.number) == pull.head
+                ):
+                    pending = True
+                    continue
+                if pull in attempted:
+                    continue
+                if client.can_merge(pull, issues):
+                    if not apply:
+                        typer.echo(
+                            f"PR #{pull.number}: would merge approved head {pull.head}"
+                        )
+                        continue
+                    attempted.add(pull)
+                    if client.merge(pull):
+                        typer.echo(
+                            f"PR #{pull.number}: merged approved head {pull.head}"
+                        )
+                        if pull.same_repository and pull.head_ref:
+                            awaiting_retarget.update(
+                                (child.number, child.base)
+                                for child in pulls
+                                if child.base == pull.head_ref
+                            )
+                        break
+                    typer.echo(
+                        f"skipped PR #{pull.number}: merge prerequisites changed"
+                    )
+                elif client.can_refresh(pull, issues):
+                    if not apply:
+                        typer.echo(
+                            f"PR #{pull.number}: would request unchanged-tree update"
+                        )
+                        continue
+                    attempted.add(pull)
+                    if client.refresh(pull):
+                        typer.echo(
+                            f"PR #{pull.number}: requested unchanged-tree update"
+                        )
+                        awaiting_refresh[pull.number] = pull.head
+                        break
+                    typer.echo(
+                        f"skipped PR #{pull.number}: update prerequisites changed"
+                    )
+                elif (
+                    pull.merge_state in {"BLOCKED", "CLEAN", "UNKNOWN", "UNSTABLE"}
+                    and (
+                        pull.number in awaiting_retarget
+                        or pull.number in awaiting_refresh
+                    )
+                    and client.approved_candidate(pull, issues, require_pin=True)
+                ):
+                    pending = True
+            except subprocess.CalledProcessError, json.JSONDecodeError:
+                typer.echo(f"warning: could not confirm or advance PR #{pull.number}")
+        else:
+            if stack and not pending:
+                awaiting_retarget.clear()
+                awaiting_refresh.clear()
+                continue
+            remaining = deadline - time.monotonic()
+            if not pending or remaining <= 0:
+                if apply and pending:
+                    typer.echo(
+                        "Stack updates or checks are pending. Run sync again to continue."
+                    )
+                return issues, pulls
+            time.sleep(min(5, remaining))
+        issues, pulls = client.issues(), client.pulls()
+
+
 def sync(
     apply: Annotated[
         bool,
@@ -530,26 +732,20 @@ def sync(
         ),
     ] = False,
     repo: Annotated[str, typer.Option(help="The repository as owner/name.")] = REPO,
+    wait_seconds: Annotated[
+        int,
+        typer.Option(
+            min=0,
+            max=900,
+            help="Wait up to this many seconds for stack retargets, updates and checks.",
+        ),
+    ] = 0,
 ) -> None:
     """Preview eligible merges and queue label changes, or perform them with --apply."""
+    if wait_seconds and not apply:
+        raise typer.BadParameter("--wait-seconds requires --apply")
     client = GhClient(repo)
-    issues, pulls = client.issues(), client.pulls()
-    merged = False
-    for pull in sorted(pulls, key=lambda item: item.number):
-        try:
-            if not client.can_merge(pull, issues):
-                continue
-            if not apply:
-                typer.echo(f"PR #{pull.number}: would merge approved head {pull.head}")
-            elif client.merge(pull):
-                typer.echo(f"PR #{pull.number}: merged approved head {pull.head}")
-                merged = True
-            else:
-                typer.echo(f"skipped PR #{pull.number}: merge prerequisites changed")
-        except subprocess.CalledProcessError, json.JSONDecodeError:
-            typer.echo(f"warning: could not confirm or merge PR #{pull.number}")
-    if merged:
-        issues, pulls = client.issues(), client.pulls()
+    issues, pulls = _advance(client, apply, wait_seconds)
     plan = plan_changes(issues, pulls, client.issue_state)
     for change in plan.changes:
         parts = [f"+{label}" for label in change.add]
