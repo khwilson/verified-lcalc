@@ -4,7 +4,7 @@ import json
 import re
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from fractions import Fraction
 from pathlib import Path
@@ -13,7 +13,12 @@ from typing import Annotated
 import typer
 
 from verified_lmfdb.paths import checkout
-from verified_lmfdb.produce.discriminant import Discriminant, MinimalityInconclusive
+from verified_lmfdb.produce.discriminant import (
+    Discriminant,
+    MinimalityInconclusive,
+    PrattMinimality,
+    propose_pratt,
+)
 from verified_lmfdb.produce.ec_witness import (
     atomic_write,
     invalid_constant,
@@ -47,7 +52,7 @@ def j_invariant(ainvs: list[int]) -> list[int]:
         raise ValueError(f"PARI ellinit failed: {error}") from error
 
 
-type WitnessFields = dict[str, int | list[int]]
+type WitnessFields = dict[str, int | list[int] | PrattMinimality]
 
 
 def propose_j(ainvs: list[int]) -> WitnessFields:
@@ -57,7 +62,7 @@ def propose_j(ainvs: list[int]) -> WitnessFields:
 
 def propose_discriminant(ainvs: list[int]) -> WitnessFields:
     """Propose the discriminant and the shared minimality data it needs."""
-    return Discriminant.propose(ainvs).witness()
+    return dict(Discriminant.propose(ainvs).witness())
 
 
 @dataclass(frozen=True)
@@ -94,6 +99,17 @@ GENERATORS = {
         ("absolute", "sign"),
     ),
 }
+
+PRATT_DISCRIMINANT = replace(
+    GENERATORS["ec.discriminant"],
+    propose=propose_pratt,
+    provenance={
+        "kind": "oracle",
+        "cypari2": CYPARI_VERSION,
+        "pari": PARI_VERSION,
+        "function": "factor, znprimroot",
+    },
+)
 
 PROOF_ATTACHMENTS = {
     "trace_hash": "IntegralCurveProofs.traceHashCoefficients",
@@ -147,9 +163,13 @@ def compare_reference(value: object, verified: list[int]) -> dict[str, object]:
     }
 
 
-def reference_pair(candidate: int | list[int]) -> list[int]:
+def reference_pair(candidate: int | list[int] | PrattMinimality) -> list[int]:
     """Embed an integral candidate in the exact rational comparison format."""
-    return [candidate, 1] if isinstance(candidate, int) else candidate
+    if isinstance(candidate, int):
+        return [candidate, 1]
+    if isinstance(candidate, list):
+        return candidate
+    raise ValueError("Expected an integral or rational reference field")
 
 
 def certificate_check(entry: Generator, name: str, witness_file: str) -> str:
@@ -166,9 +186,13 @@ def certificate_check(entry: Generator, name: str, witness_file: str) -> str:
     return "\n".join(checks) + "\n"
 
 
-def generate(knowl: str, source: Path, output: Path) -> Report:
+def generate(knowl: str, source: Path, output: Path, *, pratt: bool = False) -> Report:
     """Verify one generated witness, and save it only when its Fact is present."""
-    entry = GENERATORS.get(knowl)
+    if pratt and knowl != "ec.discriminant":
+        return Report(
+            Status.NOT_ATTEMPTED, "Pratt generation is available for ec.discriminant"
+        )
+    entry = PRATT_DISCRIMINANT if pratt else GENERATORS.get(knowl)
     if entry is None:
         attachment = PROOF_ATTACHMENTS.get(knowl)
         reason = (
@@ -243,13 +267,18 @@ def main(
     knowl: Annotated[str, typer.Argument()],
     input: Annotated[Path, typer.Argument()],
     output: Annotated[Path, typer.Option()],
+    pratt: Annotated[
+        bool, typer.Option(help="Use PARI Pratt witnesses for discriminant primes.")
+    ] = False,
 ) -> None:
     """Generate and verify a JSON witness for one LMFDB knowl."""
     checkout()
-    result = generate(knowl, input, output)
+    result = generate(knowl, input, output, pratt=pratt)
     report: dict[str, object] = {"status": result.status, "reason": result.reason}
     if result.status == Status.VERIFIED:
-        report["provenance"] = GENERATORS[knowl].provenance
+        report["provenance"] = (
+            PRATT_DISCRIMINANT if pratt else GENERATORS[knowl]
+        ).provenance
         report["reference"] = result.reference
     typer.echo(json.dumps({knowl: report}, sort_keys=True, allow_nan=False))
     if result.status != Status.VERIFIED:

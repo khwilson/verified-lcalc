@@ -415,12 +415,15 @@ from the bound, not measurements. The pinned Mathlib already has the executable 
 the `LucasWitness` structure (`Mathlib/Tactic/Primality/Lucas.lean`). Checking an entry
 is cheap: a few modular exponentiations.
 
-Decision (2026-12-02): Pratt certificates join the queue as an optional witness, absent for
-small primes and present for large ones. They are not on the critical path.
+Use `produce knowl ec.discriminant --pratt` to propose factors and primitive
+roots with pinned PARI. Lean checks nodes in dependency order and certifies the
+same global-minimality and discriminant Facts. The producer includes the
+optional `minimality.pratt` array when a factor exceeds 4096. See the
+[JSON format and CLI example](CERTIFY_EC.md#check-a-large-discriminant-prime).
 
-Original recommendation, kept for the reasoning: no Pratt certificates now. Use decidable primality for the small
-primes that LMFDB curves produce, and mark a curve with a large discriminant prime
-`not_attempted` for that fact. Add certificates when a curve outside LMFDB's range needs
-them. The checker is reused from Mathlib for each node. The project-specific work is
-the optional JSON payload, the verification of its factor certificates, and the
-integration with `certify_ec`.
+The executable node check uses Mathlib's `LucasWitness`, `lucasCheck` and
+`prime_of_lucasCheck` at revision
+[`31ce06e`](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Tactic/Primality/Lucas.lean).
+The related [TauCeti Pratt tree PR](https://github.com/TauCetiProject/TauCeti/pull/48101)
+develops the abstract recursive certificate and its size bound. The local
+adapter checks a dependency-ordered list using the executable Mathlib route.

@@ -67,6 +67,26 @@ rank requires separate evidence.
 The result can be checked again with `certify_ec MyCurve from_json "witness.json"`
 from a Lean file adjacent to the output.
 
+## Check a large discriminant prime
+
+The usual `minimality` list contains prime factors of the absolute discriminant
+with multiplicity. To supply Pratt evidence, use the object form with the
+same list under `primes` and a `pratt` array. Each node gives its `prime`, a
+primitive-root candidate `root`, and the `factors` of `prime - 1` as
+`[prime, exponent]` pairs. Order nodes so dependencies occur before the nodes that use them.
+With this array present, any prime above 4096 must have a checked node. Smaller
+primes can use decidable primality directly.
+
+```bash
+uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
+  produce knowl ec.discriminant curve.json --pratt --output witness.json
+```
+
+PARI proposes factors and roots from the input equation. Lean checks the Lucas
+nodes in dependency order, checks that the factors multiply to the absolute
+discriminant, and proves local minimality. A successful command supplies the
+usual typed discriminant and global-minimality Facts.
+
 ## Inspect field coverage for a native capture
 
 Run the field ledger against the checked-in 112.a2 capture from the repository

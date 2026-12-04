@@ -6,6 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.DerivativeCertification
+public import VerifiedLmfdb.Verification.PrattMinimality
 public import VerifiedLmfdb.Tactic.CertifyECData
 public import VerifiedLmfdb.Tactic.CertifyECPoints
 public import VerifiedLmfdb.Tactic.CertifyECInvariants
@@ -140,11 +141,20 @@ open Lean Elab Command Meta EllipticCurve NumberField
 def certifyLocalData (base : Name) : CommandElabM Unit := do
   let w := rootIdent (base ++ `witness)
   let curve := rootIdent (base ++ `curve)
+  let pratt ← optionalInput (base ++ `witness) `minimalityPratt
   if let some input ← optionalInput (base ++ `witness) `minimality then
     let m := rootIdent (base ++ `minimality)
     emit (← `(def $m : MinimalityWitness := $input))
     checked (base ++ `minimality_eq) (← `(($w).minimality = some $m)) (← `(by rfl))
-    checked (base ++ `minimality_valid) (← `(($m).Valid $curve)) (← `(by decide +kernel))
+    let hc := rootIdent (base ++ `minimality_checked)
+    -- Repeated modular exponentiation needs additional kernel recursion depth.
+    let checkOptions (opts : Options) :=
+      if pratt.isSome then maxRecDepth.set opts (max 2048 (maxRecDepth.get opts)) else opts
+    withScope (fun scope => { scope with opts := checkOptions scope.opts }) do
+      checked (base ++ `minimality_checked) (← `(($m).Checked $curve (($w).minimalityPratt)))
+        (← `(by decide +kernel))
+    checked (base ++ `minimality_valid) (← `(($m).Valid $curve))
+      (← `(MinimalityWitness.valid_of_checked $m $curve (($w).minimalityPratt) $hc))
     let hm := rootIdent (base ++ `minimality_valid)
     let fact := rootIdent (base ++ `global_minimality_fact)
     emit (← `(def $fact : GlobalMinimalityFact $curve :=
@@ -152,6 +162,8 @@ def certifyLocalData (base : Name) : CommandElabM Unit := do
     checked (base ++ `global_minimal)
       (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
         (($curve).baseChange ℚ))) (← `(($fact).correct))
+  else if pratt.isSome then
+    throwError "Pratt evidence requires a minimality factorization"
   if let some input ← optionalInput (base ++ `witness) `localData then
     let d := rootIdent (base ++ `localData)
     emit (← `(def $d : WildData := $input))

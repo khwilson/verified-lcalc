@@ -715,6 +715,11 @@ def extensions : List Path :=
       [vl[`EllipticCertificate.minimalWeierstrassEquation], vl[`GlobalMinimalityFact.correct]]
       "Global minimality from the shared validated transcript."
       (verify := vl[`GlobalMinimalityFact.ofTranscript]) (fact := some `global_minimality_fact),
+    checkedPath ["minimality", "pratt"] [vl[`EllipticWitness.minimalityPratt]]
+      `minimality_checked
+      [vl[`EllipticCertificate.minimalWeierstrassEquation], vl[`GlobalMinimalityFact.correct]]
+      "Dependency-ordered Lucas certificates for the discriminant factorization."
+      (verify := vl[`CertifyEC.certifyLocalData]),
     checkedPath ["local_data"] [vl[`EllipticWitness.localData]] `local_data_valid
       [vl[`EllipticCertificate.localTranscripts]]
       "Validity of the supplied local transcripts."

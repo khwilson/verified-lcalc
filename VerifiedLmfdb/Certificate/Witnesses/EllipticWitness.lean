@@ -210,6 +210,8 @@ structure EllipticWitness where
   derivativeResult : Option DerivativeResult := none
   /-- Prime factorization witness for minimality of the supplied equation. -/
   minimality : Option MinimalityWitness := none
+  /-- Optional Lucas checks for the large primes in the minimality factorization. -/
+  minimalityPratt : Option (List PrattNode) := none
   /-- Transcripts at 2 and 3 for the arithmetic conductor and root number. -/
   localData : Option WildData := none
   deriving Repr, DecidableEq

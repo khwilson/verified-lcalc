@@ -5,6 +5,7 @@ Authors: Kevin Wilson
 -/
 import VerifiedLmfdb.Verification.EllipticCurve.GlobalMinimality
 import VerifiedLmfdbTests.Arithmetic.ReductionExamples
+import VerifiedLmfdbTests.Fixtures.PrattMinimality
 import Lean
 
 /-! # Exact global and local minimality checks and their axiom dependencies -/
@@ -25,6 +26,16 @@ example : IsMinimal (Localization.AtPrime (rationalPlace 3).asIdeal)
     (C32_a4.equation.baseChange ℚ) :=
   localization_minimal_of_witness _ C32_a4.witness C32_a4.witness_valid 3
 
+open VerifiedLmfdbTests.PrattMinimality
+
+theorem importedPrattMinimality : IsGlobalMinimal (𝓞 ℚ) (Curve.curve.baseChange ℚ) :=
+  (Curve.certificate.minimalWeierstrassEquation.get rfl).correct
+
+theorem importedPrattDiscriminantPrime : Nat.Prime 18446744073709551557 := by
+  let transcript := Curve.certificate.minimalityTranscript.get rfl
+  exact ((VerifiedLmfdb.Certification.minimal_prime_mem_iff Curve.curve transcript.m
+    transcript.correct.1 18446744073709551557).mp (by decide +kernel)).1
+
 -- The canonical valuation theorem and the witness proofs must use only standard
 -- Lean axioms, independently of modularity and localization/completion comparisons.
 run_cmd do
@@ -36,7 +47,9 @@ run_cmd do
       ``localization_minimal_of_discriminant_not_dvd,
       ``modelMinimalAt_localization,
       ``localization_minimal_of_witness,
-      ``globalMinimal_of_witness] do
+      ``globalMinimal_of_witness,
+      ``importedPrattMinimality,
+      ``importedPrattDiscriminantPrime] do
     let axioms ← liftTermElabM <| Lean.collectAxioms name
     for axiomName in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do

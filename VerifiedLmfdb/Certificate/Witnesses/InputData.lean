@@ -217,6 +217,16 @@ end VerifiedLmfdb
 
 namespace VerifiedLmfdb.EllipticCurve
 
+/-- One Lucas check in a list ordered with dependencies before their consumers. -/
+structure PrattNode where
+  /-- The prime whose primality is asserted. -/
+  prime : Nat
+  /-- Candidate primitive root modulo the asserted prime. -/
+  root : Nat
+  /-- Prime factors and positive exponents of `prime - 1`. -/
+  factors : List (Nat × Nat)
+  deriving Repr, DecidableEq
+
 /-- A finite, explicit factorization witness. Primes outside this list are good.
 Both the factorization and the minimality checks are rechecked in the kernel. -/
 structure MinimalityWitness where
