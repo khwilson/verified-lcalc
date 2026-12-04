@@ -150,6 +150,11 @@ class JoinChecks(unittest.TestCase):
             {"ec_galrep[0].conductor", "ec_galrep[2].conductor"},
         )
 
+    def test_partial_aplist_still_decodes_the_omitted_values(self) -> None:
+        claims = {"ainvs": [0, 0, 8, -16, 0], "aplist": ["invalid", -3]}
+        with self.assertRaisesRegex(ValueError, "canonical integer in aplist"):
+            ec_witness.propose_native(claims, [])
+
     def test_reject_flat_input_with_caller_supplied_minimality(self) -> None:
         data = {"ainvs": [0, 1, 0, 0, 4], "minimality": [999]}
         with tempfile.TemporaryDirectory() as directory:

@@ -506,6 +506,13 @@ def propose_native(
         indices = primes(10_000)
         if len(native) > 256:
             raise ValueError("Too many prime coefficients")
+        if any(
+            type(value) not in (int, str)
+            or len(str(value)) > 512
+            or re.fullmatch(r"0|-?[1-9][0-9]*", str(value)) is None
+            for value in native
+        ):
+            raise ValueError("Expected a canonical integer in aplist")
         retained_ap = [
             (p, value)
             for p, value in zip(indices[: len(native)], native, strict=True)
