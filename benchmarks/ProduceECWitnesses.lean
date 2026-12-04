@@ -253,10 +253,10 @@ private def encodeWitness (w : EllipticWitness) : Except String Json := do
     ("evaluator", Json.mkObj
       ([("alpha", interval (al, ah)), ("tail", rational tail)] ++ evaluator))]
 
-private def propose (e : WeierstrassCurve ℤ) (N : Nat) : Except String EllipticWitness := do
+private def propose (e : WeierstrassCurve ℤ) (N : Nat) (m : MinimalityWitness) :
+    Except String EllipticWitness := do
   if e.Δ = 0 then throw "singular_input"
-  let ps := N.primeFactorsList.eraseDups
-  let some m := minimalityWitness? e ps | throw "minimality_inconclusive"
+  let ps := m.primes.eraseDups
   let some d := wildData? e | throw "wild_reduction_inconclusive"
   let (level, sign) := wildConductorRootFromPrimes e d ps
   unless level == N do throw "conductor_mismatch"
@@ -322,8 +322,10 @@ private def proposeNativeAnalytic (j : Json) :
   let some rawConductor := CurveDataJson.optionalData j "conductor" |
     return ([], ["analytic_witness_requires_conductor"])
   let conductor ← CurveDataJson.nonnegativeInteger rawConductor
+  let some m ← CurveDataJson.minimalityField j |
+    return ([], ["analytic_witness_inconclusive:minimality_inconclusive"])
   -- Search the equation's independently computed sign; the native ranks are never used.
-  match propose e conductor with
+  match propose e conductor m with
   | .error reason => return ([], ["analytic_witness_inconclusive:" ++ reason])
   | .ok witness => do
     let rank ← encodeWitness witness
@@ -364,7 +366,12 @@ def main (args : List String) : IO UInt32 := do
   for i in [:entries.size] do
     let (label, e, N) ← IO.ofExcept (parseInput entries[i]!)
     let start ← IO.monoNanosNow
-    let result := propose e N
+    -- Retain the standalone rank benchmark's input format.
+    let result := do
+      if e.Δ = 0 then throw "singular_input"
+      let some m := minimalityWitness? e N.primeFactorsList.eraseDups |
+        throw "minimality_inconclusive"
+      propose e N m
     -- Force the untrusted search before recording elapsed time.
     let encoded := match result with
       | .ok w => (encodeWitness w).map (fun j => (w, j))
