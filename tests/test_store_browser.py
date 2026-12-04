@@ -14,6 +14,19 @@ from verified_lmfdb.produce import store_browser
 from verified_lmfdb.produce.audit_reports import AuditReports
 from verified_lmfdb.produce.browser_audit import AUDIT_VERSION
 from verified_lmfdb.produce.browser_values import checked_values, rank_precision
+from verified_lmfdb.produce.class_one import POINTS
+
+
+def audit_report(sha: str, knowl: str = "anlist") -> dict[str, Any]:
+    return {
+        "witness_sha256": sha,
+        "verifier_revision": "pinned",
+        "version": AUDIT_VERSION,
+        "kernel_axioms": [],
+        "certificate_axioms": [],
+        "named_theorems": {},
+        "proofs": {knowl: {"axioms": [], "hypotheses": [], "statement": "True"}},
+    }
 
 
 def test_value_display_keeps_exact_values_and_labels_rounded_precision() -> None:
@@ -75,11 +88,7 @@ def test_audit_requests_are_queued_and_report_progress(
         assert unblock.wait(5)
         sha = curve["witness_sha256"]
         audited.append(sha)
-        return {
-            "witness_sha256": sha,
-            "verifier_revision": "pinned",
-            "version": AUDIT_VERSION,
-        }
+        return audit_report(sha)
 
     monkeypatch.setattr(store_browser, "audit_curve", audit)
     catalogue = store_browser.Catalogue(database, tmp_path)
@@ -118,12 +127,7 @@ def test_migrates_sidecars_and_keeps_completed_audits(tmp_path: Path) -> None:
         )
     sidecars = tmp_path / "catalogue-audits"
     sidecars.mkdir()
-    report = {
-        "witness_sha256": matching,
-        "verifier_revision": "pinned",
-        "version": AUDIT_VERSION,
-        "proofs": {},
-    }
+    report = audit_report(matching)
     (sidecars / f"{matching}.json").write_text(json.dumps(report))
     (sidecars / f"{stale}.json").write_text(
         json.dumps({**report, "witness_sha256": stale, "verifier_revision": "older"})
@@ -135,3 +139,46 @@ def test_migrates_sidecars_and_keeps_completed_audits(tmp_path: Path) -> None:
     reopened = AuditReports(database, "pinned")
     assert reopened.read(matching) == {"status": "complete", "audit": report}
     assert reopened.read(stale) == {"status": "error", "message": "replay failed"}
+
+
+def test_incomplete_and_presence_only_audits_can_be_replaced(tmp_path: Path) -> None:
+    database = tmp_path / "catalogue.sqlite"
+    complete_shape, incomplete = "e" * 64, "f" * 64
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute("CREATE TABLE lmfdb_curves_v1 (witness_sha256 TEXT)")
+        db.executemany(
+            "INSERT INTO lmfdb_curves_v1 VALUES (?)", [(complete_shape,), (incomplete,)]
+        )
+    sidecars = tmp_path / "catalogue-audits"
+    sidecars.mkdir()
+    malformed = {**audit_report(incomplete), "proofs": {}}
+    del malformed["named_theorems"]
+    (sidecars / f"{incomplete}.json").write_text(json.dumps(malformed))
+    audits = AuditReports(database, "pinned")
+    assert audits.read(incomplete) is None
+
+    with closing(sqlite3.connect(database)) as db, db:
+        db.executemany(
+            """INSERT INTO lmfdb_proof_audits_v1
+            (witness_sha256, verifier_revision, audit_version, report_json)
+            VALUES (?, 'pinned', ?, ?)""",
+            [
+                (incomplete, AUDIT_VERSION, json.dumps(malformed)),
+                (
+                    complete_shape,
+                    AUDIT_VERSION,
+                    json.dumps(audit_report(complete_shape, POINTS)),
+                ),
+            ],
+        )
+    assert audits.read(incomplete) is None
+    assert audits.read(complete_shape) is None
+    corrected = audit_report(complete_shape, POINTS)
+    corrected["proofs"][POINTS]["generator_families"] = True
+    audits.save(complete_shape, report=corrected)
+    audits.save(incomplete, report=audit_report(incomplete))
+    assert audits.read(complete_shape) == {"status": "complete", "audit": corrected}
+    assert audits.read(incomplete) == {
+        "status": "complete",
+        "audit": audit_report(incomplete),
+    }

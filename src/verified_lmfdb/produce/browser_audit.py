@@ -59,21 +59,42 @@ set_option Elab.async false
 certify_ec BrowserCurve from_json "witness.json"
 example : BrowserCurve.curve = (⟨{coefficients}⟩ : WeierstrassCurve ℤ) := rfl
 
+private def checkedOption (value : Expr) : MetaM (Option Expr) := do
+  let value ← withTransparency .all <| whnf value
+  return if value.isAppOfArity ``Option.some 2 then some value.appArg! else none
+
+private def generatorProof (fact : Expr) : MetaM Expr := do
+  let mut proofs := #[]
+  if let some free ← checkedOption (← mkAppM ``VerifiedLmfdb.MordellWeilGeneratorsFact.free #[fact]) then
+    proofs := proofs.push (← mkAppM ``VerifiedLmfdb.MwGeneratorsFact.correct #[free])
+  if let some torsion ← checkedOption
+      (← mkAppM ``VerifiedLmfdb.MordellWeilGeneratorsFact.torsion #[fact]) then
+    let points ← mkAppM ``VerifiedLmfdb.TorsionGeneratorFamilyFact.points #[torsion]
+    proofs := proofs.push (← mkAppM ``VerifiedLmfdb.MwGeneratorsFact.correct #[points])
+    if let some orders ← checkedOption
+        (← mkAppM ``VerifiedLmfdb.TorsionGeneratorFamilyFact.orders #[torsion]) then
+      let orderProof ← forallTelescope (← inferType orders) fun indices _ => do
+        mkLambdaFVars indices (← mkAppM ``Subtype.property #[mkAppN orders indices])
+      proofs := proofs.push orderProof
+  let first :: remaining := proofs.toList | throwError "Expected checked generator proofs"
+  remaining.foldlM (fun combined proof => mkAppM ``And.intro #[combined, proof]) first
+
 private def auditProof (index : Nat) (projection : Name) (stx : TSyntax `term) : TermElabM Json := do
   let entry ← Term.elabTerm stx none
   Term.synthesizeSyntheticMVarsNoPostponing
-  let entry ← withTransparency .all <| whnf (← instantiateMVars entry)
-  unless entry.isAppOfArity ``Option.some 2 do
-    throwError "Expected a verified certificate slot"
-  let fact := entry.appArg!
+  let some fact ← checkedOption (← instantiateMVars entry)
+    | throwError "Expected a verified certificate slot"
   let some factType := (← inferType fact).getAppFn.constName? |
     throwError "Expected a named certificate Fact type"
-  let proof ← mkAppM (factType ++ projection) #[fact]
+  let generators := factType == ``VerifiedLmfdb.MordellWeilGeneratorsFact
+  let proof ← if generators then generatorProof fact else mkAppM (factType ++ projection) #[fact]
   let proposition ← inferType proof
   let name := Name.num `browserProof index
   addDecl (.thmDecl {{name, levelParams := [], type := proposition, value := proof}})
   let axioms ← Lean.collectAxioms name
-  let statement := (← ppExpr proposition).pretty
+  let shown ← if generators then pure (← dsimp proposition (← Simp.mkContext)).1
+    else pure proposition
+  let statement := (← ppExpr shown).pretty
   let hypotheses ← forallTelescope proposition fun args _ => do
     let mut requirements := #[]
     for arg in args do
@@ -83,8 +104,10 @@ private def auditProof (index : Nat) (projection : Name) (stx : TSyntax `term) :
           (`VerifiedLmfdb.Assumptions).isPrefixOf head then
         requirements := requirements.push ((← ppExpr domain).pretty)
     pure requirements
-  return Json.mkObj [("axioms", toJson (axioms.map Name.toString)),
-    ("hypotheses", toJson hypotheses), ("statement", toJson statement)]
+  return Json.mkObj ([
+    ("axioms", toJson (axioms.map Name.toString)),
+    ("hypotheses", toJson hypotheses), ("statement", toJson statement)] ++
+    if generators then [("generator_families", toJson true)] else [])
 
 run_cmd do
   liftTermElabM do

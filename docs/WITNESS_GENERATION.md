@@ -471,7 +471,10 @@ uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
 
 The command stages one exact JSON candidate per curve before beginning Lean
 replay. It publishes each completed batch transactionally. Use `--generate-only`
-to stage candidates without running Lean. For a local reader, `lmfdb_curves_v1`
+to stage candidates before hydrating Lean's dependencies. Replay checks the
+hydrated dependencies against the committed pins. You can resume with a different
+Lean thread cap or host while keeping the same snapshot and verifier.
+For a local reader, `lmfdb_curves_v1`
 contains the original SQL row, normalized equation, reference analytic rank,
 candidate JSON and replay status. `lmfdb_knowl_results_v1` joins by `label`
 and records which individual projections verified, were omitted, or failed.
