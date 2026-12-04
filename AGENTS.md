@@ -147,14 +147,15 @@
 - Submit a GitHub PR comment review using the [review template](.github/review_template.md).
   Start with `Verdict: Approve` or `Verdict: Changes Requested` and record the
   reviewed base branch on line two. Queue sync uses the latest verdict by a
-  collaborator with write access for the current head and base. The review
-  record supplies the head commit. GitHub comment reviews support the shared
-  author and reviewer account.
+  collaborator with write access for the current head and base branch. If
+  that verdict pins an old base commit, queue sync waits for a fresh review.
+  The review record supplies the head commit. GitHub comment reviews support
+  the shared author and reviewer account.
 - The maintainer runs `verified-lmfdb queue sync --apply` to merge eligible
   ready PRs into `main`. It requires approval and passing GitHub branch
   protection checks. Both the Lean job with the ten-curve certificate suite
-  and the Python job must succeed on the candidate. It rechecks the candidate before requesting the merge of its exact
-  head. Check the axiom dependencies of new mathematical conclusions against
+  and the Python job must succeed on the candidate. Queue sync rechecks the
+  candidate before requesting the merge of its exact head. Check the axiom dependencies of new mathematical conclusions against
   this project's explicit assumptions above.
 
 See the [TauCeti contributor rules](https://github.com/TauCetiProject/TauCeti/blob/main/AGENTS.md)

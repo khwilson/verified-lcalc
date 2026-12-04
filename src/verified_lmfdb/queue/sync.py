@@ -414,7 +414,7 @@ class GhClient:
         )
 
     def latest_verdict(self, pull: Pull) -> str | None:
-        """Read the most recent trusted verdict pinned to this head and base."""
+        """Read the latest trusted verdict for this head and base, if it is current."""
         path = f"repos/{self.repo}/pulls/{pull.number}/reviews?per_page=100"
         for review in sorted(
             self._pages(path),
@@ -427,11 +427,6 @@ class GhClient:
                 or len(lines) < 2
                 or lines[0] not in VERDICTS
                 or lines[1] != f"Base: {pull.base}"
-                or (
-                    len(lines) >= 3
-                    and lines[2].startswith("Base commit: ")
-                    and lines[2] != f"Base commit: {pull.base_commit}"
-                )
                 or review.get("state") == "PENDING"
             ):
                 continue
@@ -444,6 +439,13 @@ class GhClient:
             permission = json.loads(self.runner([collaborator])).get("permission")
             if permission not in {"admin", "maintain", "write"}:
                 continue
+            # A stale verdict still supersedes older reviews of this head and branch.
+            if (
+                len(lines) >= 3
+                and lines[2].startswith("Base commit: ")
+                and lines[2] != f"Base commit: {pull.base_commit}"
+            ):
+                return None
             if review.get("state") not in {"COMMENTED", "APPROVED"}:
                 return CHANGES_REQUESTED
             return lines[0]

@@ -85,6 +85,9 @@ def issue(n):
     return item
 def public(pull):
     return {{k: v for k, v in pull.items() if k not in ("diff", "reviews", "files")}}
+if path == "user":
+    out({{"id": 502, "login": "me"}})
+    sys.exit(0)
 repo = parts[1] + "/" + parts[2]
 rest = parts[3:]
 if repo == "TauCetiProject/TauCetiReview":
@@ -181,6 +184,7 @@ elif rest[0] == "pulls" and rest[2] == "reviews" and method == "POST":
     review = {{
         "id": state["next_id"], "commit_id": fields["commit_id"],
         "body": fields["body"], "state": "COMMENTED", "event": fields["event"],
+        "user": {{"id": 502, "login": "me"}},
     }}
     pull["reviews"].append(review)
     save(); out(review)
@@ -832,10 +836,20 @@ def test_fake_harness_review_does_not_block_a_real_reviewer(box: Sandbox) -> Non
 def test_a_head_with_an_agent_review_on_github_is_refused(box: Sandbox) -> None:
     marker = github.REVIEW_MARKER.format(head=box.head)
     body = f"Simulation: Approve\nBase: main\nBase commit: {box.head}\n{marker}\nFine."
-    add_pull(box, reviews=[{"commit_id": box.head, "body": body}])
+    add_pull(box, reviews=[{"commit_id": box.head, "body": body, "user": {"id": 502}}])
     result = box.run("review", "--pr", "9", "--harness", "fake", "--dry-run")
     assert result.returncode == 3
     assert "already has an agent review" in result.stderr
+
+
+def test_matching_review_from_another_account_does_not_block_the_runner(
+    box: Sandbox,
+) -> None:
+    marker = github.REVIEW_MARKER.format(head=box.head)
+    body = f"Verdict: Approve\nBase: main\nBase commit: {box.head}\n{marker}\nCopied."
+    add_pull(box, reviews=[{"commit_id": box.head, "body": body, "user": {"id": 503}}])
+    result = box.run("review", "--pr", "9", "--harness", "codex", "--dry-run")
+    assert result.returncode == 0, result.stderr
 
 
 def test_a_closed_pull_request_is_refused(box: Sandbox) -> None:

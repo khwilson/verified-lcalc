@@ -534,6 +534,25 @@ class MergeTests(unittest.TestCase):
         self.api.reviews[20].append(dict(self.review, id=3))
         self.assertTrue(self.eligible())
 
+    def test_stale_latest_harness_verdict_cannot_revive_a_manual_approval(self) -> None:
+        initial_base = self.node["baseRefOid"]
+        self.api.reviews[20].append(
+            dict(
+                self.review,
+                id=2,
+                body=f"Verdict: Changes Requested\nBase: main\nBase commit: {initial_base}",
+            )
+        )
+        self.assertEqual(
+            self.client.latest_verdict(self.client.pulls()[0]),
+            queue_sync.CHANGES_REQUESTED,
+        )
+        self.node["baseRefOid"] = "c" * 40
+        self.assertIsNone(self.client.latest_verdict(self.client.pulls()[0]))
+        self.assertFalse(self.eligible())
+        self.api.reviews[20].append(dict(self.review, id=3))
+        self.assertTrue(self.eligible())
+
     def test_review_requires_trusted_current_explicit_verdict(self) -> None:
         cases = [
             {"state": "PENDING"},

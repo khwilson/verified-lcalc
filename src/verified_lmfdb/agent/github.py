@@ -347,7 +347,7 @@ class GitHub:
         )
 
     def reviewed(self, pull: PullInfo, *, simulated: bool = False) -> bool:
-        """Does this exact base and head already have an agent review?"""
+        """Did the authenticated runner review this exact base and head?"""
         path = f"repos/{self.repo}/pulls/{pull.number}/reviews?per_page=100"
         pages = self._json(["--paginate", "--slurp", path])
         assert isinstance(pages, list)
@@ -357,6 +357,7 @@ class GitHub:
             else VERDICTS
         )
         header = review_header(pull)
+        authors = set()
         for page in pages:
             for review in page:
                 lines = (review.get("body") or "").splitlines()
@@ -367,8 +368,13 @@ class GitHub:
                     and review.get("commit_id") == pull.head
                     and review.get("state") not in {"DISMISSED", "PENDING"}
                 ):
-                    return True
-        return False
+                    author = (review.get("user") or {}).get("id")
+                    if isinstance(author, int):
+                        authors.add(author)
+        if not authors:
+            return False
+        identity = self._json(["user"])
+        return isinstance(identity, dict) and identity.get("id") in authors
 
     def rubrics(self, ref: str) -> list[tuple[str, str]]:
         """The review rubrics as (file name, text): `_common.md` first, then by name."""
