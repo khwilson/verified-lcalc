@@ -40,7 +40,7 @@ ROUTES = {
     "ec.torsion_order": ReplayRoute("torsionOrder"),
     "ec.intrinsic_torsion": ReplayRoute("intrinsicTorsion"),
     "ec.q.analytic_rank": ReplayRoute("analyticRank", "analytic", "analytic_rank"),
-    "special_value": ReplayRoute("specialValue", "analytic"),
+    "ec.special_value": ReplayRoute("specialValue", "analytic"),
 }
 
 
@@ -83,13 +83,9 @@ run_cmd do
       throwError "Stored witness does not provide the requested typed fact"
     let fact := entry.appArg!
     let type ← inferType fact
-    addDecl (.defnDecl {{
-      name := `storeFact, levelParams := [], type, value := fact
-      hints := .opaque, safety := .safe
-    }})
-    let proof ← Term.elabTerm (← `(storeFact.correct)) none
-    Term.synthesizeSyntheticMVarsNoPostponing
-    let proof ← instantiateMVars proof
+    let some factType := type.getAppFn.constName? |
+      throwError "Expected a named certificate Fact type"
+    let proof ← mkAppM (factType ++ `correct) #[fact]
     let proposition ← inferType proof
     addDecl (.thmDecl {{
       name := `storeProof, levelParams := [], type := proposition, value := proof
