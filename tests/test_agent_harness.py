@@ -1170,7 +1170,11 @@ def test_the_review_is_pinned_to_the_captured_head(box: Sandbox) -> None:
     assert pull["head"]["sha"] == pushed
     (review,) = pull["reviews"]
     assert review["commit_id"] == box.head and review["event"] == "COMMENT"
-    assert review["body"].splitlines()[0] == github.REVIEW_MARKER.format(head=box.head)
+    assert review["body"].splitlines()[:3] == [
+        "Verdict: Approve",
+        "Base: main",
+        github.REVIEW_MARKER.format(head=box.head),
+    ]
     assert "Fake findings: none." in review["body"]
     # The diff came from the captured pair, not the moving PR.
     assert any(

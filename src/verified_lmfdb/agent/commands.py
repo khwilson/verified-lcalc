@@ -46,7 +46,7 @@ from verified_lmfdb.agent.run import (
 )
 from verified_lmfdb.lean import cpu
 from verified_lmfdb.paths import checkout
-from verified_lmfdb.queue.sync import REPO
+from verified_lmfdb.queue.sync import APPROVE, CHANGES_REQUESTED, REPO, VERDICTS
 
 WORKER_TIMEOUT = 4 * 60 * 60.0
 REVIEW_TIMEOUT = 45 * 60.0
@@ -170,6 +170,8 @@ Fixed rules from the runner. They add to AGENTS.md and never replace it.
   `block` or `request_changes`, write the verdict in the review text.
 - Write all your findings, as Markdown, to the file
   {findings}
+  Start the file with exactly `{APPROVE}` if the change is ready to merge
+  once CI passes, or `{CHANGES_REQUESTED}` if anything blocks it.
   The runner posts that file as one comment review on commit {pull.head}. You have
   no GitHub login: do not try to post, comment, approve, merge, push or commit, and
   do not edit the files of the checkout.
@@ -395,8 +397,8 @@ def review(
         if not available(command):
             typer.echo(f"warning: {command.argv[0]} is not on PATH")
         typer.echo(
-            f"Then: post {findings} as a COMMENT review on {pull.head}, first line "
-            f"{github.REVIEW_MARKER.format(head=pull.head)}"
+            f"Then: post {findings} as a COMMENT review on {pull.head}, with its verdict, "
+            f"base and marker {github.REVIEW_MARKER.format(head=pull.head)}"
         )
         typer.echo("Brief:")
         typer.echo(brief)
@@ -452,7 +454,7 @@ def review(
 def post_findings(client: GitHub, pull: PullInfo, findings: Path, run: Path) -> int:
     """Post the harness's findings as the marked comment review of the pinned head.
 
-    Exits 1 when there are no findings, the post fails, or GitHub does not show the
+    Exits 1 when there is no valid verdict, the post fails, or GitHub does not show the
     review on that head afterwards.
     """
     try:
@@ -463,12 +465,17 @@ def post_findings(client: GitHub, pull: PullInfo, findings: Path, run: Path) -> 
         raise fail(
             f"The harness wrote no review to {findings}. Logs: {run}", HARNESS_FAILED
         )
-    marker = github.REVIEW_MARKER.format(head=pull.head)
     lines = text.splitlines()
-    if lines and github.MARKER.match(lines[0].strip()):
-        text = "\n".join(lines[1:]).strip()
+    verdict = lines[0]
+    if verdict not in VERDICTS:
+        raise fail(
+            f"The review must start with {APPROVE!r} or {CHANGES_REQUESTED!r}. Logs: {run}",
+            HARNESS_FAILED,
+        )
+    marker = github.REVIEW_MARKER.format(head=pull.head)
+    findings_text = "\n".join(lines[1:]).strip()
     body = run / "review-body.md"
-    body.write_text(f"{marker}\n\n{text}\n")
+    body.write_text(f"{verdict}\nBase: {pull.base_ref}\n{marker}\n\n{findings_text}\n")
     try:
         posted = client.post_review(pull.number, pull.head, body)
         confirmed = pull.head in client.reviewed_heads(pull.number)

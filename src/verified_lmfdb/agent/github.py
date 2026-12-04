@@ -10,10 +10,13 @@ import base64
 import json
 import re
 import subprocess
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from verified_lmfdb.queue.claims import Comment
+from verified_lmfdb.queue.claims import active_claim as active_claim
+from verified_lmfdb.queue.claims import first_line as first_line
 from verified_lmfdb.queue.sync import (
     BLOCKED_BY,
     IN_PROGRESS,
@@ -21,18 +24,17 @@ from verified_lmfdb.queue.sync import (
     NEEDS_DECISION,
     STATUS_LABELS,
     USER_ACTION,
+    VERDICTS,
     blockers,
 )
 
 Runner = Callable[[list[str]], str]
 
-CLAIM = re.compile(r"^Claim:[ \t]+(\S+)[ \t]+(\S+)[ \t]*$")
-RELEASE = re.compile(r"^Release:[ \t]+(\d+)[ \t]*$")
 BRANCH_LINE = re.compile(r"(?m)^Branch:\s*(queue/\S+)")
 """The line of an issue body that names its branch, as `AGENTS.md` asks."""
 BRANCH_NAME = re.compile(r"queue/[A-Za-z0-9._/-]*[A-Za-z0-9]")
 REVIEW_MARKER = "<!-- verified-lmfdb agent review head={head} -->"
-"""The first line of every agent review; one review per head carries it."""
+"""The marker in an agent review pins it to the reviewed head."""
 MARKER = re.compile(r"^<!-- verified-lmfdb agent review head=([0-9a-f]{40}) -->$")
 
 RUBRICS_REPO = "TauCetiProject/TauCetiReview"
@@ -51,35 +53,6 @@ def run_gh(args: list[str]) -> str:
 
 class GhError(RuntimeError):
     """A `gh api` call failed."""
-
-
-@dataclass(frozen=True)
-class Comment:
-    """An issue comment: GitHub orders comments by `id`."""
-
-    id: int
-    body: str
-
-
-def first_line(body: str) -> str:
-    return body.strip().splitlines()[0].strip() if body.strip() else ""
-
-
-def active_claim(comments: Sequence[Comment]) -> int | None:
-    """Replay the comments in ID order and return the active claim's ID, if any.
-
-    The issue starts with no active claim. A comment whose first line is
-    `Claim: <branch> <checkout>` becomes the active claim only if there is none; any
-    other `Claim:` is ignored. `Release: <ID>` ends the active claim if it names it.
-    """
-    active: int | None = None
-    for comment in sorted(comments, key=lambda c: c.id):
-        line = first_line(comment.body)
-        if active is None and CLAIM.match(line):
-            active = comment.id
-        elif (release := RELEASE.match(line)) and active == int(release.group(1)):
-            active = None
-    return active
 
 
 def claim_text(branch: str, checkout: str) -> str:
@@ -377,7 +350,13 @@ class GitHub:
         heads = set()
         for page in pages:
             for review in page:
-                marker = MARKER.match(first_line(review.get("body") or ""))
+                lines = (review.get("body") or "").strip().splitlines()
+                marker_line = (
+                    lines[2]
+                    if len(lines) >= 3 and lines[0] in VERDICTS
+                    else (lines[0] if lines else "")
+                )
+                marker = MARKER.fullmatch(marker_line)
                 if marker and marker.group(1) == review.get("commit_id"):
                     heads.add(marker.group(1))
         return heads

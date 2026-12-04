@@ -144,18 +144,18 @@
   rubrics for correctness, reuse, scope, hypotheses, API, naming, placement,
   proof quality, documentation and attribution. Record findings on the PR and
   recheck affected rubrics after revisions.
-- Once a separate eligible GitHub account is available, the maintainer sets
-  `main` to require one approving review, dismiss stale approvals, and keep
-  the existing required CI checks, including the Lean job with the ten-curve
-  certificate suite. A PR targeting `main` then needs an explicit GitHub
-  **Approve** review of its current changes from a different account with
-  write access.
-- For a ready PR targeting `main` that is eligible under the queue rules, the
-  maintainer enables GitHub auto-merge while approval or CI is pending.
-  GitHub merges once both gates pass. If both have already passed when the
-  maintainer acts, use the ordinary protected merge path. Check the axiom
-  dependencies of new mathematical conclusions against this project's explicit
-  assumptions above.
+- Submit a GitHub PR comment review using the [review template](.github/review_template.md).
+  Start with `Verdict: Approve` or `Verdict: Changes Requested` and record the
+  reviewed base branch on line two. Queue sync uses the latest verdict by a
+  collaborator with write access for the current head and base. The review
+  record supplies the head commit. GitHub comment reviews support the shared
+  author and reviewer account.
+- The maintainer runs `verified-lmfdb queue sync --apply` to merge eligible
+  ready PRs into `main`. It requires approval and passing GitHub branch
+  protection checks, including the Lean job with the ten-curve certificate
+  suite. It rechecks the candidate before requesting the merge of its exact
+  head. Check the axiom dependencies of new mathematical conclusions against
+  this project's explicit assumptions above.
 
 See the [TauCeti contributor rules](https://github.com/TauCetiProject/TauCeti/blob/main/AGENTS.md)
 and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/rubrics).
@@ -174,8 +174,8 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   while a `Blocked by:` issue is open, and `status:ready` once they are closed, and
   it clears the labels of closed issues. Each issue ends with one status label, by
   the precedence review, progress, blocked, ready. An issue marked in review that no
-  open PR closes any more returns to blocked or ready. It is a dry run until
-  `--apply`. `--apply` rereads what the plan was based on, including the open PRs
+  open PR closes any more returns to blocked or ready. It previews merges and
+  label changes until `--apply`. `--apply` rereads what the plan was based on, including the open PRs
   that close the issue, before writing, and skips the issue if it changed.
   A label is never a claim, see the claim rule below.
 - Python tooling is one Typer command line, `verified-lmfdb`, from the
@@ -202,9 +202,9 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   branch, says so in its description, and is not merged before its base. The
   maintainer lands a base first. GitHub then retargets the dependent PR to `main`,
   because head branches are deleted on merge. Recheck the diff against `main`
-  before approving the dependent PR or enabling its auto-merge. The maintainer
-  controls merges and auto-merge. Agents never merge, never use `--admin`, and
-  never change branch protection or repository settings.
+  before approving the dependent PR. The maintainer can run queue sync to
+  perform approved merges. Issue workers and reviewers do not merge PRs, use
+  `--admin`, or change branch protection or repository settings.
 - One Lake build owner per writable dependency directory (the project's
   `.lake/packages` and the Mathlib cache) at a time, not per checkout. Worktrees
   that share writable dependencies share one owner. Worktrees with independent
@@ -216,9 +216,11 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   names it; `--no-wait` refuses at once with exit code 75. See
   [the build lock](docs/BUILD.md#the-build-lock).
 - Announce a mechanical change in its issue before starting and name a freeze
-  window. Only PRs in the announced merge order can land during the freeze.
-  The maintainer keeps auto-merge disabled on other PRs. Commit the script so
-  open branches rebase by re-running it.
+  window. While a mechanical issue has an active claim or is in progress or
+  in review, queue sync allows only its PR and PRs closing its dependencies
+  to merge.
+  Record the dependencies in the issue. Commit the script so open branches
+  rebase by re-running it.
 - Regenerate snapshots only from a clean tree, because they record declaration line
   numbers.
 - Astra reviews PRs from #119 on. Before changing anything for a finding, check the

@@ -192,6 +192,11 @@ class FakeGitHub:
     def __init__(self) -> None:
         self.issues: dict[int, dict] = {}
         self.pulls: list[dict] = []
+        self.reviews: dict[int, list[dict]] = {}
+        self.comments: dict[int, list[dict]] = {}
+        self.permission: dict[str, str] = {"owner": "admin"}
+        self.protection = {"strict": True, "checks": [{"context": "required CI"}]}
+        self.merges: list[list[str]] = []
         self.hook: Callable[[str, str], None] = lambda method, path: None
 
     def add(
@@ -226,6 +231,24 @@ class FakeGitHub:
                     }
                 }
             )
+        if "/collaborators/" in path:
+            login = path.split("/")[-2]
+            return json.dumps({"permission": self.permission.get(login, "read")})
+        if path.endswith("/required_status_checks"):
+            return json.dumps(self.protection)
+        if "/pulls/" in path:
+            number = int(path.split("/pulls/")[1].split("/")[0])
+            if method == "PUT":
+                self.merges.append(args)
+                pull = next(item for item in self.pulls if item["number"] == number)
+                for closed in pull["closingIssuesReferences"]["nodes"]:
+                    self.issues[closed["number"]]["state"] = "closed"
+                self.pulls.remove(pull)
+                return '{"merged": true}'
+            return json.dumps([self.reviews.get(number, [])])
+        if "/comments?" in path:
+            number = int(path.split("/issues/")[1].split("/")[0])
+            return json.dumps([self.comments.get(number, [])])
         if "--slurp" in args:
             return json.dumps([list(self.issues.values())])
         number = int(path.split("/issues/")[1].split("/")[0])
@@ -439,6 +462,111 @@ class ClientTests(unittest.TestCase):
         self.api.add(2, set())
         self.api.issues[2]["pull_request"] = {"url": "x"}
         self.assertEqual([i.number for i in self.client.issues()], [1])
+
+
+class MergeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.api = FakeGitHub()
+        self.client = GhClient(REPO, self.api)
+        self.api.add(7, {"status:in-review"}, "")
+        self.node = {
+            "number": 20,
+            "baseRefName": "main",
+            "body": "Closes #7",
+            "headRefOid": "a" * 40,
+            "baseRefOid": "b" * 40,
+            "isDraft": False,
+            "mergeStateStatus": "CLEAN",
+            "closingIssuesReferences": {"nodes": [ref(7)]},
+        }
+        self.api.pulls = [self.node]
+        self.review = {
+            "id": 1,
+            "state": "COMMENTED",
+            "body": "Verdict: Approve\nBase: main\n\nReviewed.",
+            "commit_id": self.node["headRefOid"],
+            "user": {"login": "owner"},
+        }
+        self.api.reviews[20] = [self.review]
+
+    def eligible(self) -> bool:
+        return self.client.can_merge(self.client.pulls()[0], self.client.issues())
+
+    def test_dry_run_and_apply_merge_exact_approved_head_then_sync_labels(self) -> None:
+        with mock.patch.object(queue_sync, "GhClient", return_value=self.client):
+            dry = CliRunner().invoke(app, ["queue", "sync"])
+            self.assertEqual(dry.exit_code, 0, dry.output)
+            self.assertIn("would merge approved head", dry.output)
+            self.assertEqual(self.api.merges, [])
+            result = CliRunner().invoke(app, ["queue", "sync", "--apply"])
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("merged approved head", result.output)
+        self.assertEqual(len(self.api.merges), 1)
+        self.assertIn(f"sha={self.node['headRefOid']}", self.api.merges[0])
+        self.assertEqual(self.api.labels(7), {"queue"})
+
+    def test_changes_requested_supersedes_approval_until_reapproved(self) -> None:
+        verdict = dict(self.review, id=2, body="Verdict: Changes Requested\nBase: main")
+        self.api.reviews[20].insert(0, verdict)
+        self.assertFalse(self.eligible())
+        self.api.reviews[20].append(dict(self.review, id=3))
+        self.assertTrue(self.eligible())
+
+    def test_review_requires_trusted_current_explicit_verdict(self) -> None:
+        cases = [
+            {"state": "PENDING"},
+            {"state": "DISMISSED"},
+            {"commit_id": "old"},
+            {"body": "Verdict: Approve / Changes Requested\nBase: main"},
+            {"body": "Notes\nVerdict: Approve\nBase: main"},
+            {"body": "Verdict: Approve\nBase: queue/base"},
+            {"user": {"login": "outsider"}},
+        ]
+        for overrides in cases:
+            with self.subTest(overrides=overrides):
+                self.api.reviews[20] = [dict(self.review, **overrides)]
+                self.assertFalse(self.eligible())
+
+    def test_requires_ready_main_pr_and_active_ci_protection(self) -> None:
+        for key, values in {
+            "isDraft": [True],
+            "baseRefName": ["queue/base"],
+            "mergeStateStatus": ["BLOCKED", "BEHIND", "UNSTABLE", "UNKNOWN"],
+        }.items():
+            original = self.node[key]
+            for value in values:
+                with self.subTest(value=value):
+                    self.node[key] = value
+                    self.assertFalse(self.eligible())
+            self.node[key] = original
+        self.api.protection["checks"] = []
+        self.assertFalse(self.eligible())
+
+    def test_mechanical_freeze_allows_only_its_pr_or_open_blocker_prs(self) -> None:
+        self.api.add(15, {"status:in-progress", "mechanical"}, "Blocked by: #8")
+        self.assertFalse(self.eligible())
+        self.api.add(8, {"status:in-review"}, "Blocked by: #7")
+        self.assertTrue(self.eligible())
+        self.node["closingIssuesReferences"] = {"nodes": [ref(15)]}
+        self.assertFalse(self.eligible())
+        self.api.issues[8]["state"] = "closed"
+        self.assertTrue(self.eligible())
+
+    def test_an_active_claim_keeps_a_blocked_mechanical_issue_frozen(self) -> None:
+        self.api.add(15, {"status:blocked", "mechanical"})
+        self.api.comments[15] = [{"id": 1, "body": "Claim: queue/15-move /tmp/15"}]
+        self.assertFalse(self.eligible())
+        self.api.comments[15].append({"id": 2, "body": "Release: 1"})
+        self.assertTrue(self.eligible())
+
+    def test_apply_rechecks_the_head_and_the_latest_review(self) -> None:
+        planned = self.client.pulls()[0]
+        self.node["headRefOid"] = "c" * 40
+        self.assertFalse(self.client.merge(planned))
+        self.node["headRefOid"] = planned.head
+        self.review["body"] = "Verdict: Changes Requested\nBase: main"
+        self.assertFalse(self.client.merge(planned))
+        self.assertEqual(self.api.merges, [])
 
 
 class FakeClient:

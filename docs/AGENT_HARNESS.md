@@ -80,11 +80,14 @@ for any omitted portion.
 The review checkout must belong to this repository, be detached at the exact
 captured head, and be clean. Existing empty directories, other repositories,
 other commits, branches and modified checkouts refuse before harness launch.
-The harness writes `review.md` to its run directory. The parent posts it as a
-`COMMENT` review with explicit `commit_id=HEAD` and the marker
-`<!-- verified-lmfdb agent review head=SHA -->`. A later push cannot attach old
-findings to the new head. A GitHub review counts as completed only when its
-marker matches its recorded commit.
+The harness writes `review.md` to its run directory, beginning with
+`Verdict: Approve` or `Verdict: Changes Requested`. The parent posts a `COMMENT`
+review using explicit `commit_id=HEAD`, adding `Base: <branch>` and
+`<!-- verified-lmfdb agent review head=SHA -->` beneath the verdict. A later push
+cannot attach old findings to the new head. A GitHub review counts as completed
+only when its marker matches its recorded commit. Queue sync can merge an
+approved PR after GitHub's required checks pass. After a stacked PR retargets
+to `main`, use `--force` if the head is unchanged and already has a review.
 
 A per-head reservation is serialized under a file lock. Active runs refuse,
 even with `--force`; dead reservations can be reclaimed. Failed harness runs,
