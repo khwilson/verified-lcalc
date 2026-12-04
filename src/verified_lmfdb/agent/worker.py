@@ -19,6 +19,7 @@ import typer
 
 from verified_lmfdb.agent import github
 from verified_lmfdb.agent.commands import (
+    AppOption,
     DryRunOption,
     HarnessOption,
     ModelOption,
@@ -27,15 +28,18 @@ from verified_lmfdb.agent.commands import (
     TemplateOption,
     TokenOption,
     adapter,
+    app_from,
     command_for,
     common_git_dir,
     duration,
     fail,
     git,
     show,
+    show_app,
     token_from,
     worktrees_dir,
 )
+from verified_lmfdb.agent.credentials import App, AppTokenError, harness_token
 from verified_lmfdb.agent.github import GhError, GitHub, IssueInfo
 from verified_lmfdb.agent.harness import Command, Harness, Invocation
 from verified_lmfdb.agent.run import (
@@ -82,6 +86,7 @@ class Context:
     base: str
     model: str | None
     token: str | None = None
+    app: App | None = None
 
 
 @dataclass(frozen=True)
@@ -307,6 +312,7 @@ def show_plan(
     typer.echo("After a run that opens a PR: set status:in-review on the issue")
     typer.echo(f"Run logs: {run}")
     typer.echo(f"Time limit: {timeout:g} seconds")
+    show_app(ctx.app, "worker")
     typer.echo(f"Command (in {command.cwd}):")
     typer.echo(f"  {show(command)}")
     if not available(command):
@@ -419,7 +425,11 @@ def work(
         "claim_comment": mine,
     }
     typer.echo(f"Running {ctx.chosen.name} in {plan.path}; logs in {run}.")
-    outcome = execute(command, run, timeout, record, ctx.token)
+    try:
+        with harness_token(ctx.app, ctx.repo, "worker", ctx.token) as credential:
+            outcome = execute(command, run, timeout, record, credential)
+    except AppTokenError as error:
+        raise Stop(str(error), HARNESS_FAILED) from None
     attempt = Attempt(n, plan.branch, outcome.code, claim=mine)
     if outcome.timed_out:
         attempt.result = "the time limit ran out and the runner killed the harness"
@@ -756,6 +766,7 @@ def worker(
     model: ModelOption = None,
     command_template: TemplateOption = None,
     token_env: TokenOption = None,
+    github_app: AppOption = None,
     repo: RepoOption = REPO,
     remote: RemoteOption = "origin",
     resume_claim: Annotated[
@@ -799,6 +810,7 @@ def worker(
     3 refused, 4 claim lost, 124 timed out, 127 harness not found.
     """
     root = checkout()
+    app = app_from(github_app, token_env)
     ctx = Context(
         root=root,
         chosen=adapter(harness_name, command_template),
@@ -808,6 +820,7 @@ def worker(
         base=base,
         model=model,
         token=token_from(token_env),
+        app=app,
     )
     if issue == "next":
         if branch or worktree or resume_claim is not None or force:

@@ -120,6 +120,40 @@ Git credential helpers. `--token-env NAME` explicitly supplies a separately
 chosen token as the child's `GH_TOKEN`; never use the maintainer's token for it.
 The token value is not included in the runner's command or result logs.
 
+
+### Optional GitHub App read token
+
+The maintainer can install a GitHub App on the target repository with read
+access to Contents, Pull requests and Issues. Keep its private key outside the
+worktree and agent run directories. Provide a local JSON file containing the
+App client ID, installation ID and path to the key.
+
+```json
+{
+  "client_id": "Iv1.example",
+  "installation_id": 123,
+  "private_key": "/path/to/agent-app.pem"
+}
+```
+
+Use `--github-app /path/to/agent-app.json` on `agent worker` or `agent review`.
+The worker requests Contents, Pull requests and Issues read access. The reviewer
+requests Contents and Pull requests read access. The runner confirms the token
+is limited to the requested repository and scopes before passing it to the
+child. It requests revocation when the run ends. The token expires after one
+hour. A dry run lists the scopes without generating a token.
+
+The parent still uses its own credentials for claim comments, Git pushes, PR
+publication and review submission. GitHub requires Contents write access for
+both pushes and merges, so a worker write token cannot enforce that split by
+itself. Branch protections are a separate server-side control. The App key,
+signed request, and installation token stay out of the runner's command, plan
+and result records. A child can still print or transmit a credential it can
+access, which is one reason this option grants only reads.
+
+See the [installation token documentation](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app)
+and GitHub's [permissions for merging pull requests](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request).
+
 These changes prevent ordinary credential inheritance, not hostile code reading
 credentials elsewhere on the host. Claude tool rules and Codex's workspace-write
 mode do not hide every readable credential file or the macOS keychain from every
