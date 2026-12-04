@@ -80,6 +80,8 @@ def test_ten_curves_generate_and_changed_reference_keeps_the_same_witness(
         "bad_primes": [17],
         "torsion": 1,
         "torsion_structure": [],
+        "torsion_generators": [[0, 0, 1]],
+        "local_data": {"at_two": None, "at_three": None},
         "anlist": [0, 1, 666],
         "aplist": [666],
     }
@@ -87,8 +89,9 @@ def test_ten_curves_generate_and_changed_reference_keeps_the_same_witness(
     modified = tmp_path / "changed.json"
     modified.write_text(json.dumps(changed))
     out = tmp_path / "checked"
-    report = generate_batch([*sources, modified], out, 25, 20)
-    assert len(report["curves"]) == 11
+    two_factor = ROOT / "fixtures" / "torsion" / "120.b4.json"
+    report = generate_batch([*sources, modified, two_factor], out, 25, 20)
+    assert len(report["curves"]) == 12
     for curve in report["curves"]:
         assert "error" not in curve, curve
         assert not {
@@ -113,6 +116,10 @@ def test_ten_curves_generate_and_changed_reference_keeps_the_same_witness(
             "needs_lean_proof_attachment"
         )
     assert (out / sources[0].name).read_bytes() == (out / modified.name).read_bytes()
+    assert json.loads((out / two_factor.name).read_text())["torsion_structure"] == [
+        2,
+        4,
+    ]
     assert report["knowls"][AP]["checker_rejection_rate"] == 0
     changed_report = next(
         curve for curve in report["curves"] if curve["input"] == str(modified)

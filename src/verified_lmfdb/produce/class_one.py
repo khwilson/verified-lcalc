@@ -234,7 +234,7 @@ def reduction_candidates(
                 row[key] = evidence
             basic[column][1][p] = row
     for column, (slot, rows) in basic.items():
-        prereqs = (MINIMAL, BAD)
+        prereqs = (MINIMAL,)
         oracle = None
         if column == "conductor_valuation":
             prereqs += (CONDUCTOR,)
@@ -244,6 +244,8 @@ def reduction_candidates(
             oracle = "ellrootno"
         elif column in ("kodaira_symbol", "tamagawa_number"):
             oracle = "elllocalred"
+            if column == "tamagawa_number":
+                prereqs = ()
         run.local(column, slot, rows, requires=prereqs, oracle=oracle)
     for column, omitted in partial.items():
         if omitted:
