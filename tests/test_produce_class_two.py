@@ -62,7 +62,15 @@ def test_keeps_independent_abc_when_analytic_route_rejects(
     monkeypatch.setattr(
         class_two,
         "propose_analytic",
-        lambda _: ({"analytic_rank": 1}, {"special_value": "1"}),
+        lambda _: (
+            {
+                "analytic_rank": 1,
+                "analytic_witness": {},
+                "local_data": {},
+                "minimality": [],
+            },
+            {"special_value": "1", "special_value_evidence": {"error": "0/1"}},
+        ),
     )
 
     def verify(candidate: dict[str, Any], knowls: list[str]) -> str:
@@ -114,12 +122,50 @@ def test_blind_rank_and_value(
 
 
 @LEAN_REQUIRED
-def test_abc_from_the_equation(tmp_path: Path) -> None:
+def test_missing_rank_claim_keeps_independent_abc(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source, output = tmp_path / "input.json", tmp_path / "output.json"
+    source.write_text(json.dumps({"ainvs": CURVES["112a2"]}))
+    propose = class_two.propose_analytic
+
+    def omit_rank(ainvs: list[int]) -> tuple[dict[str, Any], dict[str, Any]]:
+        rank, special = propose(ainvs)
+        del rank["analytic_rank"]
+        return rank, special
+
+    monkeypatch.setattr(class_two, "propose_analytic", omit_rank)
+    result = class_two.generate(source, output)
+    assert result["knowls"][RANK]["status"] == Status.GENERATION_FAILED
+    assert result["knowls"][SPECIAL]["status"] == Status.NOT_ATTEMPTED
+    assert result["knowls"][ABC]["status"] == Status.VERIFIED
+    assert set(json.loads(output.read_text())) == {
+        "ainvs",
+        "abc_quality",
+        "abc_quality_evidence",
+    }
+
+
+@LEAN_REQUIRED
+def test_abc_from_the_equation_with_ratio_pair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    propose = class_two.propose_abc
+
+    def pair_error(e: class_two.Equation) -> dict[str, Any]:
+        candidate = propose(e)
+        candidate["abc_quality_evidence"]["error"] = [1, 10**12]
+        return candidate
+
+    monkeypatch.setattr(class_two, "propose_abc", pair_error)
     source, output = tmp_path / "input.json", tmp_path / "output.json"
     source.write_text(json.dumps({"ainvs": CURVES["112a2"], "abc_quality": "-1"}))
     result = class_two.generate(source, output)
     assert result["knowls"][ABC]["status"] == Status.VERIFIED
     assert result["knowls"][ABC]["reference"]["status"] == "mismatch"
+    assert result["knowls"][ABC]["reference"]["error"] == "1/1000000000000"
+    assert result["knowls"][RANK]["status"] == Status.VERIFIED
+    assert result["knowls"][SPECIAL]["status"] == Status.VERIFIED
     assert json.loads(output.read_text())["abc_quality_evidence"]["factors"] == [
         2,
         2,

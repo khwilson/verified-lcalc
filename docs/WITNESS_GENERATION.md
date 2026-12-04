@@ -229,8 +229,9 @@ error radius.
   first-derivative recipe. At 53-bit dyadic precision, the generator uses the
   exponential decay from the conductor to choose truncation and quadrature
   parameters. It submits the coefficient prefix, enclosure and explicit tail,
-  then Lean checks all values and exclusion of zero. The resulting Fact for the
-  curve uses the project's documented modularity assumption. The search has a
+  then Lean checks all values and exclusion of zero. The rank and special-value
+  Facts each take an explicit `ArithmeticModularRealization`. The separate curve
+  rank theorem supplies that realization via `ellipticModularity`. The search has a
   finite budget of 128 coefficients, cutoff 32 and 8 subdivisions per unit.
   An inconclusive search leaves analytic order absent. Orders two and above
   need higher derivative evaluators, a strict gap and a subsequent nonvanishing

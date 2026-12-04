@@ -20,13 +20,19 @@ from verified_lmfdb.produce.discriminant import (
 )
 from verified_lmfdb.produce.ec_witness import atomic_write, invoke
 from verified_lmfdb.produce.equation import Equation
-from verified_lmfdb.produce.knowl import Status
+from verified_lmfdb.produce.knowl import Status, reference_rational
 from verified_lmfdb.produce.numeric_recipe import choose_rank_recipe, encode_rat
 from verified_lmfdb.produce.pari import CYPARI_VERSION, PARI_VERSION, session
 from verified_lmfdb.produce.tate import wild_data
 
 RANK, SPECIAL, ABC = "ec.q.analytic_rank", "ec.special_value", "ec.q.abc_quality"
 SLOTS = {RANK: "analyticRank", SPECIAL: "specialValue", ABC: "abcQuality"}
+CLAIM_FIELDS = {RANK: "analytic_rank", SPECIAL: "special_value", ABC: "abc_quality"}
+PROPOSAL_FIELDS = {
+    RANK: {"analytic_rank", "analytic_witness", "local_data", "minimality"},
+    SPECIAL: {"special_value", "special_value_evidence"},
+    ABC: {"abc_quality", "abc_quality_evidence"},
+}
 ATTACHMENTS = {
     "ec.q.real_period": "needs_lean_proof_attachment: IntegralCurveProofs.realPeriod",
     "ec.q.faltings_height": "needs_lean_proof_attachment: IntegralCurveProofs.periodGeometry",
@@ -138,10 +144,8 @@ def verify(candidate: dict[str, Any], knowls: list[str]) -> str:
         return invoke([str(check)])
 
 
-def report_reference(value: Any, center: Fraction, radius: Fraction) -> dict[str, str]:
-    """Compare the native reference after verification, using the accepted error bound."""
-    if value is None:
-        return {"status": "not_provided"}
+def exact_decimal(value: object) -> Fraction:
+    """Read a finite JSON decimal or Sage real literal without rounding."""
     if isinstance(value, dict):
         tag, precision = value.get("__RealLiteral__"), value.get("prec")
         if (
@@ -150,18 +154,50 @@ def report_reference(value: Any, center: Fraction, radius: Fraction) -> dict[str
             or type(precision) is not int
             or precision < 0
         ):
-            return {"status": "invalid"}
+            raise ValueError("Invalid Sage real literal")
         value = value.get("data")
         if not isinstance(value, str):
-            return {"status": "invalid"}
+            raise ValueError("Invalid Sage real literal")
     if type(value) is not int and not isinstance(value, str):
-        return {"status": "invalid"}
+        raise ValueError("Expected an exact decimal")
     text = str(value)
     if len(text) > 512 or not re.fullmatch(
         r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]{1,3})?", text
     ):
+        raise ValueError("Invalid or oversized decimal")
+    return Fraction(text)
+
+
+def comparison_claim(knowl: str, fields: dict[str, Any]) -> tuple[Fraction, Fraction]:
+    """Decode a route's claim before replay, independently of the other fragments."""
+    required = PROPOSAL_FIELDS[knowl]
+    if not isinstance(fields, dict) or fields.keys() != required:
+        raise ValueError(f"Expected exactly the {knowl} proposal fields")
+    key = CLAIM_FIELDS[knowl]
+    if knowl == RANK:
+        rank = reference_rational(fields[key])
+        if rank not in (0, 1):
+            raise ValueError("Expected analytic order zero or one")
+        return rank, Fraction(0)
+    evidence = fields[f"{key}_evidence"]
+    if not isinstance(evidence, dict):
+        raise ValueError(f"Expected an error evidence object for {key}")
+    radius = reference_rational(evidence.get("error"))
+    if radius < 0:
+        raise ValueError(f"Expected a nonnegative error radius for {key}")
+    return exact_decimal(fields[key]), radius
+
+
+def report_reference(
+    value: object, center: Fraction, radius: Fraction
+) -> dict[str, str]:
+    """Compare the native reference after verification, using the accepted error bound."""
+    if value is None:
+        return {"status": "not_provided"}
+    try:
+        supplied = exact_decimal(value)
+    except ValueError:
         return {"status": "invalid"}
-    supplied = Fraction(text)
     return {
         "status": (
             "within_verified_bound" if abs(supplied - center) <= radius else "mismatch"
@@ -193,6 +229,7 @@ def generate(source: Path, output: Path) -> dict[str, Any]:
         for k, reason in ATTACHMENTS.items()
     }
     proposals: dict[str, dict[str, Any]] = {}
+    comparisons: dict[str, tuple[Fraction, Fraction]] = {}
     for knowls, propose in (
         ((RANK, SPECIAL), lambda: propose_analytic(list(ainvs))),
         ((ABC,), lambda: (propose_abc(e),)),
@@ -208,7 +245,22 @@ def generate(source: Path, output: Path) -> dict[str, Any]:
             for knowl in knowls:
                 results[knowl] = {"status": status, "reason": str(error)}
         else:
-            proposals.update(zip(knowls, fragments, strict=True))
+            for knowl, fields in zip(knowls, fragments, strict=True):
+                if knowl == SPECIAL and RANK not in proposals:
+                    results[knowl] = {
+                        "status": Status.NOT_ATTEMPTED,
+                        "reason": "analytic_proposal_is_invalid",
+                    }
+                    continue
+                try:
+                    comparisons[knowl] = comparison_claim(knowl, fields)
+                except ValueError as error:
+                    results[knowl] = {
+                        "status": Status.GENERATION_FAILED,
+                        "reason": str(error),
+                    }
+                else:
+                    proposals[knowl] = fields
 
     accepted = proposals
     if proposals:
@@ -252,12 +304,8 @@ def generate(source: Path, output: Path) -> dict[str, Any]:
             "reason": f"Lean emitted {SLOTS[knowl]}",
             "provenance": provenance,
         }
-        key = {RANK: "analytic_rank", SPECIAL: "special_value", ABC: "abc_quality"}[
-            knowl
-        ]
-        radius = 0 if knowl == RANK else Fraction(candidate[f"{key}_evidence"]["error"])
         results[knowl]["reference"] = report_reference(
-            reference.get(key), Fraction(candidate[key]), Fraction(radius)
+            reference.get(CLAIM_FIELDS[knowl]), *comparisons[knowl]
         )
     check_destinations([source], [output])
     atomic_write(output, (json.dumps(candidate, indent=2) + "\n").encode("utf-8"))
