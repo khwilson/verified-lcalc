@@ -491,7 +491,10 @@ download against the SHA-256 digest recorded for the candidate.
 SQLite. Each verified result shows its checked values and can display its
 Lean statement, axiom dependencies and explicit hypotheses. The analytic
 rank row also shows the evaluator settings and exact rational bounds.
-Completed audits are cached beside the database. To audit while a bulk replay
+Completed audits and audit errors are recorded in SQLite's
+`lmfdb_proof_audits_v1` table, keyed by witness digest and verifier revision.
+The catalogue imports matching reports from the previous sidecar cache on startup.
+To audit while a bulk replay
 runs, use a verifier checkout at the recorded revision with its own
 `.lake/packages` directory. Audits against a shared directory wait for its
 Lake build lock.

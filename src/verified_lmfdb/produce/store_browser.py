@@ -17,10 +17,10 @@ from urllib.parse import parse_qs, urlsplit
 import typer
 
 from verified_lmfdb.paths import ROOT
-from verified_lmfdb.produce.browser_audit import AUDIT_VERSION, audit_curve
+from verified_lmfdb.produce.audit_reports import AuditReports
+from verified_lmfdb.produce.browser_audit import audit_curve
 from verified_lmfdb.produce.browser_values import checked_values, rank_precision
 from verified_lmfdb.produce.class_two import RANK
-from verified_lmfdb.produce.ec_witness import atomic_write
 
 STATIC = ROOT / "web" / "certificates"
 ASSETS = {
@@ -55,7 +55,6 @@ class Catalogue:
     def __init__(self, database: Path, verifier: Path) -> None:
         self.database = database
         self.verifier = verifier
-        self.audit_dir = database.with_name(database.stem + "-audits")
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.guard = Lock()
         self.jobs: dict[str, AuditJob] = {}
@@ -65,6 +64,9 @@ class Catalogue:
                     "SELECT metadata_json FROM lmfdb_snapshot_v1 WHERE id = 1"
                 ).fetchone()[0]
             )
+        self.reports = AuditReports(
+            database, self.metadata["verifier"]["verifier_revision"]
+        )
 
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection]:
@@ -170,23 +172,16 @@ class Catalogue:
         sha = curve["witness_sha256"]
         if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
             raise ValueError("Invalid witness checksum.")
-        path = self.audit_dir / f"{sha}.json"
         with self.guard:
-            if path.is_file():
-                audit = json.loads(path.read_bytes())
-                if (
-                    audit["witness_sha256"] == sha
-                    and audit["verifier_revision"]
-                    == self.metadata["verifier"]["verifier_revision"]
-                    and audit.get("version") == AUDIT_VERSION
-                ):
-                    return {"status": "complete", "audit": audit}
+            saved = self.reports.read(sha)
+            if saved and saved["status"] == "complete":
+                return saved
             if (job := self.jobs.get(sha)) and (not start or job.status != "error"):
                 return {"status": job.status, "message": job.message}
             if not start:
-                return {"status": "available"}
+                return saved or {"status": "available"}
             job = self.jobs[sha] = AuditJob()
-            self.pool.submit(self.save_audit, sha, curve, knowls, path, job)
+            self.pool.submit(self.save_audit, sha, curve, knowls, job)
             return {"status": job.status}
 
     def save_audit(
@@ -194,7 +189,6 @@ class Catalogue:
         sha: str,
         curve: dict[str, Any],
         knowls: list[str],
-        path: Path,
         job: AuditJob,
     ) -> None:
         def progress(status: str) -> None:
@@ -205,12 +199,16 @@ class Catalogue:
             report = audit_curve(
                 self.verifier, self.metadata["verifier"], curve, knowls, progress
             )
-            path.parent.mkdir(parents=True, exist_ok=True)
-            atomic_write(path, (json.dumps(report) + "\n").encode("utf-8"))
+            self.reports.save(sha, report=report)
         except Exception as error:
+            message = str(error)[-2500:] or type(error).__name__
+            try:
+                self.reports.save(sha, error=message)
+            except sqlite3.Error as store_error:
+                message += f" (could not save the audit error: {store_error})"
             with self.guard:
                 job.status = "error"
-                job.message = str(error)[-2500:] or type(error).__name__
+                job.message = message
         else:
             with self.guard:
                 self.jobs.pop(sha)

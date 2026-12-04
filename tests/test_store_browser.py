@@ -1,5 +1,6 @@
 """Exercise queued proof audits without launching a second Lean build."""
 
+import json
 import sqlite3
 from collections.abc import Callable
 from contextlib import closing
@@ -10,6 +11,8 @@ from typing import Any
 import pytest
 
 from verified_lmfdb.produce import store_browser
+from verified_lmfdb.produce.audit_reports import AuditReports
+from verified_lmfdb.produce.browser_audit import AUDIT_VERSION
 from verified_lmfdb.produce.browser_values import checked_values, rank_precision
 
 
@@ -75,7 +78,7 @@ def test_audit_requests_are_queued_and_report_progress(
         return {
             "witness_sha256": sha,
             "verifier_revision": "pinned",
-            "version": store_browser.AUDIT_VERSION,
+            "version": AUDIT_VERSION,
         }
 
     monkeypatch.setattr(store_browser, "audit_curve", audit)
@@ -99,3 +102,36 @@ def test_audit_requests_are_queued_and_report_progress(
     assert catalogue.audit_status(first)["status"] == "complete"
     assert catalogue.audit_status(second)["status"] == "complete"
     assert audited == ["a" * 64, "b" * 64]
+    with closing(sqlite3.connect(database)) as db:
+        assert db.execute("SELECT count(*) FROM lmfdb_proof_audits_v1").fetchone() == (
+            2,
+        )
+
+
+def test_migrates_sidecars_and_keeps_completed_audits(tmp_path: Path) -> None:
+    database = tmp_path / "catalogue.sqlite"
+    matching, stale = "a" * 64, "b" * 64
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute("CREATE TABLE lmfdb_curves_v1 (witness_sha256 TEXT)")
+        db.executemany(
+            "INSERT INTO lmfdb_curves_v1 VALUES (?)", [(matching,), (stale,)]
+        )
+    sidecars = tmp_path / "catalogue-audits"
+    sidecars.mkdir()
+    report = {
+        "witness_sha256": matching,
+        "verifier_revision": "pinned",
+        "version": AUDIT_VERSION,
+        "proofs": {},
+    }
+    (sidecars / f"{matching}.json").write_text(json.dumps(report))
+    (sidecars / f"{stale}.json").write_text(
+        json.dumps({**report, "witness_sha256": stale, "verifier_revision": "older"})
+    )
+    audits = AuditReports(database, "pinned")
+    assert audits.read(stale) is None
+    audits.save(stale, error="replay failed")
+    audits.save(matching, error="a retry failed")
+    reopened = AuditReports(database, "pinned")
+    assert reopened.read(matching) == {"status": "complete", "audit": report}
+    assert reopened.read(stale) == {"status": "error", "message": "replay failed"}
