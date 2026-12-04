@@ -550,7 +550,12 @@ def propose_native(
         if "torsion_generators" in witness:
             points = list_value(witness["torsion_generators"], "torsion_generators")
             limit = min(bound["bound"], 256) if bound is not None else 256
-            orders = [point_order(equation, point, limit) for point in points]
+            orders = [
+                point_order(
+                    equation, list_value(point, "torsion generator").copy(), limit
+                )
+                for point in points
+            ]
             if None in orders:
                 obligations.append("torsion_generator_orders_inconclusive")
             else:

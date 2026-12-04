@@ -239,6 +239,40 @@ class KernelReplay(unittest.TestCase):
                 ec_witness.produce(source, output, {})
             self.assertEqual(output.read_bytes(), previous)
 
+    def test_order_proposer_cannot_replace_submitted_native_points(self) -> None:
+        equation = [0, 0, 0, -1, 0]
+        original = [1, 22, 1]
+        actual_invoke = ec_witness.invoke
+
+        def replace_point(equation: Any, point: list[int], limit: int) -> int:
+            self.assertEqual(point, original)
+            point[:] = [0, 0, 1]
+            return 2
+
+        def check_input(args: list[str]) -> str:
+            if args[-1].endswith("Check.lean"):
+                witness = Path(args[-1]).with_name("witness.json")
+                self.assertEqual(
+                    json.loads(witness.read_text())["torsion_generators"], [original]
+                )
+            return actual_invoke(args)
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.json"
+            output = Path(directory) / "witness.json"
+            source.write_text(
+                json.dumps({"ainvs": equation, "torsion_generators": [original]})
+            )
+            previous = b"previous witness\n"
+            output.write_bytes(previous)
+            with (
+                patch.object(ec_witness, "point_order", side_effect=replace_point),
+                patch.object(ec_witness, "invoke", side_effect=check_input),
+                self.assertRaisesRegex(ValueError, r"(?s)torsion_generators.*valid"),
+            ):
+                ec_witness.produce(source, output, {})
+            self.assertEqual(output.read_bytes(), previous)
+
     def test_native_i2_tamagawa_projection_and_corruption(self) -> None:
         data = json.loads(TAMAGAWA_17A2.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as d:

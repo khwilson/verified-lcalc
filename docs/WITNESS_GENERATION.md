@@ -82,10 +82,15 @@ uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
 Inputs may be flat curve rows, existing checked fixtures or joined captures. Only the five
 integral a-invariants go to the proposers. The optional `--ap-count` and `--an-count` arguments
 control the requested coefficient ranges. The command writes one verified witness per curve
-using its input basename, plus a JSON report on stdout. Each knowl lists the outcome and the
-proposer provenance. When a candidate fails, the producer isolates it, leaves its dependent
-knowls absent, and publishes the independently verified fields. The summary includes the
-checker rejection rate with denominator equal to verified plus rejected candidates.
+using its input basename, plus a JSON report on stdout. The batch rejects output paths that
+alias any input. The verifier binds every proposal to the submitted equation and uses its own
+field and proof requirements for each knowl.
+
+Each knowl lists the outcome and the proposer provenance. When a candidate fails, the
+producer isolates it, leaves its dependent knowls absent, and publishes the independently
+verified fields. Malformed reference values are reported as invalid while the batch continues.
+The summary includes the checker rejection rate with denominator equal to verified plus
+rejected candidates.
 
 For the ten CI curves the existing checker can prove local discriminant and j-denominator
 valuations, reduction type, conductor valuations and arithmetic local signs. The JSON

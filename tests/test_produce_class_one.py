@@ -2,6 +2,7 @@
 
 import json
 import os
+from collections.abc import Sequence
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -12,8 +13,10 @@ from verified_lmfdb.produce import class_one
 from verified_lmfdb.produce.class_one import (
     AN,
     AP,
+    BAD,
     BOUND,
     CONDUCTOR,
+    INTRINSIC_TORSION,
     MINIMAL,
     POINTS,
     TRANSCRIPTS,
@@ -24,8 +27,10 @@ from verified_lmfdb.produce.class_one import (
     propose,
     reconcile_curve,
     summarize,
+    verify,
 )
 from verified_lmfdb.produce.ec_witness import invoke
+from verified_lmfdb.produce.equation import Equation
 from verified_lmfdb.produce.knowl import Status
 from verified_lmfdb.produce.pari import session
 
@@ -44,24 +49,117 @@ def ci_curves() -> list[Path]:
 def test_isolates_checker_rejection_with_its_dependents(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    equation = [0, 1, 0, 0, 4]
-    good = Proposal("good", "true", {"absD": 7168})
-    bad = Proposal("bad", "false", {"bad_primes": [17]})
-    dependent = Proposal("dependent", "true", {"anlist": [0, 1]}, requires=("bad",))
-    run = CurveRun(equation, proposals=[good, bad, dependent])
+    equation = (0, 1, 0, 0, 4)
+    good = Proposal("ec.discriminant", {"signD": -1})
+    bad = Proposal(BAD, {"bad_primes": [17], "num_bad_primes": 1})
+    dependent = Proposal(AN, {"anlist": [0, 1]}, requires=(BAD,))
+    run = CurveRun(proposals=[good, bad, dependent])
 
-    def verify(candidates: list[tuple[list[int], list[Proposal]]]) -> None:
+    def verify(candidates: list[tuple[Sequence[int], list[Proposal]]]) -> None:
         if any(bad in proposals for _, proposals in candidates):
             raise ValueError("Lean rejected the bad-prime list")
 
     monkeypatch.setattr(class_one, "verify", verify)
-    accepted = reconcile_curve(run)
-    assert payload(equation, accepted) == {"ainvs": equation, "absD": 7168}
-    assert run.results["bad"]["status"] == Status.REJECTED_BY_CHECKER
-    assert run.results["dependent"]["status"] == Status.NOT_ATTEMPTED
+    accepted = reconcile_curve(equation, run)
+    assert payload(equation, accepted) == {"ainvs": list(equation), "signD": -1}
+    assert run.results[BAD]["status"] == Status.REJECTED_BY_CHECKER
+    assert run.results[AN]["status"] == Status.NOT_ATTEMPTED
     summary = summarize([{"knowls": run.results}])
-    assert summary["bad"]["checker_rejection_rate"] == 1
-    assert summary["dependent"]["checker_rejection_rate"] is None
+    assert summary[BAD]["checker_rejection_rate"] == 1
+    assert summary[AN]["checker_rejection_rate"] is None
+
+
+@pytest.mark.parametrize("link", ["symlink_to", "hardlink_to"])
+def test_rejects_cross_input_output_alias(tmp_path: Path, link: str) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    first = tmp_path / "a.json"
+    second = tmp_path / "b.json"
+    earlier = out / first.name
+    first.write_text('{"ainvs":[0,1,0,0,4]}')
+    old = '{"ainvs":[0,0,0,-1,0]}'
+    earlier.write_text(old)
+    getattr(second, link)(earlier)
+    with pytest.raises(ValueError, match="Output must differ from every input"):
+        generate_batch([first, second], out, 1, 1)
+    assert earlier.read_text() == second.read_text() == old
+    assert not (out / second.name).exists()
+
+
+def test_rejects_fields_for_a_different_knowl() -> None:
+    candidate = Proposal(CONDUCTOR, fields={"jinv": [-4, 7]})
+    with pytest.raises(
+        ValueError, match="Unexpected witness fields for ec.q.conductor"
+    ):
+        verify([((0, 1, 0, 0, 4), [candidate])])
+
+
+def test_large_multiplicative_prime_does_not_use_point_count(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    equation = Equation(0, 0, 1, -262, 1)
+    prime = 1_151_021_917
+    assert equation.discriminant == prime
+
+    def unexpected_ap(self: Equation, p: int) -> int:
+        pytest.fail(f"Attempted to count points at {p}")
+
+    class LocalOracle:
+        def elllocalred(self, curve: object, p: int) -> list[int]:
+            assert p == prime
+            return [1, 5, 0, 1]
+
+        def ellrootno(self, curve: object, p: int) -> int:
+            assert p == prime
+            return -1
+
+    monkeypatch.setattr(Equation, "ap", unexpected_ap)
+    run = CurveRun()
+    class_one.reduction_candidates(run, equation, [prime], LocalOracle(), object())
+    reduction = next(
+        item for item in run.proposals if item.knowl == "ec.q.reduction_type"
+    )
+    assert reduction.rows[prime]["reduction_type"] == 1
+
+
+@LEAN_REQUIRED
+def test_batch_replays_and_publishes_only_the_submitted_equation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = [0, 1, 0, 0, 4]
+    source = tmp_path / "input.json"
+    source.write_text(json.dumps({"ainvs": original}))
+
+    class SubstitutedRun(CurveRun):
+        ainvs: list[int]
+
+    def substitute(
+        ainvs: list[int], ap_count: int, an_count: int, pari: Any
+    ) -> CurveRun:
+        assert ainvs == original
+        ainvs[:] = [0, 0, 0, -1, 0]
+        run = SubstitutedRun(
+            proposals=[
+                Proposal("ec.j_invariant", {"jinv": [1728, 1]}),
+                Proposal("ec.discriminant", {"signD": -1}),
+            ]
+        )
+        # The old producer trusted a returned subject, even from a freshly allocated run.
+        run.ainvs = ainvs.copy()
+        return run
+
+    monkeypatch.setattr(class_one, "propose", substitute)
+    out = tmp_path / "checked"
+    report = generate_batch([source], out, 1, 1)
+    assert (
+        report["curves"][0]["knowls"]["ec.j_invariant"]["status"]
+        == Status.REJECTED_BY_CHECKER
+    )
+    assert report["curves"][0]["knowls"]["ec.discriminant"]["status"] == Status.VERIFIED
+    assert json.loads((out / source.name).read_text()) == {
+        "ainvs": original,
+        "signD": -1,
+    }
 
 
 @LEAN_REQUIRED
@@ -88,10 +186,23 @@ def test_ten_curves_generate_and_changed_reference_keeps_the_same_witness(
     changed["local_invariants"][0]["discriminant_valuation"] = 1
     modified = tmp_path / "changed.json"
     modified.write_text(json.dumps(changed))
+    malformed = tmp_path / "malformed.json"
+    malformed.write_text(
+        json.dumps(
+            {
+                **primary,
+                "aplist": 7,
+                "torsion": True,
+                "conductor": [],
+                "anlist": [0, True],
+                "local_invariants": [{"prime": 2, "reduction_type": True}, "bad row"],
+            }
+        )
+    )
     out = tmp_path / "checked"
     two_factor = ROOT / "fixtures" / "torsion" / "120.b4.json"
-    report = generate_batch([*sources, modified, two_factor], out, 25, 20)
-    assert len(report["curves"]) == 12
+    report = generate_batch([malformed, *sources, modified, two_factor], out, 25, 20)
+    assert len(report["curves"]) == 13
     for curve in report["curves"]:
         assert "error" not in curve, curve
         assert not {
@@ -115,7 +226,40 @@ def test_ten_curves_generate_and_changed_reference_keeps_the_same_witness(
         assert curve["knowls"]["trace_hash"]["reason"].startswith(
             "needs_lean_proof_attachment"
         )
-    assert (out / sources[0].name).read_bytes() == (out / modified.name).read_bytes()
+    original_bytes = (out / sources[0].name).read_bytes()
+    assert original_bytes == (out / modified.name).read_bytes()
+    assert original_bytes == (out / malformed.name).read_bytes()
+    malformed_report = next(
+        curve for curve in report["curves"] if curve["input"] == str(malformed)
+    )
+    for name in (
+        AP,
+        AN,
+        "torsion",
+        "conductor",
+        "ec_localdata.2.reduction_type",
+        "local_invariants[1]",
+    ):
+        assert malformed_report["reference"][name]["status"] == "invalid"
+    matrix = {
+        Path(curve["input"]).stem: curve
+        for curve in report["curves"]
+        if Path(curve["input"]) in sources
+    }
+    assert len(matrix) == 10
+    assert all(INTRINSIC_TORSION in curve["knowls"] for curve in matrix.values())
+    assert (
+        sum(
+            curve["knowls"][INTRINSIC_TORSION]["status"] == Status.VERIFIED
+            for curve in matrix.values()
+        )
+        == 6
+    )
+    for name in ("243.a1", "275.a1"):
+        result = matrix[name]["knowls"][INTRINSIC_TORSION]
+        assert result["status"] == Status.NOT_ATTEMPTED
+        assert result["reason"] == "good_reduction_bound_does_not_match_proposed_order"
+
     assert json.loads((out / two_factor.name).read_text())["torsion_structure"] == [
         2,
         4,
@@ -144,7 +288,7 @@ def test_checker_rejects_corrupted_finite_proposals(tmp_path: Path) -> None:
     source = json.loads(ci_curves()[0].read_text())
     _, pari = session()
     run = propose(source["ainvs"], 3, 3, pari)
-    exact = payload(run.ainvs, run.proposals)
+    exact = payload(source["ainvs"], run.proposals)
     corruptions = {
         "BadFactors": ("minimality", ["2"]),
         "BadTate": ("local_data", {**exact["local_data"], "at_two": None}),
