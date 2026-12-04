@@ -12,7 +12,16 @@ from verified_lmfdb.bench.witness_pipeline import (
     sample_curves,
 )
 from verified_lmfdb.bench.witness_profile import read_profile
+from verified_lmfdb.produce.class_one import merge_fields
 from verified_lmfdb.produce.knowl import Status
+
+
+def test_combined_proposals_share_overlapping_prime_rows() -> None:
+    candidate = {"ap": [[2, 1], [3, 0]]}
+    merge_fields(candidate, {"ap": [[2, 1], [3, 0], [5, -2]]})
+    assert candidate == {"ap": [[2, 1], [3, 0], [5, -2]]}
+    with pytest.raises(ValueError, match="Conflicting prime coefficient at 3"):
+        merge_fields(candidate, {"ap": [[3, 1]]})
 
 
 def test_sample_is_stable_and_discards_references() -> None:

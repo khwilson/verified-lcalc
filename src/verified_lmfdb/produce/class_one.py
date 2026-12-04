@@ -470,7 +470,14 @@ def projection_check(proposal: Proposal) -> str:
 def merge_fields(target: dict[str, Any], fields: dict[str, Any]) -> None:
     """Combine compatible fragments without overriding a checked value."""
     for key, value in fields.items():
-        if key in target and not same_value(target[key], value):
+        if key == "ap" and key in target:
+            rows: dict[int, int] = {}
+            for prime, trace in [*target[key], *value]:
+                if prime in rows and not same_value(rows[prime], trace):
+                    raise ValueError(f"Conflicting prime coefficient at {prime}")
+                rows[prime] = trace
+            value = [[prime, rows[prime]] for prime in sorted(rows)]
+        elif key in target and not same_value(target[key], value):
             raise ValueError(f"Conflicting class 1 witness field {key}")
         target[key] = value
 

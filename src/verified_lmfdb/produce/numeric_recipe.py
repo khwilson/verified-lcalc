@@ -12,7 +12,7 @@ from fractions import Fraction
 from math import ceil, isqrt
 from typing import Any
 
-from verified_lmfdb.produce.equation import Equation
+from verified_lmfdb.produce.equation import Equation, primes
 
 BITS = 53
 GRID = 1 << BITS
@@ -143,6 +143,7 @@ class RankRecipe:
 
     body: dict[str, Any]
     special_bounds: Interval
+    prime_rows: list[list[int]]
 
     @property
     def order(self) -> int:
@@ -161,7 +162,9 @@ def rank_recipe(
     root = isqrt(conductor * GRID**2)
     al = 2 * PI_LO * GRID / (root + 1)
     ah = 2 * PI_HI * GRID / root
-    coefficients = Equation(*ainvs).an(terms + 1)[1:]
+    equation = Equation(*ainvs)
+    traces = {p: equation.ap(p) for p in primes(terms)}
+    coefficients = equation.an(terms + 1, prime_traces=traces)[1:]
     evaluator: dict[str, Any] = {"alpha": encode_interval((al, ah))}
     if sign == 1:
         q = exp_bounds(-al, -al)[1]
@@ -210,6 +213,7 @@ def rank_recipe(
             "evaluator": evaluator,
         },
         special,
+        [[p, a] for p, a in traces.items()],
     )
 
 
