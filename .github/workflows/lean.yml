@@ -50,7 +50,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CACHE_BENCHMARK: ${{ steps.dependency-benchmark.outputs.enabled }}
-        run: python3 src/verified_lmfdb/queue/ci_reuse.py probe lean
+        run: uv run --no-project --python 3.15 python src/verified_lmfdb/queue/ci_reuse.py probe lean
       - name: Set up Lean and restore cached artifacts
         if: steps.reuse.outputs.reused != 'true'
         id: setup-lean
@@ -124,7 +124,7 @@ jobs:
         continue-on-error: true
         env:
           CACHE_BENCHMARK: ${{ steps.dependency-benchmark.outputs.enabled }}
-        run: python3 src/verified_lmfdb/queue/ci_reuse.py record lean
+        run: uv run --no-project --python 3.15 python src/verified_lmfdb/queue/ci_reuse.py record lean
       - name: Upload full CI receipt
         if: steps.full-ci.outputs.receipt != ''
         continue-on-error: true

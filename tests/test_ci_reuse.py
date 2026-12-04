@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 from urllib.parse import parse_qs
@@ -229,14 +230,13 @@ def test_snapshot_uses_the_synthetic_merge_and_ordinary_same_repo_event(
     def output(*args: str) -> str:
         if args[0] == "git":
             return actual_output(*args)
-        if args[:3] == ("uv", "python", "find"):
-            return "/test/python"
         return "test-version"
 
     monkeypatch.setattr(ci, "output", output)
     snapshot = ci.Check.from_environment("lean")
     assert snapshot is not None
     assert snapshot.checkout == check.checkout
+    assert snapshot.inputs["python"] == sys.version
     for key in ("base_tree", "head_tree", "checkout_tree"):
         assert snapshot.inputs[key] == check.inputs[key]
     monkeypatch.setenv("CACHE_BENCHMARK", "true")

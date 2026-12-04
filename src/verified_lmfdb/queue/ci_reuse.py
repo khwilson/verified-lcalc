@@ -112,9 +112,7 @@ class Check:
             "git": output("git", "--version"),
             "node": output("node", "--version"),
             "uv": output("uv", "--version"),
-            "python": output(
-                output("uv", "python", "find", "--no-project", "3.15"), "--version"
-            ),
+            "python": sys.version,
         }
         if not all(inputs.values()):
             return None
@@ -334,8 +332,8 @@ def main(mode: str, workflow: str) -> None:
         ValueError,
         BadZipFile,
         subprocess.SubprocessError,
-    ):
-        print("Full CI reuse evidence was unavailable.")
+    ) as error:
+        print(f"Full CI reuse evidence was unavailable ({type(error).__name__}).")
 
 
 if __name__ == "__main__":
