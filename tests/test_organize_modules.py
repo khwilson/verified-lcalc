@@ -38,26 +38,48 @@ run_cmd do
 
 
 @pytest.mark.parametrize(
-    ("file", "variable"),
+    ("file", "variable", "old", "new"),
     [
-        ("CertificateContracts", "backend"),
-        ("RawCertificateData", "implementation"),
-        ("WitnessLayout", "companion"),
+        (
+            "CertificateContracts",
+            "backend",
+            "VerifiedLmfdb.Scan",
+            "VerifiedLmfdb.Numerics.Scan",
+        ),
+        (
+            "RawCertificateData",
+            "implementation",
+            "VerifiedLmfdb.EllipticCurve.CoefficientCore",
+            "VerifiedLmfdb.Numerics.EllipticCurve.CoefficientCore",
+        ),
+        (
+            "TorsionFacts",
+            "backend",
+            "VerifiedLmfdb.EllipticCurve.TorsionBound",
+            "VerifiedLmfdb.Verification.EllipticCurve.TorsionBound",
+        ),
+        (
+            "WitnessLayout",
+            "companion",
+            "VerifiedLmfdb.NumericalRankSeparation",
+            "VerifiedLmfdb.Verification.NumericalRankSeparation",
+        ),
     ],
 )
-def test_rewrites_only_the_known_audit_list(file: str, variable: str) -> None:
+def test_rewrites_only_the_known_audit_list(
+    file: str, variable: str, old: str, new: str
+) -> None:
     path = Path(f"tests/consumers/{file}.lean")
     source = f"""\
 import Lean
 
 run_cmd do
-  let namespaceName := `VerifiedLmfdb.NumericalRankSeparation
-  for {variable} in [`VerifiedLmfdb.NumericalRankSeparation] do
+  let namespaceName := `{old}
+  for {variable} in [`{old}] do
     pure ()
 """
     expected = source.replace(
-        f"for {variable} in [`VerifiedLmfdb.NumericalRankSeparation]",
-        f"for {variable} in [`VerifiedLmfdb.Verification.NumericalRankSeparation]",
+        f"for {variable} in [`{old}]", f"for {variable} in [`{new}]"
     )
     assert replace_references(path, source) == expected
 

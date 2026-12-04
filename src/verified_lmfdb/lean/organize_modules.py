@@ -176,6 +176,7 @@ NAMES = "|".join(re.escape(name) for name in MODULES)
 AUDIT_LISTS = {
     Path("tests/consumers/CertificateContracts.lean"): "backend",
     Path("tests/consumers/RawCertificateData.lean"): "implementation",
+    Path("tests/consumers/TorsionFacts.lean"): "backend",
     Path("tests/consumers/WitnessLayout.lean"): "companion",
 }
 QUOTED_MODULES = re.compile(r"(?<!`)`(" + NAMES + r")(?![\w.'])")
