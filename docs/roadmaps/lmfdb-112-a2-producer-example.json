@@ -369,7 +369,7 @@
     "minimality": {
       "reason": "Kernel-checked certificate theorem",
       "sources": [
-        "Lean producer.minimality"
+        "Python discriminant factorization"
       ],
       "status": "checked"
     },
