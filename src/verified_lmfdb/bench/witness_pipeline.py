@@ -18,7 +18,7 @@ from typing import Annotated, Any
 import typer
 
 from verified_lmfdb.lean import cpu, lock
-from verified_lmfdb.paths import ROOT, checkout
+from verified_lmfdb.paths import ROOT, checkout, find_checkout
 from verified_lmfdb.produce import class_one, class_two
 from verified_lmfdb.produce.ec_witness import LAKE
 from verified_lmfdb.produce.knowl import Status
@@ -226,19 +226,53 @@ def summarize(samples: list[float]) -> dict[str, float]:
     }
 
 
+def git_revision(directory: Path) -> str:
+    """Identify the committed tree used by a benchmark stage."""
+    return subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=directory, text=True
+    ).strip()
+
+
+def producer_provenance(package: Path) -> dict[str, Any]:
+    """Identify the imported Python package and fingerprint changed source files."""
+    package = package.resolve()
+    source = find_checkout(package)
+    if source is None or package != source / "src" / "verified_lmfdb":
+        raise ValueError(
+            "Run the benchmark with the Python package from a source checkout "
+            "(for example, uv run --locked from that project)."
+        )
+    paths = ["src/verified_lmfdb", "pyproject.toml", "uv.lock"]
+    modified = subprocess.check_output(
+        ["git", "diff", "--name-only", "--no-renames", "-z", "HEAD", "--", *paths],
+        cwd=source,
+        text=True,
+    )
+    untracked = subprocess.check_output(
+        ["git", "ls-files", "--others", "--exclude-standard", "-z", "--", *paths],
+        cwd=source,
+        text=True,
+    )
+    changes = {}
+    for name in sorted(set(modified.split("\0") + untracked.split("\0")) - {""}):
+        path = source / name
+        changes[name] = (
+            hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+        )
+    return {
+        "producer_checkout": str(source),
+        "producer_revision": git_revision(source),
+        "producer_source_changes": changes,
+    }
+
+
 def toolchain() -> dict[str, Any]:
     """Record the Lean toolchain and source revisions outside the measured run."""
-
-    def revision(directory: Path) -> str:
-        return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=directory, text=True
-        ).strip()
-
     return {
-        "verifier_revision": revision(ROOT),
+        "verifier_revision": git_revision(ROOT),
         "lean": (ROOT / "lean-toolchain").read_text().strip(),
-        "mathlib": revision(ROOT / ".lake" / "packages" / "mathlib"),
-        "tauceti": revision(ROOT / ".lake" / "packages" / "TauCeti"),
+        "mathlib": git_revision(ROOT / ".lake" / "packages" / "mathlib"),
+        "tauceti": git_revision(ROOT / ".lake" / "packages" / "TauCeti"),
         "machine": platform.platform(),
         "lean_threads": cpu.thread_budget(),
     }
@@ -252,6 +286,7 @@ def benchmark(
     data = dataset.read_bytes()
     curves = sample_curves(data, count)
     versions = toolchain()
+    producer = producer_provenance(Path(__file__).resolve().parents[1])
     cypari, pari = session()
     directory = directory.resolve()
     directory.mkdir(parents=True)
@@ -295,15 +330,21 @@ def benchmark(
             by_knowl[knowl][status] += 1
     report = {
         **versions,
+        **producer,
+        "verifier_checkout": str(ROOT),
         "pari": PARI_VERSION,
         "cypari2": CYPARI_VERSION,
         "dataset": str(dataset),
         "dataset_sha256": hashlib.sha256(data).hexdigest(),
         "sample": "first labels in SHA-256 order",
-        "command": shlex.join(
+        "command": shlex.join(["cd", str(ROOT)])
+        + " && "
+        + shlex.join(
             [
                 "uv",
                 "run",
+                "--project",
+                producer["producer_checkout"],
                 "--locked",
                 "--extra",
                 "pari",
@@ -313,7 +354,7 @@ def benchmark(
                 "bench",
                 "witness-pipeline",
                 "--dataset",
-                str(dataset),
+                str(dataset.resolve()),
                 "--output-dir",
                 str(directory),
                 "--count",

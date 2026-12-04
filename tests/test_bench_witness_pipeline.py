@@ -1,6 +1,8 @@
 """Check sample stability and the attribution of Lean replay diagnostics."""
 
+import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -8,11 +10,13 @@ import pytest
 from verified_lmfdb.bench.witness_pipeline import (
     Candidate,
     allocate_batch_wall,
+    producer_provenance,
     read_replay,
     replay_source,
     sample_curves,
 )
 from verified_lmfdb.bench.witness_profile import read_profile
+from verified_lmfdb.paths import MARKERS
 from verified_lmfdb.produce.class_one import merge_fields
 from verified_lmfdb.produce.knowl import Status
 
@@ -36,6 +40,59 @@ def test_sample_is_stable_and_discards_references() -> None:
         row["analytic_rank"] = 10
     assert sample_curves(json.dumps({"inputs": data}).encode(), 2) == original
     assert len(original) == 2
+
+
+def test_producer_provenance_uses_imported_checkout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source, verifier = tmp_path / "producer", tmp_path / "verifier"
+    package = source / "src" / "verified_lmfdb"
+    package.mkdir(parents=True)
+    verifier.mkdir()
+    for marker in MARKERS:
+        (source / marker).touch()
+    changed = package / "class_one.py"
+    removed = package / "old.py"
+    changed.write_text("original\n")
+    removed.write_text("old\n")
+    subprocess.run(["git", "init", "-q", str(source)], check=True)
+    subprocess.run(["git", "add", "."], cwd=source, check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "producer",
+        ],
+        cwd=source,
+        check=True,
+    )
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=source, text=True
+    ).strip()
+    changed.write_text("working producer\n")
+    removed.unlink()
+    added = package / "helper.py"
+    added.write_text("untracked helper\n")
+    monkeypatch.chdir(verifier)
+
+    assert producer_provenance(package) == {
+        "producer_checkout": str(source.resolve()),
+        "producer_revision": revision,
+        "producer_source_changes": {
+            "src/verified_lmfdb/class_one.py": hashlib.sha256(
+                changed.read_bytes()
+            ).hexdigest(),
+            "src/verified_lmfdb/helper.py": hashlib.sha256(
+                added.read_bytes()
+            ).hexdigest(),
+            "src/verified_lmfdb/old.py": None,
+        },
+    }
 
 
 def message(line: int, data: str, severity: str = "information") -> str:
