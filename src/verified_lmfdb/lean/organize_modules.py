@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from verified_lmfdb.lean.move_certificate_builders import HEADER
+from verified_lmfdb.lean.remove_certificate_shims import header_imports
 from verified_lmfdb.paths import checkout
 
 # Keep exact module names here so a later addition to an old directory gets
@@ -170,11 +171,15 @@ MOVES.update(
     }
 )
 NAMES = "|".join(re.escape(name) for name in MODULES)
-IMPORTS = re.compile(
-    r"^(\s*(?:(?:public|private|meta) )*import )(" + NAMES + r")(?![\w.'])",
-    re.MULTILINE,
-)
-MODULE_LITERALS = re.compile(r"((?<!`)`|\")(" + NAMES + r")(?![\w.'])")
+# These loops compare quoted module names against imported-module inventories.
+# Elsewhere the same spelling may name a declaration namespace.
+AUDIT_LISTS = {
+    Path("tests/consumers/CertificateContracts.lean"): "backend",
+    Path("tests/consumers/RawCertificateData.lean"): "implementation",
+    Path("tests/consumers/WitnessLayout.lean"): "companion",
+}
+QUOTED_MODULES = re.compile(r"(?<!`)`(" + NAMES + r")(?![\w.'])")
+ASSUMPTIONS_GUIDE = Path("VerifiedLmfdb/Assumptions/README.md")
 TOKENS = re.compile(r"(?<![\w.'])(" + NAMES + r")(?![\w.'])")
 PATHS = re.compile("|".join(re.escape(path.as_posix()) for path in MOVES))
 
@@ -183,8 +188,21 @@ def replace_references(path: Path, source: str) -> str:
     """Rewrite imports and module references while preserving Lean namespaces."""
     source = PATHS.sub(lambda match: MOVES[Path(match[0])].as_posix(), source)
     if path.suffix == ".lean":
-        source = IMPORTS.sub(lambda match: match[1] + MODULES[match[2]], source)
-        return MODULE_LITERALS.sub(lambda match: match[1] + MODULES[match[2]], source)
+        for _, start, end, _, module in reversed(header_imports(source)):
+            if module in MODULES:
+                source = source[:start] + MODULES[module] + source[end:]
+        if variable := AUDIT_LISTS.get(path):
+            audit_list = rf"(?m)^  for {variable} in \[[^\]]*\]"
+            source = re.sub(
+                audit_list,
+                lambda match: QUOTED_MODULES.sub(
+                    lambda name: "`" + MODULES[name[1]], match[0]
+                ),
+                source,
+            )
+        return source
+    if path == ASSUMPTIONS_GUIDE:
+        source = source.replace("](../Precision.lean)", "](../Numerics/Precision.lean)")
     return TOKENS.sub(lambda match: MODULES[match[0]], source)
 
 
@@ -228,7 +246,10 @@ def migrate(root: Path) -> None:
             ".yml",
         } and (destination.name != "Makefile"):
             continue
-        if destination.name == "organize_modules.py" or destination.name.startswith(
+        if destination.name in {
+            "organize_modules.py",
+            "test_organize_modules.py",
+        } or destination.name.startswith(
             (
                 "move_",
                 "remove_certificate_shims",

@@ -47,7 +47,7 @@ theorem dependencies. The
 [default-import regression](../../tests/consumers/LowRankBSDDefaultAbsent.lean)
 checks that the low-rank axiom and its verification lemmas are absent.
 
-The ordinary precision policy is in [Precision.lean](../Precision.lean).
+The ordinary precision policy is in [Precision.lean](../Numerics/Precision.lean).
 Canonical modular witnesses and analytic proofs live in
 [Verification/Modularity](../Verification/Modularity). Certificate and
 conditional precision-upgrade proofs live in [Verification](../Verification).
