@@ -190,6 +190,7 @@ lean_lib RegressionTests where
     .one `consumers.NumericalPrimitives,
     .one `consumers.PeriodGeometry,
     .one `consumers.RankboundModel,
+    .one `consumers.RankboundQuartic,
     .one `consumers.RawCertificateData,
     .one `consumers.RawWitnessImports,
     .one `consumers.SecondMellinDerivative,

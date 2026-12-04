@@ -968,15 +968,40 @@ than the imported witness families generally satisfy.
 [Pinned rank bound](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/MordellWeil/RankBound.lean#L127-L136)
 · [current rank bound](https://github.com/TauCetiProject/TauCeti/blob/4dd693cf48b0686d59eb71d3dfb3059781329107/TauCeti/AlgebraicGeometry/EllipticCurve/MordellWeil/RankBound.lean#L127-L136).
 
+The quartic comparison covers the two exceptional classes at infinity and
+`(0,0)` as well as the nonzero affine abscissas. It uses
+`coe_twoDescentUnit_some_of_eq`, `coe_twoDescentUnit_some_of_ne`, and
+`explicitCoeff1_twoTorsionCharacter_kummerMap` from
+[pinned TauCeti TwoDescent](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/GaloisCohomology/TwoDescent.lean)
+to identify the quartic classes with the multiplication-by-two Kummer image
+projected along the character of `(0,0)`. This applies over each rational
+completion. Over ℝ, the integer sign test decides both membership and
+exclusion using `Real.isSquare_iff` and `Real.sq_sqrt`.
+[Pinned Mathlib square-root lemmas](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Analysis/Real/Sqrt.lean).
+At a finite prime, the denominator-cleared quartic has a point exactly when
+it takes a square value in either of rankbound's two integral charts. The
+second chart uses `PadicInt.norm_lt_one_iff_dvd`. The result includes the
+prime 2 and square value zero.
+[Pinned Mathlib p-adic integers](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/NumberTheory/Padics/PadicIntegers.lean#L501)
+· [rankbound's local tests](https://github.com/rjain2470/rankbound/blob/ea50b0b5eef5c3be0e5b820439f96c1daaa1c09f/rankbound/descent.py#L181-L185).
+
 Remaining upstream comparison targets:
 
-- For a nonsingular model `y² = x(x² + a*x + b)` over ℚ and its dual isogeny,
-  identify the local Kummer images at the completions with the square classes
-  having points on the corresponding binary quartics. Derive the support
-  restriction from the proved bad-prime roster and the place at 2. Combine
-  complete local upper bounds and proved dimensions over `ZMod 2` with the
-  isogeny descent exact sequence. A submitted list of local points only gives
-  membership for their represented classes.
+- Compare the character used in the quartic theorem with the coefficient map
+  of the explicit degree-two isogeny and identify its quotient curve with
+  rankbound's dual equation. The pinned TauCeti theorem
+  `explicitCoeff1_torsionCoeffToDualKerCoeff_kummerMap` compares the abstract
+  isogeny and multiplication Kummer maps.
+  [Pinned isogeny comparison](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/GaloisCohomology/Isogeny/KummerComparison.lean#L65).
+- Derive the support restriction from the proved bad-prime roster and the
+  place at 2. Combine complete finite-place local upper bounds and proved
+  dimensions over `ZMod 2` with the isogeny descent exact sequence. A submitted
+  list of local points only gives membership for their represented classes.
+  For the two integral charts, verify a finite recursion over residue balls,
+  including the dyadic square condition and the treatment of exact roots.
+  Use certified polynomial tests or succinct local square witnesses at large
+  primes. The pilot roster includes `61056459470068873`.
+  [Rankbound's integral-chart search](https://github.com/rjain2470/rankbound/blob/ea50b0b5eef5c3be0e5b820439f96c1daaa1c09f/rankbound/arith.py#L1245-L1286).
 - For the pairing refinements, compare each certified conic, tangent value
   and local Hilbert symbol with the isogeny pairing. A Cassels–Tate refinement
   also needs the comparison for the binary quartics and the kernel theorem
@@ -995,8 +1020,13 @@ SHA-256 `849c74bf237254bbd9e3e1f5540778a74a1b766d0ce681247e8e17d71f807c11`,
 with equation `[0,0,0,-12769,0]`. The selected high-rank target is the
 rational 2-torsion entry `icarm4118` in the
 [pinned witness index](https://github.com/rjain2470/rankbound/blob/ea50b0b5eef5c3be0e5b820439f96c1daaa1c09f/witnesses.tsv).
-The index expects SHA-256
+The witness was fetched from [Zenodo record 24706902](https://zenodo.org/records/24706902)
+using its indexed 4,351-byte range and matched SHA-256
 `0e76f109199f2011441f03a43a330e850d9d38b1e3f2031023b3803a48308e9f`.
-The imported regression checks the model change for that equation using root
-`16791716005109662227971490476`. The high-rank witness's Selmer and pairing
-payloads still require replay before exporting a rank upper bound.
+The imported regression checks the model change for its equation using root
+`16791716005109662227971490476` and excludes the negative real class on
+the dual equation. The witness records Selmer dimensions 18 and 6 and both
+isogeny pairing ranks zero. For this pilot the unrefined
+descent bound `18 + 6 - 2 = 22` suffices. The rank theorem still needs
+certified Selmer dimension bounds, the explicit isogeny comparison, and a
+proof of the rank inequality with the two torsion contributions.
