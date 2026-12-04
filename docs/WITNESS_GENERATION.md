@@ -30,11 +30,10 @@ These come from `AGENTS.md` and the existing producer, and the plan does not rel
 - `verified-lmfdb produce ec-witness` checks the row joins, calls the Lean proposer
   `benchmarks/ProduceECWitnesses.lean`, runs `certify_ec` on the result, and writes the
   witness only after verification. Its report gives a status and reason per field.
-- The proposer already generates minimality, the abc factorization, torsion bounds and
-  point orders, Tate data, and Tamagawa factors, plus a central-value or first-derivative
-  enclosure for the rank search. It is written in Lean. That was aspirational, and the
-  generators move to Python (see "Where the code lives"). The Lean proposer is
-  retired knowl by knowl as its Python replacement lands.
+- Python proposes the discriminant factorization used to check global minimality.
+  The Lean proposer still supplies the abc factorization, torsion bounds and point orders,
+  Tate data, Tamagawa factors, and a central-value or first-derivative enclosure for rank
+  search. These proposal routes move to Python one group at a time.
 - `docs/roadmaps/lmfdb-producer-next-steps.json` records, for each of the 101
   table-qualified columns, what the producer must supply next.
 
