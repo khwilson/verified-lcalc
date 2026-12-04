@@ -26,6 +26,7 @@ FIELD_LABELS = {
     "local_data": "Local arithmetic transcripts",
     "num_bad_primes": "Number of bad primes",
     "potential_good_reduction": "Everywhere potentially good reduction",
+    "serre_invariants": "Exceptional triples (prime, weight, conductor)",
     "signD": "Discriminant sign",
     "squarefree_disc": "Absolute discriminant is squarefree",
     "torsion": "Torsion order",
