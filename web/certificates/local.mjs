@@ -115,62 +115,143 @@ async function search() {
   }
 }
 
-function knowlRow(row) {
+function valueList(values) {
+  const list = element("dl", undefined, "checked-values");
+  for (const value of values) {
+    const cell = element("dd");
+    if (value.preview) {
+      const disclosure = element("details");
+      const summary = element("summary");
+      summary.append(element("code", value.preview));
+      disclosure.append(summary, element("code", value.text, "expanded-value"));
+      cell.append(disclosure);
+    } else cell.append(element("code", value.text));
+    list.append(element("dt", value.label), cell);
+  }
+  return list;
+}
+
+function knowlRow(row, proofBoxes, startAudit) {
   const article = element("article", undefined, "knowl");
+  article.dataset.knowl = row.knowl;
   const heading = element("div", undefined, "knowl-title");
   heading.append(element("code", row.knowl), badge(row.status));
   article.append(heading);
   if (row.reason) article.append(element("p", row.reason));
+  if (row.values?.length) article.append(valueList(row.values));
+  if (row.precision?.length) {
+    const precision = element("details", undefined, "knowl-disclosure");
+    precision.append(element("summary", "Analytic rank precision and bounds"), valueList(row.precision),
+      element("p", "Lean checked that the enclosure excludes zero."));
+    article.append(precision);
+  }
+  if (row.status === "verified") {
+    const proof = element("details", undefined, "knowl-disclosure");
+    const body = element("div");
+    body.append(button("Audit in Lean", startAudit));
+    proofBoxes.set(row.knowl, body);
+    proof.append(element("summary", "Axioms, hypotheses and Lean statement"), body);
+    article.append(proof);
+  }
   return article;
 }
 
-function showAuditedProofs(box, audit) {
-  const axioms = set => set.filter(name => !audit.kernel_axioms.includes(name));
-  const project = axioms(audit.certificate_axioms);
-  const summary = element("div", undefined, "audit-summary");
-  summary.append(element("p", project.length ? `Typed certificate project axioms: ${project.join(", ")}` : "No project-specific axioms in the typed certificate."));
-  const named = Object.entries(audit.named_theorems).filter(([, deps]) => axioms(deps).length);
-  if (named.length) {
+function auditList(title, values, formatValue) {
+  const block = element("div", undefined, "audit-list");
+  block.append(element("h4", title));
+  if (values.length) {
     const list = element("ul");
-    for (const [name, deps] of named) list.append(element("li", `${name.replace(/^BrowserCurve\./, "")}: ${axioms(deps).join(", ")}`));
-    summary.append(element("p", "Project axioms used by the exported named theorems"), list);
+    for (const value of values) {
+      const item = element("li");
+      item.append(formatValue(value));
+      list.append(item);
+    }
+    block.append(list);
+  } else block.append(element("p", "None"));
+  return block;
+}
+
+function showAuditedProofs(box, audit, proofBoxes) {
+  const projectAxioms = deps => deps.filter(name => !audit.kernel_axioms.includes(name));
+  const code = name => element("code", name);
+  const named = Object.entries(audit.named_theorems);
+  const proofs = Object.entries(audit.proofs);
+  const project = [...new Set(projectAxioms([
+    ...audit.certificate_axioms, ...proofs.flatMap(([, proof]) => proof.axioms),
+  ]))].sort();
+  const kernel = [...new Set([
+    ...audit.certificate_axioms, ...named.flatMap(([, deps]) => deps),
+    ...proofs.flatMap(([, proof]) => proof.axioms),
+  ].filter(name => audit.kernel_axioms.includes(name)))].sort();
+
+  const summary = element("div", undefined, "audit-results");
+  summary.append(element("p", `Lean audited ${proofs.length} typed proof statements.`),
+    auditList("Project axioms in the typed proofs and certificate", project, code));
+  const legacy = named.filter(([, deps]) => projectAxioms(deps).length);
+  if (named.length) {
+    summary.append(auditList("Project axioms in exported theorems", legacy, ([name, deps]) =>
+      code(projectAxioms(deps).join(", ") + " · " + name.replace(/^BrowserCurve\./, ""))));
   }
+  summary.append(auditList("Lean foundation axioms used", kernel, code));
   const rank = audit.proofs["ec.q.analytic_rank"];
   if (rank?.hypotheses.some(hypothesis => hypothesis.includes("ArithmeticModularRealization"))) {
     summary.append(element("p", "The typed analytic-rank proof takes an explicit arithmetic modular realization."));
   }
-  const all = element("details");
-  all.append(element("summary", "Theorem statements and explicit hypotheses"));
-  for (const [knowl, proof] of Object.entries(audit.proofs)) {
-    const article = element("article", undefined, "knowl");
-    article.append(element("code", knowl));
-    if (proof.hypotheses.length) {
-      const list = element("ul");
-      for (const hypothesis of proof.hypotheses) list.append(element("li", hypothesis));
-      article.append(list);
+  summary.append(element("p", "Open any verified result below for its Lean statement and dependencies."));
+  for (const [knowl, body] of proofBoxes) {
+    const proof = audit.proofs[knowl];
+    if (!proof) {
+      body.replaceChildren(element("p", "This route has no individual proof audit."));
+      continue;
     }
-    article.append(element("pre", proof.statement));
-    all.append(article);
+    body.replaceChildren(auditList("Project axioms in the typed proof", projectAxioms(proof.axioms), code),
+      auditList("Lean foundation axioms in the typed proof", proof.axioms.filter(name => audit.kernel_axioms.includes(name)), code),
+      auditList("Explicit hypotheses", proof.hypotheses, code));
+    const theorem = audit.knowl_theorems?.[knowl];
+    if (theorem) {
+      body.append(auditList("Exported theorem " + theorem.replace(/^BrowserCurve\./, ""), audit.named_theorems[theorem], code));
+    }
+    body.append(element("pre", proof.statement));
   }
-  box.replaceChildren(summary, all);
+  box.replaceChildren(summary);
 }
 
-async function showAudit(label, box, start = false) {
+const auditProgress = {
+  queued: "Audit queued. It will start as soon as the previous audit finishes.",
+  waiting: "Waiting for the verifier’s Lake build lock.",
+  preparing: "Checking the verifier revision and preparing Lean.",
+  checking: "Lean is replaying this witness and collecting axioms.",
+};
+
+async function showAudit(label, box, proofBoxes, start = false) {
   clearTimeout(poll);
+  if (!box.isConnected) return;
   if (start) box.textContent = "Requesting the Lean audit…";
+  const retry = () => showAudit(label, box, proofBoxes, true);
   try {
     const report = await request(`/api/curves/${label}/audit`, start ? {method: "POST"} : undefined);
     if (selected !== label || !box.isConnected) return;
-    if (report.status === "complete") showAuditedProofs(box, report.audit);
+    if (report.status === "complete") showAuditedProofs(box, report.audit, proofBoxes);
     else if (report.status === "unavailable") box.textContent = "An audit is available after a knowl verifies.";
-    else if (report.status === "pending" || report.status === "busy") {
-      box.textContent = report.status === "busy" ? "Another curve is being audited first." : "Waiting for Lean to replay and audit this witness…";
-      poll = setTimeout(() => showAudit(label, box), 2500);
+    else if (auditProgress[report.status]) {
+      const message = auditProgress[report.status];
+      if (box.textContent !== message) box.textContent = message;
+      for (const body of proofBoxes.values()) {
+        if (body.textContent !== message) body.replaceChildren(element("p", message));
+      }
+      poll = setTimeout(() => showAudit(label, box, proofBoxes), 1000);
+    } else if (report.status === "error") {
+      const diagnostic = element("details");
+      diagnostic.append(element("summary", "Lean audit error"), element("pre", report.message));
+      box.replaceChildren(diagnostic, button("Retry Lean audit", retry));
+      for (const body of proofBoxes.values()) body.replaceChildren(link("See the Lean audit error", "#assumptions"));
     } else {
-      box.replaceChildren(element("p", report.message || "Replay this witness to inspect its theorem hypotheses and project axioms."),
-        button(report.status === "error" ? "Retry Lean audit" : "Audit in Lean", () => showAudit(label, box, true)));
+      box.replaceChildren(element("p", "Replay this witness to see the axioms and explicit hypotheses of its proofs."),
+        button("Audit in Lean", retry, "primary"));
     }
-  } catch (error) { box.textContent = error.message; }
+  } catch (error) {
+    if (box.isConnected) box.replaceChildren(element("p", error.message), button("Retry Lean audit", retry));
+  }
 }
 
 function closeDetail() {
@@ -209,27 +290,37 @@ async function showCurve(label, focus = false) {
     witness.append(element("h3", "Generated witness"));
     if (curve.witness_fields.length) {
       witness.append(element("p", curve.witness_fields.join(", "), "field-list"),
-        link("View exact witness JSON", `/api/curves/${label}/witness.json`));
+        link("View exact witness", `/curves/${label}/witness`));
     } else witness.append(element("p", "Awaiting generation."));
     const checked = element("section", undefined, "detail-section");
+    const proofBoxes = new Map();
+    const box = element("div", undefined, "audit-summary");
+    const startAudit = () => showAudit(label, box, proofBoxes, true);
     const attempted = curve.knowls.filter(row => row.status !== "not_attempted");
     const omitted = curve.knowls.filter(row => row.status === "not_attempted");
     checked.append(element("h3", "Lean verification"));
     if (curve.command_error) checked.append(element("pre", curve.command_error));
     if (!curve.knowls.length) checked.append(element("p", "Awaiting Lean replay."));
-    attempted.forEach(row => checked.append(knowlRow(row)));
+    const priority = ["ec.q.analytic_rank", "ec.special_value", "ec.q.conductor", "ec.discriminant", "ec.j_invariant", "ec.root_number"];
+    for (const knowl of priority) {
+      const index = attempted.findIndex(row => row.knowl === knowl && row.status === "verified");
+      if (index >= 0) checked.append(knowlRow(attempted.splice(index, 1)[0], proofBoxes, startAudit));
+    }
+    for (const row of attempted) checked.append(knowlRow(row, proofBoxes, startAudit));
     if (omitted.length) {
       const disclosure = element("details");
-      disclosure.append(element("summary", `${omitted.length} omitted checks`), ...omitted.map(knowlRow));
+      disclosure.append(element("summary", `${omitted.length} omitted checks`),
+        ...omitted.map(row => knowlRow(row, proofBoxes, startAudit)));
       checked.append(disclosure);
     }
     const audit = element("section", undefined, "detail-section");
-    const box = element("div", undefined, "audit-summary");
+    audit.id = "assumptions";
     box.setAttribute("role", "status");
-    audit.append(element("h3", "Assumptions"), box);
+    audit.append(element("h3", "Axioms and proof hypotheses"), box);
     detail.replaceChildren(head, summary, equation, witness, audit, checked);
     if (focus) heading.focus();
-    showAudit(label, box);
+    else if (location.hash === "#assumptions") audit.scrollIntoView({ block: "start" });
+    showAudit(label, box, proofBoxes);
   } catch (error) {
     if (id === detailRequest) detail.textContent = error.message;
   }

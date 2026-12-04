@@ -3,6 +3,7 @@
 import json
 import re
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -19,12 +20,13 @@ from verified_lmfdb.produce.store_replay import (
 )
 
 MARKER = "LOCAL_CURVE_AUDIT "
+AUDIT_VERSION = 2
 SLOT_PATTERN = re.compile(r"\bc\.([A-Za-z_][A-Za-z_0-9]*)")
 VERIFIED_SLOTS = {
     **{
         knowl: match[1]
         for knowl, route in PROJECTIONS.items()
-        if knowl != BOUND and (match := SLOT_PATTERN.search(route.check))
+        if (match := SLOT_PATTERN.search(route.check))
     },
     **{knowl: slot for knowl, (_, slot) in LOCAL_PROJECTIONS.items()},
     **SLOTS,
@@ -37,7 +39,8 @@ def audit_source(ainvs: list[int], knowls: list[str]) -> str:
         raise ValueError("Expected five integral Weierstrass coefficients")
     coefficients = ", ".join(map(str, ainvs))
     slots = ",\n      ".join(
-        f"({json.dumps(knowl)}, ← `(BrowserCurve.certificate.{VERIFIED_SLOTS[knowl]}))"
+        f"({json.dumps(knowl)}, `{'valid' if knowl == BOUND else 'correct'},"
+        f" ← `(BrowserCurve.certificate.{VERIFIED_SLOTS[knowl]}))"
         for knowl in knowls
         if knowl in VERIFIED_SLOTS
     )
@@ -56,7 +59,7 @@ set_option Elab.async false
 certify_ec BrowserCurve from_json "witness.json"
 example : BrowserCurve.curve = (⟨{coefficients}⟩ : WeierstrassCurve ℤ) := rfl
 
-private def auditProof (index : Nat) (stx : TSyntax `term) : TermElabM Json := do
+private def auditProof (index : Nat) (projection : Name) (stx : TSyntax `term) : TermElabM Json := do
   let entry ← Term.elabTerm stx none
   Term.synthesizeSyntheticMVarsNoPostponing
   let entry ← withTransparency .all <| whnf (← instantiateMVars entry)
@@ -65,7 +68,7 @@ private def auditProof (index : Nat) (stx : TSyntax `term) : TermElabM Json := d
   let fact := entry.appArg!
   let some factType := (← inferType fact).getAppFn.constName? |
     throwError "Expected a named certificate Fact type"
-  let proof ← mkAppM (factType ++ `correct) #[fact]
+  let proof ← mkAppM (factType ++ projection) #[fact]
   let proposition ← inferType proof
   let name := Name.num `browserProof index
   addDecl (.thmDecl {{name, levelParams := [], type := proposition, value := proof}})
@@ -85,11 +88,11 @@ private def auditProof (index : Nat) (stx : TSyntax `term) : TermElabM Json := d
 
 run_cmd do
   liftTermElabM do
-    let slots : List (String × TSyntax `term) := [
+    let slots : List (String × Name × TSyntax `term) := [
       {slots}]
     let mut proofs := #[]
-    for (knowl, slot) in slots do
-      proofs := proofs.push (knowl, ← auditProof proofs.size slot)
+    for (knowl, projection, slot) in slots do
+      proofs := proofs.push (knowl, ← auditProof proofs.size projection slot)
     let mut named := #[]
     let names : List Name := [{names}]
     for name in names do
@@ -107,13 +110,16 @@ def audit_curve(
     verifier: dict[str, Any],
     curve: dict[str, Any],
     knowls: list[str],
+    progress: Callable[[str], None],
 ) -> dict[str, Any]:
     """Recheck the stored witness and return the actual axiom and hypothesis audit."""
     payload = curve["witness_json"].encode("utf-8")
     if digest(payload) != curve["witness_sha256"]:
         raise ValueError("Stored witness digest mismatch")
     script = audit_source(json.loads(curve["ainvs_json"]), knowls)
-    with lock.held_or_exit(root, CHECKER_BUILD):
+    progress("waiting")
+    with lock.build_lock(root, CHECKER_BUILD):
+        progress("preparing")
         if revision(root) != verifier["verifier_revision"]:
             raise ValueError("The audit checkout does not match the recorded verifier")
         if pinned_dependencies(root) != verifier["dependencies"]:
@@ -134,6 +140,7 @@ def audit_curve(
             (work / "witness.json").write_bytes(payload)
             source = work / "Audit.lean"
             source.write_text(script, encoding="utf-8")
+            progress("checking")
             checked = lock.run(
                 [
                     "lake",
@@ -160,9 +167,17 @@ def audit_curve(
     if len(reports) != 1:
         raise ValueError("Lean did not emit exactly one curve audit")
     report = reports[0]
+    report["version"] = AUDIT_VERSION
     for proof in report["proofs"].values():
         proof["project_axioms"] = sorted(set(proof["axioms"]) - KERNEL_AXIOMS)
     report["kernel_axioms"] = sorted(KERNEL_AXIOMS)
+    report["knowl_theorems"] = {
+        knowl: "BrowserCurve." + route.legacy
+        for knowl in knowls
+        if (route := ROUTES.get(knowl))
+        and route.legacy
+        and "BrowserCurve." + route.legacy in report["named_theorems"]
+    }
     report["verifier_revision"] = verifier["verifier_revision"]
     report["witness_sha256"] = curve["witness_sha256"]
     return report

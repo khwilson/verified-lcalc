@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exact witness · verified-lmfdb</title>
+  <link rel="stylesheet" href="/catalogue.css">
+  <link rel="stylesheet" href="/witness.css">
+  <script type="module" src="/witness.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#witness">Skip to the witness</a>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a class="wordmark" href="/">verified-lmfdb</a>
+      <nav aria-label="Catalogue"><a href="/" id="back">Curve catalogue</a></nav>
+    </div>
+  </header>
+  <main id="witness" class="container" tabindex="-1">
+    <header class="witness-heading">
+      <div>
+        <p class="witness-label" id="label"></p>
+        <h1>Exact witness</h1>
+        <p id="summary" class="witness-meta" aria-live="polite">Loading the stored candidate…</p>
+      </div>
+      <div class="witness-actions" id="actions" hidden>
+        <a class="download-action" id="assumptions">Lean assumptions</a>
+        <button class="primary-action" type="button" id="copy">Copy exact JSON</button>
+        <a class="download-action" id="download" download>Download JSON</a>
+      </div>
+    </header>
+    <div id="workspace" class="witness-workspace" hidden>
+      <aside class="witness-sidebar" id="fields">
+        <h2>Top-level fields</h2>
+        <nav aria-label="Witness fields"><ol id="field-list"></ol></nav>
+      </aside>
+      <section class="witness-content" aria-label="Witness JSON">
+        <div class="code-toolbar">
+          <div class="view-options" role="group" aria-label="JSON display">
+            <button type="button" id="formatted" aria-pressed="true">Formatted</button>
+            <button type="button" id="raw" aria-pressed="false">Raw</button>
+          </div>
+          <span id="size"></span>
+        </div>
+        <pre id="code" tabindex="0" aria-label="Exact witness JSON"></pre>
+        <p class="format-note">The formatted view changes only JSON whitespace. Copy uses the original text, and download preserves the stored bytes.</p>
+      </section>
+    </div>
+    <dl class="checksum" id="integrity" hidden>
+      <dt>SHA-256</dt>
+      <dd><code id="sha"></code></dd>
+    </dl>
+    <p id="feedback" class="notice" role="status"></p>
+  </main>
+</body>
+</html>

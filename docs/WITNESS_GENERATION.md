@@ -483,9 +483,18 @@ uv run --locked verified-lmfdb store browse \
 
 The browser listens at `http://127.0.0.1:8003`. It reads the live SQLite file
 and searches by label, conductor, reference analytic rank and replay status.
+**View exact witness** opens the stored candidate with syntax highlighting and
+links to its top-level fields. Switch to Raw to see the original JSON, use Copy
+to copy the original text, or download the stored bytes. The page checks the
+download against the SHA-256 digest recorded for the candidate.
 **Audit in Lean** replays a checked curve at the verifier revision recorded in
-SQLite. It shows the typed proof hypotheses separately from project axioms
-used by named theorems. Completed audits are cached beside the database.
+SQLite. Each verified result shows its checked values and can display its
+Lean statement, axiom dependencies and explicit hypotheses. The analytic
+rank row also shows the evaluator settings and exact rational bounds.
+Completed audits are cached beside the database. To audit while a bulk replay
+runs, use a verifier checkout at the recorded revision with its own
+`.lake/packages` directory. Audits against a shared directory wait for its
+Lake build lock.
 
 Use the local SQLite store to save a candidate you want to replay later. Build the
 checker with `make certificates`. The request file contains an integral `ainvs` array and

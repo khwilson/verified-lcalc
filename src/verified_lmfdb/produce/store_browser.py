@@ -4,8 +4,9 @@ import json
 import re
 import sqlite3
 from collections.abc import Generator
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,7 +17,9 @@ from urllib.parse import parse_qs, urlsplit
 import typer
 
 from verified_lmfdb.paths import ROOT
-from verified_lmfdb.produce.browser_audit import audit_curve
+from verified_lmfdb.produce.browser_audit import AUDIT_VERSION, audit_curve
+from verified_lmfdb.produce.browser_values import checked_values, rank_precision
+from verified_lmfdb.produce.class_two import RANK
 from verified_lmfdb.produce.ec_witness import atomic_write
 
 STATIC = ROOT / "web" / "certificates"
@@ -25,7 +28,10 @@ ASSETS = {
     "/catalogue.css": ("catalogue.css", "text/css; charset=utf-8"),
     "/local.css": ("local.css", "text/css; charset=utf-8"),
     "/local.mjs": ("local.mjs", "text/javascript; charset=utf-8"),
+    "/witness.css": ("witness.css", "text/css; charset=utf-8"),
+    "/witness.mjs": ("witness.mjs", "text/javascript; charset=utf-8"),
 }
+WITNESS_PAGE = re.compile(r"/curves/[1-9][0-9]*\.[a-z]+[1-9][0-9]*/witness")
 CURVE_PATH = re.compile(
     r"/api/curves/([1-9][0-9]*\.[a-z]+[1-9][0-9]*)(/witness\.json|/audit)?"
 )
@@ -35,8 +41,16 @@ STATUSES = {"pending", "generated", "checked", "partial", "rejected", "unverifie
 PAGE_SIZE = 30
 
 
+@dataclass
+class AuditJob:
+    """The progress of an audit that has yet to produce a cached report."""
+
+    status: str = "queued"
+    message: str | None = None
+
+
 class Catalogue:
-    """Read live rows and keep a single Lean audit job in flight."""
+    """Read live rows and run requested Lean audits one at a time."""
 
     def __init__(self, database: Path, verifier: Path) -> None:
         self.database = database
@@ -44,7 +58,7 @@ class Catalogue:
         self.audit_dir = database.with_name(database.stem + "-audits")
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.guard = Lock()
-        self.current: tuple[str, Future[None]] | None = None
+        self.jobs: dict[str, AuditJob] = {}
         with self.connect() as db:
             self.metadata = json.loads(
                 db.execute(
@@ -164,26 +178,42 @@ class Catalogue:
                     audit["witness_sha256"] == sha
                     and audit["verifier_revision"]
                     == self.metadata["verifier"]["verifier_revision"]
+                    and audit.get("version") == AUDIT_VERSION
                 ):
                     return {"status": "complete", "audit": audit}
-            if self.current:
-                active_sha, future = self.current
-                if not future.done():
-                    return {"status": "pending" if active_sha == sha else "busy"}
-                if active_sha == sha and future.exception() and not start:
-                    return {
-                        "status": "error",
-                        "message": str(future.exception())[-2500:],
-                    }
+            if (job := self.jobs.get(sha)) and (not start or job.status != "error"):
+                return {"status": job.status, "message": job.message}
             if not start:
                 return {"status": "available"}
-            self.current = (sha, self.pool.submit(self.save_audit, curve, knowls, path))
-            return {"status": "pending"}
+            job = self.jobs[sha] = AuditJob()
+            self.pool.submit(self.save_audit, sha, curve, knowls, path, job)
+            return {"status": job.status}
 
-    def save_audit(self, curve: dict[str, Any], knowls: list[str], path: Path) -> None:
-        report = audit_curve(self.verifier, self.metadata["verifier"], curve, knowls)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        atomic_write(path, (json.dumps(report) + "\n").encode("utf-8"))
+    def save_audit(
+        self,
+        sha: str,
+        curve: dict[str, Any],
+        knowls: list[str],
+        path: Path,
+        job: AuditJob,
+    ) -> None:
+        def progress(status: str) -> None:
+            with self.guard:
+                job.status = status
+
+        try:
+            report = audit_curve(
+                self.verifier, self.metadata["verifier"], curve, knowls, progress
+            )
+            path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write(path, (json.dumps(report) + "\n").encode("utf-8"))
+        except Exception as error:
+            with self.guard:
+                job.status = "error"
+                job.message = str(error)[-2500:] or type(error).__name__
+        else:
+            with self.guard:
+                self.jobs.pop(sha)
 
 
 class BrowserServer(ThreadingHTTPServer):
@@ -234,6 +264,13 @@ class BrowserHandler(BaseHTTPRequestHandler):
                 filename, mime = asset
                 self.send(HTTPStatus.OK, (STATIC / filename).read_bytes(), mime)
                 return
+            if not start and WITNESS_PAGE.fullmatch(url.path):
+                self.send(
+                    HTTPStatus.OK,
+                    (STATIC / "witness.html").read_bytes(),
+                    "text/html; charset=utf-8",
+                )
+                return
             if not start and url.path == "/api/curves":
                 self.json(catalogue.search(parse_qs(url.query)))
                 return
@@ -255,10 +292,14 @@ class BrowserHandler(BaseHTTPRequestHandler):
                     )
                     return
                 if not start and target is None:
-                    witness = curve.pop("witness_json")
-                    curve["witness_fields"] = (
-                        list(json.loads(witness)) if witness else []
-                    )
+                    payload = curve.pop("witness_json")
+                    witness = json.loads(payload) if payload else {}
+                    curve["witness_fields"] = list(witness)
+                    for row in curve["knowls"]:
+                        if row["status"] == "verified":
+                            row["values"] = checked_values(row["knowl"], witness)
+                            if row["knowl"] == RANK:
+                                row["precision"] = rank_precision(witness)
                     curve["ainvs"] = json.loads(curve.pop("ainvs_json"))
                     self.json(curve)
                     return
