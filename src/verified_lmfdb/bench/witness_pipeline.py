@@ -18,7 +18,7 @@ from typing import Annotated, Any
 import typer
 
 from verified_lmfdb.lean import cpu, lock
-from verified_lmfdb.paths import ROOT, checkout
+from verified_lmfdb.paths import ROOT, checkout, find_checkout
 from verified_lmfdb.produce import class_one, class_two
 from verified_lmfdb.produce.ec_witness import LAKE
 from verified_lmfdb.produce.knowl import Status
@@ -47,6 +47,7 @@ class Candidate:
     outcomes: dict[str, dict[str, Any]]
     omitted_primes: dict[str, list[int]]
     validation_seconds: float = 0
+    validation_wall_seconds: float = 0
     command_error: str | None = None
 
 
@@ -175,7 +176,21 @@ def read_replay(
             candidate.outcomes[knowl] = {"status": Status.VERIFIED}
 
 
-def validate(batch: list[Candidate], index: int, directory: Path) -> dict[str, float]:
+def allocate_batch_wall(batch: list[Candidate], wall: float) -> float:
+    """Give each curve an equal share of the batch time outside its timed commands."""
+    command_time = math.fsum(candidate.validation_seconds for candidate in batch)
+    overhead = wall - command_time
+    overhead_share = overhead / len(batch)
+    for candidate in batch:
+        candidate.validation_wall_seconds = (
+            candidate.validation_seconds + overhead_share
+        )
+    return overhead
+
+
+def validate(
+    batch: list[Candidate], index: int, directory: Path
+) -> dict[str, int | float]:
     """Replay the staged files together and measure wall time outside lock waiting."""
     source, commands = replay_source(batch)
     script = directory / f"batch-{index}.lean"
@@ -192,32 +207,72 @@ def validate(batch: list[Candidate], index: int, directory: Path) -> dict[str, f
         read_replay(result.stdout, result.returncode, commands)
     except ValueError as error:
         raise ValueError(f"{error}. See {log}") from error
-    return {"wall_seconds": wall, "lock_wait_seconds": started - waiting}
+    overhead = allocate_batch_wall(batch, wall)
+    return {
+        "curve_count": len(batch),
+        "wall_seconds": wall,
+        "overhead_seconds": overhead,
+        "lock_wait_seconds": started - waiting,
+    }
 
 
 def summarize(samples: list[float]) -> dict[str, float]:
     """Summarize individual timings using the nearest-rank p95."""
     ordered = sorted(samples)
     return {
-        "total_seconds": sum(ordered),
+        "total_seconds": math.fsum(ordered),
         "median_seconds": statistics.median(ordered),
         "p95_seconds": ordered[math.ceil(len(ordered) * 0.95) - 1],
     }
 
 
+def git_revision(directory: Path) -> str:
+    """Identify the committed tree used by a benchmark stage."""
+    return subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=directory, text=True
+    ).strip()
+
+
+def producer_provenance(package: Path) -> dict[str, Any]:
+    """Identify the imported Python package and fingerprint changed source files."""
+    package = package.resolve()
+    source = find_checkout(package)
+    if source is None or package != source / "src" / "verified_lmfdb":
+        raise ValueError(
+            "Run the benchmark with the Python package from a source checkout "
+            "(for example, uv run --locked from that project)."
+        )
+    paths = ["src/verified_lmfdb", "pyproject.toml", "uv.lock"]
+    modified = subprocess.check_output(
+        ["git", "diff", "--name-only", "--no-renames", "-z", "HEAD", "--", *paths],
+        cwd=source,
+        text=True,
+    )
+    untracked = subprocess.check_output(
+        ["git", "ls-files", "--others", "--exclude-standard", "-z", "--", *paths],
+        cwd=source,
+        text=True,
+    )
+    changes = {}
+    for name in sorted(set(modified.split("\0") + untracked.split("\0")) - {""}):
+        path = source / name
+        changes[name] = (
+            hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+        )
+    return {
+        "producer_checkout": str(source),
+        "producer_revision": git_revision(source),
+        "producer_source_changes": changes,
+    }
+
+
 def toolchain() -> dict[str, Any]:
     """Record the Lean toolchain and source revisions outside the measured run."""
-
-    def revision(directory: Path) -> str:
-        return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=directory, text=True
-        ).strip()
-
     return {
-        "verifier_revision": revision(ROOT),
+        "verifier_revision": git_revision(ROOT),
         "lean": (ROOT / "lean-toolchain").read_text().strip(),
-        "mathlib": revision(ROOT / ".lake" / "packages" / "mathlib"),
-        "tauceti": revision(ROOT / ".lake" / "packages" / "TauCeti"),
+        "mathlib": git_revision(ROOT / ".lake" / "packages" / "mathlib"),
+        "tauceti": git_revision(ROOT / ".lake" / "packages" / "TauCeti"),
         "machine": platform.platform(),
         "lean_threads": cpu.thread_budget(),
     }
@@ -231,6 +286,7 @@ def benchmark(
     data = dataset.read_bytes()
     curves = sample_curves(data, count)
     versions = toolchain()
+    producer = producer_provenance(Path(__file__).resolve().parents[1])
     cypari, pari = session()
     directory = directory.resolve()
     directory.mkdir(parents=True)
@@ -254,6 +310,7 @@ def benchmark(
             "label": candidate.label,
             "generation_seconds": candidate.generation_seconds,
             "validation_command_seconds": candidate.validation_seconds,
+            "validation_wall_seconds": candidate.validation_wall_seconds,
             "verified": sum(
                 row["status"] == Status.VERIFIED for row in candidate.outcomes.values()
             ),
@@ -273,15 +330,21 @@ def benchmark(
             by_knowl[knowl][status] += 1
     report = {
         **versions,
+        **producer,
+        "verifier_checkout": str(ROOT),
         "pari": PARI_VERSION,
         "cypari2": CYPARI_VERSION,
         "dataset": str(dataset),
         "dataset_sha256": hashlib.sha256(data).hexdigest(),
         "sample": "first labels in SHA-256 order",
-        "command": shlex.join(
+        "command": shlex.join(["cd", str(ROOT)])
+        + " && "
+        + shlex.join(
             [
                 "uv",
                 "run",
+                "--project",
+                producer["producer_checkout"],
                 "--locked",
                 "--extra",
                 "pari",
@@ -291,7 +354,7 @@ def benchmark(
                 "bench",
                 "witness-pipeline",
                 "--dataset",
-                str(dataset),
+                str(dataset.resolve()),
                 "--output-dir",
                 str(directory),
                 "--count",
@@ -309,8 +372,14 @@ def benchmark(
         "validation_commands": summarize(
             [candidate.validation_seconds for candidate in candidates]
         ),
-        "validation_wall_seconds": sum(batch["wall_seconds"] for batch in batches),
-        "validation_lock_wait_seconds": sum(
+        "validation_wall": summarize(
+            [candidate.validation_wall_seconds for candidate in candidates]
+        ),
+        "validation_wall_seconds": math.fsum(
+            batch["wall_seconds"] for batch in batches
+        ),
+        "validation_batches": batches,
+        "validation_lock_wait_seconds": math.fsum(
             batch["lock_wait_seconds"] for batch in batches
         ),
         "outcomes": counts,
@@ -358,6 +427,7 @@ def main(
                     "curve_count",
                     "generation",
                     "validation_commands",
+                    "validation_wall",
                     "validation_wall_seconds",
                     "outcomes",
                 )

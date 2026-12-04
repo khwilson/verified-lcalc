@@ -1,6 +1,13 @@
 name: Refresh certificate companion
 on:
   workflow_dispatch:
+    inputs:
+      snapshot_release:
+        description: Release tag holding the reviewed witness-catalogue.zip asset
+        type: string
+      snapshot_sha256:
+        description: SHA-256 of the reviewed witness-catalogue.zip asset
+        type: string
 jobs:
   deploy:
     name: Deploy checked fixture evidence and existing catalogs
@@ -30,7 +37,20 @@ jobs:
       - name: Assemble site from existing published catalogs
         env:
           GH_TOKEN: ${{ github.token }}
-        run: uv run --locked verified-lmfdb reports publish-catalog site "" "$RUNNER_TEMP/ec-site"
+          SNAPSHOT_RELEASE: ${{ inputs.snapshot_release }}
+          SNAPSHOT_SHA256: ${{ inputs.snapshot_sha256 }}
+        run: |
+          args=()
+          if [[ -n "$SNAPSHOT_RELEASE" || -n "$SNAPSHOT_SHA256" ]]; then
+            if [[ -z "$SNAPSHOT_RELEASE" || ! "$SNAPSHOT_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "Supply both the snapshot release tag and its SHA-256." >&2
+              exit 1
+            fi
+            snapshot="$RUNNER_TEMP/witness-catalogue.zip"
+            gh release download --repo "$GITHUB_REPOSITORY" --pattern witness-catalogue.zip --output "$snapshot" -- "$SNAPSHOT_RELEASE"
+            args+=(--snapshot-archive "$snapshot" --snapshot-sha256 "$SNAPSHOT_SHA256")
+          fi
+          uv run --locked verified-lmfdb reports publish-catalog site "" "$RUNNER_TEMP/ec-site" "${args[@]}"
       - name: Upload Pages site
         id: pages-artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
