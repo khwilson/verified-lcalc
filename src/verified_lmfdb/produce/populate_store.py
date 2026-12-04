@@ -13,7 +13,7 @@ from typing import Annotated, Any
 
 import typer
 
-from verified_lmfdb.bench.witness_pipeline import Curve, generate, validate
+from verified_lmfdb.bench.witness_pipeline import Candidate, Curve, generate, validate
 from verified_lmfdb.lean import cpu, lock
 from verified_lmfdb.lmfdb.download_sql import validate_rows
 from verified_lmfdb.paths import ROOT, checkout
@@ -243,6 +243,46 @@ def stage(
         )
 
 
+def check_replay_pins(verifier: dict[str, Any]) -> None:
+    """Verify the checkout and hydrated dependencies against the snapshot."""
+    if revision(ROOT) != verifier["verifier_revision"]:
+        raise ValueError("The checker changed since staging began")
+    if pinned_dependencies(ROOT) != verifier["dependencies"]:
+        raise ValueError(
+            "The hydrated checker dependencies differ from the snapshot pins"
+        )
+
+
+def store_batch(conn: sqlite3.Connection, batch: list[Candidate]) -> None:
+    """Write per-curve results in the caller's transaction."""
+    for candidate in batch:
+        statuses = {row["status"] for row in candidate.outcomes.values()}
+        if candidate.command_error:
+            state = "rejected"
+        elif statuses & {Status.GENERATION_FAILED, Status.REJECTED_BY_CHECKER}:
+            state = "partial"
+        else:
+            state = "checked" if Status.VERIFIED in statuses else "unverified"
+        conn.execute(
+            """UPDATE lmfdb_curves_v1 SET status = ?, validation_command_seconds = ?,
+            validation_wall_seconds = ?, command_error = ? WHERE label = ?""",
+            (
+                state,
+                candidate.validation_seconds,
+                candidate.validation_wall_seconds,
+                candidate.command_error,
+                candidate.label,
+            ),
+        )
+        conn.executemany(
+            "INSERT INTO lmfdb_knowl_results_v1 VALUES (?, ?, ?, ?)",
+            [
+                (candidate.label, knowl, row["status"], json.dumps(row))
+                for knowl, row in candidate.outcomes.items()
+            ],
+        )
+
+
 def replay(
     conn: sqlite3.Connection,
     rows: list[tuple[Any, ...]],
@@ -262,10 +302,7 @@ def replay(
                 raise ValueError("The checker changed since staging began")
             pinned_dependencies(ROOT, allow_missing=True)
             lock.run(list(CHECKER_BUILD), cwd=ROOT, root=ROOT, check=True)
-            if pinned_dependencies(ROOT) != verifier["dependencies"]:
-                raise ValueError(
-                    "The hydrated checker dependencies differ from the snapshot pins"
-                )
+            check_replay_pins(verifier)
     for start in range(0, pending, batch_size):
         stored = conn.execute(
             """SELECT ordinal, witness_json, witness_sha256 FROM lmfdb_curves_v1
@@ -285,38 +322,16 @@ def replay(
             if digest(payload) != checksum or candidate.path.read_bytes() != payload:
                 raise ValueError(f"Candidate for {label} changed since generation")
             batch.append(candidate)
-        try:
-            validate(batch, 0, work)
-        except ValueError as error:
-            log = (work / "batch-0.log").read_text(encoding="utf-8")
-            raise ValueError(f"{error}\n{log[-6000:]}") from error
-        with conn:
-            for candidate in batch:
-                statuses = {row["status"] for row in candidate.outcomes.values()}
-                if candidate.command_error:
-                    state = "rejected"
-                elif statuses & {Status.GENERATION_FAILED, Status.REJECTED_BY_CHECKER}:
-                    state = "partial"
-                else:
-                    state = "checked" if Status.VERIFIED in statuses else "unverified"
-                conn.execute(
-                    """UPDATE lmfdb_curves_v1 SET status = ?, validation_command_seconds = ?,
-                    validation_wall_seconds = ?, command_error = ? WHERE label = ?""",
-                    (
-                        state,
-                        candidate.validation_seconds,
-                        candidate.validation_wall_seconds,
-                        candidate.command_error,
-                        candidate.label,
-                    ),
-                )
-                conn.executemany(
-                    "INSERT INTO lmfdb_knowl_results_v1 VALUES (?, ?, ?, ?)",
-                    [
-                        (candidate.label, knowl, row["status"], json.dumps(row))
-                        for knowl, row in candidate.outcomes.items()
-                    ],
-                )
+        with lock.build_lock(ROOT, CHECKER_BUILD):
+            check_replay_pins(verifier)
+            try:
+                validate(batch, 0, work)
+            except ValueError as error:
+                log = (work / "batch-0.log").read_text(encoding="utf-8")
+                raise ValueError(f"{error}\n{log[-6000:]}") from error
+            with conn:
+                store_batch(conn, batch)
+                check_replay_pins(verifier)
         typer.echo(
             f"Replayed {len(rows) - pending + start + len(batch)}/{len(rows)}", err=True
         )
