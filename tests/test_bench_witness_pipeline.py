@@ -11,6 +11,7 @@ from verified_lmfdb.bench.witness_pipeline import (
     replay_source,
     sample_curves,
 )
+from verified_lmfdb.bench.witness_profile import read_profile
 from verified_lmfdb.produce.knowl import Status
 
 
@@ -67,3 +68,26 @@ def test_replay_does_not_count_missing_timings_as_verified(tmp_path: Path) -> No
     _, commands = replay_source([candidate])
     with pytest.raises(ValueError, match="complete command timings"):
         read_replay("", 0, commands)
+
+
+def test_profile_keeps_inclusive_proof_and_kernel_timings_separate(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "profile.log"
+    trace = """[Elab.command] [8.512000] ✅️ #time certify_ec Profiled from_json "witness.json"
+  [Elab.command] [7.500000] ✅️ theorem _root_.Profiled.payload_correct : True := by trivial
+    [Kernel] [7.300000] ✅️ typechecking declarations [Profiled.payload_correct._proof_1]
+    [Kernel] [0.052000] ✅️ typechecking declarations [unrelated]
+  [Elab.command] [0.825000] ✅️ theorem Profiled.l_function_coefficients : True := by trivial
+"""
+    log.write_text(
+        "\n".join([message(5, "time: 8512ms"), message(5, trace), "Lake warning"]),
+        encoding="utf-8",
+    )
+    command, elaboration, kernel = read_profile(log)
+    assert command == 8.512
+    assert elaboration == [
+        {"name": "Profiled.payload_correct", "seconds": 7.5},
+        {"name": "Profiled.l_function_coefficients", "seconds": 0.825},
+    ]
+    assert kernel == [{"name": "Profiled.payload_correct._proof_1", "seconds": 7.3}]

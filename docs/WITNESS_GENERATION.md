@@ -392,6 +392,25 @@ candidate keeps rejected candidates in the timing and coverage counts. Setup
 and build-lock waits are recorded separately. Run with warm artifacts and
 keep the output directory outside Git.
 
+To diagnose a run, pass the runner's existing exact witness JSON files to the
+separate opt-in profiler. This command needs the built Lean checker and can run
+without PARI.
+
+```bash
+uv run --locked verified-lmfdb bench witness-profile \
+  --output-dir /tmp/verified-witness-profile \
+  /tmp/verified-witnesses-100/curve-0.json /tmp/verified-witnesses-100/curve-1.json
+```
+
+The profiler measures fresh Lean startup with warm artifacts. It compares bare
+Lean, bare Lean through `lake env`, and `lake env` with the checker imported.
+The versioned `report.json` includes the startup samples, each witness hash, the
+profiled `certify_ec` command time, and named proof elaboration and kernel spans.
+The spans can overlap, so use them to locate expensive checks. `--threshold-ms`
+controls which spans appear. `--repetitions` controls the startup sample count.
+Use `bench witness-pipeline` for normal batched throughput measurements.
+Production witness validation and the throughput benchmark run without tracing.
+
 ## Acceptance
 
 - Per-knowl coverage on the 10,000-curve dataset snapshot: the fraction `verified`,

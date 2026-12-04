@@ -8,7 +8,7 @@ import typer
 
 from verified_lmfdb.agent import commands as agent_commands
 from verified_lmfdb.agent import worker as agent_worker
-from verified_lmfdb.bench import certify_ec, witness_pipeline
+from verified_lmfdb.bench import certify_ec, witness_pipeline, witness_profile
 from verified_lmfdb.lean import (
     cache_roots,
     check,
@@ -118,3 +118,4 @@ publish.command("site")(publish_catalog.site)
 bench = group("bench", "Benchmark the Lean certificate checker.")
 bench.command("certify-ec")(certify_ec.main)
 bench.command("witness-pipeline")(witness_pipeline.main)
+bench.command("witness-profile")(witness_profile.main)

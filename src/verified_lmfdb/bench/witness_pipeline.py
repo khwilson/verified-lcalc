@@ -206,7 +206,7 @@ def summarize(samples: list[float]) -> dict[str, float]:
 
 
 def toolchain() -> dict[str, Any]:
-    """Record source and dependency versions outside the timed pipeline."""
+    """Record the Lean toolchain and source revisions outside the measured run."""
 
     def revision(directory: Path) -> str:
         return subprocess.check_output(
@@ -218,8 +218,6 @@ def toolchain() -> dict[str, Any]:
         "lean": (ROOT / "lean-toolchain").read_text().strip(),
         "mathlib": revision(ROOT / ".lake" / "packages" / "mathlib"),
         "tauceti": revision(ROOT / ".lake" / "packages" / "TauCeti"),
-        "pari": PARI_VERSION,
-        "cypari2": CYPARI_VERSION,
         "machine": platform.platform(),
         "lean_threads": cpu.thread_budget(),
     }
@@ -275,6 +273,8 @@ def benchmark(
             by_knowl[knowl][status] += 1
     report = {
         **versions,
+        "pari": PARI_VERSION,
+        "cypari2": CYPARI_VERSION,
         "dataset": str(dataset),
         "dataset_sha256": hashlib.sha256(data).hexdigest(),
         "sample": "first labels in SHA-256 order",
