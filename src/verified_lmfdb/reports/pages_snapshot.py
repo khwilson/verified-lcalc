@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from zipfile import ZipFile
 
-from verified_lmfdb.produce.pages_snapshot import LABEL, MAX_CURVES, SCHEMA
+from verified_lmfdb.produce.pages_snapshot import CHUNK_SIZE, LABEL, MAX_CURVES, SCHEMA
 
 # Published site limit, not the larger limit for compressed deployment artifacts.
 PAGES_BYTES = 1_000_000_000
@@ -25,7 +25,10 @@ def install_snapshot(site: Path, archive_path: Path) -> None:
     with ZipFile(archive_path) as archive:
         entries = archive.infolist()
         names = {entry.filename for entry in entries}
-        if len(entries) != len(names) or len(entries) > 3 * MAX_CURVES + 2:
+        if (
+            len(entries) != len(names)
+            or len(entries) > 3 * MAX_CURVES + MAX_CURVES // CHUNK_SIZE + 2
+        ):
             raise ValueError("Unexpected catalogue archive entries")
         require_site_budget(site, sum(entry.file_size for entry in entries))
         raw_manifest = archive.read("manifest.json")
@@ -48,6 +51,9 @@ def install_snapshot(site: Path, archive_path: Path) -> None:
             for label in labels
             for name in ("detail.json", "audit.json")
         }
+        required.update(
+            f"search/{i:04d}.json" for i, _ in enumerate(labels[::CHUNK_SIZE])
+        )
         optional = {f"curves/{label}/witness.json" for label in labels}
         files = manifest["files"]
         if (

@@ -522,10 +522,11 @@ uv run --locked verified-lmfdb store export-pages \
 shasum -a 256 output/witness-catalogue.zip
 ```
 
-The ZIP contains the search index, on-demand curve details, exact witness JSON,
+The ZIP contains a search directory with 100-curve chunks, on-demand curve details, exact witness JSON,
 saved proof audits, and a manifest with source and verifier pins and file
 digests. GitHub Pages uses the same search and witness screens as the local
-browser. Its proof disclosures show the reports saved at export time.
+browser. It fetches only the search chunks needed by the selected filters and page.
+Proof disclosures show the reports saved at export time.
 
 Attach the reviewed ZIP as `witness-catalogue.zip` to a GitHub release. On
 `main`, run **Refresh certificate companion** with the release tag and the

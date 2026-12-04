@@ -20,6 +20,7 @@ from verified_lmfdb.produce.store_browser import PAGE_SIZE, SEARCH_COLUMNS, curv
 SCHEMA = "verified-lmfdb.pages-snapshot.v1"
 ARCHIVE_NAME = "witness-catalogue.zip"
 MAX_CURVES = 10_000
+CHUNK_SIZE = 100
 LABEL = r"[1-9][0-9]*\.[a-z]+[1-9][0-9]*"
 
 
@@ -124,9 +125,29 @@ def write_snapshot(
         )
         progress[row["status"]] += 1
 
+    chunks = []
+    for offset in range(0, len(curves), CHUNK_SIZE):
+        rows = curves[offset : offset + CHUNK_SIZE]
+        name = f"search/{offset // CHUNK_SIZE:04d}.json"
+        write(name, encode(rows))
+        facets = Counter(
+            (curve["status"], curve["lmfdb_analytic_rank"]) for curve in rows
+        )
+        chunks.append(
+            {
+                "file": name,
+                "first_label": min(curve["label"] for curve in rows),
+                "last_label": max(curve["label"] for curve in rows),
+                "min_conductor": min(curve["conductor"] for curve in rows),
+                "max_conductor": max(curve["conductor"] for curve in rows),
+                "facets": [
+                    [status, rank, count] for (status, rank), count in facets.items()
+                ],
+            }
+        )
     write(
         "index.json",
-        encode({"curves": curves, "progress": progress, "page_size": PAGE_SIZE}),
+        encode({"chunks": chunks, "progress": progress, "page_size": PAGE_SIZE}),
     )
     manifest = {
         "schema": SCHEMA,

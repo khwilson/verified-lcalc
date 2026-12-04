@@ -87,8 +87,10 @@ def test_export_is_exact_and_stable_when_later_curves_are_added(tmp_path: Path) 
 
     with ZipFile(baseline) as archive:
         index = json.loads(archive.read("index.json"))
-        assert index["curves"][0]["verified_count"] == 1
-        assert "witness_json" not in index["curves"][0]
+        assert len(index["chunks"]) == 1
+        chunk = json.loads(archive.read(index["chunks"][0]["file"]))
+        assert chunk[0]["verified_count"] == 1
+        assert "witness_json" not in chunk[0]
         raw = archive.read("curves/11.a1/witness.json")
         assert raw == WITNESS.encode()
         assert manifest["files"]["curves/11.a1/witness.json"]["sha256"] == checksum
@@ -135,3 +137,23 @@ def test_install_keeps_existing_catalogue_and_rejects_unlisted_entries(
     with pytest.raises(ValueError, match="does not match its manifest"):
         install_snapshot(site, snapshot)
     assert not (tmp_path / "outside.json").exists()
+
+
+def test_search_index_groups_at_most_one_hundred_curves(tmp_path: Path) -> None:
+    database = tmp_path / "catalogue.sqlite"
+    seed_database(database)
+    with closing(sqlite3.connect(database)) as db, db:
+        db.executemany(
+            """INSERT INTO lmfdb_curves_v1
+            (ordinal, label, conductor, ainvs_json, lmfdb_row_json)
+            VALUES (?, ?, ?, '[0,0,0,0,0]', '{}')""",
+            ((i, f"{i + 12}.a1", i + 12) for i in range(3, 102)),
+        )
+    snapshot = tmp_path / "catalogue.zip"
+    export_snapshot(database, snapshot)
+    with ZipFile(snapshot) as archive:
+        chunks = json.loads(archive.read("index.json"))["chunks"]
+        rows = [json.loads(archive.read(chunk["file"])) for chunk in chunks]
+        assert [len(group) for group in rows] == [100, 2]
+        assert chunks[1]["min_conductor"] == 112
+        assert chunks[1]["facets"] == [["pending", None, 2]]
