@@ -17,6 +17,7 @@ def test_value_display_keeps_exact_values_and_labels_rounded_precision() -> None
     witness = {
         "absD": 10**30 + 1,
         "signD": -1,
+        "jinv": [10**30 + 3, 7],
         "anlist": [0, 1, -3],
         "local_invariants": [{"prime": 3, "root_number": -1}, {"prime": 5}],
         "analytic_witness": {
@@ -33,13 +34,14 @@ def test_value_display_keeps_exact_values_and_labels_rounded_precision() -> None
         },
     }
     assert checked_values("ec.discriminant", witness)[1]["text"] == str(10**30 + 1)
+    assert checked_values("ec.j_invariant", witness)[0]["text"] == f"{10**30 + 3}/7"
     assert checked_values("anlist", witness)[0]["text"] == "[1, -3]"
     assert checked_values("ec.local_root_number", witness)[0]["text"] == "[[3, -1]]"
     assert rank_precision(witness)[3]["text"] == "12"
     assert rank_precision(witness)[4] == {
         "label": "Normalized derivative integral enclosure",
         "text": "[1/3, 2/3]",
-        "preview": "≈ [0.33333333, 0.66666667]",
+        "preview": "[0.3333333333333333, 0.6666666666666667] (rounded outward)",
     }
 
 

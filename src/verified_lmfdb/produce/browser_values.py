@@ -1,7 +1,14 @@
 """Project display values from the exact candidate of a completed batch check."""
 
 import json
-from decimal import Decimal, DecimalException, localcontext
+from decimal import (
+    ROUND_CEILING,
+    ROUND_FLOOR,
+    ROUND_HALF_EVEN,
+    Decimal,
+    DecimalException,
+    localcontext,
+)
 from typing import Any
 
 from verified_lmfdb.produce.class_one import LOCAL_PROJECTIONS, MINIMAL, PROJECTIONS
@@ -79,6 +86,10 @@ def checked_values(knowl: str, witness: dict[str, Any]) -> list[dict[str, str]]:
     if contract := PROJECTIONS.get(knowl):
         if knowl == MINIMAL:
             return [display_value(FIELD_LABELS["ainvs"], witness["ainvs"])]
+        if knowl == "ec.j_invariant" and isinstance(witness.get("jinv"), list):
+            numerator, denominator = witness["jinv"]
+            value = str(numerator) if denominator == 1 else f"{numerator}/{denominator}"
+            return [display_value(FIELD_LABELS["jinv"], value)]
         return [
             display_value(
                 FIELD_LABELS.get(key, key.replace("_", " ").capitalize()),
@@ -90,12 +101,17 @@ def checked_values(knowl: str, witness: dict[str, Any]) -> list[dict[str, str]]:
     return []
 
 
-def rounded_preview(value: str) -> str:
+def rounded_preview(
+    value: str, *, rounding: str = ROUND_HALF_EVEN, precision: int = 8
+) -> str:
     """Render an approximate decimal without passing the rational through a float."""
     numerator, _, denominator = value.partition("/")
     with localcontext() as context:
-        context.prec = 8
-        return format(Decimal(numerator) / Decimal(denominator or "1"), ".8g")
+        context.prec = precision
+        context.rounding = rounding
+        return format(
+            Decimal(numerator) / Decimal(denominator or "1"), f".{precision}g"
+        )
 
 
 def rank_precision(witness: dict[str, Any]) -> list[dict[str, str]]:
@@ -132,8 +148,12 @@ def rank_precision(witness: dict[str, Any]) -> list[dict[str, str]]:
         ]
     )
     try:
-        rows[-2]["preview"] = f"≈ [{rounded_preview(lower)}, {rounded_preview(upper)}]"
-        rows[-1]["preview"] = f"≈ {rounded_preview(tail)}"
+        lo = rounded_preview(lower, rounding=ROUND_FLOOR, precision=16)
+        hi = rounded_preview(upper, rounding=ROUND_CEILING, precision=16)
+        rows[-2]["preview"] = f"[{lo}, {hi}] (rounded outward)"
+        rows[-1]["preview"] = (
+            f"{rounded_preview(tail, rounding=ROUND_CEILING)} (rounded up)"
+        )
     except DecimalException:
         pass
     return rows

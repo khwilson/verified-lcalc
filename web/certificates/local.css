@@ -43,6 +43,9 @@ tbody tr[aria-selected="true"] { background: #e9f1fc; }
 .expanded-value { display: block; max-height: 12rem; overflow: auto; margin: .35rem 0; padding: .45rem; background: #edf2f9; }
 .knowl-disclosure { margin: .4rem 0; }
 .knowl-disclosure button { margin: .4rem 0; }
+@media (width > 66rem) {
+  .workspace[data-detail] > section { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; }
+}
 @media(max-width: 66rem) { .workspace[data-detail] { display: block; } #curve-detail { margin-top: 1.2rem; } }
 @media(max-width: 49rem) {
   .container { width: calc(100% - 2rem); }
