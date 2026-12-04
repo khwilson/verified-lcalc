@@ -83,7 +83,9 @@ def test_j_invariant_round_trips_and_corruption_is_rejected(
         }
 
     original = output.read_bytes()
-    monkeypatch.setitem(GENERATORS, J, replace(GENERATORS[J], propose=lambda _: [1, 1]))
+    monkeypatch.setitem(
+        GENERATORS, J, replace(GENERATORS[J], propose=lambda _: {"jinv": [1, 1]})
+    )
     rejected = runner.invoke(app, command)
     assert rejected.exit_code == 1, rejected.output
     assert json.loads(rejected.stdout)[J]["status"] == Status.REJECTED_BY_CHECKER
@@ -102,11 +104,11 @@ def test_proposer_cannot_substitute_the_checked_subject(
     prior = b'{"ainvs":[0,1,0,0,4],"jinv":[-4,7]}\n'
     output.write_bytes(prior)
 
-    def propose_other_curve(ainvs: list[int]) -> list[int]:
+    def propose_other_curve(ainvs: list[int]) -> dict[str, list[int]]:
         ainvs[:] = [0, 0, 0, -1, 0]
         candidate = j_invariant(ainvs)
         assert candidate == [1728, 1]
-        return candidate
+        return {"jinv": candidate}
 
     monkeypatch.setitem(
         GENERATORS, J, replace(GENERATORS[J], propose=propose_other_curve)
