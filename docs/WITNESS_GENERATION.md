@@ -30,6 +30,8 @@ These come from `AGENTS.md` and the existing producer, and the plan does not rel
 - `verified-lmfdb produce class-one` proposes class 1 witnesses from each curve's integral
   equation. It calls `certify_ec`, checks for the expected typed certificate projections, and
   compares supplied LMFDB values after verification.
+- `verified-lmfdb produce class-two` proposes analytic order zero or one, the leading Taylor
+  coefficient and abc quality. Lean checks each candidate before publication.
 - `verified-lmfdb produce ec-witness` checks native row joins and treats supplied values
   as assertions. It uses the same Python arithmetic proposals. The remaining Lean benchmark
   proposes abc factorization and central-value or first-derivative enclosures for rank search.
@@ -207,27 +209,83 @@ track the rejection rate, and every rejection is triaged as a bug in one side.
 
 ### Class 2: numerical recipes
 
-The witness is a recipe the checker re-runs, not the answer: precision, truncation and
-subdivision parameters. The generator searches for parameters that make the checker's
-enclosure tight enough, by raising the precision until the interval reaches the target
-digits or excludes zero. LMFDB's decimal is used afterwards, to compare, and never to
-choose the enclosure.
+```bash
+uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
+  produce class-two tests/fixtures/lmfdb/112.a2.json \
+  --output /tmp/112.a2-numerical.json
+```
 
-- Analytic rank: try derivative order 0, then 1, in ascending order, blind to the LMFDB
-  value. Orders two and above stay `not_attempted` until the higher derivative
-  evaluators, a strict gap and next nonvanishing exist (`AGENTS.md`).
-- Regulator and heights need a proved basis (class 3). Without one, only the empty-basis
-  case is generated.
-- Python has to predict what the Lean checker accepts. The checker's error bounds may be
-  more conservative than a Python ball-arithmetic estimate, so a parameter set that
-  passes in Python can fail in Lean. Two options: pick generous parameters from a
-  Python-side error analysis, or dry-run the single-knowl Lean check inside the search
-  loop. The dry run is exact and slow. Decided: use generous parameters, chosen from a
-  Python-side error analysis with a wide margin. The dry run stays available later to
-  calibrate them, if kernel cost makes tighter parameters worth the effort.
-- Whether a class 2 check is affordable under `decide +kernel` is a per-knowl question.
-  The 37.a1 trace-hash fixture took minutes in the kernel, which shows the kernel is slow
-  for large recipes. Each recipe needs a measured cost before we commit to that route.
+The command accepts a flat reference row or a joined capture. It gives the proposer
+only the five integral coefficients. It writes a replayable `certify_ec` JSON
+file once Lean emits at least one of the requested typed Facts. Independent abc
+quality can still verify if the analytic route fails. The JSON report gives each
+knowl's status and provenance, and compares supplied reference values to the checked output.
+A decimal comparison reports whether the submitted value lies within the checked
+error radius.
+
+- **Analytic order.** PARI proposes the conductor and functional-equation sign
+  from the equation. The existing arithmetic generator proposes global minimality
+  and wild Tate paths. Sign +1 selects the central-value recipe and sign −1 the
+  first-derivative recipe. At 53-bit dyadic precision, the generator uses the
+  exponential decay from the conductor to choose truncation and quadrature
+  parameters. It submits the coefficient prefix, enclosure and explicit tail,
+  then Lean checks all values and exclusion of zero. The rank and special-value
+  Facts each take an explicit `ArithmeticModularRealization`. The separate curve
+  rank theorem supplies that realization via `ellipticModularity`. The search has a
+  finite budget of 128 coefficients, cutoff 32 and 8 subdivisions per unit.
+  An inconclusive search leaves analytic order absent. Orders two and above
+  need higher derivative evaluators, a strict gap and a subsequent nonvanishing
+  proof.
+- **Special value.** The witness gives an exact decimal center and a rational
+  error radius covering the checked enclosure of the leading Taylor coefficient.
+  The derivative recipe can yield a wide interval. The radius determines the
+  precision established by the certificate.
+- **Abc quality.** The generator factors the reduced abc product of `j/1728` up
+  to `10^12`, estimates the ratio of logarithms, and proposes error `10^-12`.
+  Lean checks the complete factorization and certifies the absolute error
+  using its dyadic logarithm bounds. For `j = 0` or `1728` the value is undefined.
+- **Proof attachments.** Real period needs `IntegralCurveProofs.realPeriod`.
+  Stable and unstable Faltings heights need `IntegralCurveProofs.periodGeometry`.
+  The analytic BSD quotient needs `IntegralCurveProofs.analyticSha` together
+  with the corresponding period, leading coefficient, regulator and other BSD
+  inputs. The regulator JSON route needs an independently checked algebraic
+  rank of zero. A positive-rank regulator additionally needs a certified basis
+  and determinant evidence. The producer reports these four routes as
+  `not_attempted`.
+
+#### Checker costs
+
+The table records one warm-cache Lean v4.37.0-rc1 measurement on arm64 macOS
+with the local two-thread cap. Lean's `#time certify_ec` times command
+elaboration and kernel checking together, including the `decide +kernel`
+reductions. It excludes imports, Python generation and, for attachment
+examples, proofs supplied before the command.
+
+| Recipe | Baseline fixture and measured command time | Generated witness replay |
+| --- | --- | --- |
+| Analytic order 0 | 11.a1 rank witness, 1 coefficient, 706 ms | 11.a1, 22 coefficients, 1,030 ms |
+| Analytic order 1 | 37.a1 rank witness, 12 coefficients, 1 subdivision, cutoff 8, 1,030 ms | 37.a1, 24 coefficients and cutoff 12, 1,722 ms. 112.a2, 34 coefficients and cutoff 21, 2,765 ms. Both use 2 subdivisions per unit. |
+| Special value | 11.a1 central and 37.a1 derivative witnesses with error 1, 883 ms and 1,018 ms | 11.a1, 868 ms. 37.a1, 1,931 ms. 112.a2, 2,692 ms. Each uses the rank recipe above. |
+| Abc quality | 112.a2, 461 ms | 112.a2, 293 ms |
+| Real period | `BSDPeriod.PeriodCertificate`, 181 ms with attachment | — |
+| Faltings height | `SquarePeriod.Square32`, 379 ms with attachment | — |
+| Regulator | `Curve27a3.ApproxRegulator`, 121 ms with exact algebraic rank zero attached | — |
+| Analytic BSD quotient | `BSDSha.ShaCertificate`, 141 ms with period and rank-one enclosures supplied as hypotheses | — |
+
+Replay the rank baselines from `data/witnesses/11a1.json` and
+`data/witnesses/37a1.json`. For the special-value baselines add `special_value`
+of `"0.25"` and `"0.30"` respectively, and `special_value_evidence` with error
+`"1/1"`. The abc baseline uses only `ainvs`, `abc_quality` and
+`abc_quality_evidence` from `tests/fixtures/lmfdb/112.a2.json`. For attachment
+routes, prefix the named commands in `tests/VerifiedLmfdbTests/Fixtures/` with
+`#time`. To time a generated JSON recipe, use
+`#time certify_ec Recipe from_json "witness.json"` in an adjacent Lean file.
+Drop the special-value fields to measure rank alone. Drop the abc fields to
+measure the analytic route alone. For abc alone keep the same three fields
+used for the abc baseline. Run with the normal local Lean lock.
+
+The measured costs support the bounded Python schedule with one normal combined
+replay. The producer only repeats checks to isolate a rejected proposal.
 
 ### Class 3: rebuilding discarded proofs
 
