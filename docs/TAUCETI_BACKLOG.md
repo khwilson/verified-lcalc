@@ -940,3 +940,63 @@ Fact; squarefreeness also consumes the already validated factorization. Consecut
 coefficients reuse `coefficients_of_minimal_witness` and its proved local conditions;
 prime coefficients and potential reduction reuse their existing finite soundness APIs.
 No additional mathematical theorem or compatibility axiom is introduced by this routing.
+
+## TC-34 — explicit rational 2-isogeny descent and pairing certificates
+
+The starting point for [#159](https://github.com/khwilson/verified-lcalc/issues/159)
+is the `rankbound-2descent-witness-1` format in the
+[pinned witness specification](https://github.com/rjain2470/rankbound/blob/ea50b0b5eef5c3be0e5b820439f96c1daaa1c09f/docs/witness-spec.md#5-the-2-isogeny-witness).
+The model check uses Mathlib's `WeierstrassCurve.VariableChange` and
+`variableChange_def`. It computes the integral shifted cubic and checks the
+root and both submitted coefficients on the exact input equation.
+
+Source audit on 2026-12-04. The installed Mathlib pin is
+`31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and the installed TauCeti pin is
+`e0e414ce57522ba17560057ad0d7f2edab91bf0c`. The inspected heads were Mathlib
+`966b7a46bd99ca7e7a1169c5aaca51bb49ec61ea` and TauCeti
+`4dd693cf48b0686d59eb71d3dfb3059781329107`. Current Mathlib still exposes
+[the same variable change](https://github.com/leanprover-community/mathlib4/blob/966b7a46bd99ca7e7a1169c5aaca51bb49ec61ea/Mathlib/AlgebraicGeometry/EllipticCurve/VariableChange.lean#L137).
+The TauCeti pin supplies `Isogeny.kummerSelmerMap_injective`,
+`Isogeny.exact_kummerSelmerMap_selmerShaMap`, and
+`Isogeny.exact_selmerGroupToTorsion_selmerGroupTorsionToDual` for separable
+isogenies and their duals in
+[the isogeny Selmer API](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/GaloisCohomology/Selmer/Isogeny/Basic.lean).
+TauCeti's pinned `WeierstrassCurve.Affine.pow_rank_le_card_selmerGroup₂`
+supplies the exponential rank inequality and includes the rational 2-torsion
+factor. Its squarefree-discriminant specialization has stronger hypotheses
+than the imported witness families generally satisfy.
+[Pinned rank bound](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/MordellWeil/RankBound.lean#L127-L136)
+· [current rank bound](https://github.com/TauCetiProject/TauCeti/blob/4dd693cf48b0686d59eb71d3dfb3059781329107/TauCeti/AlgebraicGeometry/EllipticCurve/MordellWeil/RankBound.lean#L127-L136).
+
+Remaining upstream comparison targets:
+
+- For a nonsingular model `y² = x(x² + a*x + b)` over ℚ and its dual isogeny,
+  identify the local Kummer images at the completions with the square classes
+  having points on the corresponding binary quartics. Derive the support
+  restriction from the proved bad-prime roster and the place at 2. Combine
+  complete local upper bounds and proved dimensions over `ZMod 2` with the
+  isogeny descent exact sequence. A submitted list of local points only gives
+  membership for their represented classes.
+- For the pairing refinements, compare each certified conic, tangent value
+  and local Hilbert symbol with the isogeny pairing. A Cassels–Tate refinement
+  also needs the comparison for the binary quartics and the kernel theorem
+  used to subtract its matrix rank. Track [local Kummer annihilators](https://github.com/TauCetiProject/TauCeti/pull/42794)
+  and [global isogeny duality](https://github.com/TauCetiProject/TauCeti/pull/50697)
+  as relevant upstream PRs. The arithmetic pairing comparisons and any parity
+  adjustment require separate proofs.
+- For the cubic-field format, use the same proved rank inequality after
+  comparing checked ideal relations, generation of the relevant class-group
+  quotient, and local conditions with the actual Selmer group. Keep
+  Minkowski bounds and any explicit GRH hypothesis visible in the proof.
+
+The small development fixture is
+[`n113`](https://github.com/rjain2470/rankbound/blob/ea50b0b5eef5c3be0e5b820439f96c1daaa1c09f/tests/data/n113.witness.json),
+SHA-256 `849c74bf237254bbd9e3e1f5540778a74a1b766d0ce681247e8e17d71f807c11`,
+with equation `[0,0,0,-12769,0]`. The selected high-rank target is the
+rational 2-torsion entry `icarm4118` in the
+[pinned witness index](https://github.com/rjain2470/rankbound/blob/ea50b0b5eef5c3be0e5b820439f96c1daaa1c09f/witnesses.tsv).
+The index expects SHA-256
+`0e76f109199f2011441f03a43a330e850d9d38b1e3f2031023b3803a48308e9f`.
+The imported regression checks the model change for that equation using root
+`16791716005109662227971490476`. The high-rank witness's Selmer and pairing
+payloads still require replay before exporting a rank upper bound.

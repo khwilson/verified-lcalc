@@ -189,6 +189,7 @@ lean_lib RegressionTests where
     .one `consumers.MordellWeilRank,
     .one `consumers.NumericalPrimitives,
     .one `consumers.PeriodGeometry,
+    .one `consumers.RankboundModel,
     .one `consumers.RawCertificateData,
     .one `consumers.RawWitnessImports,
     .one `consumers.SecondMellinDerivative,
