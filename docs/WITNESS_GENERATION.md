@@ -345,26 +345,48 @@ Generators propose and certify nothing, so the checker and theorems stay in Lean
 
 ## Storing generated witnesses
 
-Generated witnesses and their reports are not checked in. The package gets a `store`
-subcommand that pushes them to a database, so that an expensive witness is generated
-once and reused. The first backend is SQLite, so a store is a local file, accessed through
-a Python ORM so that the same models can move to another database later. SQLAlchemy 2.x is
-the proposal, to be confirmed when the subcommand is written. A shared or hosted database
-is deferred. No schema exists yet.
+Use the local SQLite store to save a candidate you want to replay later. Build the
+checker with `make certificates`. The request file contains an integral `ainvs` array and
+may contain an `inputs` object of additional exact top-level values to bind to the candidate.
+The same request and knowl locate the row on subsequent calls.
 
-A stored row is a candidate, never a result. Two captures can share a label and
-generator versions while supplying different equations, claimed values or per-prime rows,
-so the label is not a key.
+```bash
+uv run --locked verified-lmfdb store put ec.j_invariant witness.json \
+  --request request.json --database witnesses.sqlite
+uv run --locked verified-lmfdb store replay ec.j_invariant \
+  --request request.json --database witnesses.sqlite
+uv run --locked verified-lmfdb store reuse ec.j_invariant \
+  --request request.json --database witnesses.sqlite --output replayed.json
+```
 
-- A row is bound to the exact equation and to the other inputs the knowl depends on, by
-  a canonical digest of those inputs. The curve label, knowl, witness schema version,
-  generator version and PARI version are metadata alongside the digest.
-- Reuse always replays the candidate through `certify_ec` for the current request, and
-  reports `verified` only after the typed per-knowl field is present in the output. A
-  stored hash of an earlier output does not establish that the current checker proved the
-  requested field.
-- A row keeps the verifier revision that checked it, so historical results stay
-  interpretable after the checker changes.
+`put` calls `certify_ec` before storing the original candidate bytes, their digest and the
+Lean audit. An optional `--provenance` JSON object carries source or generator metadata.
+`replay` and `reuse` recheck the original bytes against the current request. Both return
+the validation recorded at storage and the new validation. `reuse` also publishes the
+checked bytes. For grouped discriminant and bad-reduction facts, each submitted
+component needs its own checked value in the typed result. Replacing a row for the same
+exact request requires a successful new validation. Keep the database and the sibling
+SQLite journal, WAL and shared-memory paths separate from the inputs and output.
+
+Each validation names the verifier Git revision and the typed proof selected for that
+knowl. The store asks Lake to refresh the checker under the shared build lock before
+loading its modules. Replay uses the committed package manifest and checks each Lake
+dependency for a clean Git checkout at the pinned revision. The validation records these
+dependency revisions. The documented Lake artifact cache configuration works with these
+source checks. Commit changes to the verifier and its build inputs before replay.
+The audit records the proof's explicit hypotheses, its kernel axiom dependencies and
+the project-specific assumptions actually used. When the checker also emits an
+unconditional legacy theorem, its axiom dependencies are shown separately. For example,
+a typed conductor or analytic rank proof can take an explicit arithmetic modular
+realization while the corresponding unconditional declaration depends on
+`ellipticModularity`. The JSON replay does not activate opt-in low-rank BSD or attach
+proofs of precision hypotheses. Routes requiring those proof attachments need a
+separate attachment-aware replay path.
+
+The initial JSON replay routes include j-invariant, discriminant, minimality,
+bad reduction, semistability, conductor, root number, prime and Dirichlet coefficients,
+torsion order, intrinsic torsion, analytic rank and special value. The store is a local
+file managed through SQLAlchemy. Shared or hosted storage is deferred.
 
 The existing replay contract is described in
 [CERTIFIED_ARTIFACTS.md](CERTIFIED_ARTIFACTS.md#verify-and-replay-a-signed-release).
