@@ -1522,3 +1522,27 @@ def test_a_stacked_run_ends_with_one_status_label(box: Sandbox) -> None:
     pull = box.load()["pulls"]["101"]
     assert pull["base"]["ref"] == "queue/2-base"
     assert pull["head"]["ref"] == "queue/3-w"
+
+
+def test_github_app_dry_run_prints_read_scopes_without_signing(box: Sandbox) -> None:
+    add_pull(box)
+    path = box.tmp / "github-app.json"
+    path.write_text(
+        json.dumps(
+            {
+                "client_id": "Iv1.example",
+                "installation_id": 123,
+                "private_key": "absent.pem",
+            }
+        )
+    )
+    for role, target in (("worker", ["--issue", "7"]), ("review", ["--pr", "9"])):
+        result = box.run(role, *target, "--github-app", str(path), "--dry-run")
+        assert result.returncode == 0, result.stderr
+        assert (
+            "Harness GitHub App permissions: contents=read, pull_requests=read"
+            in result.stdout
+        )
+        assert ("issues=read" in result.stdout) == (role == "worker")
+        assert "absent.pem" not in result.stdout
+    assert box.writes() == []

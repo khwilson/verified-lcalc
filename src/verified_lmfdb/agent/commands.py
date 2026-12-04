@@ -22,6 +22,12 @@ from typing import Annotated
 import typer
 
 from verified_lmfdb.agent import github
+from verified_lmfdb.agent.credentials import (
+    App,
+    AppTokenError,
+    harness_token,
+    permissions,
+)
 from verified_lmfdb.agent.github import GhError, GitHub, PullInfo
 from verified_lmfdb.agent.harness import (
     HARNESSES,
@@ -29,6 +35,7 @@ from verified_lmfdb.agent.harness import (
     Command,
     Harness,
     Invocation,
+    Role,
     build,
     harness,
 )
@@ -85,6 +92,36 @@ TokenOption = Annotated[
         "without it the harness has no GitHub login (see issue #153 for scoped tokens)",
     ),
 ]
+
+
+AppOption = Annotated[
+    Path | None,
+    typer.Option(
+        "--github-app",
+        help="config file for a short-lived, repository-scoped harness read token",
+    ),
+]
+
+
+def app_from(path: Path | None, token_env: str | None) -> App | None:
+    """Load the optional GitHub App and reject conflicting credential sources."""
+    if path is None:
+        return None
+    if token_env is not None:
+        raise fail("Use either --github-app or --token-env", USAGE)
+    try:
+        return App.load(path)
+    except AppTokenError as error:
+        raise fail(str(error), USAGE) from None
+
+
+def show_app(app: App | None, role: Role) -> None:
+    """Print the requested GitHub App scopes without issuing a token."""
+    if app is not None:
+        scopes = ", ".join(
+            f"{name}={level}" for name, level in permissions(role).items()
+        )
+        typer.echo(f"Harness GitHub App permissions: {scopes}")
 
 
 def token_from(variable: str | None) -> str | None:
@@ -311,6 +348,7 @@ def review(
     model: ModelOption = None,
     command_template: TemplateOption = None,
     token_env: TokenOption = None,
+    github_app: AppOption = None,
     repo: RepoOption = REPO,
     remote: RemoteOption = "origin",
     dry_run: DryRunOption = False,
@@ -339,6 +377,7 @@ def review(
     """
     root = checkout()
     chosen = adapter(harness_name, command_template)
+    app = app_from(github_app, token_env)
     token = token_from(token_env)
     simulated = chosen.name == "fake"
     client = GitHub(repo)
@@ -397,6 +436,7 @@ def review(
         typer.echo(f"Worktree: {path} ({state})")
         typer.echo(f"Run logs: {run}")
         typer.echo(f"Time limit: {timeout:g} seconds")
+        show_app(app, "reviewer")
         typer.echo(f"Command (in {command.cwd}):")
         typer.echo(f"  {show(command)}")
         if not available(command):
@@ -443,7 +483,11 @@ def review(
             "forced_past": reasons,
         }
         typer.echo(f"Running {chosen.name} on #{pr} at {pull.head}; logs in {run}.")
-        outcome = execute(command, run, timeout, record, token)
+        try:
+            with harness_token(app, repo, "reviewer", token) as credential:
+                outcome = execute(command, run, timeout, record, credential)
+        except AppTokenError as error:
+            raise fail(str(error), HARNESS_FAILED) from None
         if outcome.code != OK:
             finish(outcome, run)
         posted = post_findings(client, pull, findings, run, simulated=simulated)
