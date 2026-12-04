@@ -144,17 +144,18 @@
   rubrics for correctness, reuse, scope, hypotheses, API, naming, placement,
   proof quality, documentation and attribution. Record findings on the PR and
   recheck affected rubrics after revisions.
-- A PR targeting `main` needs an explicit GitHub **Approve** review from a
-  different account with write access. The approval must cover the current
-  changes. Keep one required approving review, stale approval dismissal, and
-  the existing required GitHub checks on `main`, including the Lean job with
-  the ten-curve certificate suite. The maintainer activates the approval
-  requirement once a separate eligible account is available.
-- For a ready PR targeting `main`, the maintainer can enable GitHub auto-merge
-  while approval or CI is pending. GitHub merges when the approval and all
-  required checks pass. The maintainer may also merge through the ordinary
-  protected path once the gates pass. Check the axiom dependencies of new
-  mathematical conclusions against this project's explicit assumptions above.
+- Once a separate eligible GitHub account is available, the maintainer sets
+  `main` to require one approving review, dismiss stale approvals, and keep
+  the existing required CI checks, including the Lean job with the ten-curve
+  certificate suite. A PR targeting `main` then needs an explicit GitHub
+  **Approve** review of its current changes from a different account with
+  write access.
+- For a ready PR targeting `main` that is eligible under the queue rules, the
+  maintainer enables GitHub auto-merge while approval or CI is pending.
+  GitHub merges once both gates pass. If both have already passed when the
+  maintainer acts, use the ordinary protected merge path. Check the axiom
+  dependencies of new mathematical conclusions against this project's explicit
+  assumptions above.
 
 See the [TauCeti contributor rules](https://github.com/TauCetiProject/TauCeti/blob/main/AGENTS.md)
 and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/rubrics).
