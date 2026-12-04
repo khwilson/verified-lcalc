@@ -229,6 +229,7 @@ def test_replay_rebuilds_stale_artifacts_after_revision_change(
 
     dependency = tmp_path / "dep-upstream"
     dependency.mkdir()
+    (dependency / ".gitignore").write_text("/.lake/\n")
     (dependency / "lakefile.lean").write_text(
         "import Lake\nopen Lake DSL\npackage ReplayDep\nlean_lib ReplayDep\n"
     )
