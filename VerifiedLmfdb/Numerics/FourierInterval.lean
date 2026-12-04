@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 public import VerifiedLmfdb.Numerics.RealInterval
 public import VerifiedLmfdb.Numerics.PolynomialTail
-public import VerifiedLmfdb.EllipticCurve.DerivativeCore
+public import VerifiedLmfdb.Numerics.EllipticCurve.DerivativeCore
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-! # Fourier truncation and certified pointwise interval bounds for quadrature -/

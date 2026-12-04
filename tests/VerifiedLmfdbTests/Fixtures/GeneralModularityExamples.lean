@@ -1,8 +1,13 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.Verification.GeneralCertification
 public import VerifiedLmfdbTests.Fixtures.AssumedCurve37
-public import VerifiedLmfdb.EllipticCurve.SemistableArithmetic
+public import VerifiedLmfdb.Verification.EllipticCurve.SemistableArithmetic
 
 /-! # General modularity and uniqueness of realizations for an additive curve -/
 

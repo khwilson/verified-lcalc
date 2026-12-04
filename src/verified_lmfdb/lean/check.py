@@ -130,7 +130,7 @@ def regressions(skip_build: bool, skip_style: bool, style_base: str | None) -> N
                 *certificates,
                 "build",
                 "CertifiedCurves",
-                "VerifiedLmfdb.Certificates",
+                "VerifiedLmfdb.Certificate.Contracts",
                 "VerifiedLmfdbTests",
                 "VerifiedLmfdb.Verification.Precision",
                 "VerifiedLmfdbTests.Fixtures.LmfdbCI",

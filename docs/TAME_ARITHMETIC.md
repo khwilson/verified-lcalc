@@ -7,7 +7,7 @@ with implementation preserved in baseline commit `fcdc4f2`. The mathematical
 proof engine remains; use [`certify_ec`](CERTIFY_EC.md) for current witness
 verification and importable theorem generation.
 
-`EllipticCurve/Tate/TameCore.lean` implements finite conductor/sign computation for
+`Numerics/Tate/TameCore.lean` implements finite conductor/sign computation for
 minimal integral models that have no additive reduction at 2 or 3. Good and
 multiplicative reduction at 2 and 3 are supported. The executable imports only
 core arithmetic modules; mathlib specifications and proofs live in

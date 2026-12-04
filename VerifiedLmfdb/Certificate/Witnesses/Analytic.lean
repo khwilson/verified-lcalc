@@ -6,11 +6,11 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Certificate.Witnesses.Algebraic
-public import VerifiedLmfdb.EllipticCurve.Modularity.IwasawaSpecs
+public import VerifiedLmfdb.Upstream.Modularity.IwasawaSpecs
 public import TauCeti.AlgebraicGeometry.EllipticCurve.TateAlgorithm.Reduction.Conductor
 public import VerifiedLmfdb.Certificate.Witnesses.ArtifactData
-public import VerifiedLmfdb.EllipticCurve.OrdinaryPadicSigma
-public import VerifiedLmfdb.EllipticCurve.RationalPlace
+public import VerifiedLmfdb.Upstream.EllipticCurve.OrdinaryPadicSigma
+public import VerifiedLmfdb.Upstream.EllipticCurve.RationalPlace
 public import VerifiedLmfdb.Certificate.Analytic.EvidencePredicates
 public import VerifiedLmfdb.Certificate.Analytic.EnclosurePredicates
 public import VerifiedLmfdb.Certificate.Artifacts.ScanWitness
@@ -18,8 +18,8 @@ public import VerifiedLmfdb.Certificate.Artifacts.Contracts
 public import VerifiedLmfdb.Certificate.Numerical.RankContracts
 public import VerifiedLmfdb.Certificate.Numerical.CentralFormula
 public import VerifiedLmfdb.Certificate.Numerical.Payloads
-public import VerifiedLmfdb.EllipticCurve.Modularity.ArithmeticRealizationData
-public import VerifiedLmfdb.EllipticCurve.PadicRegulator
+public import VerifiedLmfdb.Certificate.Modularity.ArithmeticRealizationData
+public import VerifiedLmfdb.Upstream.EllipticCurve.PadicRegulator
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Supersingular
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic

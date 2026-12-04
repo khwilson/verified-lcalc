@@ -46,5 +46,13 @@ test("normal Pages assembly publishes the roadmap with its data and source revis
     const committed = JSON.parse(readFileSync(join(repo, "web", "certificates", data), "utf8"));
     assert.deepEqual(JSON.parse(read(data)), { ...committed, git_revision: revision });
   }
+  const contracts = JSON.parse(readFileSync(
+    join(repo, "docs", "roadmaps", "lmfdb-field-contracts.json"), "utf8",
+  ));
+  const knowls = (rows) => rows.map(({ table, field, knowl }) => [table, field, knowl]);
+  assert.deepEqual(
+    knowls(JSON.parse(read("fixture-field-coverage.json")).fields),
+    knowls(contracts),
+  );
   assert.deepEqual(JSON.parse(read("catalogs/index.json")), []);
 });

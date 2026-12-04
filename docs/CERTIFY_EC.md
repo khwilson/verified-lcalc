@@ -232,14 +232,16 @@ ordinary umbrella excludes assumption-dependent declarations; import
 Checked outputs are optional fields of `Name.certificate`. The
 [`integralPoints` Fact](../VerifiedLmfdb/Certificate/Facts.lean) contains point
 membership, finite fibers or the complete set, according to the evidence supplied.
-`rank` can carry a lower bound, a checked interval and an exact rank. Generator
-membership at `mwGenerators` determines `generatorCount`. Conditional results
-such as `conductor` and `analyticRank` take an explicit arithmetic modular
-realization. The central and derivative numerical evidence are separately available
-at `centralNumerics` and `derivativeNumerics`.
+`rank` can carry a lower bound, a checked interval and an exact rank. The
+`mwGenerators` Fact has independently optional `free` and `torsion` members.
+`generatorCount` derives from the length of the checked `free` family.
+Conditional results such as `conductor` and `analyticRank` take an explicit
+arithmetic modular realization. The central and derivative numerical evidence
+are separately available at `centralNumerics` and `derivativeNumerics`.
 
-`torsionGenerators`, `torsionGeneratorOrders`, `torsionGeneration` and
-`torsionSubgroup` use the same submitted generator indices. The presentation
+The `torsion` member of `mwGenerators` holds the checked points and any checked
+exact orders at those same indices. `torsionGeneration` and `torsionSubgroup`
+also use those indices. The presentation
 identifies the full subgroup with a product of cyclic groups. For factors `[2, 4]`,
 two generators describe all eight elements. The empty factor family represents
 trivial torsion. `torsionDivisor`, `torsionOrder` and `torsionPrimes` distinguish

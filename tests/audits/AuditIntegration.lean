@@ -1,4 +1,9 @@
-import VerifiedLmfdb.EllipticCurve.Modularity.Prefix
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
+import VerifiedLmfdb.Verification.Modularity.Prefix
 import VerifiedLmfdb.Verification.CentralEvaluator
 
 /-! # Arithmetic and analytic integration axioms -/

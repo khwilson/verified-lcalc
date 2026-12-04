@@ -139,7 +139,7 @@ module can import `VerifiedLmfdb.Verification.StoredInvariants`.
 | LMFDB field | Table(s) | Status | Witness and scope |
 | --- | --- | --- | --- |
 | `area` | `mwbsd` | Checked | [`PeriodGeometryFacts.area`](Algebraic.lean). Enclosure of the Euclidean covolume of the complex period lattice for the globally minimal equation. |
-| `gens` | `mwbsd` | Checked | [`EllipticCertificate.mwGenerators`](EllipticCertificate.lean) is an indexed family of Mathlib rational points, in input order. Spanning the Mordell–Weil group is a separate assertion. The optional generator-index request checks supplied integer independence at `certificate.independentGeneratorPoints`. |
+| `gens` | `mwbsd` | Checked | [`EllipticCertificate.mwGenerators`](EllipticCertificate.lean) holds the optional `free` family of Mathlib rational points in input order. Spanning the Mordell–Weil group is a separate assertion. The optional generator-index request checks supplied integer independence at `certificate.independentGeneratorPoints`. |
 | `heights` | `mwbsd` | Checked | [`CanonicalHeightFacts.within_error`](../Facts.lean) in `certificate.canonicalHeight`. The enclosures are indexed by the checked `gens` points in order. |
 | `ngens` | `mwbsd` | Checked | [`EllipticCertificate.mwGenerators`](EllipticCertificate.lean). Length of the supplied and checked generator list, checked against `ngens` at ingestion. |
 | `rank_bounds` | `mwbsd` | Checked | [`EllipticCurve.AlgebraicRankBounds`](Algebraic.lean), stored in [`RankFact.bounds`](../Facts.lean). Both endpoints bound Mathlib’s integer-module finrank of the rational points. |
@@ -147,7 +147,7 @@ module can import `VerifiedLmfdb.Verification.StoredInvariants`.
 | `sha_an` | `mwbsd` | Checked | [`AnalyticShaFact.correct`](Analytic.lean). Enclosure for the analytic BSD quotient for each arithmetic modular realization. Available at `certificate.analyticSha`. |
 | `special_value` | `mwbsd` | Checked | [`SpecialLValueFacts.correct`](../Facts.lean). At proved order $r=0$ or $1$, the reported value differs from the Taylor leading coefficient $L^{(r)}(1)/r!$ by at most the supplied error for each arithmetic modular realization. |
 | `tamagawa_product` | `mwbsd` | Checked | [`TamagawaProductFact.correct`](../Facts.lean). Equality with the product of intrinsic Tamagawa factors over finite places. Available at `certificate.tamagawaProduct`. |
-| `torsion_generators` | `mwbsd` | Checked | [`EllipticCertificate.torsionGenerators`](EllipticCertificate.lean) holds the submitted points. Exact orders, full generation and invariant-factor generator images use those same indices when proved. |
+| `torsion_generators` | `mwbsd` | Checked | The `torsion` member of [`EllipticCertificate.mwGenerators`](EllipticCertificate.lean) holds the submitted points and any checked exact orders. Full generation and invariant-factor generator images use those same indices. |
 | `xcoord_integral_points` | `mwbsd` | Checked | [`IntegralYFiberFacts.complete`](../Facts.lean). Every integral y at each supplied x is accounted for. A proof that the list covers all integral x-values can be supplied as [`IntegralXSupport.covers`](InputData.lean). |
 
 ## Local reduction (`ec_localdata`)

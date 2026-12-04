@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.EllipticCurve.SemistableArithmetic
+public import VerifiedLmfdb.Verification.EllipticCurve.SemistableArithmetic
+
+/-! # Finite arithmetic examples for curves of conductors 14 and 17 -/
 
 @[expose] public section
 namespace VerifiedLmfdb.EllipticCurve.ArithmeticExamples

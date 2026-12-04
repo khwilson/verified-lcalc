@@ -23,12 +23,20 @@ example : ∃ e : ZMod 2 × ZMod 4 ≃+ AddCommGroup.torsion (C120b4.curve.baseC
 
 private def torsion := C120b4.certificate
 private def presentation := torsion.torsionSubgroup.get (by decide +kernel)
-private def generators :=
-  (torsion.torsionGenerators.map MwGeneratorsFact.family).getD ⟨0, Fin.elim0⟩
+private def checkedGenerators := torsion.mwGenerators.get (by decide +kernel)
+private def torsionFamily := checkedGenerators.torsion.get (by decide +kernel)
+private def generators := torsionFamily.points.family
+
+example : checkedGenerators.free = none := rfl
+example : torsion.generatorCount = none := rfl
+
+/-- The grouped generator Fact retains the submitted torsion coordinates in order. -/
+theorem imported_torsion_coordinates :
+    List.ofFn torsionFamily.points.coordinates = [(0, 0), (-2, 6)] := rfl
 
 example : List.ofFn presentation.factor = [2, 4] := rfl
 example : List.ofFn (fun i => (presentation.indices i).val) = [0, 1] := rfl
-example : torsion.torsionGeneratorOrders.map
+example : torsionFamily.orders.map
     (fun orders => List.ofFn (fun i => ((orders i).val : ℕ))) = some [2, 4] := rfl
 
 /-- The two factor generators map to the submitted torsion points in their certified order. -/
@@ -63,7 +71,7 @@ run_cmd do
       `C120b4.torsion_structure_first_image, `C120b4.torsion_structure_second_image,
       `C120b4.torsion_structure_cardinality, `C120b4.torsion_primes_exact,
       `C120b4.certificate, `C120b4.torsion_generators.generates_torsion,
-      ``imported_prime_support, ``imported_generator_images] do
+      ``imported_prime_support, ``imported_generator_images, ``imported_torsion_coordinates] do
     for ax in ← liftTermElabM <| Lean.collectAxioms name do
       unless standard.contains ax do
         throwError "Unexpected torsion-structure axiom {ax} in {name}"

@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.Tactic.CertifyEC
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.WorkedExamples.Reduced
-import VerifiedLmfdb.UpstreamCandidates.TauCeti.ConductorDenominator
+import VerifiedLmfdb.Upstream.TauCeti.ConductorDenominator
 
 /-! # Geometry and modified Szpiro certificates for 37.a1 -/
 

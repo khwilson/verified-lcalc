@@ -1,8 +1,13 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
 public import VerifiedLmfdb.Assumptions.Precision
 public import VerifiedLmfdb.Verification.NumericalCertification
-public import VerifiedLmfdb.NumericalRankSeparation
+public import VerifiedLmfdb.Verification.NumericalRankSeparation
 
 /-!
 # Conditional numerical rank certification

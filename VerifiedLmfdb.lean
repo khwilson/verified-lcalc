@@ -1,9 +1,14 @@
+/-
+Copyright (c) 2026 Kevin Wilson. All rights reserved.
+Part of verified-lmfdb.
+Authors: Kevin Wilson
+-/
 module
 
-public import VerifiedLmfdb.Analytic
-public import VerifiedLmfdb.CertificateSoundness
-public import VerifiedLmfdb.NumericalRankSeparation
+public import VerifiedLmfdb.Verification.Analytic
+public import VerifiedLmfdb.Verification.CertificateSoundness
+public import VerifiedLmfdb.Verification.NumericalRankSeparation
 public import VerifiedLmfdb.Numerics.DerivativeQuadrature
-public import VerifiedLmfdb.EllipticCurve.Tate.WildArithmetic
-public import VerifiedLmfdb.EllipticCurve.GlobalMinimality
-public import VerifiedLmfdb.UpstreamCandidates.TauCeti.PointCount
+public import VerifiedLmfdb.Verification.Tate.WildArithmetic
+public import VerifiedLmfdb.Verification.EllipticCurve.GlobalMinimality
+public import VerifiedLmfdb.Upstream.TauCeti.PointCount

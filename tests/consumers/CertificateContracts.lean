@@ -3,7 +3,7 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLmfdb.Certificates
+import VerifiedLmfdb.Certificate.Contracts
 import VerifiedLmfdb.Certificate.Witnesses
 import Lean
 
@@ -144,8 +144,8 @@ example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
     EllipticCertificate curve :=
   { nonsingular := hn
     equationFacts := {}
-    torsionGenerators := some generators
-    torsionGeneratorOrders := some (fun i => ⟨⟨order i, positive i⟩, exactOrder i⟩) }
+    mwGenerators := some ⟨none,
+      some ⟨generators, some (fun i => ⟨⟨order i, positive i⟩, exactOrder i⟩)⟩, rfl⟩ }
 
 example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
     (hn : curve.Δ ≠ 0) (x y : ℚ) (h : (curve.baseChange ℚ).toAffine.Equation x y)
@@ -153,8 +153,9 @@ example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
     EllipticCertificate curve :=
   { nonsingular := hn
     equationFacts := {}
-    torsionGenerators := some ⟨⟨1, fun _ => .mk h⟩, fun _ => (x, y), fun _ => ⟨h, rfl⟩⟩
-    torsionGeneratorOrders := some (fun _ => ⟨m, exactOrder⟩) }
+    mwGenerators := some ⟨none,
+      some ⟨⟨⟨1, fun _ => .mk h⟩, fun _ => (x, y), fun _ => ⟨h, rfl⟩⟩,
+        some (fun _ => ⟨m, exactOrder⟩)⟩, rfl⟩ }
 
 example (curve : WeierstrassCurve ℚ) [curve.IsElliptic] {n : Nat}
     (source : Fin n → curve.toAffine.Point) : Type := IndependentPointFacts source
@@ -217,16 +218,16 @@ run_cmd do
     `VerifiedLmfdb.Tactic.CertifyECGalois,
     `VerifiedLmfdb.Verification.ModifiedSzpiroRatio,
     `VerifiedLmfdb.Verification.PeriodGeometry,
-    `VerifiedLmfdb.Analytic,
+    `VerifiedLmfdb.Verification.Analytic,
     `VerifiedLmfdb.Verification.TorsionBoundFacts,
-    `VerifiedLmfdb.EllipticCurve.TorsionBound,
-    `VerifiedLmfdb.Scan,
-    `VerifiedLmfdb.CertificateSoundness,
-    `VerifiedLmfdb.NumericalRankSoundness,
-    `VerifiedLmfdb.Precision,
+    `VerifiedLmfdb.Verification.EllipticCurve.TorsionBound,
+    `VerifiedLmfdb.Numerics.Scan,
+    `VerifiedLmfdb.Verification.CertificateSoundness,
+    `VerifiedLmfdb.Verification.NumericalRankSoundness,
+    `VerifiedLmfdb.Numerics.ScanPrecision,
     `VerifiedLmfdb.Verification.ArtifactCheck,
-    `VerifiedLmfdb.EllipticCurve.CentralCore,
-    `VerifiedLmfdb.EllipticCurve.DerivativeCore,
+    `VerifiedLmfdb.Numerics.EllipticCurve.CentralCore,
+    `VerifiedLmfdb.Numerics.EllipticCurve.DerivativeCore,
     `VerifiedLmfdb.Verification.CentralEvaluator,
     `VerifiedLmfdb.Verification.AbcQuality,
     `VerifiedLmfdb.Verification.StoredInvariants,

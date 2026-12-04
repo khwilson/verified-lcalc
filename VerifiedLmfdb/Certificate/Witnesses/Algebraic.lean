@@ -7,8 +7,8 @@ module
 
 public import VerifiedLmfdb.Certificate.Support.TorsionGrowthField
 public import VerifiedLmfdb.Certificate.PeriodGeometrySpecs
-public import VerifiedLmfdb.EllipticCurve.LmfdbLabel
-public import VerifiedLmfdb.EllipticCurve.Modularity.ParametrizationSpecs
+public import VerifiedLmfdb.Upstream.EllipticCurve.LmfdbLabel
+public import VerifiedLmfdb.Upstream.Modularity.ParametrizationSpecs
 public import TauCeti.AlgebraicGeometry.EllipticCurve.LFunction.Basic
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.Integral
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MordellWeil.FinitelyGenerated

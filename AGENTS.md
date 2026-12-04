@@ -31,7 +31,7 @@
   `Assumptions/Precision.lean`, and the separately authorized
   `Assumptions/LowRankBSD.lean`. `Precision.lean` supplies explicit hypothesis
   records, not a blanket gap axiom. Mathematical proofs belong in
-  `EllipticCurve/Modularity/` and `Verification/`, not in the assumption files.
+  `Verification/Modularity/` and the other verification modules.
 - User-authorized exception (2026-11-22): the isolated opt-in
   `Assumptions/LowRankBSD.lean` may assume only the forward analytic-to-algebraic
   rank implications for exact analytic order zero and one over Q, using the
@@ -42,8 +42,9 @@
   Evaluators for derivatives two and higher are still missing.
 - Arithmetic-only results and reference-data matches must not become analytic
   ranks. Never use expected LMFDB ranks to construct witnesses.
-- Local reduction work lives under `EllipticCurve/Tate/`; distinguish proved
-  transcript arithmetic from assumed geometric compatibility. Keep the GPL
+- Local reduction proofs live in `Verification/Tate/`, with executable transcript
+  arithmetic in `Numerics/Tate/`. Distinguish proved arithmetic from assumed
+  geometric compatibility. Keep the GPL
   attribution/license with the wild root-number table implementation.
 
 ## Certificate workflow and validation
@@ -104,9 +105,7 @@
   `Numerics` (numerical verification machinery such as derivatives, quadrature and
   dyadic arithmetic), `Tactic` (metaprograms, including JSON readers and the field
   catalogue), `Upstream` (anything intended for TauCeti or Mathlib) and
-  `Verification` (theorems that construct Facts from Witnesses). The migration is
-  staged; until a module moves, follow the existing layout and say in the PR which
-  step of the design it belongs to.
+  `Verification` (theorems that construct Facts from Witnesses).
 - Reuse upstream Mathlib and TauCeti mathematical objects first; add only narrowly
   justified local specifications where the upstream API lacks the required
   encoding. Keep proof-only imports ordinary `import`s, and use `public import`

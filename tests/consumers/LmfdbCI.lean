@@ -275,7 +275,8 @@ theorem imported_112a2_torsion_primes (p : ℕ) :
 
 /-- The complete stored torsion generator family consists of the literal point `(-2, 0)`. -/
 theorem imported_112a2_torsion_generator_list :
-    LMFDB.C112a2.certificate.torsionGenerators.map (fun family => List.ofFn family.family.2) =
+    (LMFDB.C112a2.certificate.mwGenerators.bind MordellWeilGeneratorsFact.torsion).map
+      (fun family => List.ofFn family.points.family.2) =
       some [.mk (LMFDB.C112a2.torsion_generators.points_on_curve (-2) 0
         (by decide +kernel))] := rfl
 
@@ -474,11 +475,15 @@ run_cmd do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains name do
         throwError "Unexpected aggregate axiom in {fact}: {name}"
 
-example : LMFDB.C112a2.certificate.mwGenerators.map
+example : (LMFDB.C112a2.certificate.mwGenerators.bind MordellWeilGeneratorsFact.free).map
     (fun family => List.ofFn family.family.2) =
     some [LMFDB.C112a2.generators.point ⟨0, by decide +kernel⟩] := rfl
 
-example : LMFDB.C112a2.certificate.torsionGeneratorOrders.map
+private def torsion112 :=
+  (LMFDB.C112a2.certificate.mwGenerators.bind MordellWeilGeneratorsFact.torsion).get
+    (by decide +kernel)
+
+example : torsion112.orders.map
     (fun orders => List.ofFn (fun i => ((orders i).val : ℕ))) = some [2] := rfl
 
 private def checkedCyclic :=

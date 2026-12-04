@@ -6,8 +6,8 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Certificate.Witnesses.InputData
-public import VerifiedLmfdb.EllipticCurve.Modularity.ArithmeticRealizationData
-public import VerifiedLmfdb.EllipticCurve.Tate.RationalLocalRing
+public import VerifiedLmfdb.Certificate.Modularity.ArithmeticRealizationData
+public import VerifiedLmfdb.Upstream.Tate.RationalLocalRing
 public import Mathlib.Algebra.Field.ZMod
 public import TauCeti.AlgebraicGeometry.EllipticCurve.PointCount
 public import TauCeti.RingTheory.Localization.AtPrime

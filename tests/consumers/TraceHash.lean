@@ -4,7 +4,7 @@ Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
 import VerifiedLmfdbTests.Fixtures.TraceHash
-import VerifiedLmfdb.EllipticCurve.SparsePointCount
+import VerifiedLmfdb.Verification.EllipticCurve.SparsePointCount
 
 /-! # Imported trace-hash evidence and full-vector dispatch -/
 
