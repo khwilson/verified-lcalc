@@ -26,6 +26,7 @@ from verified_lmfdb.lean import (
 )
 from verified_lmfdb.lmfdb import capture, download_sql
 from verified_lmfdb.produce import (
+    audit_all,
     class_one,
     class_two,
     ec_witness,
@@ -105,6 +106,7 @@ produce.command("example")(example.main)
 app.add_typer(store.app, name="store")
 store.app.command("populate")(populate_store.main)
 store.app.command("browse")(store_browser.main)
+store.app.command("audit-all")(audit_all.main)
 
 reports = group("reports", "Write and check the field ledger, roadmap and snapshots.")
 reports.command("ledger")(ledger.main)

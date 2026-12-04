@@ -496,6 +496,12 @@ runs, use a verifier checkout at the recorded revision with its own
 `.lake/packages` directory. Audits against a shared directory wait for its
 Lake build lock.
 
+Run the same audit over a complete snapshot with
+`uv run --locked verified-lmfdb store audit-all --database /path/to/snapshot.sqlite --verifier /path/to/pinned/verifier-checkout`.
+The command skips cached audits, follows newly replayed curves, and records
+errors per curve so the remaining audits can proceed. Restarting the command
+reuses finished reports and retries errors.
+
 Use the local SQLite store to save a candidate you want to replay later. Build the
 checker with `make certificates`. The request file contains an integral `ainvs` array and
 may contain an `inputs` object of additional exact top-level values to bind to the candidate.
