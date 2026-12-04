@@ -105,3 +105,26 @@ def test_reference_does_not_change_output_and_lean_rejects_incomplete_factors(
     rejected = generate(KNOWL, source, output)
     assert rejected.status == Status.REJECTED_BY_CHECKER
     assert output.read_bytes() == checked
+
+
+@LEAN_REQUIRED
+def test_pratt_generation_and_forged_root(tmp_path: Path) -> None:
+    prime = 18_446_744_073_709_551_557
+    source, output = tmp_path / "curve.json", tmp_path / "witness.json"
+    source.write_text(json.dumps({"ainvs": [0, 0, 1, 0, (prime - 1) // 4]}))
+    result = generate(KNOWL, source, output, pratt=True)
+    assert result.status == Status.VERIFIED, result.reason
+    candidate = json.loads(output.read_text())
+    assert candidate["minimality"]["primes"] == [3, 3, 3, prime, prime]
+    nodes = candidate["minimality"]["pratt"]
+    assert nodes[-1]["prime"] == prime
+
+    nodes[-1]["root"] = 1
+    output.write_text(json.dumps(candidate))
+    check = tmp_path / "Check.lean"
+    check.write_text(
+        "import VerifiedLmfdb.Tactic.CertifyEC\n"
+        'certify_ec Forged from_json "witness.json"\n'
+    )
+    with pytest.raises(ValueError, match="decide"):
+        invoke([str(check)])

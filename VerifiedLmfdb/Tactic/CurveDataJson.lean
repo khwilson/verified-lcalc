@@ -11,7 +11,7 @@ Unknown metadata does not become a theorem. -/
 
 @[expose] public section
 namespace VerifiedLmfdb.CurveDataJson
-open Lean CertificateJson
+open Lean CertificateJson EllipticCurve
 
 /-- Accept canonical decimal strings and exact JSON integer literals. -/
 def integer (j : Json) : Except String Int := do
@@ -21,6 +21,12 @@ def integer (j : Json) : Except String Int := do
     let n ← j.getInt?
     unless (toString n).length ≤ 512 do throw "Oversized integer"
     return n
+
+/-- Read an exact integer and reject negative values. -/
+def nonnegativeInteger (j : Json) : Except String Nat := do
+  let n ← integer j
+  unless 0 ≤ n do throw "Expected a nonnegative integer"
+  return n.toNat
 
 /-- Look up an object field, preserving an explicit JSON null. -/
 def optional (j : Json) (key : String) : Option Json :=
@@ -95,8 +101,20 @@ def numericFields (j : Json) : Except String (Option EllipticWitness) := do
   | none => return none
   | some view => return some (← CertificateJson.decode view)
 
-/-- Decode optional minimality data independently of numerical payloads. -/
-def minimalityField (j : Json) : Except String (Option EllipticCurve.MinimalityWitness) := do
+/-- Decode one Lucas node from a dependency-ordered factor certificate. -/
+def prattNode (j : Json) : Except String EllipticCurve.PrattNode := do
+  let prime ← nonnegativeInteger (← j.getObjVal? "prime")
+  let root ← nonnegativeInteger (← j.getObjVal? "root")
+  let factors ← array (← j.getObjVal? "factors") 256
+  let factors ← factors.toList.mapM fun value => do
+    let values ← array value 2
+    let [factor, exponent] := values.toList | throw "Expected a prime and exponent"
+    return (← nonnegativeInteger factor, ← nonnegativeInteger exponent)
+  return ⟨prime, root, factors⟩
+
+/-- Decode optional minimality factors and their Lucas certificates. -/
+def minimalityFields (j : Json) :
+    Except String (Option (MinimalityWitness × Option (List PrattNode))) := do
   let source := (optional j "analytic_witness").getD j
   let legacy := (optional source "arithmetic").bind (optional · "minimality")
   let value := (optional j "minimality").orElse (fun _ => legacy)
@@ -107,7 +125,14 @@ def minimalityField (j : Json) : Except String (Option EllipticCurve.MinimalityW
     let p ← integer value
     unless 0 ≤ p do throw "Expected a nonnegative prime factor"
     return p.toNat
-  return some ⟨primes⟩
+  let pratt ← (optionalData value "pratt").mapM fun data => do
+    let nodes ← array data 256
+    nodes.toList.mapM prattNode
+  return some (⟨primes⟩, pratt)
+
+/-- Decode the minimality factor list for consumers that only need the factors. -/
+def minimalityField (j : Json) : Except String (Option MinimalityWitness) :=
+  (minimalityFields j).map (·.map Prod.fst)
 
 /-- Preserve absence of local data; explicit null transcripts describe a
 supplied `WildData` record and are checked for the curve in the usual way. -/
@@ -155,12 +180,6 @@ def optionalValue (j : Json) (key : String) (decode : Json → Except String α)
 def optionalClaim (j : Json) (field : Name) (decode : Json → Except String α) :
     Except String (Option α) := do
   optionalValue j (← nativeKey field) decode
-
-/-- Read an exact integer and reject negative values. -/
-def nonnegativeInteger (j : Json) : Except String Nat := do
-  let n ← integer j
-  unless 0 ≤ n do throw "Expected a nonnegative integer"
-  return n.toNat
 
 /-- Decode the native prime dictionary, preserving unknown and additive markers. -/
 def iwasawaDataClaims (j : Json) : Except String (List (ℕ × Sum String (List ℕ))) := do
@@ -496,7 +515,9 @@ def decode (j : Json) : Except String EllipticWitness := do
         integralFiberRoots.isSome then
       some integralCoordinates.toList
     else none
-  let minimality ← minimalityField j
+  let minimalityData ← minimalityFields j
+  let minimality := minimalityData.map Prod.fst
+  let minimalityPratt := minimalityData.bind Prod.snd
   let localData ← localDataField j
   let indices (key : String) : Except String (Option (List Nat)) := do
     let some value := optionalData j key | return none
@@ -681,6 +702,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     independentPoints
     independentGeneratorPoints
     minimality
+    minimalityPratt
     localData }
 
 /-- Bounded local parsing, with optional metadata and no analytic witness search. -/

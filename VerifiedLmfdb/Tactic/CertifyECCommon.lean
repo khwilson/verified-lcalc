@@ -33,6 +33,7 @@ deriving instance ToExpr for PrecisionPolicy
 deriving instance ToExpr for Box
 deriving instance ToExpr for TateWitness
 deriving instance ToExpr for WildData
+deriving instance ToExpr for PrattNode
 deriving instance ToExpr for MinimalityWitness
 deriving instance ToExpr for CentralResult
 deriving instance ToExpr for DerivativeResult
