@@ -25,7 +25,7 @@ from verified_lmfdb.lean import (
     style,
 )
 from verified_lmfdb.lmfdb import capture, download_sql
-from verified_lmfdb.produce import ec_witness, example, knowl
+from verified_lmfdb.produce import ec_witness, example, knowl, store
 from verified_lmfdb.queue import sync
 from verified_lmfdb.reports import (
     contracts,
@@ -91,6 +91,7 @@ produce = group("produce", "Propose witnesses; Lean checks everything they claim
 produce.command("ec-witness")(ec_witness.main)
 produce.command("knowl")(knowl.main)
 produce.command("example")(example.main)
+app.add_typer(store.app, name="store")
 
 reports = group("reports", "Write and check the field ledger, roadmap and snapshots.")
 reports.command("ledger")(ledger.main)

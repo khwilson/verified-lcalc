@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Development and benchmark tools for the Lean certificate library"
 requires-python = ">=3.15"
 dependencies = [
+    "sqlalchemy>=2.0.58,<2.1",
     "typer>=0.29.3",
 ]
 
