@@ -195,7 +195,14 @@ class FakeGitHub:
         self.reviews: dict[int, list[dict]] = {}
         self.comments: dict[int, list[dict]] = {}
         self.permission: dict[str, str] = {"owner": "admin"}
-        self.protection = {"strict": True, "checks": [{"context": "required CI"}]}
+        self.protection: dict = {
+            "strict": True,
+            "checks": [
+                {"context": name, "app_id": 15368}
+                for name in sorted(queue_sync.REQUIRED_CHECKS)
+            ],
+        }
+        self.checks: list[dict] = []
         self.merges: list[list[str]] = []
         self.hook: Callable[[str, str], None] = lambda method, path: None
 
@@ -236,6 +243,8 @@ class FakeGitHub:
             return json.dumps({"permission": self.permission.get(login, "read")})
         if path.endswith("/required_status_checks"):
             return json.dumps(self.protection)
+        if "/check-runs?" in path:
+            return json.dumps([{"check_runs": self.checks}])
         if "/pulls/" in path:
             number = int(path.split("/pulls/")[1].split("/")[0])
             if method == "PUT":
@@ -469,7 +478,7 @@ class MergeTests(unittest.TestCase):
         self.api = FakeGitHub()
         self.client = GhClient(REPO, self.api)
         self.api.add(7, {"status:in-review"}, "")
-        self.node = {
+        self.node: dict = {
             "number": 20,
             "baseRefName": "main",
             "body": "Closes #7",
@@ -477,9 +486,22 @@ class MergeTests(unittest.TestCase):
             "baseRefOid": "b" * 40,
             "isDraft": False,
             "mergeStateStatus": "CLEAN",
-            "closingIssuesReferences": {"nodes": [ref(7)]},
+            "closingIssuesReferences": {
+                "nodes": [ref(7)],
+                "pageInfo": {"hasNextPage": False},
+            },
         }
         self.api.pulls = [self.node]
+        self.api.checks = [
+            {
+                "name": name,
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": self.node["headRefOid"],
+                "app": {"id": 15368},
+            }
+            for name in sorted(queue_sync.REQUIRED_CHECKS)
+        ]
         self.review = {
             "id": 1,
             "state": "COMMENTED",
@@ -520,6 +542,8 @@ class MergeTests(unittest.TestCase):
             {"body": "Verdict: Approve / Changes Requested\nBase: main"},
             {"body": "Notes\nVerdict: Approve\nBase: main"},
             {"body": "Verdict: Approve\nBase: queue/base"},
+            {"body": "Verdict: Approve\nBase: main\nBase commit: old"},
+            {"body": "Simulation: Approve\nBase: main"},
             {"user": {"login": "outsider"}},
         ]
         for overrides in cases:
@@ -542,12 +566,41 @@ class MergeTests(unittest.TestCase):
         self.api.protection["checks"] = []
         self.assertFalse(self.eligible())
 
+    def test_requires_both_protected_checks_and_current_success(self) -> None:
+        protection = self.api.protection["checks"]
+        self.api.protection["checks"] = protection[1:]
+        self.assertFalse(self.eligible())
+        self.api.protection["checks"] = protection
+        checks = self.api.checks.copy()
+        self.api.checks = checks[1:]
+        self.assertFalse(self.eligible())
+        for overrides in (
+            {"conclusion": "skipped"},
+            {"conclusion": "neutral"},
+            {"head_sha": "old"},
+            {"app": {"id": 99}},
+        ):
+            with self.subTest(overrides=overrides):
+                self.api.checks = [dict(checks[0], **overrides), checks[1]]
+                self.assertFalse(self.eligible())
+
+    def test_incomplete_closing_reference_connection_never_merges(self) -> None:
+        self.node["closingIssuesReferences"] = {
+            "nodes": [ref(7)],
+            "pageInfo": {"hasNextPage": True},
+        }
+        self.assertFalse(self.eligible())
+        self.assertEqual(self.api.merges, [])
+
     def test_mechanical_freeze_allows_only_its_pr_or_open_blocker_prs(self) -> None:
         self.api.add(15, {"status:in-progress", "mechanical"}, "Blocked by: #8")
         self.assertFalse(self.eligible())
         self.api.add(8, {"status:in-review"}, "Blocked by: #7")
         self.assertTrue(self.eligible())
-        self.node["closingIssuesReferences"] = {"nodes": [ref(15)]}
+        self.node["closingIssuesReferences"] = {
+            "nodes": [ref(15)],
+            "pageInfo": {"hasNextPage": False},
+        }
         self.assertFalse(self.eligible())
         self.api.issues[8]["state"] = "closed"
         self.assertTrue(self.eligible())

@@ -35,7 +35,6 @@ BRANCH_LINE = re.compile(r"(?m)^Branch:\s*(queue/\S+)")
 BRANCH_NAME = re.compile(r"queue/[A-Za-z0-9._/-]*[A-Za-z0-9]")
 REVIEW_MARKER = "<!-- verified-lmfdb agent review head={head} -->"
 """The marker in an agent review pins it to the reviewed head."""
-MARKER = re.compile(r"^<!-- verified-lmfdb agent review head=([0-9a-f]{40}) -->$")
 
 RUBRICS_REPO = "TauCetiProject/TauCetiReview"
 RUBRICS_PATH = "rubrics"
@@ -131,6 +130,15 @@ def issue_info(data: dict) -> IssueInfo:
         body=data.get("body") or "",
         is_pull="pull_request" in data,
     )
+
+
+def review_header(pull: PullInfo) -> list[str]:
+    """Metadata below the verdict of a review on a pinned diff."""
+    return [
+        f"Base: {pull.base_ref}",
+        f"Base commit: {pull.base_sha}",
+        REVIEW_MARKER.format(head=pull.head),
+    ]
 
 
 def pull_info(data: dict) -> PullInfo:
@@ -338,28 +346,29 @@ class GitHub:
             ]
         )
 
-    def reviewed_heads(self, number: int) -> set[str]:
-        """The heads that carry an agent review on PR `number`.
-
-        A review counts for a head only if its marker names that head and GitHub
-        recorded the review on that same commit.
-        """
-        path = f"repos/{self.repo}/pulls/{number}/reviews?per_page=100"
+    def reviewed(self, pull: PullInfo, *, simulated: bool = False) -> bool:
+        """Does this exact base and head already have an agent review?"""
+        path = f"repos/{self.repo}/pulls/{pull.number}/reviews?per_page=100"
         pages = self._json(["--paginate", "--slurp", path])
         assert isinstance(pages, list)
-        heads = set()
+        verdicts = (
+            {line.replace("Verdict:", "Simulation:", 1) for line in VERDICTS}
+            if simulated
+            else VERDICTS
+        )
+        header = review_header(pull)
         for page in pages:
             for review in page:
-                lines = (review.get("body") or "").strip().splitlines()
-                marker_line = (
-                    lines[2]
-                    if len(lines) >= 3 and lines[0] in VERDICTS
-                    else (lines[0] if lines else "")
-                )
-                marker = MARKER.fullmatch(marker_line)
-                if marker and marker.group(1) == review.get("commit_id"):
-                    heads.add(marker.group(1))
-        return heads
+                lines = (review.get("body") or "").splitlines()
+                if (
+                    len(lines) >= 4
+                    and lines[0] in verdicts
+                    and lines[1:4] == header
+                    and review.get("commit_id") == pull.head
+                    and review.get("state") not in {"DISMISSED", "PENDING"}
+                ):
+                    return True
+        return False
 
     def rubrics(self, ref: str) -> list[tuple[str, str]]:
         """The review rubrics as (file name, text): `_common.md` first, then by name."""

@@ -42,6 +42,8 @@ MECHANICAL = "mechanical"
 APPROVE = "Verdict: Approve"
 CHANGES_REQUESTED = "Verdict: Changes Requested"
 VERDICTS = frozenset({APPROVE, CHANGES_REQUESTED})
+REQUIRED_CHECKS = frozenset({"Lean certificates and lint", "python (3.15)"})
+GITHUB_ACTIONS_APP = 15368
 
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 DIRECTIVE = re.compile(
@@ -58,6 +60,7 @@ query($owner: String!, $name: String!, $after: String) {
       nodes {
         number baseRefName body headRefOid baseRefOid isDraft mergeStateStatus
         closingIssuesReferences(first: 50) {
+          pageInfo { hasNextPage }
           nodes { number repository { nameWithOwner } }
         }
       }
@@ -94,6 +97,7 @@ class Pull:
     base_commit: str = ""
     draft: bool = False
     merge_state: str = ""
+    references_complete: bool = False
 
 
 WATCHED_LABELS = STATUS_LABELS | {"queue", USER_ACTION, NEEDS_DECISION}
@@ -332,8 +336,9 @@ class GhClient:
             for node in data["nodes"]:
                 base = node["baseRefName"]
                 resolved = None
+                closing = node["closingIssuesReferences"]
                 if base == DEFAULT_BRANCH:
-                    refs = node["closingIssuesReferences"]["nodes"]
+                    refs = closing["nodes"]
                     resolved = frozenset(
                         ref["number"]
                         for ref in refs
@@ -350,6 +355,7 @@ class GhClient:
                         node.get("baseRefOid", ""),
                         node.get("isDraft", False),
                         node.get("mergeStateStatus", ""),
+                        closing.get("pageInfo", {}).get("hasNextPage") is False,
                     )
                 )
             if not data["pageInfo"]["hasNextPage"]:
@@ -421,6 +427,11 @@ class GhClient:
                 or len(lines) < 2
                 or lines[0] not in VERDICTS
                 or lines[1] != f"Base: {pull.base}"
+                or (
+                    len(lines) >= 3
+                    and lines[2].startswith("Base commit: ")
+                    and lines[2] != f"Base commit: {pull.base_commit}"
+                )
                 or review.get("state") == "PENDING"
             ):
                 continue
@@ -446,14 +457,41 @@ class GhClient:
             or not pull.base_commit
             or pull.draft
             or pull.merge_state != "CLEAN"
+            or not pull.references_complete
             or not permitted_by_queue(pull, issues, self.issue_state, self.has_claim)
         ):
             return False
         if self.latest_verdict(pull) != APPROVE:
             return False
+        return self.required_ci_passed(pull.head)
+
+    def required_ci_passed(self, head: str) -> bool:
+        """Require both configured GitHub Actions jobs to succeed on the exact head."""
         endpoint = f"repos/{self.repo}/branches/{DEFAULT_BRANCH}/protection/required_status_checks"
         protection = json.loads(self.runner([endpoint]))
-        return protection.get("strict") is True and bool(protection.get("checks"))
+        contexts = {
+            check["context"]
+            for check in protection.get("checks", [])
+            if check.get("app_id") in {None, -1, GITHUB_ACTIONS_APP}
+        }
+        if protection.get("strict") is not True or not REQUIRED_CHECKS <= contexts:
+            return False
+        endpoint = (
+            f"repos/{self.repo}/commits/{head}/check-runs?filter=latest&per_page=100"
+        )
+        pages = json.loads(self.runner(["--paginate", "--slurp", endpoint]))
+        checks = [
+            check
+            for page in pages
+            for check in page["check_runs"]
+            if check.get("head_sha") == head
+            and (check.get("app") or {}).get("id") == GITHUB_ACTIONS_APP
+            and check.get("name") in REQUIRED_CHECKS
+        ]
+        return {check["name"] for check in checks} == REQUIRED_CHECKS and all(
+            check.get("status") == "completed" and check.get("conclusion") == "success"
+            for check in checks
+        )
 
     def merge(self, planned: Pull) -> bool:
         """Recheck eligibility and ask GitHub to merge only the approved SHA."""

@@ -152,8 +152,8 @@
   author and reviewer account.
 - The maintainer runs `verified-lmfdb queue sync --apply` to merge eligible
   ready PRs into `main`. It requires approval and passing GitHub branch
-  protection checks, including the Lean job with the ten-curve certificate
-  suite. It rechecks the candidate before requesting the merge of its exact
+  protection checks. Both the Lean job with the ten-curve certificate suite
+  and the Python job must succeed on the candidate. It rechecks the candidate before requesting the merge of its exact
   head. Check the axiom dependencies of new mathematical conclusions against
   this project's explicit assumptions above.
 
@@ -237,7 +237,7 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   `--deadline`, after a failed run (unless `--keep-going`), after two lost claims in
   a row, or when `.agent-runs/STOP` exists. It stacks on an unmerged PR only when the
   issue's `Blocked by:` line names that PR or its branch. `agent review --harness
-  codex --pr N` runs one reviewer per PR head with the diff and the review rubrics;
+  codex --pr N` runs a reviewer on the pinned PR base and head with the diff and review rubrics;
   it posts a comment review only. Run either with `--dry-run` first. Neither passes a
   permission-bypass flag to a harness, waits for a review, or merges. See
   [the agent harness runner](docs/AGENT_HARNESS.md).
