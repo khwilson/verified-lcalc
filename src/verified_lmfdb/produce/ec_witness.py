@@ -13,6 +13,9 @@ import typer
 from verified_lmfdb.lean import lock
 from verified_lmfdb.paths import ROOT, checkout
 from verified_lmfdb.produce.discriminant import Discriminant, MinimalityInconclusive
+from verified_lmfdb.produce.equation import Equation, primes
+from verified_lmfdb.produce.tate import tame_tamagawa, wild_data
+from verified_lmfdb.produce.torsion import point_order, torsion_bound
 
 LAKE = ["lake", "-f", "lakefile.certificates.lean", "env", "lean"]
 MARKER = "EC_WITNESS_CHECK "
@@ -88,7 +91,7 @@ TABLE_FIELDS["ec_curvedata"] = (
     - {"integral_points"}
 ) | {"conductor"}
 EVIDENCE_PROOFS = {"minimality": "global_minimal", "local_data": "local_data_valid"}
-GENERATED_EVIDENCE = (EVIDENCE_PROOFS.keys() - {"minimality"}) | {
+GENERATED_EVIDENCE = EVIDENCE_PROOFS.keys() | {
     "ap",
     "abc_quality_evidence",
     "torsion_bound",
@@ -96,6 +99,7 @@ GENERATED_EVIDENCE = (EVIDENCE_PROOFS.keys() - {"minimality"}) | {
     "analytic_witness",
     "special_value_evidence",
 }
+LEAN_EVIDENCE = {"abc_quality_evidence", "analytic_witness", "special_value_evidence"}
 
 
 def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -478,6 +482,75 @@ def atomic_write(output: Path, data: bytes) -> None:
             staged.unlink(missing_ok=True)
 
 
+def propose_native(
+    witness: dict[str, Any], obligations: list[str]
+) -> tuple[int, list[tuple[int, Any]]]:
+    """Add Python proposals while retaining native assertions for the checker."""
+    equation = Equation(*witness["ainvs"])
+    try:
+        minimality = Discriminant.propose(witness["ainvs"].copy()).factors
+    except MinimalityInconclusive:
+        obligations.append("minimality_inconclusive")
+    else:
+        witness["minimality"] = [str(factor) for factor in minimality]
+    local_data = wild_data(equation)
+    if local_data is None:
+        obligations.append("wild_reduction_inconclusive")
+    else:
+        witness["local_data"] = local_data
+
+    omitted_ap = 0
+    retained_ap = []
+    if "minimality" not in witness and "aplist" in witness:
+        native = list_value(witness["aplist"], "aplist")
+        indices = primes(10_000)
+        if len(native) > 256:
+            raise ValueError("Too many prime coefficients")
+        retained_ap = [
+            (p, value)
+            for p, value in zip(indices[: len(native)], native, strict=True)
+            if equation.minimality_candidate(p)
+        ]
+        omitted_ap = len(native) - len(retained_ap)
+        if omitted_ap:
+            obligations.append("aplist_minimality_inconclusive")
+            witness.pop("aplist")
+            witness["ap"] = [[str(p), str(equation.ap(p))] for p, _ in retained_ap]
+
+    prime_indices = set(primes(10_000))
+    for row in witness.get("local_invariants", []):
+        p = row["prime"]
+        if "tamagawa_number" in row and p in prime_indices:
+            proposal = tame_tamagawa(equation, p)
+            if proposal is not None:
+                key, value = proposal
+                row[key] = value
+
+    if {
+        "torsion",
+        "torsion_generators",
+        "torsion_structure",
+        "torsion_primes",
+        "intrinsic_torsion",
+    } & witness.keys():
+        bound = torsion_bound(equation)
+        if bound is None:
+            obligations.append("torsion_bound_inconclusive")
+        else:
+            witness["torsion_bound"] = bound
+        if "intrinsic_torsion" in witness and (bound is None or bound["bound"] != 1):
+            obligations.append("intrinsic_torsion_inconclusive")
+        if "torsion_generators" in witness:
+            points = list_value(witness["torsion_generators"], "torsion_generators")
+            limit = min(bound["bound"], 256) if bound is not None else 256
+            orders = [point_order(equation, point, limit) for point in points]
+            if None in orders:
+                obligations.append("torsion_generator_orders_inconclusive")
+            else:
+                witness["torsion_generator_orders"] = orders
+    return omitted_ap, retained_ap
+
+
 def produce(source: Path, output: Path, report: dict[str, Any]) -> None:
     if source.resolve() == output.resolve() or (
         output.exists() and source.samefile(output)
@@ -503,80 +576,38 @@ def produce(source: Path, output: Path, report: dict[str, Any]) -> None:
             field, result("rejected", "No theorem published for this claim")
         )
         fields[field]["sources"] = list(dict.fromkeys(sources[field]))
-    try:
-        minimality = Discriminant.propose(witness["ainvs"]).factors
-    except MinimalityInconclusive:
-        pass
-    else:
-        witness["minimality"] = [str(factor) for factor in minimality]
+    obligations: list[str] = []
+    omitted_ap, retained_ap = propose_native(witness, obligations)
     with tempfile.TemporaryDirectory(prefix="produce-ec-witness-") as temporary:
         work = Path(temporary)
-        flat = work / "input.json"
-        flat.write_text(json.dumps(witness, allow_nan=False), encoding="utf-8")
-        produced = object_value(
-            json.loads(
-                invoke(
-                    [
-                        "--run",
-                        str(ROOT / "benchmarks/ProduceECWitnesses.lean"),
-                        "--arithmetic",
-                        str(flat),
-                    ]
-                )
-            ),
-            "Lean producer result",
-        )
+        produced = {"evidence": {}, "obligations": []}
+        if {"abc_quality", "analytic_rank", "special_value"} & witness.keys():
+            flat = work / "input.json"
+            flat.write_text(json.dumps(witness, allow_nan=False), encoding="utf-8")
+            produced = object_value(
+                json.loads(
+                    invoke(
+                        [
+                            "--run",
+                            str(ROOT / "benchmarks/ProduceECWitnesses.lean"),
+                            "--arithmetic",
+                            str(flat),
+                        ]
+                    )
+                ),
+                "Lean producer result",
+            )
         evidence = object_value(produced["evidence"], "Lean evidence")
-        if evidence.keys() - (GENERATED_EVIDENCE | {"local_invariants"}):
-            unexpected = sorted(
-                evidence.keys() - (GENERATED_EVIDENCE | {"local_invariants"})
-            )
+        unexpected = evidence.keys() - LEAN_EVIDENCE
+        if unexpected:
             raise ValueError(
-                f"Unexpected field from Lean producer: {', '.join(unexpected)}"
+                f"Unexpected field from Lean producer: {', '.join(sorted(unexpected))}"
             )
-        obligations = list_value(produced["obligations"], "Lean obligations")
-        if not all(isinstance(obligation, str) for obligation in obligations):
+        lean_obligations = list_value(produced["obligations"], "Lean obligations")
+        if not all(isinstance(obligation, str) for obligation in lean_obligations):
             raise ValueError("Expected string obligations from the Lean producer")
+        obligations.extend(lean_obligations)
         report["obligations"] = obligations
-        omitted_ap = 0
-        if "ap" in evidence:
-            if (
-                "aplist_minimality_inconclusive" not in obligations
-                or "aplist" not in witness
-            ):
-                raise ValueError("Unexpected supported aplist subset")
-            native_aplist = list_value(witness.pop("aplist"), "aplist")
-            supported_ap = list_value(evidence["ap"], "Lean aplist subset")
-            omitted_ap = len(native_aplist) - len(supported_ap)
-            if omitted_ap <= 0:
-                raise ValueError("Expected a strict aplist subset")
-        if "local_invariants" in evidence:
-            generated_rows = [
-                object_value(row, "Lean local evidence row")
-                for row in list_value(
-                    evidence.pop("local_invariants"), "Lean local evidence"
-                )
-            ]
-            native_rows = witness.get("local_invariants", [])
-            original_rows = []
-            for index, row in enumerate(generated_rows):
-                native_row = native_rows[index]
-                original_rows.append(
-                    {
-                        key: value
-                        for key, value in row.items()
-                        if key
-                        not in {
-                            "tamagawa_type_ii",
-                            "tamagawa_type_iii",
-                            "tamagawa_type_iv",
-                        }
-                        or key in native_row
-                    }
-                )
-            if not same_value(original_rows, witness.get("local_invariants")):
-                raise ValueError("Lean producer changed the submitted local claims")
-            witness["local_invariants"] = generated_rows
         witness.update(evidence)
         data = (json.dumps(witness, indent=2, allow_nan=False) + "\n").encode("utf-8")
         (work / "witness.json").write_bytes(data)
@@ -614,6 +645,15 @@ def produce(source: Path, output: Path, report: dict[str, Any]) -> None:
         report_fields(witness, fields, flags, evidence, obligations)
         if omitted_ap:
             subset_checked = witness["ap"] and flags.get("WitnessCheck.ap_correct")
+            if subset_checked and any(
+                str(claim) != actual
+                for (_, claim), (_, actual) in zip(
+                    retained_ap, witness["ap"], strict=True
+                )
+            ):
+                raise ValueError(
+                    "Checked prime_coefficients_valid disagrees with the supplied aplist"
+                )
             fields["aplist"] = result(
                 "partial" if subset_checked else "unsupported",
                 f"{omitted_ap} supplied prime coefficients lack local minimality evidence",
@@ -622,7 +662,7 @@ def produce(source: Path, output: Path, report: dict[str, Any]) -> None:
             fields[name]["sources"] = [
                 "Python discriminant factorization"
                 if name == "minimality"
-                else f"Lean producer.{name}"
+                else "Python wild Tate path"
             ]
         for field, origins in sources.items():
             fields[field]["sources"] = list(dict.fromkeys(origins))

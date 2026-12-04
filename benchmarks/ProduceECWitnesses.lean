@@ -5,16 +5,12 @@ Authors: Kevin Wilson
 -/
 import VerifiedLmfdb.Tactic.Json
 import VerifiedLmfdb.Tactic.CurveDataJson
-import VerifiedLmfdb.Verification.EllipticCurve.TorsionBound
-import VerifiedLmfdb.Verification.EllipticCurve.TwoFactorTorsion
 import VerifiedLmfdb.Verification.CurveData
 import VerifiedLmfdb.Verification.AbcQuality
-import VerifiedLmfdb.Numerics.Tate.TamagawaSpecs
-import Mathlib.Data.Int.GCD
 
-/-! Explicit benchmark-only witness search. Its JSON output is untrusted input
-for `certify_ec`; no theorem or certificate is produced by this executable.
-The `--arithmetic` mode proposes evidence for one equation on stdout. -/
+/-! The remaining benchmark-only analytic and abc witness search.
+Python supplies the finite reduction transcripts. The JSON output is untrusted input
+for `certify_ec`. -/
 
 open Lean VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
@@ -30,15 +26,6 @@ private def tateJson : Option TateWitness → Json
       ("starT", number w.starT), ("cubicRoot", number w.cubicRoot),
       ("quadraticRoot", number w.quadraticRoot), ("chain", toJson (w.chain.map number)),
       ("kodaira", number w.kodaira)]
-
--- Preserve every supported value so that the verifier still rejects a wrong coefficient.
-private def partialNativeAp (e : WeierstrassCurve ℤ) (ainvs j : Json) : Option Json := do
-  let values ← (j.getObjVal? "aplist").toOption
-  let w ← (CurveDataJson.decode (Json.mkObj [("ainvs", ainvs), ("aplist", values)])).toOption
-  let entries ← w.primeCoefficients
-  let supported := entries.filter fun pa => modelMinimalAt e pa.1
-  if supported.length == entries.length then none
-  else some (toJson (supported.map fun (p, a) => [natural p, number a]))
 
 -- Factor the same integer used by the verifier. Preserve the reported center,
 -- including when its asserted radius will fail verification.
@@ -57,170 +44,6 @@ private def proposeAbcQuality (e : WeierstrassCurve ℤ) (j : Json) :
   let factors := product.primeFactorsList
   return ([("abc_quality_evidence", Json.mkObj [
     ("error", rational (1 / 10 ^ 12)), ("factors", toJson (factors.map natural))])], [])
-
--- Retain a single pair with the smallest positive gcd of the reduced point counts.
-private def proposeTorsionBound (e : WeierstrassCurve ℤ) : Option TorsionBoundWitness := Id.run do
-  let primes := ((List.range 100).drop 3).filter fun p => isPrime p && goodReduction e p
-  let counts := primes.map fun p => (p, computePointCount e p)
-  let mut best : Option TorsionBoundWitness := none
-  for (p, a) in counts do
-    for (q, b) in counts do
-      if p < q then
-        let bound := a.gcd b
-        if bound > 0 && best.all (fun w => bound < w.bound) then
-          if bound == 1 then return some ⟨p, q, bound⟩
-          best := some ⟨p, q, bound⟩
-  return best
-
-private def torsionPoint? (W : WeierstrassCurve ℚ) [W.IsElliptic] (xy : Rat × Rat) :
-    Option W.toAffine.Point :=
-  if h : EllipticWitness.affineCoordinatesValid W [xy] = true then
-    some (.mk (EllipticWitness.affineCoordinatesValid_sound W [xy] h xy.1 xy.2 (by simp)))
-  else none
-
-private def proposeTorsion (e : WeierstrassCurve ℤ) (hne : e.Δ ≠ 0) (j : Json) :
-    List (String × Json) × List String := Id.run do
-  let present := fun field => ((j.getObjVal? field).toOption.filter (· != .null)).isSome
-  let cardinalityRequested := ["torsion", "torsion_structure", "torsion_primes",
-    "intrinsic_torsion"].any present
-  let generatorsRequested := present "torsion_generators"
-  if !cardinalityRequested && !generatorsRequested then return ([], [])
-  let W := e.baseChange ℚ
-  letI : W.IsElliptic := ⟨by
-    apply isUnit_iff_ne_zero.mpr
-    simpa only [W, WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ, eq_intCast] using
-      (show (e.Δ : ℚ) ≠ 0 by exact_mod_cast hne)⟩
-  let points := (j.getObjVal? "torsion_generators" >>= CurveDataJson.weightedCoordinates).toOption
-    |>.bind (·.mapM (torsionPoint? W))
-  let bound := proposeTorsionBound e
-  let candidates := ((List.range 257).drop 1).filter fun n =>
-    bound.all fun b => b.bound % n == 0
-  let orders := points.bind (·.mapM fun point =>
-    candidates.find? (EllipticWitness.exactOrderCheck point))
-  let boundEvidence := bound.toList.map fun b => ("torsion_bound", Json.mkObj
-    [("first_prime", natural b.firstPrime), ("second_prime", natural b.secondPrime),
-     ("bound", natural b.bound)])
-  let orderEvidence := orders.toList.map fun ns =>
-    ("torsion_generator_orders", toJson (ns.map natural))
-  let factors := (do
-    let xs ← j.getObjValAs? (Array Json) "torsion_structure"
-    xs.toList.mapM CurveDataJson.nonnegativeInteger).toOption
-  let claimedOrder := (j.getObjVal? "torsion" >>= CurveDataJson.nonnegativeInteger).toOption
-    |>.orElse (fun _ => factors.map List.prod)
-  let trivial := (bound.map (·.bound)) == some 1
-  let exact := trivial || (match bound, claimedOrder, orders, points with
-    | some b, some n, some (k :: ks), some (P :: Qs) =>
-      b.bound == n && (k == n ||
-        (match ks, Qs with
-        | l :: _, Q :: _ => factors == some [2, l] && l % 2 == 0 &&
-            k == 2 && n == 2 * l && outsideCyclicCheck P Q l
-        | _, _ => false))
-    | _, _, _, _ => false)
-  let obligations := (if bound.isNone then ["torsion_bound_inconclusive"] else []) ++
-    (if generatorsRequested && orders.isNone
-      then ["torsion_generator_orders_inconclusive"] else []) ++
-    (if !exact then ["torsion_presentation_inconclusive"] else []) ++
-    (if present "intrinsic_torsion" && !trivial then ["intrinsic_torsion_inconclusive"] else [])
-  return (boundEvidence ++ orderEvidence, obligations)
-
-private def attachTypeIIShift (e : WeierstrassCurve ℤ) (j : Json) : Except String Json := do
-  let row ← CurveDataJson.localReductionClaim j
-  let p := row.prime
-  if p ≤ 3 || row.tamagawaNumber.isNone || row.tamagawaTypeIIShift.isSome ||
-      row.tamagawaTypeIIIShift.isSome || row.tamagawaTypeIVEvidence.isSome ||
-      (tamagawaExpected? e p).isSome then
-    return j
-  let r := (-e.b₂ * Nat.gcdA 12 p) % (p : ℤ)
-  let t := (-(e.a₃ + r * e.a₁) * Nat.gcdA 2 p) % (p : ℤ)
-  let shift : TamagawaTypeIIShift := ⟨r, 0, t⟩
-  if checkTameTypeII e p shift then
-    return j.setObjVal! "tamagawa_type_ii" (Json.mkObj
-      [("r", number r), ("s", number 0), ("t", number t)])
-  return j
-
-private def attachTypeIIIShift (e : WeierstrassCurve ℤ) (j : Json) : Except String Json := do
-  let row ← CurveDataJson.localReductionClaim j
-  let p := row.prime
-  if p ≤ 3 || row.tamagawaNumber.isNone || row.tamagawaTypeIIShift.isSome ||
-      row.tamagawaTypeIIIShift.isSome ||
-      row.tamagawaTypeIVEvidence.isSome || (tamagawaExpected? e p).isSome then
-    return j
-  let r := (-e.b₂ * Nat.gcdA 12 p) % (p : ℤ)
-  let t := (-(e.a₃ + r * e.a₁) * Nat.gcdA 2 p) % (p : ℤ)
-  if checkTameTypeIII e p ⟨r, 0, t⟩ then
-    return j.setObjVal! "tamagawa_type_iii" (Json.mkObj
-      [("r", number r), ("s", number 0), ("t", number t)])
-  return j
-
-/-- Maximum producer-only search prefix for a positive type IV residue root.
-Users can submit any root below `p`; the verifier checks it without this bound. -/
-private def typeIVRootSearchLimit : Nat := 10000
-
-private def attachTypeIVEvidence (e : WeierstrassCurve ℤ) (j : Json) : Except String Json := do
-  let row ← CurveDataJson.localReductionClaim j
-  let p := row.prime
-  if p ≤ 3 || row.tamagawaNumber.isNone || row.tamagawaTypeIIShift.isSome ||
-      row.tamagawaTypeIIIShift.isSome ||
-      row.tamagawaTypeIVEvidence.isSome || (tamagawaExpected? e p).isSome then
-    return j
-  let r := (-e.b₂ * Nat.gcdA 12 p) % (p : ℤ)
-  let t := (-(e.a₃ + r * e.a₁) * Nat.gcdA 2 p) % (p : ℤ)
-  let candidate : TamagawaTypeIVEvidence := ⟨r, 0, t, .root 0⟩
-  let model := typeIVChange candidate • e
-  let quadraticDiscriminant : ZMod p :=
-    (((model.a₃ / (p : ℤ)) ^ 2 + 4 * (model.a₆ / (p : ℤ) ^ 2) : ℤ) : ZMod p)
-  let eulerPower := quadraticDiscriminant ^ ((p - 1) / 2)
-  let evidence := if eulerPower == -1 then
-      some { candidate with residue := .nonsplitEulerPower (p - 1) }
-    else
-      let root := (List.range (min p typeIVRootSearchLimit)).find? fun (y : Nat) =>
-        typeIVResiduePolynomial model p (y : ZMod p) == 0
-      root.map fun y => { candidate with residue := .root y }
-  match evidence with
-  | none => return j
-  | some evidence =>
-    if !checkTameTypeIV e p evidence then
-      return j
-    return j.setObjVal! "tamagawa_type_iv" (Json.mkObj [
-      ("r", number evidence.r), ("s", number evidence.s), ("t", number evidence.t),
-      (match evidence.residue with
-      | .root y => ("residue_root", natural y)
-      | .nonsplitEulerPower value => ("nonsplit_euler_power", natural value))])
-
-private def proposeTamagawa (e : WeierstrassCurve ℤ) (j : Json) :
-    Except String (List (String × Json)) := do
-  let .ok rows := j.getObjValAs? (Array Json) "local_invariants" | return []
-  let updated ← rows.mapM fun row => do
-    let row ← attachTypeIIShift e row
-    let row ← attachTypeIIIShift e row
-    attachTypeIVEvidence e row
-  return if updated == rows then [] else [("local_invariants", .arr updated)]
-
-private def proposeArithmetic (j : Json) : Except String Json := do
-  let ainvs ← j.getObjVal? "ainvs"
-  let e ← CurveDataJson.equationOfAinvs (← CurveDataJson.ainvs ainvs)
-  if h : e.Δ = 0 then throw "singular_input" else
-  -- The Python entry point supplies a candidate; certify_ec performs the check.
-  let m ← CurveDataJson.minimalityField j
-  let minimalityObligations := if m.isNone then ["minimality_inconclusive"] else []
-  let (localData, localObligations) := match wildData? e with
-    | some d => ([("local_data", Json.mkObj
-        [("at_two", tateJson d.atTwo), ("at_three", tateJson d.atThree)])],
-        ([] : List String))
-    | none => ([], ["wild_reduction_inconclusive"])
-  let partialAp := if m.isNone then partialNativeAp e ainvs j else none
-  let (coefficients, coefficientObligations) := match partialAp with
-    | some ap => ([("ap", ap)], ["aplist_minimality_inconclusive"])
-    | none => ([], [])
-  let (abcQuality, abcObligations) ← proposeAbcQuality e j
-  let (torsion, torsionObligations) := proposeTorsion e h j
-  let tamagawa ← proposeTamagawa e j
-  return Json.mkObj [
-    ("evidence", Json.mkObj
-      (localData ++ coefficients ++ abcQuality ++ torsion ++ tamagawa)),
-    ("obligations", toJson
-      (minimalityObligations ++ localObligations ++ coefficientObligations ++ abcObligations ++
-        torsionObligations))]
 
 private def encodeWitness (w : EllipticWitness) : Except String Json := do
   let some m := w.minimality | throw "Missing minimality data"
@@ -253,11 +76,11 @@ private def encodeWitness (w : EllipticWitness) : Except String Json := do
     ("evaluator", Json.mkObj
       ([("alpha", interval (al, ah)), ("tail", rational tail)] ++ evaluator))]
 
-private def propose (e : WeierstrassCurve ℤ) (N : Nat) (m : MinimalityWitness) :
+private def propose (e : WeierstrassCurve ℤ) (N : Nat) (m : MinimalityWitness)
+    (d : WildData) :
     Except String EllipticWitness := do
   if e.Δ = 0 then throw "singular_input"
   let ps := m.primes.eraseDups
-  let some d := wildData? e | throw "wild_reduction_inconclusive"
   let (level, sign) := wildConductorRootFromPrimes e d ps
   unless level == N do throw "conductor_mismatch"
   if sign = 1 then
@@ -324,8 +147,10 @@ private def proposeNativeAnalytic (j : Json) :
   let conductor ← CurveDataJson.nonnegativeInteger rawConductor
   let some m ← CurveDataJson.minimalityField j |
     return ([], ["analytic_witness_inconclusive:minimality_inconclusive"])
+  let some d ← CurveDataJson.localDataField j |
+    return ([], ["analytic_witness_inconclusive:wild_reduction_inconclusive"])
   -- Search the equation's independently computed sign; the native ranks are never used.
-  match propose e conductor m with
+  match propose e conductor m d with
   | .error reason => return ([], ["analytic_witness_inconclusive:" ++ reason])
   | .ok witness => do
     let rank ← encodeWitness witness
@@ -333,74 +158,18 @@ private def proposeNativeAnalytic (j : Json) :
     return (("analytic_witness", rank) :: specialEvidence, obligations)
 
 private def proposeSingleCurve (j : Json) : Except String Json := do
-  let arithmetic ← proposeArithmetic j
+  let e ← CurveDataJson.equation j
+  let (abc, abcObligations) ← proposeAbcQuality e j
   let (analytic, analyticObligations) ← proposeNativeAnalytic j
-  let evidence ← (← arithmetic.getObjVal? "evidence").getObj?
-  let obligations ← arithmetic.getObjValAs? (List String) "obligations"
   return Json.mkObj [
-    ("evidence", Json.mkObj (evidence.toList ++ analytic)),
-    ("obligations", toJson (obligations ++ analyticObligations))]
+    ("evidence", Json.mkObj (abc ++ analytic)),
+    ("obligations", toJson (abcObligations ++ analyticObligations))]
 
-private def parseInput (j : Json) : Except String (String × WeierstrassCurve ℤ × Nat) := do
-  let label ← j.getObjValAs? String "label"
-  let N ← j.getObjValAs? Nat "conductor"
-  let a ← j.getObjValAs? (Array Int) "ainvs"
-  unless a.size == 5 do throw "Expected five Weierstrass coefficients"
-  return (label, ⟨a[0]!, a[1]!, a[2]!, a[3]!, a[4]!⟩, N)
-
-/-- Propose arithmetic evidence on stdout or write rank benchmark witnesses to a directory. -/
+/-- Propose the numerical and abc recipe for one equation on stdout. -/
 def main (args : List String) : IO UInt32 := do
-  if let ["--arithmetic", input] := args then
-    let raw ← IO.FS.readFile input
-    let evidence ← IO.ofExcept ((Json.parse raw).bind proposeSingleCurve)
-    IO.println evidence.compress
-    return 0
-  let [input, output] := args |
-    throw (IO.userError "Usage: INPUT.json OUTPUT_DIR | --arithmetic INPUT.json")
-  IO.FS.createDirAll output
+  let ["--arithmetic", input] := args |
+    throw (IO.userError "Usage: --arithmetic INPUT.json")
   let raw ← IO.FS.readFile input
-  let entries ← IO.ofExcept do
-    let j ← Json.parse raw
-    j.getObjValAs? (Array Json) "inputs"
-  let stdout ← IO.getStdout
-  for i in [:entries.size] do
-    let (label, e, N) ← IO.ofExcept (parseInput entries[i]!)
-    let start ← IO.monoNanosNow
-    -- Retain the standalone rank benchmark's input format.
-    let result := do
-      if e.Δ = 0 then throw "singular_input"
-      let some m := minimalityWitness? e N.primeFactorsList.eraseDups |
-        throw "minimality_inconclusive"
-      propose e N m
-    -- Force the untrusted search before recording elapsed time.
-    let encoded := match result with
-      | .ok w => (encodeWitness w).map (fun j => (w, j))
-      | .error reason => Except.error reason
-    let report ← match encoded with
-      | .error reason => pure (Json.mkObj [
-          ("index", toJson i), ("label", .str label), ("status", .str "inconclusive"),
-          ("reason", .str reason)])
-      | .ok (w, j) => do
-        -- Serializer regression only; mathematical validation is a separate process.
-        match CertificateJson.decode j with
-        | .error reason => pure (Json.mkObj [
-            ("index", toJson i), ("label", .str label), ("status", .str "generation_error"),
-            ("reason", .str ("witness_encoding_error: " ++ reason))])
-        | .ok decoded =>
-          if decoded != w then
-            pure (Json.mkObj [
-              ("index", toJson i), ("label", .str label), ("status", .str "generation_error"),
-              ("reason", .str "witness_serializer_round_trip_mismatch")])
-          else do
-            let file := s!"{i}.json"
-            IO.FS.writeFile (System.FilePath.mk output / file) (j.compress ++ "\n")
-            pure (Json.mkObj [
-              ("index", toJson i), ("label", .str label), ("status", .str "proposed"),
-              ("file", .str file), ("conductor", toJson N),
-              ("rank", ← IO.ofExcept (j.getObjValAs? String "rank")),
-              ("parameters", ← IO.ofExcept (j.getObjVal? "parameters"))])
-    let elapsed := (← IO.monoNanosNow) - start
-    let report := Json.mkObj [("result", report), ("generation_ns", toJson elapsed)]
-    stdout.putStrLn report.compress
-    stdout.flush
+  let evidence ← IO.ofExcept ((Json.parse raw).bind proposeSingleCurve)
+  IO.println evidence.compress
   return 0

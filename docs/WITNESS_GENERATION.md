@@ -6,7 +6,7 @@ recipe, a factorization with primality proofs. LMFDB discards most of that evide
 This document plans how we regenerate it, what we cannot regenerate, and how
 generation stays outside the trusted base.
 
-Status: plan for review. Nothing here changes the checker or any theorem.
+The generators described below use the existing Lean checker and its published proof routes.
 
 ## Constraints
 
@@ -27,13 +27,12 @@ These come from `AGENTS.md` and the existing producer, and the plan does not rel
 - `verified-lmfdb lmfdb capture` captures the native response of eight tables with
   a provenance manifest, and `verified-lmfdb lmfdb replay` replays it into a joined
   format.
-- `verified-lmfdb produce ec-witness` checks the row joins, calls the Lean proposer
-  `benchmarks/ProduceECWitnesses.lean`, runs `certify_ec` on the result, and writes the
-  witness only after verification. Its report gives a status and reason per field.
-- Python proposes the discriminant factorization used to check global minimality.
-  The Lean proposer still supplies the abc factorization, torsion bounds and point orders,
-  Tate data, Tamagawa factors, and a central-value or first-derivative enclosure for rank
-  search. These proposal routes move to Python one group at a time.
+- `verified-lmfdb produce class-one` proposes class 1 witnesses from each curve's integral
+  equation. It calls `certify_ec`, checks for the expected typed certificate projections, and
+  compares supplied LMFDB values after verification.
+- `verified-lmfdb produce ec-witness` checks native row joins and treats supplied values
+  as assertions. It uses the same Python arithmetic proposals. The remaining Lean benchmark
+  proposes abc factorization and central-value or first-derivative enclosures for rank search.
 - `docs/roadmaps/lmfdb-producer-next-steps.json` records, for each of the 101
   table-qualified columns, what the producer must supply next.
 
@@ -71,6 +70,30 @@ The discriminant generator runs without the PARI extra.
 uv run --locked verified-lmfdb produce knowl ec.discriminant \
   tests/fixtures/lmfdb/112.a2.json --output /tmp/112.a2-discriminant.json
 ```
+
+## Generate and verify a class 1 batch
+
+```bash
+uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
+  produce class-one tests/fixtures/lmfdb/112.a2.json tests/fixtures/lmfdb/288.a1.json \
+  --output-dir /tmp/verified-class-one
+```
+
+Inputs may be flat curve rows, existing checked fixtures or joined captures. Only the five
+integral a-invariants go to the proposers. The optional `--ap-count` and `--an-count` arguments
+control the requested coefficient ranges. The command writes one verified witness per curve
+using its input basename, plus a JSON report on stdout. Each knowl lists the outcome and the
+proposer provenance. When a candidate fails, the producer isolates it, leaves its dependent
+knowls absent, and publishes the independently verified fields. The summary includes the
+checker rejection rate with denominator equal to verified plus rejected candidates.
+
+For the ten CI curves the existing checker can prove local discriminant and j-denominator
+valuations, reduction type, conductor valuations and arithmetic local signs. The JSON
+Kodaira route can verify exact multiplicative indices. Additive exact codes and unsupported
+Tamagawa factors appear as omitted primes. Exact rational torsion uses a checked good-reduction
+bound and verified point orders or a checked two-generator presentation. If that bound is
+larger than the proposed order, the bound and any checked point orders remain available.
+The JSON Tamagawa-product route applies when every bad prime is of type I₁.
 
 ## What LMFDB keeps and discards
 
@@ -144,11 +167,10 @@ A partial result is a valid certificate: the failed knowls are absent optional f
 
 ### Class 1: transcripts
 
-These are the cheap wins. A Python generator computes the transcript with PARI
-(through `cypari2`) or its own code, and the checker re-verifies it in the kernel. PARI
-offers, among others, `ellglobalred`, `elllocalred`, `ellminimalmodel`, `ellap`,
-`ellorder`, `elltors` and `ellisomat`. I have not checked these against the PARI version
-we would pin, so treat the list as a starting point.
+Python proposes wild Tate paths, tame Tamagawa translations, point counts and exact
+point orders. The pinned PARI `ellglobalred`, `elllocalred`, `ellrootno` and `elltors`
+routines propose the corresponding local values and generators. Lean verifies the
+resulting JSON in the kernel.
 
 This duplicates algorithms such as Tate's, once in PARI or Python and once in the Lean
 checker. We accept that. The duplicate is the point of an untrusted generator, and the
@@ -273,10 +295,9 @@ Each phase is its own PR, and each leaves `certify_ec` unchanged.
    (settled, see Decisions) and the status schema and generator registry keyed by knowl. The
    registry waits for the Witness structures from the knowl-keyed migration. Until then,
    the existing producer keeps working.
-2. Port class 1 to Python generators, one knowl group per PR, retiring the matching Lean
-   proposer code each time. List every class 1 knowl, compare against what the producer
-   generates, and fill the gaps. Primality certificates for large discriminant factors
-   are part of this.
+2. Port the supported class 1 JSON routes to Python in one batch and retire their Lean
+   benchmark counterparts. Record the outcomes for each knowl on the ten CI curves.
+   Optional primality certificates for large discriminant factors remain future work.
 3. Class 2 parameter generation, with a precision schedule per knowl and recorded
    timings, after measuring the kernel cost of each recipe.
 4. Class 3 generators that PARI can supply, such as Vélu isogenies, torsion and

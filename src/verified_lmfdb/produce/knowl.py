@@ -7,8 +7,6 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from fractions import Fraction
-from importlib import import_module
-from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated
 
@@ -23,6 +21,7 @@ from verified_lmfdb.produce.ec_witness import (
     object_value,
     unique_object,
 )
+from verified_lmfdb.produce.pari import CYPARI_VERSION, PARI_VERSION, session
 
 
 class Status(StrEnum):
@@ -35,20 +34,9 @@ class Status(StrEnum):
     CLAIM_ONLY = "claim_only"
 
 
-CYPARI_VERSION = "2.2.9"
-PARI_VERSION = "2.19.1"
-
-
 def j_invariant(ainvs: list[int]) -> list[int]:
     """Ask the pinned PARI ellinit routine for a candidate rational j-invariant."""
-    try:
-        cypari = import_module("cypari2")
-    except ImportError as error:
-        raise ValueError("Install the pinned PARI wheels with --extra pari") from error
-    pari = cypari.Pari()
-    libpari = ".".join(str(part) for part in pari("version()"))
-    if version("cypari2") != CYPARI_VERSION or libpari != PARI_VERSION:
-        raise ValueError(f"Expected cypari2 {CYPARI_VERSION} with PARI {PARI_VERSION}")
+    cypari, pari = session()
     try:
         curve = pari.ellinit(ainvs)
         if not len(curve):
