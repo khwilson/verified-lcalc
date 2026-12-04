@@ -31,6 +31,7 @@ from verified_lmfdb.produce import (
     ec_witness,
     example,
     knowl,
+    populate_store,
     store,
 )
 from verified_lmfdb.queue import sync
@@ -101,6 +102,7 @@ produce.command("class-two")(class_two.main)
 produce.command("knowl")(knowl.main)
 produce.command("example")(example.main)
 app.add_typer(store.app, name="store")
+store.app.command("populate")(populate_store.main)
 
 reports = group("reports", "Write and check the field ledger, roadmap and snapshots.")
 reports.command("ledger")(ledger.main)

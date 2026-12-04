@@ -456,6 +456,23 @@ Generators propose and certify nothing, so the checker and theorems stay in Lean
 
 ## Storing generated witnesses
 
+Populate a local database from the pinned SQL snapshot with the batch checker.
+Run the same command to resume after interruption.
+
+```bash
+uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
+  store populate --database output/lmfdb-sql-10000.sqlite
+```
+
+The command stages one exact JSON candidate per curve before beginning Lean
+replay. It publishes each completed batch transactionally. Use `--generate-only`
+to stage candidates without running Lean. For a local reader, `lmfdb_curves_v1`
+contains the original SQL row, normalized equation, reference analytic rank,
+candidate JSON and replay status. `lmfdb_knowl_results_v1` joins by `label`
+and records which individual projections verified, were omitted, or failed.
+Use the per-knowl status to decide whether to show a submitted value as checked.
+`lmfdb_snapshot_v1` records the source and verifier revisions for the run.
+
 Use the local SQLite store to save a candidate you want to replay later. Build the
 checker with `make certificates`. The request file contains an integral `ainvs` array and
 may contain an `inputs` object of additional exact top-level values to bind to the candidate.
