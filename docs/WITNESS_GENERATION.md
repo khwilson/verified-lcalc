@@ -461,6 +461,58 @@ Generators propose and certify nothing, so the checker and theorems stay in Lean
 
 ## Storing generated witnesses
 
+Populate a local database from the pinned SQL snapshot with the batch checker.
+Run the same command to resume after interruption.
+
+```bash
+uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
+  store populate --database output/lmfdb-sql-10000.sqlite
+```
+
+The command stages one exact JSON candidate per curve before beginning Lean
+replay. It publishes each completed batch transactionally. Use `--generate-only`
+to stage candidates before hydrating Lean's dependencies. Replay checks the
+hydrated dependencies against the committed pins. You can resume with a different
+Lean thread cap or host while keeping the same snapshot and verifier.
+For a local reader, `lmfdb_curves_v1`
+contains the original SQL row, normalized equation, reference analytic rank,
+candidate JSON and replay status. `lmfdb_knowl_results_v1` joins by `label`
+and records which individual projections verified, were omitted, or failed.
+Use the per-knowl status to decide whether to show a submitted value as checked.
+`lmfdb_snapshot_v1` records the source and verifier revisions for the run.
+
+Browse the live database with the local certificate catalogue.
+
+```bash
+uv run --locked verified-lmfdb store browse \
+  --database /path/to/lmfdb-sql-10000.sqlite \
+  --verifier /path/to/pinned/verifier-checkout
+```
+
+The browser listens at `http://127.0.0.1:8003`. It reads the live SQLite file
+and searches by label, conductor, reference analytic rank and replay status.
+**View exact witness** opens the stored candidate with syntax highlighting and
+links to its top-level fields. Switch to Raw to see the original JSON, use Copy
+to copy the original text, or download the stored bytes. The page checks the
+download against the SHA-256 digest recorded for the candidate.
+**Audit in Lean** replays a checked curve at the verifier revision recorded in
+SQLite. Each verified result shows its checked values and can display its
+Lean statement, axiom dependencies and explicit hypotheses. The analytic
+rank row also shows the evaluator settings and exact rational bounds.
+Completed audits and audit errors are recorded in SQLite's
+`lmfdb_proof_audits_v1` table, keyed by witness digest and verifier revision.
+The catalogue imports matching reports from the previous sidecar cache on startup.
+To audit while a bulk replay
+runs, use a verifier checkout at the recorded revision with its own
+`.lake/packages` directory. Audits against a shared directory wait for its
+Lake build lock.
+
+Run the same audit over a complete snapshot with
+`uv run --locked verified-lmfdb store audit-all --database /path/to/snapshot.sqlite --verifier /path/to/pinned/verifier-checkout`.
+The command skips cached audits, follows newly replayed curves, and records
+errors per curve so the remaining audits can proceed. Restarting the command
+reuses finished reports and retries errors.
+
 Use the local SQLite store to save a candidate you want to replay later. Build the
 checker with `make certificates`. The request file contains an integral `ainvs` array and
 may contain an `inputs` object of additional exact top-level values to bind to the candidate.
