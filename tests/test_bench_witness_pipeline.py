@@ -7,6 +7,7 @@ import pytest
 
 from verified_lmfdb.bench.witness_pipeline import (
     Candidate,
+    allocate_batch_wall,
     read_replay,
     replay_source,
     sample_curves,
@@ -68,6 +69,17 @@ def test_replay_does_not_count_missing_timings_as_verified(tmp_path: Path) -> No
     _, commands = replay_source([candidate])
     with pytest.raises(ValueError, match="complete command timings"):
         read_replay("", 0, commands)
+
+
+def test_validation_wall_splits_overhead_for_each_batch(tmp_path: Path) -> None:
+    candidates = [
+        Candidate(str(i), tmp_path / f"curve-{i}.json", 0, {}, {}, {}, t)
+        for i, t in enumerate((1.0, 3.0, 2.0))
+    ]
+    assert allocate_batch_wall(candidates[:2], 7.0) == 3.0
+    assert allocate_batch_wall(candidates[2:], 3.0) == 1.0
+    assert [c.validation_wall_seconds for c in candidates] == [2.5, 4.5, 3.0]
+    assert sum(c.validation_wall_seconds for c in candidates) == 10.0
 
 
 def test_profile_keeps_inclusive_proof_and_kernel_timings_separate(
