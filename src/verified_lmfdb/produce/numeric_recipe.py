@@ -18,6 +18,7 @@ BITS = 53
 GRID = 1 << BITS
 PI_LO = Fraction(314159265358979323846, 10**20)
 PI_HI = Fraction(314159265358979323847, 10**20)
+MAX_DERIVATIVE_CUTOFF = 64
 
 type Interval = tuple[Fraction, Fraction]
 
@@ -226,11 +227,20 @@ def choose_rank_recipe(
     al = 2 * PI_LO * GRID / (isqrt(conductor * GRID**2) + 1)
     if sign == 1:
         return rank_recipe(ainvs, conductor, sign, min(128, max(8, ceil(40 / al))))
-    cutoff = max(8, ceil(12 / al))
-    if cutoff > 32:
-        return None
     terms = min(128, max(24, ceil(20 / al)))
-    for steps in (2, 4, 8):
+    preferred = max(8, ceil(12 / al))
+    schedules = [(steps, preferred) for steps in (2, 4, 8) if preferred <= 32]
+    # Try shorter integrals before refining the grid. Lean still checks the
+    # resulting tail and whether the final enclosure excludes zero.
+    cutoffs = sorted(
+        {
+            min(MAX_DERIVATIVE_CUTOFF, max(8, ceil(scale / al)))
+            for scale in (6, 8, 10, 12)
+        }
+        - ({preferred} if preferred <= 32 else set())
+    )
+    schedules.extend((steps, cutoff) for steps in (2, 4, 8) for cutoff in cutoffs)
+    for steps, cutoff in schedules:
         recipe = rank_recipe(ainvs, conductor, sign, terms, steps, cutoff)
         if recipe is not None:
             return recipe

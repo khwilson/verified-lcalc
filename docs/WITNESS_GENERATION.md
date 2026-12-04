@@ -31,7 +31,9 @@ These come from `AGENTS.md` and the existing producer, and the plan does not rel
   equation. It calls `certify_ec`, checks for the expected typed certificate projections, and
   compares supplied LMFDB values after verification.
 - `verified-lmfdb produce class-two` proposes analytic order zero or one, the leading Taylor
-  coefficient and abc quality. Lean checks each candidate before publication.
+  coefficient and abc quality. For sign minus one, the proposer can search shorter
+  quadrature intervals with several grid densities. Lean checks the tail bound and
+  requires an enclosure that excludes zero before publication.
 - `verified-lmfdb produce ec-witness` checks native row joins and treats supplied values
   as assertions. It uses the same Python arithmetic proposals. The remaining Lean benchmark
   proposes abc factorization and central-value or first-derivative enclosures for rank search.
