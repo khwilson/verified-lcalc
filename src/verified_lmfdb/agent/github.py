@@ -10,10 +10,13 @@ import base64
 import json
 import re
 import subprocess
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from verified_lmfdb.queue.claims import Comment
+from verified_lmfdb.queue.claims import active_claim as active_claim
+from verified_lmfdb.queue.claims import first_line as first_line
 from verified_lmfdb.queue.sync import (
     BLOCKED_BY,
     IN_PROGRESS,
@@ -21,19 +24,17 @@ from verified_lmfdb.queue.sync import (
     NEEDS_DECISION,
     STATUS_LABELS,
     USER_ACTION,
+    VERDICTS,
     blockers,
 )
 
 Runner = Callable[[list[str]], str]
 
-CLAIM = re.compile(r"^Claim:[ \t]+(\S+)[ \t]+(\S+)[ \t]*$")
-RELEASE = re.compile(r"^Release:[ \t]+(\d+)[ \t]*$")
 BRANCH_LINE = re.compile(r"(?m)^Branch:\s*(queue/\S+)")
 """The line of an issue body that names its branch, as `AGENTS.md` asks."""
 BRANCH_NAME = re.compile(r"queue/[A-Za-z0-9._/-]*[A-Za-z0-9]")
 REVIEW_MARKER = "<!-- verified-lmfdb agent review head={head} -->"
-"""The first line of every agent review; one review per head carries it."""
-MARKER = re.compile(r"^<!-- verified-lmfdb agent review head=([0-9a-f]{40}) -->$")
+"""The marker in an agent review pins it to the reviewed head."""
 
 RUBRICS_REPO = "TauCetiProject/TauCetiReview"
 RUBRICS_PATH = "rubrics"
@@ -51,35 +52,6 @@ def run_gh(args: list[str]) -> str:
 
 class GhError(RuntimeError):
     """A `gh api` call failed."""
-
-
-@dataclass(frozen=True)
-class Comment:
-    """An issue comment: GitHub orders comments by `id`."""
-
-    id: int
-    body: str
-
-
-def first_line(body: str) -> str:
-    return body.strip().splitlines()[0].strip() if body.strip() else ""
-
-
-def active_claim(comments: Sequence[Comment]) -> int | None:
-    """Replay the comments in ID order and return the active claim's ID, if any.
-
-    The issue starts with no active claim. A comment whose first line is
-    `Claim: <branch> <checkout>` becomes the active claim only if there is none; any
-    other `Claim:` is ignored. `Release: <ID>` ends the active claim if it names it.
-    """
-    active: int | None = None
-    for comment in sorted(comments, key=lambda c: c.id):
-        line = first_line(comment.body)
-        if active is None and CLAIM.match(line):
-            active = comment.id
-        elif (release := RELEASE.match(line)) and active == int(release.group(1)):
-            active = None
-    return active
 
 
 def claim_text(branch: str, checkout: str) -> str:
@@ -158,6 +130,15 @@ def issue_info(data: dict) -> IssueInfo:
         body=data.get("body") or "",
         is_pull="pull_request" in data,
     )
+
+
+def review_header(pull: PullInfo) -> list[str]:
+    """Metadata below the verdict of a review on a pinned diff."""
+    return [
+        f"Base: {pull.base_ref}",
+        f"Base commit: {pull.base_sha}",
+        REVIEW_MARKER.format(head=pull.head),
+    ]
 
 
 def pull_info(data: dict) -> PullInfo:
@@ -365,22 +346,35 @@ class GitHub:
             ]
         )
 
-    def reviewed_heads(self, number: int) -> set[str]:
-        """The heads that carry an agent review on PR `number`.
-
-        A review counts for a head only if its marker names that head and GitHub
-        recorded the review on that same commit.
-        """
-        path = f"repos/{self.repo}/pulls/{number}/reviews?per_page=100"
+    def reviewed(self, pull: PullInfo, *, simulated: bool = False) -> bool:
+        """Did the authenticated runner review this exact base and head?"""
+        path = f"repos/{self.repo}/pulls/{pull.number}/reviews?per_page=100"
         pages = self._json(["--paginate", "--slurp", path])
         assert isinstance(pages, list)
-        heads = set()
+        verdicts = (
+            {line.replace("Verdict:", "Simulation:", 1) for line in VERDICTS}
+            if simulated
+            else VERDICTS
+        )
+        header = review_header(pull)
+        authors = set()
         for page in pages:
             for review in page:
-                marker = MARKER.match(first_line(review.get("body") or ""))
-                if marker and marker.group(1) == review.get("commit_id"):
-                    heads.add(marker.group(1))
-        return heads
+                lines = (review.get("body") or "").splitlines()
+                if (
+                    len(lines) >= 4
+                    and lines[0] in verdicts
+                    and lines[1:4] == header
+                    and review.get("commit_id") == pull.head
+                    and review.get("state") not in {"DISMISSED", "PENDING"}
+                ):
+                    author = (review.get("user") or {}).get("id")
+                    if isinstance(author, int):
+                        authors.add(author)
+        if not authors:
+            return False
+        identity = self._json(["user"])
+        return isinstance(identity, dict) and identity.get("id") in authors
 
     def rubrics(self, ref: str) -> list[tuple[str, str]]:
         """The review rubrics as (file name, text): `_common.md` first, then by name."""

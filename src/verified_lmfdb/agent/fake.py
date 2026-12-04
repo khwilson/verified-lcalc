@@ -72,7 +72,7 @@ def main() -> int:
         and role == "reviewer"
         and not env("VERIFIED_LMFDB_FAKE_AGENT_NO_REVIEW")
     ):
-        (run / "review.md").write_text("Fake findings: none.\n")
+        (run / "review.md").write_text("Verdict: Approve\n\nFake findings: none.\n")
     return code
 
 
