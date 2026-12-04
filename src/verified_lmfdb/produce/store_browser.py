@@ -278,6 +278,7 @@ class BrowserHandler(BaseHTTPRequestHandler):
                     b'src="witness.mjs',
                 ):
                     body = body.replace(asset, asset.replace(b'"', b'"/', 1))
+                body = body.replace(b'href="./"', b'href="/"')
                 self.send(
                     HTTPStatus.OK,
                     body,

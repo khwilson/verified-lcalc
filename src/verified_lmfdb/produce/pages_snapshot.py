@@ -20,6 +20,7 @@ from verified_lmfdb.produce.audit_reports import (
 from verified_lmfdb.produce.browser_audit import AUDIT_VERSION
 from verified_lmfdb.produce.browser_values import curve_detail
 from verified_lmfdb.produce.class_one import POINTS
+from verified_lmfdb.produce.store import check_database
 from verified_lmfdb.produce.store_browser import PAGE_SIZE, SEARCH_COLUMNS, curve_knowls
 
 SCHEMA = "verified-lmfdb.pages-snapshot.v1"
@@ -190,10 +191,7 @@ def export_snapshot(
     """Export the first curves by stored ordinal from one committed SQLite view."""
     if not 1 <= limit <= MAX_CURVES:
         raise ValueError(f"Choose a curve limit from 1 to {MAX_CURVES}")
-    if database.resolve() == output.resolve():
-        raise ValueError(
-            "The output archive must be separate from the witness database"
-        )
+    check_database(database, output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=output.parent, delete_on_close=False) as temporary:
         path = Path(temporary.name)

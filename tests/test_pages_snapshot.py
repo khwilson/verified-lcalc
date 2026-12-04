@@ -4,11 +4,15 @@ import hashlib
 import json
 import sqlite3
 from contextlib import closing
+from http.client import HTTPMessage
 from pathlib import Path
+from types import SimpleNamespace
+from typing import cast
 from zipfile import ZipFile
 
 import pytest
 
+from verified_lmfdb.produce import store_browser
 from verified_lmfdb.produce.audit_reports import AUDIT_VERSION, AuditReports
 from verified_lmfdb.produce.class_one import POINTS
 from verified_lmfdb.produce.pages_snapshot import export_snapshot
@@ -190,3 +194,47 @@ def test_export_omits_presence_only_generator_proof(tmp_path: Path) -> None:
         audit = json.loads(archive.read("curves/11.a1/audit.json"))
         assert audit["status"] == "partial"
         assert audit["audit"]["proofs"] == {"anlist": proof}
+
+
+@pytest.mark.parametrize("suffix", ["", "-wal", "-shm", "-journal"])
+def test_export_cannot_overwrite_the_database_or_sidecars(
+    tmp_path: Path, suffix: str
+) -> None:
+    database = tmp_path / "catalogue.sqlite"
+    seed_database(database)
+    path = database.with_name(database.name + suffix)
+    with closing(sqlite3.connect(database)) as writer:
+        writer.execute("PRAGMA journal_mode = WAL")
+        with writer:
+            writer.execute("UPDATE lmfdb_curves_v1 SET status = 'generated'")
+        original = path.read_bytes() if path.exists() else None
+        if suffix in ("-wal", "-shm"):
+            assert original
+        with pytest.raises(ValueError, match="Destination aliases a protected input"):
+            export_snapshot(database, path)
+        assert (path.read_bytes() if path.exists() else None) == original
+        assert writer.execute("SELECT count(*) FROM lmfdb_curves_v1").fetchone() == (3,)
+
+
+def test_local_witness_wordmark_links_to_root(monkeypatch: pytest.MonkeyPatch) -> None:
+    handler = object.__new__(store_browser.BrowserHandler)
+    handler.server = cast(
+        store_browser.BrowserServer, SimpleNamespace(server_port=8003, catalogue=None)
+    )
+    handler.headers = HTTPMessage()
+    handler.headers["Host"] = "127.0.0.1:8003"
+    handler.path = "/curves/11.a1/witness"
+    responses: list[tuple[int, bytes]] = []
+    monkeypatch.setattr(
+        store_browser.BrowserHandler,
+        "send",
+        lambda _handler, status, body, _content_type: responses.append((status, body)),
+    )
+    handler.dispatch(start=False)
+    [(status, body)] = responses
+    assert status == 200
+    assert b'class="wordmark" href="/"' in body
+    assert (
+        'class="wordmark" href="./"'
+        in (store_browser.STATIC / "witness.html").read_text()
+    )
