@@ -29,7 +29,7 @@ RANK, SPECIAL, ABC = "ec.q.analytic_rank", "ec.special_value", "ec.q.abc_quality
 SLOTS = {RANK: "analyticRank", SPECIAL: "specialValue", ABC: "abcQuality"}
 CLAIM_FIELDS = {RANK: "analytic_rank", SPECIAL: "special_value", ABC: "abc_quality"}
 PROPOSAL_FIELDS = {
-    RANK: {"analytic_rank", "analytic_witness", "local_data", "minimality"},
+    RANK: {"analytic_rank", "analytic_witness", "ap", "local_data", "minimality"},
     SPECIAL: {"special_value", "special_value_evidence"},
     ABC: {"abc_quality", "abc_quality_evidence"},
 }
@@ -85,6 +85,7 @@ def propose_analytic(ainvs: list[int]) -> tuple[dict[str, Any], dict[str, Any]]:
     return {
         "minimality": factors,
         "local_data": local,
+        "ap": recipe.prime_rows,
         "analytic_witness": recipe.body,
         "analytic_rank": recipe.order,
     }, {

@@ -116,10 +116,15 @@ class Equation:
                 trace += -1 if disc in squares else 1
         return trace
 
-    def an(self, limit: int) -> list[int]:
+    def an(
+        self, limit: int, *, prime_traces: dict[int, int] | None = None
+    ) -> list[int]:
         """Propose the native Dirichlet prefix, including a_0 when requested."""
         coefficients = [0, 1][:limit]
-        prime_traces = {p: self.ap(p) for p in primes(limit - 1)} if limit > 2 else {}
+        if prime_traces is None:
+            prime_traces = (
+                {p: self.ap(p) for p in primes(limit - 1)} if limit > 2 else {}
+            )
         for n in range(2, limit):
             p = next(p for p in prime_traces if n % p == 0)
             m = n // p

@@ -10,6 +10,7 @@ import pytest
 
 from verified_lmfdb.produce import class_two
 from verified_lmfdb.produce.class_two import ABC, ATTACHMENTS, RANK, SPECIAL
+from verified_lmfdb.produce.equation import primes
 from verified_lmfdb.produce.knowl import Status
 from verified_lmfdb.produce.numeric_recipe import rank_recipe
 
@@ -38,6 +39,9 @@ def test_exact_recipe_matches_existing_lean_payload(label: str) -> None:
     )
     assert recipe is not None
     assert recipe.body == {key: golden[key] for key in recipe.body}
+    assert recipe.prime_rows == [
+        [p, int(golden["coefficients"][p - 1])] for p in primes(int(params["terms"]))
+    ]
 
 
 def test_reference_decimal_parsing() -> None:
@@ -66,6 +70,7 @@ def test_keeps_independent_abc_when_analytic_route_rejects(
             {
                 "analytic_rank": 1,
                 "analytic_witness": {},
+                "ap": [],
                 "local_data": {},
                 "minimality": [],
             },
@@ -118,6 +123,15 @@ def test_blind_rank_and_value(
     corrupted = json.loads(observed)
     corrupted["analytic_witness"]["evaluator"]["tail"] = "0/1"
     with pytest.raises(ValueError, match="decide"):
+        class_two.verify(corrupted, [RANK])
+
+    corrupted = json.loads(observed)
+    rows = corrupted["ap"]
+    assert [p for p, _ in rows] == primes(
+        int(corrupted["analytic_witness"]["parameters"]["terms"])
+    )
+    rows[-1][1] += 1
+    with pytest.raises(ValueError, match="prime_coefficients_valid"):
         class_two.verify(corrupted, [RANK])
 
 

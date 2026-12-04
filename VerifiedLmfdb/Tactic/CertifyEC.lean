@@ -6,6 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.DerivativeCertification
+public import VerifiedLmfdb.Verification.NumericalPrimePrefix
 public import VerifiedLmfdb.Verification.PrattMinimality
 public import VerifiedLmfdb.Tactic.CertifyECData
 public import VerifiedLmfdb.Tactic.CertifyECPoints
@@ -182,13 +183,24 @@ def certifyAnalytic (base : Name) (central : Bool) (input : TSyntax `term) : Com
   let binding ← if central then `(($w).centralResult = some $r)
     else `(($w).derivativeResult = some $r)
   checked (base ++ `witness_eq) binding (← `(by rfl))
+  let heq := rootIdent (base ++ `result_curve_eq)
   checked (base ++ `result_curve_eq) (← `(($r).equation = $curve)) (← `(by rfl))
+  let hcoeff := rootIdent (base ++ `numerical_coefficient_prefix)
+  checked (base ++ `numerical_coefficient_prefix)
+    (← `(($r).coefficients = modelCoefficientsFromPrimeRows ($w).equation
+      ($r).termLimit (($w).primeCoefficients.getD [])))
+    (← `(by dsimp only [$r:term, $w:term]; decide +kernel))
+  let hap := rootIdent (base ++ `prime_coefficients_valid)
+  let coefficients ← `(by
+    exact ($hcoeff).trans ((EllipticWitness.modelCoefficientsFromPrimeRows_eq
+      $w ($r).termLimit $hap).trans (congrArg (fun e => modelCoefficients e ($r).termLimit)
+        ($heq).symm)))
   let hp := rootIdent (base ++ `payload_correct)
   let finiteCheck ← `(by dsimp only [$r:term]; decide +kernel)
   if central then
     checked (base ++ `payload_correct) (← `(CentralPayloadCorrect $r)) (← `(by
       unfold CentralPayloadCorrect
-      exact ⟨$finiteCheck, $finiteCheck, $finiteCheck,
+      exact ⟨$finiteCheck, $finiteCheck, $coefficients,
         $finiteCheck, $finiteCheck, $finiteCheck,
         (squareTailBound ($r).geometricUpper ($r).termLimit).getD 0,
         $finiteCheck, $finiteCheck, $finiteCheck⟩))
@@ -196,7 +208,7 @@ def certifyAnalytic (base : Name) (central : Bool) (input : TSyntax `term) : Com
     checked (base ++ `payload_correct) (← `(DerivativePayloadCorrect $r)) (← `(by
       unfold DerivativePayloadCorrect
       exact ⟨$finiteCheck, $finiteCheck, $finiteCheck,
-        $finiteCheck, $finiteCheck, $finiteCheck,
+        $coefficients, $finiteCheck, $finiteCheck,
         $finiteCheck, $finiteCheck, $finiteCheck⟩))
   let hz := rootIdent (base ++ `excludes_zero)
   checked (base ++ `excludes_zero) (← `(($r).box.excludesZero = true)) (← `(by decide +kernel))

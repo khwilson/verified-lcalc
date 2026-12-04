@@ -693,6 +693,11 @@ populate the record. At most one numerical rank candidate can be supplied.
 Numerical payloads are checked even without arithmetic witnesses, but an
 analytic-rank theorem requires checked minimality and local data. Those two
 components are also checked independently when supplied alone.
+For a numerical payload with `terms = M`, the checker can assemble the
+Dirichlet coefficients from `ap` rows that cover every prime up to `M` in
+increasing order. It checks each supplied trace once and reuses that evidence
+for both the prime-coefficient fact and the numerical payload. With absent or
+partial prime coverage, it computes the numerical prefix directly.
 All inputs use one pipeline. The command verifies every supplied supported
 witness and checks that its equations agree. It reports other JSON metadata
 without emitting claims about it. In particular, a plain `rank` or

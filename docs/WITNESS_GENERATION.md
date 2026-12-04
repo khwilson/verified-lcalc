@@ -367,6 +367,12 @@ Each phase is its own PR, and each leaves `certify_ec` unchanged.
    `ellisomat`, keeping the exhaustion proofs `claim_only` until the theory exists.
 5. Class 3 exhaustion and class 4 as the matching theory lands.
 
+The numerical recipes emit `ap` rows in increasing prime order through their
+chosen coefficient cutoff. The same computations supply the recipe's
+Dirichlet coefficients. When a numerical proposal is combined with a finite
+proposal, the merged rows retain all requested primes and require agreeing
+values at overlapping indices.
+
 ## Benchmark generation and replay separately
 
 Build the checker with `make certificates`, then run the benchmark with a new
