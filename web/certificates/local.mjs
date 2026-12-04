@@ -1,3 +1,5 @@
+import { loadAudit, loadCurve, loadSearch, published, witnessLink } from "./catalogue-source.mjs";
+
 const byId = id => document.getElementById(id);
 const format = new Intl.NumberFormat();
 const form = byId("search");
@@ -17,6 +19,9 @@ let page = 1;
 let searchRequest = 0;
 let detailRequest = 0;
 let poll;
+byId("published-certificates").hidden = !published;
+byId("snapshot-provenance").hidden = !published;
+byId("refresh").hidden = published;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -42,13 +47,6 @@ function button(text, action, className) {
   node.type = "button";
   node.addEventListener("click", action);
   return node;
-}
-
-async function request(path, options) {
-  const response = await fetch(path, options);
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error);
-  return data;
 }
 
 function updateUrl() {
@@ -77,7 +75,7 @@ async function search() {
   notice.textContent = "Loading curves…";
   delete notice.dataset.state;
   try {
-    const data = await request(`/api/curves?${params}`);
+    const data = await loadSearch(params);
     if (id !== searchRequest) return;
     const total = Object.values(data.progress).reduce((a, b) => a + b, 0);
     const pending = data.progress.pending || 0;
@@ -148,7 +146,8 @@ function knowlRow(row, proofBoxes, startAudit) {
   if (row.status === "verified") {
     const proof = element("details", undefined, "knowl-disclosure");
     const body = element("div");
-    body.append(button("Audit in Lean", startAudit));
+    if (published) body.textContent = "Loading the saved proof audit…";
+    else body.append(button("Audit in Lean", startAudit));
     proofBoxes.set(row.knowl, body);
     proof.append(element("summary", "Axioms, hypotheses and Lean statement"), body);
     article.append(proof);
@@ -229,10 +228,18 @@ async function showAudit(label, box, proofBoxes, start = false) {
   if (start) box.textContent = "Requesting the Lean audit…";
   const retry = () => showAudit(label, box, proofBoxes, true);
   try {
-    const report = await request(`/api/curves/${label}/audit`, start ? {method: "POST"} : undefined);
+    const report = await loadAudit(label, start);
     if (selected !== label || !box.isConnected) return;
     if (report.status === "complete") showAuditedProofs(box, report.audit, proofBoxes);
-    else if (report.status === "unavailable") box.textContent = "An audit is available after a knowl verifies.";
+    else if (published) {
+      const message = {
+        missing: "No proof audit was saved for this witness.",
+        unavailable: "This snapshot has no verified result to audit for this curve.",
+        error: "The saved Lean audit did not complete.",
+      }[report.status];
+      box.textContent = message;
+      for (const body of proofBoxes.values()) body.textContent = message;
+    } else if (report.status === "unavailable") box.textContent = "An audit is available after a knowl verifies.";
     else if (auditProgress[report.status]) {
       const message = auditProgress[report.status];
       if (box.textContent !== message) box.textContent = message;
@@ -250,7 +257,11 @@ async function showAudit(label, box, proofBoxes, start = false) {
         button("Audit in Lean", retry, "primary"));
     }
   } catch (error) {
-    if (box.isConnected) box.replaceChildren(element("p", error.message), button("Retry Lean audit", retry));
+    if (!box.isConnected) return;
+    box.replaceChildren(element("p", error.message));
+    if (published) {
+      for (const body of proofBoxes.values()) body.textContent = error.message;
+    } else box.append(button("Retry Lean audit", retry));
   }
 }
 
@@ -274,7 +285,7 @@ async function showCurve(label, focus = false) {
   byId("workspace").setAttribute("data-detail", "");
   detail.replaceChildren(element("p", `Loading ${label}…`));
   try {
-    const curve = await request(`/api/curves/${label}`);
+    const curve = await loadCurve(label);
     if (id !== detailRequest) return;
     const heading = element("h2", curve.label);
     heading.tabIndex = -1;
@@ -290,7 +301,7 @@ async function showCurve(label, focus = false) {
     witness.append(element("h3", "Generated witness"));
     if (curve.witness_fields.length) {
       witness.append(element("p", curve.witness_fields.join(", "), "field-list"),
-        link("View exact witness", `/curves/${label}/witness`));
+        link("View exact witness", witnessLink(label)));
     } else witness.append(element("p", "Awaiting generation."));
     const checked = element("section", undefined, "detail-section");
     const proofBoxes = new Map();

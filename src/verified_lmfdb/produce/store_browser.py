@@ -19,8 +19,7 @@ import typer
 from verified_lmfdb.paths import ROOT
 from verified_lmfdb.produce.audit_reports import AuditReports
 from verified_lmfdb.produce.browser_audit import audit_curve
-from verified_lmfdb.produce.browser_values import checked_values, rank_precision
-from verified_lmfdb.produce.class_two import RANK
+from verified_lmfdb.produce.browser_values import curve_detail
 
 STATIC = ROOT / "web" / "certificates"
 ASSETS = {
@@ -28,10 +27,11 @@ ASSETS = {
     "/catalogue.css": ("catalogue.css", "text/css; charset=utf-8"),
     "/local.css": ("local.css", "text/css; charset=utf-8"),
     "/local.mjs": ("local.mjs", "text/javascript; charset=utf-8"),
+    "/catalogue-source.mjs": ("catalogue-source.mjs", "text/javascript; charset=utf-8"),
     "/witness.css": ("witness.css", "text/css; charset=utf-8"),
     "/witness.mjs": ("witness.mjs", "text/javascript; charset=utf-8"),
 }
-WITNESS_PAGE = re.compile(r"/curves/[1-9][0-9]*\.[a-z]+[1-9][0-9]*/witness")
+WITNESS_PAGE = re.compile(r"/curves/([1-9][0-9]*\.[a-z]+[1-9][0-9]*)/witness")
 CURVE_PATH = re.compile(
     r"/api/curves/([1-9][0-9]*\.[a-z]+[1-9][0-9]*)(/witness\.json|/audit)?"
 )
@@ -39,6 +39,25 @@ SEARCH = re.compile(r"[a-z0-9.]{0,40}")
 CONDUCTOR = re.compile(r"([1-9][0-9]{0,14})(?:-([1-9][0-9]{0,14}))?")
 STATUSES = {"pending", "generated", "checked", "partial", "rejected", "unverified"}
 PAGE_SIZE = 30
+SEARCH_COLUMNS = """c.label, c.conductor, c.status, c.lmfdb_analytic_rank,
+    c.witness_sha256 IS NOT NULL AS has_witness,
+    (SELECT count(*) FROM lmfdb_knowl_results_v1 k
+     WHERE k.label = c.label AND k.status = 'verified') AS verified_count,
+    CASE WHEN EXISTS (SELECT 1 FROM lmfdb_knowl_results_v1 k
+      WHERE k.label = c.label AND k.knowl = 'ec.q.analytic_rank'
+        AND k.status = 'verified')
+    THEN json_extract(c.witness_json, '$.analytic_rank') END AS certified_rank"""
+
+
+def curve_knowls(db: sqlite3.Connection, label: str) -> list[dict[str, Any]]:
+    """Read the persisted knowl results in display order."""
+    return [
+        {**json.loads(saved[2]), "knowl": saved[0], "status": saved[1]}
+        for saved in db.execute(
+            "SELECT knowl, status, detail_json FROM lmfdb_knowl_results_v1 WHERE label = ? ORDER BY knowl",
+            (label,),
+        )
+    ]
 
 
 @dataclass
@@ -117,14 +136,7 @@ class Catalogue:
                 f"SELECT count(*) FROM lmfdb_curves_v1 c WHERE {where}", params
             ).fetchone()[0]
             curves = db.execute(
-                f"""SELECT c.label, c.conductor, c.status, c.lmfdb_analytic_rank,
-                c.witness_sha256 IS NOT NULL AS has_witness,
-                (SELECT count(*) FROM lmfdb_knowl_results_v1 k
-                 WHERE k.label = c.label AND k.status = 'verified') AS verified_count,
-                CASE WHEN EXISTS (SELECT 1 FROM lmfdb_knowl_results_v1 k
-                  WHERE k.label = c.label AND k.knowl = 'ec.q.analytic_rank'
-                    AND k.status = 'verified')
-                THEN json_extract(c.witness_json, '$.analytic_rank') END AS certified_rank
+                f"""SELECT {SEARCH_COLUMNS}
                 FROM lmfdb_curves_v1 c WHERE {where}
                 ORDER BY c.ordinal LIMIT ? OFFSET ?""",
                 [*params, PAGE_SIZE, (page - 1) * PAGE_SIZE],
@@ -151,13 +163,7 @@ class Catalogue:
             if row is None:
                 raise FileNotFoundError("Curve not found in this snapshot.")
             result = dict(row)
-            result["knowls"] = [
-                {**json.loads(saved[2]), "knowl": saved[0], "status": saved[1]}
-                for saved in db.execute(
-                    "SELECT knowl, status, detail_json FROM lmfdb_knowl_results_v1 WHERE label = ? ORDER BY knowl",
-                    (label,),
-                )
-            ]
+            result["knowls"] = curve_knowls(db, label)
         return result
 
     def audit_status(
@@ -262,10 +268,19 @@ class BrowserHandler(BaseHTTPRequestHandler):
                 filename, mime = asset
                 self.send(HTTPStatus.OK, (STATIC / filename).read_bytes(), mime)
                 return
-            if not start and WITNESS_PAGE.fullmatch(url.path):
+            if not start and (
+                url.path == "/witness.html" or WITNESS_PAGE.fullmatch(url.path)
+            ):
+                body = (STATIC / "witness.html").read_bytes()
+                for asset in (
+                    b'href="catalogue.css',
+                    b'href="witness.css',
+                    b'src="witness.mjs',
+                ):
+                    body = body.replace(asset, asset.replace(b'"', b'"/', 1))
                 self.send(
                     HTTPStatus.OK,
-                    (STATIC / "witness.html").read_bytes(),
+                    body,
                     "text/html; charset=utf-8",
                 )
                 return
@@ -290,16 +305,7 @@ class BrowserHandler(BaseHTTPRequestHandler):
                     )
                     return
                 if not start and target is None:
-                    payload = curve.pop("witness_json")
-                    witness = json.loads(payload) if payload else {}
-                    curve["witness_fields"] = list(witness)
-                    for row in curve["knowls"]:
-                        if row["status"] == "verified":
-                            row["values"] = checked_values(row["knowl"], witness)
-                            if row["knowl"] == RANK:
-                                row["precision"] = rank_precision(witness)
-                    curve["ainvs"] = json.loads(curve.pop("ainvs_json"))
-                    self.json(curve)
+                    self.json(curve_detail(curve))
                     return
             self.json({"error": "Page not found."}, HTTPStatus.NOT_FOUND)
         except FileNotFoundError as error:

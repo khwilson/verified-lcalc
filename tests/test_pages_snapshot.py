@@ -1,0 +1,137 @@
+"""Keep the public extract reproducible and faithful to the local catalogue."""
+
+import hashlib
+import json
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from zipfile import ZipFile
+
+import pytest
+
+from verified_lmfdb.produce.audit_reports import AUDIT_VERSION, AuditReports
+from verified_lmfdb.produce.pages_snapshot import export_snapshot
+from verified_lmfdb.produce.populate_store import SCHEMA
+from verified_lmfdb.reports.pages_snapshot import install_snapshot
+
+REVISION = "a" * 40
+WITNESS = '{"ainvs":[123456789012345678901,0,0,0,0],"anlist":[0,1]}\n'
+
+
+def seed_database(database: Path) -> str:
+    checksum = hashlib.sha256(WITNESS.encode()).hexdigest()
+    with closing(sqlite3.connect(database)) as db, db:
+        db.executescript(SCHEMA)
+        db.execute(
+            "INSERT INTO lmfdb_snapshot_v1 VALUES (1, ?)",
+            (
+                json.dumps(
+                    {
+                        "snapshot": {"raw_sha256": "a" * 64},
+                        "verifier": {
+                            "verifier_revision": REVISION,
+                            "machine": "/local/machine",
+                        },
+                    }
+                ),
+            ),
+        )
+        db.executemany(
+            """INSERT INTO lmfdb_curves_v1
+            (ordinal, label, conductor, ainvs_json, lmfdb_row_json, status, witness_json, witness_sha256)
+            VALUES (?, ?, 11, '[123456789012345678901,0,0,0,0]', '{}', ?, ?, ?)""",
+            [
+                (2, "11.a3", "generated", "{}", hashlib.sha256(b"{}").hexdigest()),
+                (0, "11.a1", "checked", WITNESS, checksum),
+                (1, "11.a2", "checked", "{ }", hashlib.sha256(b"{ }").hexdigest()),
+            ],
+        )
+        db.executemany(
+            "INSERT INTO lmfdb_knowl_results_v1 VALUES (?, 'anlist', 'verified', '{}')",
+            [("11.a1",), ("11.a2",)],
+        )
+    return checksum
+
+
+def test_export_is_exact_and_stable_when_later_curves_are_added(tmp_path: Path) -> None:
+    database = tmp_path / "catalogue.sqlite"
+    checksum = seed_database(database)
+    report = {
+        "witness_sha256": checksum,
+        "verifier_revision": REVISION,
+        "version": AUDIT_VERSION,
+        "proofs": {
+            "anlist": {
+                "statement": "exact coefficients",
+                "axioms": ["propext"],
+                "hypotheses": [],
+            }
+        },
+    }
+    AuditReports(database, REVISION).save(checksum, report=report)
+    baseline = tmp_path / "first.zip"
+    manifest = export_snapshot(database, baseline, 3)
+    assert manifest["labels"] == ["11.a1", "11.a2", "11.a3"]
+    assert manifest["audits"] == {"complete": 1, "missing": 1, "unavailable": 1}
+    assert manifest["verifier_revision"] == REVISION
+    assert "/local/" not in json.dumps(manifest)
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute(
+            """INSERT INTO lmfdb_curves_v1
+            (ordinal, label, conductor, ainvs_json, lmfdb_row_json)
+            VALUES (3, '14.a1', 14, '[0,0,0,0,0]', '{}')"""
+        )
+    repeat = tmp_path / "repeat.zip"
+    assert export_snapshot(database, repeat, 3) == manifest
+    assert repeat.read_bytes() == baseline.read_bytes()
+
+    with ZipFile(baseline) as archive:
+        index = json.loads(archive.read("index.json"))
+        assert index["curves"][0]["verified_count"] == 1
+        assert "witness_json" not in index["curves"][0]
+        raw = archive.read("curves/11.a1/witness.json")
+        assert raw == WITNESS.encode()
+        assert manifest["files"]["curves/11.a1/witness.json"]["sha256"] == checksum
+        assert json.loads(archive.read("curves/11.a1/audit.json")) == {
+            "status": "complete",
+            "audit": report,
+        }
+        detail = json.loads(archive.read("curves/11.a1/detail.json"))
+        assert detail["ainvs"][0] == "123456789012345678901"
+        assert detail["knowls"][0]["values"][0]["text"] == "[1]"
+        assert "witness_json" not in detail
+
+
+def test_install_keeps_existing_catalogue_and_rejects_unlisted_entries(
+    tmp_path: Path,
+) -> None:
+    database = tmp_path / "catalogue.sqlite"
+    seed_database(database)
+    snapshot = tmp_path / "catalogue.zip"
+    export_snapshot(database, snapshot)
+    with closing(sqlite3.connect(database)) as db:
+        assert (
+            db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name = 'lmfdb_proof_audits_v1'"
+            ).fetchone()
+            is None
+        )
+
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "index.html").write_text("Existing published companion")
+    for page in ("local.html", "witness.html"):
+        (site / page).write_text('<html lang="en">')
+    install_snapshot(site, snapshot)
+    assert 'data-catalogue-source="snapshot"' in (site / "index.html").read_text()
+    assert 'data-catalogue-source="snapshot"' in (site / "witness.html").read_text()
+    assert (site / "published.html").read_text() == "Existing published companion"
+    assert (
+        site / "witness-data/curves/11.a1/witness.json"
+    ).read_bytes() == WITNESS.encode()
+
+    with ZipFile(snapshot, "a") as archive:
+        archive.writestr("../outside.json", "{}")
+    with pytest.raises(ValueError, match="does not match its manifest"):
+        install_snapshot(site, snapshot)
+    assert not (tmp_path / "outside.json").exists()

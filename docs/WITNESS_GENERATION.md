@@ -510,6 +510,30 @@ The command skips cached audits, follows newly replayed curves, and records
 errors per curve so the remaining audits can proceed. Restarting the command
 reuses finished reports and retries errors.
 
+### Publishing the catalogue on GitHub Pages
+
+Export the first 10,000 curves in snapshot order. The exporter reads a single
+committed SQLite transaction, including its saved proof audits, so it can run
+while local generation and replay continue.
+
+```bash
+uv run --locked verified-lmfdb store export-pages \
+  output/lmfdb-sql-10000.sqlite output/witness-catalogue.zip
+shasum -a 256 output/witness-catalogue.zip
+```
+
+The ZIP contains the search index, on-demand curve details, exact witness JSON,
+saved proof audits, and a manifest with source and verifier pins and file
+digests. GitHub Pages uses the same search and witness screens as the local
+browser. Its proof disclosures show the reports saved at export time.
+
+Attach the reviewed ZIP as `witness-catalogue.zip` to a GitHub release. On
+`main`, run **Refresh certificate companion** with the release tag and the
+ZIP's SHA-256. The workflow verifies the ZIP, checks the full uncompressed site
+against the 1 GB Pages limit, and keeps the previous certificate catalogue at
+`published.html`. Pass the same inputs on later refreshes to keep serving that
+extract. Leave both inputs empty to assemble the original companion by itself.
+
 Use the local SQLite store to save a candidate you want to replay later. Build the
 checker with `make certificates`. The request file contains an integral `ainvs` array and
 may contain an `inputs` object of additional exact top-level values to bind to the candidate.

@@ -12,7 +12,22 @@ from decimal import (
 from typing import Any
 
 from verified_lmfdb.produce.class_one import LOCAL_PROJECTIONS, MINIMAL, PROJECTIONS
-from verified_lmfdb.produce.class_two import ABC, CLAIM_FIELDS, SPECIAL
+from verified_lmfdb.produce.class_two import ABC, CLAIM_FIELDS, RANK, SPECIAL
+
+
+def curve_detail(curve: dict[str, Any]) -> dict[str, Any]:
+    """Prepare the exact values shown by both catalogue frontends."""
+    payload = curve.pop("witness_json")
+    witness = json.loads(payload) if payload else {}
+    curve["witness_fields"] = list(witness)
+    curve["ainvs"] = [str(value) for value in json.loads(curve.pop("ainvs_json"))]
+    for row in curve["knowls"]:
+        if row["status"] == "verified":
+            row["values"] = checked_values(row["knowl"], witness)
+            if row["knowl"] == RANK:
+                row["precision"] = rank_precision(witness)
+    return curve
+
 
 FIELD_LABELS = {
     "absD": "Absolute minimal discriminant",
