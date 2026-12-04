@@ -33,6 +33,7 @@ from verified_lmfdb.produce import (
     knowl,
     populate_store,
     store,
+    store_browser,
 )
 from verified_lmfdb.queue import sync
 from verified_lmfdb.reports import (
@@ -103,6 +104,7 @@ produce.command("knowl")(knowl.main)
 produce.command("example")(example.main)
 app.add_typer(store.app, name="store")
 store.app.command("populate")(populate_store.main)
+store.app.command("browse")(store_browser.main)
 
 reports = group("reports", "Write and check the field ledger, roadmap and snapshots.")
 reports.command("ledger")(ledger.main)

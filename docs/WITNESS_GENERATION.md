@@ -473,6 +473,20 @@ and records which individual projections verified, were omitted, or failed.
 Use the per-knowl status to decide whether to show a submitted value as checked.
 `lmfdb_snapshot_v1` records the source and verifier revisions for the run.
 
+Browse the live database with the local certificate catalogue.
+
+```bash
+uv run --locked verified-lmfdb store browse \
+  --database /path/to/lmfdb-sql-10000.sqlite \
+  --verifier /path/to/pinned/verifier-checkout
+```
+
+The browser listens at `http://127.0.0.1:8003`. It reads the live SQLite file
+and searches by label, conductor, reference analytic rank and replay status.
+**Audit in Lean** replays a checked curve at the verifier revision recorded in
+SQLite. It shows the typed proof hypotheses separately from project axioms
+used by named theorems. Completed audits are cached beside the database.
+
 Use the local SQLite store to save a candidate you want to replay later. Build the
 checker with `make certificates`. The request file contains an integral `ainvs` array and
 may contain an `inputs` object of additional exact top-level values to bind to the candidate.
