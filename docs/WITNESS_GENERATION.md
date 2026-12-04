@@ -370,7 +370,10 @@ SQLite journal, WAL and shared-memory paths separate from the inputs and output.
 
 Each validation names the verifier Git revision and the typed proof selected for that
 knowl. The store asks Lake to refresh the checker under the shared build lock before
-loading its modules. Commit changes to the verifier and its build inputs before replay.
+loading its modules. Replay uses the committed package manifest and checks each Lake
+dependency for a clean Git checkout at the pinned revision. The validation records these
+dependency revisions. The documented Lake artifact cache configuration works with these
+source checks. Commit changes to the verifier and its build inputs before replay.
 The audit records the proof's explicit hypotheses, its kernel axiom dependencies and
 the project-specific assumptions actually used. When the checker also emits an
 unconditional legacy theorem, its axiom dependencies are shown separately. For example,

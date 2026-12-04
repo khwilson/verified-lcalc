@@ -115,6 +115,53 @@ def revision(root: Path) -> str:
         raise ValueError("Unable to identify the verifier Git revision") from error
 
 
+def pinned_dependencies(root: Path, *, allow_missing: bool = False) -> dict[str, str]:
+    """Check that Lake will load clean Git sources at the committed dependency pins."""
+    manifest = json.loads((root / "lake-manifest.json").read_text(encoding="utf-8"))
+    overrides = root / manifest.get("lakeDir", ".lake") / "package-overrides.json"
+    if overrides.exists() or overrides.is_symlink():
+        raise ValueError("Lake package overrides prevent pinned witness replay")
+    packages = root / manifest["packagesDir"]
+    revisions = {}
+    for package in manifest["packages"]:
+        name = package["name"]
+        if package["type"] != "git":
+            raise ValueError(f"Lake dependency {name} has no Git revision pin")
+        path = packages / name
+        if allow_missing and not path.exists() and not path.is_symlink():
+            continue  # Lake can initialize a missing checkout from the manifest.
+        git = ["git", "--no-optional-locks", "-C", str(path)]
+        try:
+            toplevel, actual = subprocess.check_output(
+                [*git, "rev-parse", "--show-toplevel", "HEAD"],
+                text=True,
+                stderr=subprocess.PIPE,
+            ).splitlines()
+            if Path(toplevel).resolve() != path.resolve() or actual != package["rev"]:
+                raise ValueError(
+                    f"Lake dependency {name} is not at its pinned Git revision"
+                )
+            dirty = subprocess.check_output(
+                [
+                    *git,
+                    "status",
+                    "--porcelain",
+                    "--untracked-files=all",
+                    "--ignore-submodules=none",
+                ],
+                text=True,
+                stderr=subprocess.PIPE,
+            )
+        except subprocess.CalledProcessError as error:
+            raise ValueError(
+                f"Unable to verify the pinned Git checkout of Lake dependency {name}"
+            ) from error
+        if dirty:
+            raise ValueError(f"Lake dependency {name} has uncommitted source changes")
+        revisions[name] = actual
+    return revisions
+
+
 def component_integer(value: Any) -> int:
     """Decode a bounded exact integer suitable for a generated Lean term."""
     if type(value) is int:
@@ -225,6 +272,7 @@ def audit(candidate: bytes, ainvs: tuple[int, ...], knowl: str) -> dict[str, Any
     root = checkout()
     with lock.held_or_exit(root, CHECKER_BUILD):
         verifier_revision = revision(root)
+        pinned_dependencies(root, allow_missing=True)
         # Use Lake's source and dependency traces before importing the checker.
         built = lock.run(
             CHECKER_BUILD,
@@ -238,6 +286,9 @@ def audit(candidate: bytes, ainvs: tuple[int, ...], knowl: str) -> dict[str, Any
             raise ValueError(
                 built.stdout + built.stderr or "Unable to build the verifier"
             )
+        if revision(root) != verifier_revision:
+            raise ValueError("Verifier revision changed while building")
+        dependencies = pinned_dependencies(root)
         with tempfile.TemporaryDirectory(prefix="verified-lmfdb-store-") as work:
             directory = Path(work)
             (directory / "witness.json").write_bytes(candidate)
@@ -246,6 +297,8 @@ def audit(candidate: bytes, ainvs: tuple[int, ...], knowl: str) -> dict[str, Any
             checked = invoke([str(check)])
         if revision(root) != verifier_revision:
             raise ValueError("Verifier revision changed during replay")
+        if pinned_dependencies(root) != dependencies:
+            raise ValueError("Verifier dependency revisions changed during replay")
     reports = [
         json.loads(line.removeprefix(MARKER))
         for line in checked.splitlines()
@@ -253,7 +306,7 @@ def audit(candidate: bytes, ainvs: tuple[int, ...], knowl: str) -> dict[str, Any
     ]
     if len(reports) != 1:
         raise ValueError("Lean did not emit exactly one replay audit")
-    return validation_report(reports[0], route, verifier_revision, values)
+    return validation_report(reports[0], route, verifier_revision, values, dependencies)
 
 
 def validation_report(
@@ -261,6 +314,7 @@ def validation_report(
     route: ReplayRoute,
     verifier_revision: str,
     components: dict[str, int | list[int]],
+    dependencies: dict[str, str],
 ) -> dict[str, Any]:
     """Enforce independent axiom budgets for the typed proof and legacy theorem."""
     axioms = set(report["proof_axioms"])
@@ -275,6 +329,7 @@ def validation_report(
         )
     return {
         "verifier_revision": verifier_revision,
+        "dependency_revisions": dependencies,
         "domain": route.domain,
         "components": components,
         "typed_proof": {

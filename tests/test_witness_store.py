@@ -150,14 +150,18 @@ def test_finite_typed_proof_cannot_use_project_axioms(axiom: str) -> None:
         "explicit_hypotheses": [],
     }
     with pytest.raises(ValueError, match="Unexpected typed proof axioms"):
-        store_replay.validation_report(report, store_replay.ROUTES[J], "revision", {})
+        store_replay.validation_report(
+            report, store_replay.ROUTES[J], "revision", {}, {}
+        )
     report["proof_axioms"], report["legacy_axioms"] = [], [axiom]
     with pytest.raises(ValueError, match="Unexpected legacy proof axioms"):
-        store_replay.validation_report(report, store_replay.ROUTES[J], "revision", {})
+        store_replay.validation_report(
+            report, store_replay.ROUTES[J], "revision", {}, {}
+        )
     if axiom != MODULARITY:
         with pytest.raises(ValueError, match="Unexpected legacy proof axioms"):
             store_replay.validation_report(
-                report, store_replay.ROUTES[ANALYTIC_RANK], "revision", {}
+                report, store_replay.ROUTES[ANALYTIC_RANK], "revision", {}, {}
             )
 
 
@@ -216,30 +220,44 @@ def test_replay_rebuilds_stale_artifacts_after_revision_change(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    def git(repo: Path, *args: str) -> str:
+        return subprocess.check_output(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org", *args],
+            cwd=repo,
+            text=True,
+        ).strip()
+
+    dependency = tmp_path / "dep-upstream"
+    dependency.mkdir()
+    (dependency / "lakefile.lean").write_text(
+        "import Lake\nopen Lake DSL\npackage ReplayDep\nlean_lib ReplayDep\n"
+    )
+    dependency_source = "def dependencyAccepts : Bool := true\n"
+    (dependency / "ReplayDep.lean").write_text(dependency_source)
+    git(dependency, "init", "-q")
+    git(dependency, "add", ".")
+    git(dependency, "commit", "-qm", "Pin the dependency")
+    pin = git(dependency, "rev-parse", "HEAD")
+
     shutil.copyfile(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
-    (tmp_path / ".gitignore").write_text("/.lake/\n")
+    (tmp_path / ".gitignore").write_text("/.lake/\n/dep-upstream/\n")
     (tmp_path / "lakefile.certificates.lean").write_text(
         "import Lake\nopen Lake DSL\npackage store_revision_test\nlean_lib VerifiedLmfdb\n"
+        f'require ReplayDep from git "{dependency.as_uri()}" @ "{pin}"\n'
     )
     module = tmp_path / "VerifiedLmfdb" / "Tactic" / "CertifyEC.lean"
     module.parent.mkdir(parents=True)
-    module.write_text("def storeRevisionAllowsJ : Bool := true\n")
+    module.write_text(
+        "import ReplayDep\ndef storeRevisionAllowsJ : Bool := dependencyAccepts\n"
+    )
     lake = ["lake", "-f", "lakefile.certificates.lean"]
 
-    def git(*args: str) -> None:
-        subprocess.run(
-            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org", *args],
-            cwd=tmp_path,
-            capture_output=True,
-            check=True,
-        )
-
-    git("init", "-q")
+    git(tmp_path, "init", "-q")
     lock.run(
         [*lake, "update"], root=tmp_path, cwd=tmp_path, capture_output=True, check=True
     )
-    git("add", ".")
-    git("commit", "-qm", "Accept the candidate")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "Accept the candidate")
     first = store_replay.revision(tmp_path)
     lean_source = (
         "import VerifiedLmfdb.Tactic.CertifyEC\n"
@@ -278,13 +296,39 @@ def test_replay_rebuilds_stale_artifacts_after_revision_change(
     monkeypatch.setattr(store_replay, "verifier", verifier)
     monkeypatch.setattr(store_replay, "invoke", invoke)
     data = b'{"ainvs":[0,1,0,0,4],"jinv":[-4,7]}'
-    assert store_replay.audit(data, (0, 1, 0, 0, 4), J)["verifier_revision"] == first
+    checked = store_replay.audit(data, (0, 1, 0, 0, 4), J)
+    assert checked["verifier_revision"] == first
+    assert checked["dependency_revisions"] == {"ReplayDep": pin}
+
+    packages = lock.packages_dir(tmp_path)
+    cached = packages / "ReplayDep"
+    (cached / "ReplayDep.lean").write_text("def dependencyAccepts : Bool := false\n")
+    assert store_replay.revision(tmp_path) == first
+    with pytest.raises(
+        ValueError, match="Lake dependency ReplayDep has uncommitted source changes"
+    ):
+        store_replay.audit(data, (0, 1, 0, 0, 4), J)
+    git(cached, "add", "ReplayDep.lean")
+    git(cached, "commit", "-qm", "Change the cached dependency")
+    with pytest.raises(
+        ValueError, match="Lake dependency ReplayDep is not at its pinned Git revision"
+    ):
+        store_replay.audit(data, (0, 1, 0, 0, 4), J)
+    git(cached, "checkout", "--quiet", "--detach", pin)
+
+    overrides = packages.parent / "package-overrides.json"
+    overrides.write_text('{"packages":[]}')
+    with pytest.raises(
+        ValueError, match="Lake package overrides prevent pinned witness replay"
+    ):
+        store_replay.audit(data, (0, 1, 0, 0, 4), J)
+    overrides.unlink()
 
     module.write_text("def storeRevisionAllowsJ : Bool := false\n")
     with pytest.raises(ValueError, match="Commit verifier source changes"):
         store_replay.audit(data, (0, 1, 0, 0, 4), J)
-    git("add", str(module))
-    git("commit", "-qm", "Reject the candidate")
+    git(tmp_path, "add", str(module))
+    git(tmp_path, "commit", "-qm", "Reject the candidate")
     loose_check = tmp_path / "Stale.lean"
     loose_check.write_text(lean_source)
     assert store_replay.MARKER in invoke([str(loose_check)])
@@ -329,6 +373,10 @@ def test_all_ten_matrix_curves_round_trip(tmp_path: Path) -> None:
         assert report["stored_validation"] == stored["validation"]
         current = report["validation"]
         assert current["verifier_revision"]
+        manifest = json.loads((ROOT / "lake-manifest.json").read_text())
+        assert current["dependency_revisions"] == {
+            entry["name"]: entry["rev"] for entry in manifest["packages"]
+        }
         assert current["domain"] == "finite"
         assert current["typed_proof"]["project_assumptions"] == []
         assert current["typed_proof"]["explicit_hypotheses"] == []
