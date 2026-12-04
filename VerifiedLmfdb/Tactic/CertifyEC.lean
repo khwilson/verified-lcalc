@@ -146,15 +146,15 @@ def certifyLocalData (base : Name) : CommandElabM Unit := do
     let m := rootIdent (base ++ `minimality)
     emit (← `(def $m : MinimalityWitness := $input))
     checked (base ++ `minimality_eq) (← `(($w).minimality = some $m)) (← `(by rfl))
-    let hc := rootIdent (base ++ `minimality_checked)
-    -- Repeated modular exponentiation needs additional kernel recursion depth.
-    let checkOptions (opts : Options) :=
-      if pratt.isSome then maxRecDepth.set opts (max 2048 (maxRecDepth.get opts)) else opts
-    withScope (fun scope => { scope with opts := checkOptions scope.opts }) do
-      checked (base ++ `minimality_checked) (← `(($m).Checked $curve (($w).minimalityPratt)))
-        (← `(by decide +kernel))
-    checked (base ++ `minimality_valid) (← `(($m).Valid $curve))
-      (← `(MinimalityWitness.valid_of_checked $m $curve (($w).minimalityPratt) $hc))
+    let proof ← if pratt.isSome then do
+      let hc := rootIdent (base ++ `minimality_checked)
+      let checkOptions (opts : Options) := maxRecDepth.set opts (max 2048 (maxRecDepth.get opts))
+      withScope (fun scope => { scope with opts := checkOptions scope.opts }) do
+        checked (base ++ `minimality_checked) (← `(($m).Checked $curve (($w).minimalityPratt)))
+          (← `(by decide +kernel))
+      `(MinimalityWitness.valid_of_checked $m $curve (($w).minimalityPratt) $hc)
+    else `(by decide +kernel)
+    checked (base ++ `minimality_valid) (← `(($m).Valid $curve)) proof
     let hm := rootIdent (base ++ `minimality_valid)
     let fact := rootIdent (base ++ `global_minimality_fact)
     emit (← `(def $fact : GlobalMinimalityFact $curve :=
