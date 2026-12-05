@@ -36,9 +36,9 @@ def mellinMomentCellBounds (order : ℕ) (cs : List Int) (al ah left right : Rat
   let bounds := dyadicPolynomialBounds bits dyadic cs
   let poly := Prod.map Dyadic.toRat Dyadic.toRat bounds
   let partialSum := intervalMul q poly
-  let f := (partialSum.1-rem,partialSum.2+rem)
+  let f := (partialSum.1 - rem, partialSum.2 + rem)
   let logs := logMomentBounds order left right bits
-  return roundInterval bits (intervalMul ((right-left),(right-left)) (intervalMul logs f))
+  return roundInterval bits (intervalMul (right - left, right - left) (intervalMul logs f))
 
 /-- First-moment cell bounds used by the existing derivative payload. -/
 def derivativeCellBounds := mellinMomentCellBounds 1
@@ -55,16 +55,16 @@ def mellinMomentFiniteBounds (order : ℕ) (cs : List Int) (al ah : Rat) (bits s
 def derivativeFiniteBounds := mellinMomentFiniteBounds 1
 
 /-- The bound uses log(t)<=t and monotonicity of t*exp(-alpha*t/2)
-for alpha*t>=2; the Fourier coefficient bound supplies 1/(1-8*q). -/
+for alpha*t>=2; the Fourier coefficient bound supplies 1/(1-8 * q). -/
 def derivativeInfiniteTail (al : Rat) (bits cutoff : Nat) : Option Rat :=
-  let q := (rationalExpBounds (-al*cutoff) (-al*cutoff) bits).2
-  if 0 < al ∧ 1 ≤ cutoff ∧ 2 ≤ al*cutoff ∧ 0 ≤ q ∧ 8*q < 1 then
-    some (2*cutoff/al*q/(1-8*q))
+  let q := (rationalExpBounds (-al * cutoff) (-al * cutoff) bits).2
+  if 0 < al ∧ 1 ≤ cutoff ∧ 2 ≤ al * cutoff ∧ 0 ≤ q ∧ 8 * q < 1 then
+    some (2 * cutoff / al * q / (1 - 8 * q))
   else none
 
 /-- Outward bounds for the real first derivative, obtained from the normalized
 integral enclosure and the enclosing positive Mellin scale. -/
 def DerivativeResult.realDerivativeBounds (r : DerivativeResult) : RealInterval :=
-  intervalMul (2*r.alphaLo,2*r.alphaHi) (r.box.reLo,r.box.reHi)
+  intervalMul (2 * r.alphaLo, 2 * r.alphaHi) (r.box.reLo, r.box.reHi)
 
 end VerifiedLmfdb.EllipticCurve

@@ -63,7 +63,8 @@ run_cmd do
     { Curve389.witness with mellinMoment := some (2, { secondWitness with tailUpper := 0 }) }))
   expectRejected `WrongPrefix `dirichlet_coefficients_value_valid (← `(certify_ec WrongPrefix from
     { Curve389.witness with
-      dirichletCoefficients := some (2 :: (Curve389.witness.dirichletCoefficients.getD []).drop 1) }))
+      dirichletCoefficients :=
+        some (2 :: (Curve389.witness.dirichletCoefficients.getD []).drop 1) }))
   for declaration in [``importedMellinSecond, ``exactMellinZero,
       ``Curve389.mellin_moment_fact, ``Curve37.mellin_moment_fact] do
     for axiomName in ← liftTermElabM (Lean.collectAxioms declaration) do
