@@ -596,6 +596,17 @@ def decode (j : Json) : Except String EllipticWitness := do
   let padicRegulatorClassLabel ← row.mapM fun report =>
     optionalValue report "lmfdb_iso" Json.getStr?
   let realPeriod ← decimalEnclosureClaim j (← nativeKey `realPeriod)
+  let realPeriodThreeRoots ← optionalClaim j `realPeriodThreeRoots fun data => do
+    let bracket (key : String) : Except String (ℚ × ℚ) := do
+      let endpoints ← array (← data.getObjVal? key) 2
+      unless endpoints.size == 2 do throw "Expected two rational root endpoints"
+      return (← rationalValue endpoints[0]!, ← rationalValue endpoints[1]!)
+    return {
+      root₁ := ← bracket "root1"
+      root₂ := ← bracket "root2"
+      root₃ := ← bracket "root3"
+      steps := ← nonnegativeInteger (← data.getObjVal? "steps")
+      precisionBits := ← nonnegativeInteger (← data.getObjVal? "precision_bits") }
   let tamagawaProduct ← optionalClaim j `tamagawaProduct nonnegativeInteger
   let analyticSha ← decimalEnclosureClaim j (← nativeKey `analyticSha)
   let sha ← optionalClaim j `sha nonnegativeInteger
@@ -687,6 +698,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     padicRegulator
     padicRegulatorClassLabel := padicRegulatorClassLabel.join
     realPeriod
+    realPeriodThreeRoots
     tamagawaProduct
     analyticSha
     sha

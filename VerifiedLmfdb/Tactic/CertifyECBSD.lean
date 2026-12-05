@@ -7,6 +7,7 @@ module
 
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 public import VerifiedLmfdb.Verification.Support.BSDQuotient
+public import VerifiedLmfdb.Verification.RealPeriodThreeRoots
 import VerifiedLmfdb.Verification.StoredInvariants
 
 /-! Check raw period and BSD quotient reports against proofs for the same equation. -/
@@ -32,14 +33,46 @@ private def checkEnclosureReport (base : Name) (label : Name)
           report.error.getD ($fact).error.val = ($fact).error.val))
       (← `(by constructor <;> first | rfl | decide +kernel))
 
+private def threeRootPeriodFact (base : Name) (curve : Ident) (finite : TSyntax `term)
+    (report : Option (TSyntax `term)) (hasAttachment : Bool) :
+    CommandElabM (Option (TSyntax `term)) := do
+  let some raw := report |
+    if hasAttachment then return none
+    else throwError "Three-root period evidence needs a reported real_period"
+  unless (← getEnv).contains (base ++ `global_minimality_fact) do
+    if hasAttachment then return none
+    else throwError "Three-root period evidence needs checked global minimality"
+  let minimality := rootIdent (base ++ `global_minimality_fact)
+  let enclosure := rootIdent (base ++ `real_period_three_root_enclosure)
+  emit (← `(def $enclosure : Option (RealPeriodFact $curve) :=
+    let claim : DecimalEnclosureClaim := $raw
+    (verifyRealPeriodThreeRoots $minimality $finite claim.reported
+      (claim.error.getD 0)).toOption))
+  let result ← liftTermElabM <| withTransparency .all <| whnf
+    (mkConst (base ++ `real_period_three_root_enclosure))
+  unless result.isAppOf ``Option.some do
+    unless hasAttachment do
+      logInfo m!"Unverified {base} real period: the finite brackets or requested radius failed"
+    return none
+  let valid := rootIdent (base ++ `real_period_three_roots_valid)
+  checked (base ++ `real_period_three_roots_valid)
+    (← `(($enclosure).isSome = true)) (← `(by decide +kernel))
+  some <$> `(($enclosure).get $valid)
+
 private def certifyRealPeriod (base : Name) (curve : Ident)
     (attachment : Option Ident) : CommandElabM Unit := do
   let report ← optionalInput (base ++ `witness) `realPeriod
   validateEnclosureRadius base `real_period_error_nonnegative report
-  let some fact ← attachedFact attachment `realPeriod |
-    if report.isSome then
-      logInfo m!"Unverified {base} real period: supply a proved enclosure"
+  let attached ← attachedFact attachment `realPeriod
+  let finite ← optionalInput (base ++ `witness) `realPeriodThreeRoots
+  let checkedFinite ← if let some finite := finite then
+    threeRootPeriodFact base curve finite report attached.isSome
+  else pure none
+  let some fact := checkedFinite <|> attached |
+    if report.isSome && finite.isNone then
+      logInfo m!"Unverified {base} real period: supply a proved enclosure or a three-root witness"
     return
+
   checkEnclosureReport base `real_period_report_matches report fact
   let name := rootIdent (← catalogueFactName base `realPeriod)
   emit (← `(def $name : RealPeriodFact $curve := $fact))
