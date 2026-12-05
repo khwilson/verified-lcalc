@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elliptic curve witnesses · verified-lmfdb</title>
+  <link rel="stylesheet" href="catalogue.css">
+  <link rel="stylesheet" href="local.css">
+  <script type="module" src="local.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#catalogue">Skip to the catalogue</a>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a class="wordmark" href="./">verified-lmfdb</a>
+      <nav aria-label="Sources">
+        <a href="published.html" id="published-certificates" hidden>Published certificates</a>
+        <a href="https://www.lmfdb.org/EllipticCurve/Q/">LMFDB</a>
+        <a href="https://github.com/khwilson/verified-lcalc">Repository</a>
+      </nav>
+    </div>
+  </header>
+  <main id="catalogue" class="container" tabindex="-1">
+    <header class="intro">
+      <h1>Elliptic curve witnesses</h1>
+      <div class="metrics" aria-label="Snapshot progress">
+        <div><strong id="total">—</strong><span>Curves</span></div>
+        <div><strong id="generated">—</strong><span>Witnesses generated</span></div>
+        <div><strong id="replayed">—</strong><span>Lean replays completed</span></div>
+      </div>
+    </header>
+    <form id="search" class="filters" aria-label="Find elliptic curves">
+      <label class="filter">LMFDB label <input name="q" type="search" placeholder="1174.a1" maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <label class="filter">Conductor or range <input name="conductor" placeholder="400–500" maxlength="31"></label>
+      <label class="filter">LMFDB analytic rank <input name="rank" type="number" min="0" max="100" placeholder="Any"></label>
+      <label class="filter">Replay status
+        <select name="status">
+          <option value="">All statuses</option>
+          <option value="checked">Checked</option>
+          <option value="generated">Awaiting Lean</option>
+          <option value="partial">Partially checked</option>
+          <option value="rejected">Rejected</option>
+          <option value="unverified">Unverified</option>
+          <option value="pending">Awaiting generation</option>
+        </select>
+      </label>
+      <button type="submit" class="primary">Search</button>
+      <button type="reset" id="clear">Clear</button>
+    </form>
+    <div class="workspace" id="workspace">
+      <section aria-labelledby="curve-heading">
+        <div class="list-heading">
+          <h2 id="curve-heading">Curves</h2>
+          <button id="refresh" type="button">Refresh</button>
+        </div>
+        <p id="notice" class="notice" role="status">Loading curves…</p>
+        <div class="table-wrap" id="table" hidden>
+          <table>
+            <caption class="visually-hidden">Curves and Lean replay status</caption>
+            <thead><tr><th scope="col">Curve</th><th scope="col">Conductor</th><th scope="col">LMFDB rank</th><th scope="col">Lean rank</th><th scope="col">Lean replay</th></tr></thead>
+            <tbody id="curves"></tbody>
+          </table>
+        </div>
+        <nav class="pagination" id="pagination" hidden aria-label="Curve result pages">
+          <button id="previous" type="button">Previous</button>
+          <span id="page"></span>
+          <button id="next" type="button">Next</button>
+        </nav>
+      </section>
+      <aside id="curve-detail" aria-label="Selected curve" hidden></aside>
+    </div>
+  </main>
+  <footer class="container">Curve data by <a href="https://www.lmfdb.org/citation">The LMFDB Collaboration</a> (<a href="https://www.lmfdb.org/api/options">CC BY-SA</a>). <a id="snapshot-provenance" href="witness-data/manifest.json" hidden>Snapshot provenance</a></footer>
+</body>
+</html>

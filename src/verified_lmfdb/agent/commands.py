@@ -9,6 +9,7 @@ or changes a setting. Exit codes are in `verified_lmfdb.agent.run`.
 """
 
 import fcntl
+import hashlib
 import json
 import os
 import shlex
@@ -53,7 +54,7 @@ from verified_lmfdb.agent.run import (
 )
 from verified_lmfdb.lean import cpu
 from verified_lmfdb.paths import checkout
-from verified_lmfdb.queue.sync import REPO
+from verified_lmfdb.queue.sync import APPROVE, CHANGES_REQUESTED, REPO, VERDICTS
 
 WORKER_TIMEOUT = 4 * 60 * 60.0
 REVIEW_TIMEOUT = 45 * 60.0
@@ -207,6 +208,8 @@ Fixed rules from the runner. They add to AGENTS.md and never replace it.
   `block` or `request_changes`, write the verdict in the review text.
 - Write all your findings, as Markdown, to the file
   {findings}
+  Start the file with exactly `{APPROVE}` if the change is ready to merge
+  once CI passes, or `{CHANGES_REQUESTED}` if anything blocks it.
   The runner posts that file as one comment review on commit {pull.head}. You have
   no GitHub login: do not try to post, comment, approve, merge, push or commit, and
   do not edit the files of the checkout.
@@ -254,16 +257,19 @@ def check_review_worktree(root: Path, path: Path, head: str) -> None:
 
 
 class Reservation:
-    """The local record of the reviewer run of one head, in `.agent-runs/reviews/`.
+    """A reviewer run reservation for a pinned diff, in `.agent-runs/reviews/`.
 
     While a run is active the record says `running` with its pid; another run of the
-    head is refused while that process lives, and takes over the record once it has
+    same diff is refused while that process lives, and takes over the record once it has
     died. A failed run removes the record. Only after the posted review is seen on
     GitHub on the pinned commit does the record say `done`.
     """
 
-    def __init__(self, root: Path, pr: int, head: str) -> None:
-        self.path = root / RUNS / "reviews" / f"{pr}-{head}.json"
+    def __init__(self, root: Path, pull: PullInfo, *, simulated: bool = False) -> None:
+        binding = f"{pull.base_ref}\n{pull.base_sha}\n{simulated}".encode()
+        key = hashlib.sha256(binding).hexdigest()
+        filename = f"{pull.number}-{pull.head}-{key}.json"
+        self.path = root / RUNS / "reviews" / filename
 
     def read(self) -> dict:
         try:
@@ -362,7 +368,7 @@ def review(
     the pinned pair and the TauCeti review rubrics on stdin, and writes its findings
     to `review.md` in its run directory. It has no GitHub login. The runner then
     posts the findings as one comment review on the pinned head, marked with it, and
-    checks that GitHub shows it there. A head with such a review, or with a live
+    checks that GitHub shows it there. A diff with such a review, or with a live
     reviewer run, is refused; `--force` overrides only the former. A failed run
     leaves the head free for the next run.
 
@@ -373,17 +379,18 @@ def review(
     chosen = adapter(harness_name, command_template)
     app = app_from(github_app, token_env)
     token = token_from(token_env)
+    simulated = chosen.name == "fake"
     client = GitHub(repo)
     try:
         pull = client.pull(pr)
-        reviewed = client.reviewed_heads(pr)
+        reviewed = client.reviewed(pull, simulated=simulated)
     except GhError as error:
         raise fail(str(error), USAGE) from None
-    reservation = Reservation(root, pr, pull.head)
+    reservation = Reservation(root, pull, simulated=simulated)
     reasons = []
     if pull.state != "open" or pull.merged:
         reasons.append(f"#{pr} is {'merged' if pull.merged else pull.state}")
-    if pull.head in reviewed:
+    if reviewed:
         reasons.append(f"head {pull.head} of #{pr} already has an agent review")
     held = reservation.problem()
     if held is not None and not held[1]:
@@ -435,8 +442,8 @@ def review(
         if not available(command):
             typer.echo(f"warning: {command.argv[0]} is not on PATH")
         typer.echo(
-            f"Then: post {findings} as a COMMENT review on {pull.head}, first line "
-            f"{github.REVIEW_MARKER.format(head=pull.head)}"
+            f"Then: post {findings} as a COMMENT review on {pull.head}, with its verdict, "
+            f"base and marker {github.REVIEW_MARKER.format(head=pull.head)}"
         )
         typer.echo("Brief:")
         typer.echo(brief)
@@ -483,7 +490,7 @@ def review(
             raise fail(str(error), HARNESS_FAILED) from None
         if outcome.code != OK:
             finish(outcome, run)
-        posted = post_findings(client, pull, findings, run)
+        posted = post_findings(client, pull, findings, run, simulated=simulated)
         record["review"] = posted
         write_result(run, record)
     except BaseException:
@@ -493,10 +500,12 @@ def review(
     typer.echo(f"Posted review {posted} on {pull.head}. Logs: {run}")
 
 
-def post_findings(client: GitHub, pull: PullInfo, findings: Path, run: Path) -> int:
+def post_findings(
+    client: GitHub, pull: PullInfo, findings: Path, run: Path, *, simulated: bool
+) -> int:
     """Post the harness's findings as the marked comment review of the pinned head.
 
-    Exits 1 when there are no findings, the post fails, or GitHub does not show the
+    Exits 1 when there is no valid verdict, the post fails, or GitHub does not show the
     review on that head afterwards.
     """
     try:
@@ -507,15 +516,22 @@ def post_findings(client: GitHub, pull: PullInfo, findings: Path, run: Path) -> 
         raise fail(
             f"The harness wrote no review to {findings}. Logs: {run}", HARNESS_FAILED
         )
-    marker = github.REVIEW_MARKER.format(head=pull.head)
     lines = text.splitlines()
-    if lines and github.MARKER.match(lines[0].strip()):
-        text = "\n".join(lines[1:]).strip()
+    verdict = lines[0]
+    if verdict not in VERDICTS:
+        raise fail(
+            f"The review must start with {APPROVE!r} or {CHANGES_REQUESTED!r}. Logs: {run}",
+            HARNESS_FAILED,
+        )
+    if simulated:
+        verdict = verdict.replace("Verdict:", "Simulation:", 1)
     body = run / "review-body.md"
-    body.write_text(f"{marker}\n\n{text}\n")
+    body.write_text(
+        "\n".join([verdict, *github.review_header(pull), "", *lines[1:]]) + "\n"
+    )
     try:
         posted = client.post_review(pull.number, pull.head, body)
-        confirmed = pull.head in client.reviewed_heads(pull.number)
+        confirmed = client.reviewed(pull, simulated=simulated)
     except GhError as error:
         raise fail(
             f"Posting the review failed: {error}. Logs: {run}", HARNESS_FAILED

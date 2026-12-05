@@ -8,8 +8,13 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
+from verified_lmfdb.produce import ec_witness
+from verified_lmfdb.produce.discriminant import Discriminant
 from verified_lmfdb.produce.ec_witness import build_input, report_fields
+from verified_lmfdb.produce.equation import Equation
+from verified_lmfdb.produce.mod_two_image import propose_mod_two_image
 
 ROOT = Path(__file__).resolve().parents[1]
 JOINED = ROOT / "tests/fixtures/lmfdb/112.a2-joined.json"
@@ -49,6 +54,26 @@ def produce(
     if not result.stdout:
         raise AssertionError(result.stderr)
     return result, json.loads(result.stdout), output
+
+
+class ModTwoProposalChecks(unittest.TestCase):
+    def test_replays_the_four_finite_witnesses(self) -> None:
+        for label in ("40.a2", "1040.c2", "648.a1", "11.a2"):
+            with self.subTest(curve=label):
+                fixture = ROOT / f"tests/fixtures/lmfdb/{label}-mod-two-image.json"
+                data = json.loads(fixture.read_text())
+                self.assertEqual(
+                    propose_mod_two_image(Equation(*data["ainvs"])),
+                    data["mod_two_image"],
+                )
+
+    def test_preserves_the_native_mod_two_row_when_joining(self) -> None:
+        data = joined()
+        row = next(row for row in rows(data, "ec_galrep") if row["prime"] == 2)
+        row["modell_image"] = "2B"
+        witness, _, sources = build_input(data)
+        self.assertEqual((witness["prime"], witness["modell_image"]), (2, "2B"))
+        self.assertEqual(sources["modell_image"], ["ec_galrep[2].modell_image"])
 
 
 class JoinChecks(unittest.TestCase):
@@ -147,6 +172,23 @@ class JoinChecks(unittest.TestCase):
             {"ec_galrep[0].conductor", "ec_galrep[2].conductor"},
         )
 
+    def test_partial_aplist_still_decodes_the_omitted_values(self) -> None:
+        claims = {"ainvs": [0, 0, 8, -16, 0], "aplist": ["invalid", -3]}
+        with self.assertRaisesRegex(ValueError, "canonical integer in aplist"):
+            ec_witness.propose_native(claims, [])
+
+    def test_reject_flat_input_with_caller_supplied_minimality(self) -> None:
+        data = {"ainvs": [0, 1, 0, 0, 4], "minimality": [999]}
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "witness.json"
+            previous = b"previous witness\n"
+            output.write_bytes(previous)
+            result, report, _ = produce(data, Path(directory), timeout=30)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(report["status"], "rejected")
+            self.assertIn("Supply only curve claims", report["error"])
+            self.assertEqual(output.read_bytes(), previous)
+
     def test_reject_mismatched_subject_rows_and_duplicate_prime(self) -> None:
         for corruption in (
             "isogeny class",
@@ -187,6 +229,72 @@ class JoinChecks(unittest.TestCase):
     os.environ.get("VERIFIED_LMFDB_PRODUCER_LEAN") == "1", "Lean CI only"
 )
 class KernelReplay(unittest.TestCase):
+    def test_discriminant_proposer_cannot_change_the_native_subject(self) -> None:
+        equation = [0, 1, 0, 0, 4]
+        original_propose = Discriminant.propose
+        original_invoke = ec_witness.invoke
+
+        def wrong_subject(ainvs: list[int]) -> Discriminant:
+            ainvs[:] = [0, 0, 0, -1, 0]
+            return original_propose(ainvs)
+
+        def check_input(args: list[str]) -> str:
+            if args[-1].endswith("Check.lean"):
+                staged = json.loads(
+                    Path(args[-1]).with_name("witness.json").read_text()
+                )
+                self.assertEqual(staged["ainvs"], equation)
+                self.assertEqual(staged["minimality"], ["2"] * 6)
+            return original_invoke(args)
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.json"
+            output = Path(directory) / "witness.json"
+            source.write_text(json.dumps({"ainvs": equation}))
+            previous = b'{"ainvs":[0,1,0,0,4],"minimality":[2,2,2,2,2,2,2,2,2,2,7]}\n'
+            output.write_bytes(previous)
+            with (
+                patch.object(Discriminant, "propose", side_effect=wrong_subject),
+                patch.object(ec_witness, "invoke", side_effect=check_input),
+                self.assertRaisesRegex(ValueError, r"(?s)\.minimality\.Valid"),
+            ):
+                ec_witness.produce(source, output, {})
+            self.assertEqual(output.read_bytes(), previous)
+
+    def test_order_proposer_cannot_replace_submitted_native_points(self) -> None:
+        equation = [0, 0, 0, -1, 0]
+        original = [1, 22, 1]
+        actual_invoke = ec_witness.invoke
+
+        def replace_point(equation: Any, point: list[int], limit: int) -> int:
+            self.assertEqual(point, original)
+            point[:] = [0, 0, 1]
+            return 2
+
+        def check_input(args: list[str]) -> str:
+            if args[-1].endswith("Check.lean"):
+                witness = Path(args[-1]).with_name("witness.json")
+                self.assertEqual(
+                    json.loads(witness.read_text())["torsion_generators"], [original]
+                )
+            return actual_invoke(args)
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.json"
+            output = Path(directory) / "witness.json"
+            source.write_text(
+                json.dumps({"ainvs": equation, "torsion_generators": [original]})
+            )
+            previous = b"previous witness\n"
+            output.write_bytes(previous)
+            with (
+                patch.object(ec_witness, "point_order", side_effect=replace_point),
+                patch.object(ec_witness, "invoke", side_effect=check_input),
+                self.assertRaisesRegex(ValueError, r"(?s)torsion_generators.*valid"),
+            ):
+                ec_witness.produce(source, output, {})
+            self.assertEqual(output.read_bytes(), previous)
+
     def test_native_i2_tamagawa_projection_and_corruption(self) -> None:
         data = json.loads(TAMAGAWA_17A2.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as d:

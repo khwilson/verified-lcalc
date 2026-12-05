@@ -1,9 +1,8 @@
-"""Sync the work queue's status labels with the issues and pull requests on GitHub.
+"""Sync queue labels and merge approved, CI-green PRs through GitHub.
 
 The queue is the set of issues labelled `queue`. This reads them with the `gh` CLI,
 decides which single `status:*` label each open issue should carry, and prints the
-changes. It is the `verified-lmfdb queue sync` command, a dry run unless `--apply`
-is given.
+changes alongside eligible merges. It is a dry run unless `--apply` is given.
 
 Labels follow claims, never the other way round: the claim authority is the active
 claim found by replaying an issue's comments in order (see `AGENTS.md`). GitHub has no
@@ -25,6 +24,8 @@ from urllib.parse import quote
 
 import typer
 
+from verified_lmfdb.queue.claims import Comment, active_claim
+
 REPO = "khwilson/verified-lcalc"
 DEFAULT_BRANCH = "main"
 READY = "status:ready"
@@ -37,6 +38,12 @@ STATUS_PRECEDENCE = (IN_REVIEW, IN_PROGRESS, BLOCKED, READY)
 STATUS_LABELS = frozenset(STATUS_PRECEDENCE)
 USER_ACTION = "user-action"
 NEEDS_DECISION = "needs-decision"
+MECHANICAL = "mechanical"
+APPROVE = "Verdict: Approve"
+CHANGES_REQUESTED = "Verdict: Changes Requested"
+VERDICTS = frozenset({APPROVE, CHANGES_REQUESTED})
+REQUIRED_CHECKS = frozenset({"Lean certificates and lint", "python (3.15)"})
+GITHUB_ACTIONS_APP = 15368
 
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 DIRECTIVE = re.compile(
@@ -51,8 +58,9 @@ query($owner: String!, $name: String!, $after: String) {
     pullRequests(states: OPEN, first: 50, after: $after) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number baseRefName body
+        number baseRefName body headRefOid baseRefOid isDraft mergeStateStatus
         closingIssuesReferences(first: 50) {
+          pageInfo { hasNextPage }
           nodes { number repository { nameWithOwner } }
         }
       }
@@ -85,6 +93,11 @@ class Pull:
     base: str
     body: str
     resolved: frozenset[int] | None = None
+    head: str = ""
+    base_commit: str = ""
+    draft: bool = False
+    merge_state: str = ""
+    references_complete: bool = False
 
 
 WATCHED_LABELS = STATUS_LABELS | {"queue", USER_ACTION, NEEDS_DECISION}
@@ -137,6 +150,44 @@ def closes(pull: Pull) -> set[int]:
     if pull.resolved is not None:
         return set(pull.resolved)
     return closing_targets(pull.body)
+
+
+def permitted_by_queue(
+    pull: Pull,
+    issues: list[Issue],
+    lookup: Callable[[int], str | None],
+    claimed: Callable[[int], bool],
+) -> bool:
+    """Honor linked issue blockers and active mechanical freeze dependencies."""
+    by_number = {issue.number: issue for issue in issues}
+    linked = closes(pull)
+    for number in linked:
+        if item := by_number.get(number):
+            if item.labels & {USER_ACTION, NEEDS_DECISION}:
+                return False
+            if any(lookup(blocker) != "closed" for blocker in blockers(item.body)):
+                return False
+
+    for item in issues:
+        if (
+            item.state != "open"
+            or MECHANICAL not in item.labels
+            or (not item.labels & {IN_PROGRESS, IN_REVIEW} and not claimed(item.number))
+        ):
+            continue
+        allowed = {item.number}
+        pending = [item.number]
+        while pending:
+            parent = by_number.get(pending.pop())
+            if parent is None:
+                continue
+            for number in blockers(parent.body):
+                if number not in allowed:
+                    allowed.add(number)
+                    pending.append(number)
+        if not linked or not linked <= allowed:
+            return False
+    return True
 
 
 def effective_status(labels: frozenset[str]) -> str | None:
@@ -285,15 +336,28 @@ class GhClient:
             for node in data["nodes"]:
                 base = node["baseRefName"]
                 resolved = None
+                closing = node["closingIssuesReferences"]
                 if base == DEFAULT_BRANCH:
-                    refs = node["closingIssuesReferences"]["nodes"]
+                    refs = closing["nodes"]
                     resolved = frozenset(
                         ref["number"]
                         for ref in refs
                         if ref["repository"]["nameWithOwner"].lower()
                         == self.repo.lower()
                     )
-                pulls.append(Pull(node["number"], base, node["body"] or "", resolved))
+                pulls.append(
+                    Pull(
+                        node["number"],
+                        base,
+                        node["body"] or "",
+                        resolved,
+                        node.get("headRefOid", ""),
+                        node.get("baseRefOid", ""),
+                        node.get("isDraft", False),
+                        node.get("mergeStateStatus", ""),
+                        closing.get("pageInfo", {}).get("hasNextPage") is False,
+                    )
+                )
             if not data["pageInfo"]["hasNextPage"]:
                 return pulls
             cursor = data["pageInfo"]["endCursor"]
@@ -339,17 +403,154 @@ class GhClient:
             self.runner(["-X", "DELETE", f"{base}/{quote(label, safe='')}"])
         return True
 
+    def has_claim(self, number: int) -> bool:
+        """Tell whether an open mechanical issue still has an active claim."""
+        items = self._pages(f"repos/{self.repo}/issues/{number}/comments?per_page=100")
+        return (
+            active_claim(
+                [Comment(item["id"], item.get("body") or "") for item in items]
+            )
+            is not None
+        )
+
+    def latest_verdict(self, pull: Pull) -> str | None:
+        """Read the latest trusted verdict for this head and base, if it is current."""
+        path = f"repos/{self.repo}/pulls/{pull.number}/reviews?per_page=100"
+        for review in sorted(
+            self._pages(path),
+            key=lambda item: (item.get("submitted_at") or "", item["id"]),
+            reverse=True,
+        ):
+            lines = (review.get("body") or "").splitlines()
+            if (
+                review.get("commit_id") != pull.head
+                or len(lines) < 2
+                or lines[0] not in VERDICTS
+                or lines[1] != f"Base: {pull.base}"
+                or review.get("state") == "PENDING"
+            ):
+                continue
+            login = (review.get("user") or {}).get("login")
+            if not login:
+                continue
+            collaborator = (
+                f"repos/{self.repo}/collaborators/{quote(login, safe='')}/permission"
+            )
+            permission = json.loads(self.runner([collaborator])).get("permission")
+            if permission not in {"admin", "maintain", "write"}:
+                continue
+            # A stale verdict still supersedes older reviews of this head and branch.
+            if (
+                len(lines) >= 3
+                and lines[2].startswith("Base commit: ")
+                and lines[2] != f"Base commit: {pull.base_commit}"
+            ):
+                return None
+            if review.get("state") not in {"COMMENTED", "APPROVED"}:
+                return CHANGES_REQUESTED
+            return lines[0]
+        return None
+
+    def can_merge(self, pull: Pull, issues: list[Issue]) -> bool:
+        """Require a current approval, CI-gated GitHub readiness, and queue eligibility."""
+        if (
+            pull.base != DEFAULT_BRANCH
+            or not pull.head
+            or not pull.base_commit
+            or pull.draft
+            or pull.merge_state != "CLEAN"
+            or not pull.references_complete
+            or not permitted_by_queue(pull, issues, self.issue_state, self.has_claim)
+        ):
+            return False
+        if self.latest_verdict(pull) != APPROVE:
+            return False
+        return self.required_ci_passed(pull.head)
+
+    def required_ci_passed(self, head: str) -> bool:
+        """Require both configured GitHub Actions jobs to succeed on the exact head."""
+        endpoint = f"repos/{self.repo}/branches/{DEFAULT_BRANCH}/protection/required_status_checks"
+        protection = json.loads(self.runner([endpoint]))
+        contexts = {
+            check["context"]
+            for check in protection.get("checks", [])
+            if check.get("app_id") in {None, -1, GITHUB_ACTIONS_APP}
+        }
+        if protection.get("strict") is not True or not REQUIRED_CHECKS <= contexts:
+            return False
+        endpoint = (
+            f"repos/{self.repo}/commits/{head}/check-runs?filter=latest&per_page=100"
+        )
+        pages = json.loads(self.runner(["--paginate", "--slurp", endpoint]))
+        checks = [
+            check
+            for page in pages
+            for check in page["check_runs"]
+            if check.get("head_sha") == head
+            and (check.get("app") or {}).get("id") == GITHUB_ACTIONS_APP
+            and check.get("name") in REQUIRED_CHECKS
+        ]
+        return {check["name"] for check in checks} == REQUIRED_CHECKS and all(
+            check.get("status") == "completed" and check.get("conclusion") == "success"
+            for check in checks
+        )
+
+    def merge(self, planned: Pull) -> bool:
+        """Recheck eligibility and ask GitHub to merge only the approved SHA."""
+        if not self.can_merge(planned, self.issues()):
+            return False
+        current = next(
+            (pull for pull in self.pulls() if pull.number == planned.number), None
+        )
+        if current != planned:
+            return False
+        endpoint = f"repos/{self.repo}/pulls/{planned.number}/merge"
+        data = json.loads(
+            self.runner(
+                [
+                    "-X",
+                    "PUT",
+                    endpoint,
+                    "-f",
+                    f"sha={planned.head}",
+                    "-f",
+                    "merge_method=merge",
+                ]
+            )
+        )
+        return data.get("merged") is True
+
 
 def sync(
     apply: Annotated[
         bool,
-        typer.Option("--apply", help="Write the changes. The default is a dry run."),
+        typer.Option(
+            "--apply",
+            help="Merge eligible PRs and write labels. The default is a dry run.",
+        ),
     ] = False,
     repo: Annotated[str, typer.Option(help="The repository as owner/name.")] = REPO,
 ) -> None:
-    """Print the label changes the queue needs, and make them with --apply."""
+    """Preview eligible merges and queue label changes, or perform them with --apply."""
     client = GhClient(repo)
-    plan = plan_changes(client.issues(), client.pulls(), client.issue_state)
+    issues, pulls = client.issues(), client.pulls()
+    merged = False
+    for pull in sorted(pulls, key=lambda item: item.number):
+        try:
+            if not client.can_merge(pull, issues):
+                continue
+            if not apply:
+                typer.echo(f"PR #{pull.number}: would merge approved head {pull.head}")
+            elif client.merge(pull):
+                typer.echo(f"PR #{pull.number}: merged approved head {pull.head}")
+                merged = True
+            else:
+                typer.echo(f"skipped PR #{pull.number}: merge prerequisites changed")
+        except subprocess.CalledProcessError, json.JSONDecodeError:
+            typer.echo(f"warning: could not confirm or merge PR #{pull.number}")
+    if merged:
+        issues, pulls = client.issues(), client.pulls()
+    plan = plan_changes(issues, pulls, client.issue_state)
     for change in plan.changes:
         parts = [f"+{label}" for label in change.add]
         parts += [f"-{label}" for label in change.remove]
@@ -363,5 +564,5 @@ def sync(
         typer.echo(f"warning: {warning}")
     if not plan.changes:
         typer.echo("The queue labels are up to date.")
-    elif not apply:
-        typer.echo("Dry run. Pass --apply to write these changes.")
+    if not apply:
+        typer.echo("Dry run. Pass --apply to make the listed changes.")

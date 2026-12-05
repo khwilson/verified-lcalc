@@ -4,12 +4,15 @@ version = "0.1.0"
 description = "Development and benchmark tools for the Lean certificate library"
 requires-python = ">=3.15"
 dependencies = [
+    "sqlalchemy>=2.0.58,<2.1",
     "typer>=0.29.3",
 ]
 
 [project.optional-dependencies]
 # `verified-lmfdb lmfdb download-sql` connects to the LMFDB SQL mirror.
 sql = ["psycopg[binary]>=3.3,<4"]
+# Published wheels bundle PARI 2.19.1, which the generator checks at runtime.
+pari = ["cypari2==2.2.9"]
 
 [project.scripts]
 verified-lmfdb = "verified_lmfdb.cli:app"

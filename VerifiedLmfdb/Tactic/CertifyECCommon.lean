@@ -33,6 +33,7 @@ deriving instance ToExpr for PrecisionPolicy
 deriving instance ToExpr for Box
 deriving instance ToExpr for TateWitness
 deriving instance ToExpr for WildData
+deriving instance ToExpr for PrattNode
 deriving instance ToExpr for MinimalityWitness
 deriving instance ToExpr for CentralResult
 deriving instance ToExpr for DerivativeResult
@@ -52,6 +53,8 @@ deriving instance ToExpr for AdelicGeneratorsClaim
 deriving instance ToExpr for TorsionGrowthFieldClaim
 deriving instance ToExpr for CanonicalHeightsClaim
 deriving instance ToExpr for Sum
+deriving instance ToExpr for ModTwoCubicWitness
+deriving instance ToExpr for ModTwoImageWitness
 deriving instance ToExpr for EllipticWitness
 
 

@@ -27,6 +27,7 @@ from typing import Annotated, Any
 import typer
 
 from verified_lmfdb.paths import ROOT, checkout
+from verified_lmfdb.reports.pages_snapshot import SHA256, install_snapshot
 
 TAG = re.compile(r"ec-certificates-[0-9]+-[0-9]+")
 REVISION = re.compile(r"[0-9a-f]{40}")
@@ -282,7 +283,9 @@ def publish_release(tag: str, export_dir: Path, gh: Runner = run_gh) -> None:
     )
 
 
-def assemble_site(tag: str, site_dir: Path, gh: Runner = run_gh) -> None:
+def assemble_site(
+    tag: str, site_dir: Path, gh: Runner = run_gh, *, snapshot: Path | None = None
+) -> None:
     """Assemble the Pages companion with the catalogues of published batch releases."""
     revision = environment("GITHUB_SHA")
     repository = environment("GITHUB_REPOSITORY")
@@ -318,6 +321,8 @@ def assemble_site(tag: str, site_dir: Path, gh: Runner = run_gh) -> None:
                 str(site_dir / "catalogs" / name),
             ]
         )
+    if snapshot is not None:
+        install_snapshot(site_dir, snapshot)
 
 
 def release(
@@ -339,7 +344,21 @@ def site(
         ),
     ],
     site_dir: Annotated[Path, typer.Argument(help="The directory to assemble.")],
+    snapshot_archive: Annotated[
+        Path | None, typer.Option(help="Exported witness catalogue ZIP.")
+    ] = None,
+    snapshot_sha256: Annotated[
+        str | None, typer.Option(help="Expected SHA-256 of the exported ZIP.")
+    ] = None,
 ) -> None:
     """Assemble the Pages companion from web/certificates and published catalogues."""
     checkout()
-    assemble_site(tag, site_dir)
+    if snapshot_sha256 is not None and (
+        snapshot_archive is None
+        or not SHA256.fullmatch(snapshot_sha256)
+        or file_sha256(snapshot_archive) != snapshot_sha256
+    ):
+        raise typer.BadParameter(
+            "The snapshot archive must match the supplied SHA-256."
+        )
+    assemble_site(tag, site_dir, snapshot=snapshot_archive)

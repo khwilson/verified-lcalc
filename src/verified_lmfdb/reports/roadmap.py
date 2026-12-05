@@ -409,6 +409,11 @@ def field_stages(
             'for row in selected.get("ec_galrep"',
             "Passes the curve conductor as a candidate in the Galois-representation source scope.",
         ),
+        "galrep_mod_two_candidate": (
+            "implemented",
+            "mod_two = propose_mod_two_image(equation)",
+            "Proposes a finite two-division cubic witness and checks the native prime-two label when present.",
+        ),
         "join_metadata": (
             "metadata_only",
             "JOIN_METADATA =",

@@ -67,6 +67,27 @@ rank requires separate evidence.
 The result can be checked again with `certify_ec MyCurve from_json "witness.json"`
 from a Lean file adjacent to the output.
 
+## Check a large discriminant prime
+
+The usual `minimality` list contains prime factors of the absolute discriminant
+with multiplicity. To supply Pratt evidence, use the object form with the
+same list under `primes` and a `pratt` array. Each node gives its `prime`, a
+primitive-root candidate `root`, and the `factors` of `prime - 1` as
+`[prime, exponent]` pairs. Order nodes so dependencies occur before the nodes that use them.
+With this array present, any prime above 4096 must have a checked node. Smaller
+primes can use decidable primality directly. An omitted or null `pratt` field
+selects the ordinary primality check. An empty array supplies no Lucas nodes.
+
+```bash
+uv run --locked --extra pari --no-build-package cypari2 verified-lmfdb \
+  produce knowl ec.discriminant curve.json --pratt --output witness.json
+```
+
+PARI proposes factors and roots from the input equation. Lean checks the Lucas
+nodes in dependency order, checks that the factors multiply to the absolute
+discriminant, and proves local minimality. A successful command supplies the
+usual typed discriminant and global-minimality Facts.
+
 ## Inspect field coverage for a native capture
 
 Run the field ledger against the checked-in 112.a2 capture from the repository
@@ -672,6 +693,11 @@ populate the record. At most one numerical rank candidate can be supplied.
 Numerical payloads are checked even without arithmetic witnesses, but an
 analytic-rank theorem requires checked minimality and local data. Those two
 components are also checked independently when supplied alone.
+For a numerical payload with `terms = M`, the checker can assemble the
+Dirichlet coefficients from `ap` rows that cover every prime up to `M` in
+increasing order. It checks each supplied trace once and reuses that evidence
+for both the prime-coefficient fact and the numerical payload. With absent or
+partial prime coverage, it computes the numerical prefix directly.
 All inputs use one pipeline. The command verifies every supplied supported
 witness and checks that its equations agree. It reports other JSON metadata
 without emitting claims about it. In particular, a plain `rank` or
@@ -794,16 +820,34 @@ primes as a finite set, rejects repetitions and composites, and checks the
 radical by multiplying over the proved support. The results are available
 through `Name.certificate.nonmaxPrimes`.
 
-For `modell_image`, submit the label and its `prime` from the local row.
-Attach `IntegralCurveProofs.modPrimeImage` with an exact image on the full
-geometric prime torsion and a conjugacy proof against the supported Sutherland
-label. The result is available at `Name.certificate.modPrimeImage`.
+For `modell_image`, submit the label and `prime` from the local row.
+An `IntegralCurveProofs.modPrimeImage` attachment supplies the exact geometric
+prime-torsion image and a conjugacy proof for the Sutherland label. Retrieve it
+through `Name.certificate.galoisRepModellImage` and its `row` projection.
+
+At prime two, `mod_two_image` accepts finite JSON evidence. Supply the label
+and one of these case objects. Roots use the command's exact rational format.
+
+| Case | Witness data | Checked label |
+| --- | --- | --- |
+| `split` | `roots` gives three distinct rational roots. | `2Cs` |
+| `linear_quadratic` | `root` gives the rational root of the cubic. Lean checks the complementary quadratic discriminant. | `2B` |
+| `irreducible` | `reduction_prime` gives an odd prime where the cubic has no root. Omit it or use `null` to check all rational root candidates. | `2Cn` for square discriminant, `2G` otherwise. |
+
+The `modTwo` projection of `Name.certificate.galoisRepModellImage` gives the
+typed `ModTwoImageFact` for the action on all four points killed by two over the
+cubic's splitting field. Its `correct` theorem identifies the exact subgroup
+in a suitable basis. Supply `mod_two_image` by itself for a full image when the
+LMFDB exception table omits the prime-two row. A submitted prime-two row must
+agree with the checked label. The single-curve producer tries small odd primes
+and rational root candidates directly from the equation.
+
 For `modell_images`, attach `IntegralCurveProofs.modPrimeImages` with one
 checked image per label in report order. The optional coverage field proves
 that the list accounts for exactly the non-surjective residual primes, given
 geometric non-CM and all-prime image evidence. Use the list's membership
-theorem `ModPrimeImageListFact.exists_of_mem_labels` to retrieve a verified
-entry from `Name.certificate.modPrimeImages`.
+theorem `ModPrimeImageListFact.exists_of_mem_labels` on the `listing` projection
+of `Name.certificate.galoisRepModellImage`.
 
 For `elladic_image`, submit the native label and its `prime` and attach
 `IntegralCurveProofs.padicImage`. The evidence identifies the exact Tate

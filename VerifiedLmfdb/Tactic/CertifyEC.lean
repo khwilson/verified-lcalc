@@ -6,6 +6,8 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.DerivativeCertification
+public import VerifiedLmfdb.Verification.NumericalPrimePrefix
+public import VerifiedLmfdb.Verification.PrattMinimality
 public import VerifiedLmfdb.Tactic.CertifyECData
 public import VerifiedLmfdb.Tactic.CertifyECPoints
 public import VerifiedLmfdb.Tactic.CertifyECInvariants
@@ -140,11 +142,20 @@ open Lean Elab Command Meta EllipticCurve NumberField
 def certifyLocalData (base : Name) : CommandElabM Unit := do
   let w := rootIdent (base ++ `witness)
   let curve := rootIdent (base ++ `curve)
+  let pratt ← optionalInput (base ++ `witness) `minimalityPratt
   if let some input ← optionalInput (base ++ `witness) `minimality then
     let m := rootIdent (base ++ `minimality)
     emit (← `(def $m : MinimalityWitness := $input))
     checked (base ++ `minimality_eq) (← `(($w).minimality = some $m)) (← `(by rfl))
-    checked (base ++ `minimality_valid) (← `(($m).Valid $curve)) (← `(by decide +kernel))
+    let proof ← if pratt.isSome then do
+      let hc := rootIdent (base ++ `minimality_checked)
+      let checkOptions (opts : Options) := maxRecDepth.set opts (max 2048 (maxRecDepth.get opts))
+      withScope (fun scope => { scope with opts := checkOptions scope.opts }) do
+        checked (base ++ `minimality_checked) (← `(($m).Checked $curve (($w).minimalityPratt)))
+          (← `(by decide +kernel))
+      `(MinimalityWitness.valid_of_checked $m $curve (($w).minimalityPratt) $hc)
+    else `(by decide +kernel)
+    checked (base ++ `minimality_valid) (← `(($m).Valid $curve)) proof
     let hm := rootIdent (base ++ `minimality_valid)
     let fact := rootIdent (base ++ `global_minimality_fact)
     emit (← `(def $fact : GlobalMinimalityFact $curve :=
@@ -152,6 +163,8 @@ def certifyLocalData (base : Name) : CommandElabM Unit := do
     checked (base ++ `global_minimal)
       (← `(WeierstrassCurve.IsGlobalMinimal (NumberField.RingOfIntegers ℚ)
         (($curve).baseChange ℚ))) (← `(($fact).correct))
+  else if pratt.isSome then
+    throwError "Pratt evidence requires a minimality factorization"
   if let some input ← optionalInput (base ++ `witness) `localData then
     let d := rootIdent (base ++ `localData)
     emit (← `(def $d : WildData := $input))
@@ -170,13 +183,24 @@ def certifyAnalytic (base : Name) (central : Bool) (input : TSyntax `term) : Com
   let binding ← if central then `(($w).centralResult = some $r)
     else `(($w).derivativeResult = some $r)
   checked (base ++ `witness_eq) binding (← `(by rfl))
+  let heq := rootIdent (base ++ `result_curve_eq)
   checked (base ++ `result_curve_eq) (← `(($r).equation = $curve)) (← `(by rfl))
+  let hcoeff := rootIdent (base ++ `numerical_coefficient_prefix)
+  checked (base ++ `numerical_coefficient_prefix)
+    (← `(($r).coefficients = modelCoefficientsFromPrimeRows ($w).equation
+      ($r).termLimit (($w).primeCoefficients.getD [])))
+    (← `(by dsimp only [$r:term, $w:term]; decide +kernel))
+  let hap := rootIdent (base ++ `prime_coefficients_valid)
+  let coefficients ← `(by
+    exact ($hcoeff).trans ((EllipticWitness.modelCoefficientsFromPrimeRows_eq
+      $w ($r).termLimit $hap).trans (congrArg (fun e => modelCoefficients e ($r).termLimit)
+        ($heq).symm)))
   let hp := rootIdent (base ++ `payload_correct)
   let finiteCheck ← `(by dsimp only [$r:term]; decide +kernel)
   if central then
     checked (base ++ `payload_correct) (← `(CentralPayloadCorrect $r)) (← `(by
       unfold CentralPayloadCorrect
-      exact ⟨$finiteCheck, $finiteCheck, $finiteCheck,
+      exact ⟨$finiteCheck, $finiteCheck, $coefficients,
         $finiteCheck, $finiteCheck, $finiteCheck,
         (squareTailBound ($r).geometricUpper ($r).termLimit).getD 0,
         $finiteCheck, $finiteCheck, $finiteCheck⟩))
@@ -184,7 +208,7 @@ def certifyAnalytic (base : Name) (central : Bool) (input : TSyntax `term) : Com
     checked (base ++ `payload_correct) (← `(DerivativePayloadCorrect $r)) (← `(by
       unfold DerivativePayloadCorrect
       exact ⟨$finiteCheck, $finiteCheck, $finiteCheck,
-        $finiteCheck, $finiteCheck, $finiteCheck,
+        $coefficients, $finiteCheck, $finiteCheck,
         $finiteCheck, $finiteCheck, $finiteCheck⟩))
   let hz := rootIdent (base ++ `excludes_zero)
   checked (base ++ `excludes_zero) (← `(($r).box.excludesZero = true)) (← `(by decide +kernel))

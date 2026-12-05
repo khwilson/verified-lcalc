@@ -20,6 +20,24 @@ namespace VerifiedLmfdb
 
 open EllipticCurve
 
+/-- Finite evidence for the factorization type of the two-division cubic. -/
+inductive ModTwoCubicWitness where
+  /-- Three proposed distinct rational roots. -/
+  | split (r s t : ℚ)
+  /-- A rational root whose complementary factor should be irreducible. -/
+  | linearQuadratic (r : ℚ)
+  /-- An odd prime for the no-root test, or a request to check all rational root candidates. -/
+  | irreducible (reductionPrime : Option ℕ)
+  deriving Repr, DecidableEq
+
+/-- Finite cubic evidence and the proposed Sutherland label for the image at two. -/
+structure ModTwoImageWitness where
+  /-- The proposed way to check the factorization type. -/
+  cubic : ModTwoCubicWitness
+  /-- The label to compare with the image determined by the cubic. -/
+  label : String
+  deriving Repr, DecidableEq
+
 /-- The single input record for elliptic-curve certification. `none` means that
 no data of that kind was supplied; `some []` is an explicitly supplied empty
 list, not a claim of completeness. Numerical results are rank candidates;
@@ -74,6 +92,8 @@ structure EllipticWitness where
   adelicImage : Option (Nat × String) := none
   /-- A reported residual image at its source row's prime. -/
   modPrimeImage : Option (Nat × String) := none
+  /-- Finite two-division cubic evidence for a single image at prime two. -/
+  modTwoImage : Option ModTwoImageWitness := none
   /-- The reported curve-level residual image labels. -/
   modPrimeImages : Option (List String) := none
   /-- A source prime and its prime-adic image label. -/
@@ -210,6 +230,8 @@ structure EllipticWitness where
   derivativeResult : Option DerivativeResult := none
   /-- Prime factorization witness for minimality of the supplied equation. -/
   minimality : Option MinimalityWitness := none
+  /-- Optional Lucas checks for the large primes in the minimality factorization. -/
+  minimalityPratt : Option (List PrattNode) := none
   /-- Transcripts at 2 and 3 for the arithmetic conductor and root number. -/
   localData : Option WildData := none
   deriving Repr, DecidableEq

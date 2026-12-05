@@ -8,7 +8,7 @@ import typer
 
 from verified_lmfdb.agent import commands as agent_commands
 from verified_lmfdb.agent import worker as agent_worker
-from verified_lmfdb.bench import certify_ec
+from verified_lmfdb.bench import certify_ec, witness_pipeline, witness_profile
 from verified_lmfdb.lean import (
     cache_roots,
     check,
@@ -25,7 +25,18 @@ from verified_lmfdb.lean import (
     style,
 )
 from verified_lmfdb.lmfdb import capture, download_sql
-from verified_lmfdb.produce import ec_witness, example
+from verified_lmfdb.produce import (
+    audit_all,
+    class_one,
+    class_two,
+    ec_witness,
+    example,
+    knowl,
+    pages_snapshot,
+    populate_store,
+    store,
+    store_browser,
+)
 from verified_lmfdb.queue import sync
 from verified_lmfdb.reports import (
     contracts,
@@ -89,7 +100,15 @@ lmfdb.command("replay")(capture.replay)
 
 produce = group("produce", "Propose witnesses; Lean checks everything they claim.")
 produce.command("ec-witness")(ec_witness.main)
+produce.command("class-one")(class_one.main)
+produce.command("class-two")(class_two.main)
+produce.command("knowl")(knowl.main)
 produce.command("example")(example.main)
+app.add_typer(store.app, name="store")
+store.app.command("populate")(populate_store.main)
+store.app.command("browse")(store_browser.main)
+store.app.command("audit-all")(audit_all.main)
+store.app.command("export-pages")(pages_snapshot.main)
 
 reports = group("reports", "Write and check the field ledger, roadmap and snapshots.")
 reports.command("ledger")(ledger.main)
@@ -106,3 +125,5 @@ publish.command("site")(publish_catalog.site)
 
 bench = group("bench", "Benchmark the Lean certificate checker.")
 bench.command("certify-ec")(certify_ec.main)
+bench.command("witness-pipeline")(witness_pipeline.main)
+bench.command("witness-profile")(witness_profile.main)
