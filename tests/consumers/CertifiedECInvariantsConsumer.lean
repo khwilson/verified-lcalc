@@ -152,6 +152,21 @@ namespace FactConstructors
 
 open VerifiedLmfdb
 
+#guard ((verifyJInvariant (curve := Invariants37.curve) (110592 / 37)).toOption.map
+  JInvariantFact.j) == some (110592 / 37)
+#guard (verifyJInvariant (curve := Invariants37.curve) 0).toOption.isNone
+
+/-- The executable comparison gives the exact rational j-invariant. -/
+theorem constructed_j_invariant : (Invariants37.curve.baseChange ℚ).j = 110592 / 37 := by
+  let fact := (verifyJInvariant (curve := Invariants37.curve) (110592 / 37)).toOption.get
+    (by decide +kernel)
+  have value : fact.j = 110592 / 37 := by decide +kernel
+  exact fact.correct.trans value
+
+/-- The same typed result is available through the imported aggregate. -/
+theorem aggregate_j_invariant : (Invariants37.curve.baseChange ℚ).j = 110592 / 37 :=
+  (Invariants37.certificate.jInvariant.get (by rfl)).correct
+
 private def minimality : GlobalMinimalityFact Invariants37.curve :=
   (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl))
 
@@ -226,7 +241,7 @@ theorem constructed_semistability :
 open Lean Elab Command in
 run_cmd do
   for name in [``shared_minimality, ``constructed_discriminant, ``constructed_semistability,
-      ``constructed_conductor,
+      ``constructed_conductor, ``constructed_j_invariant, ``aggregate_j_invariant,
       ``reused_prerequisite_discriminant] do
     for axiomName in ← liftTermElabM (Lean.collectAxioms name) do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
