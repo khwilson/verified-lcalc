@@ -74,6 +74,9 @@
   types. Facts live in one module and the certificate has one optional field per
   knowl. Per-prime knowls hold rows with their own `correct` and exhaustive bad-prime
   coverage. Document data/proof fields and inductive constructors.
+- When a Fact's `correct` is a conjunction, name each proposition and write
+  `correct` as the conjunction of those names. Use local `let` bindings or
+  existing named predicates over the Fact's data. Keep a single proof field.
 - Maintainer-approved constructor design (2026-12-03): parsing produces ordinary
   untrusted data. Store curves/transcripts once, establish shared prerequisite
   Facts during verification, and pass them to verification constructors. A Fact

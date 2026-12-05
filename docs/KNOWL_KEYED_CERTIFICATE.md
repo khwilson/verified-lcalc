@@ -47,6 +47,26 @@ their existing indexed evidence structures.
 Transcripts are supplied once, checked once, and their named results are reused.
 Constructors consume already established Facts where appropriate.
 
+### Conjunctive correctness
+
+A Fact with several guarantees names each proposition and states `correct`
+as the conjunction of those names. Bind the propositions in the type of
+`correct` using `let`, or reuse existing named predicates over the Fact's
+data. Consumers can use named projection theorems under `Verification/`
+to obtain individual guarantees.
+
+For a local Tamagawa row, the Fact's data are its prime, Kodaira symbol
+and Tamagawa number. Its `correct` field can name the two equalities as follows.
+
+```lean
+  correct :
+    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
+    let E := curve.baseChange ℚ
+    let kodaira_eq := E.reductionSymbol (RationalLocalRing (prime : ℕ)) = symbol
+    let tamagawa_eq := E.tamagawaNumberAt (rationalPlace (prime : ℕ)) = value
+    kodaira_eq ∧ tamagawa_eq
+```
+
 ## Layering rule: `Certificate` holds data, Props and approved specifications
 
 The `Certificate` directory holds structures, inductives and type/Prop-valued definitions, which are the
