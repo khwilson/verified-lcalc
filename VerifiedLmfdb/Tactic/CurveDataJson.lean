@@ -492,6 +492,8 @@ def decode (j : Json) : Except String EllipticWitness := do
     integralCoordinates := (integralCoordinates.push (x, y)).push (x, -y - b)
   unless integralCoordinates.size ≤ 8192 do throw "Too many integral coordinates"
   let numIntegralPoints ← optionalClaim j `numIntegralPoints nonnegativeInteger
+  let integralPointObstructionModulus ←
+    optionalValue j "integral_point_obstruction_modulus" nonnegativeInteger
   let generatorCoordinates ← optionalClaim j `generatorCoordinates weightedCoordinates
   let generatorCount ← optionalClaim j `generatorCount nonnegativeInteger
   let algebraicRank ← algebraicRankClaim j
@@ -690,6 +692,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     integralCoordinates := pointData
     integralFiberRoots
     numIntegralPoints
+    integralPointObstructionModulus
     generatorCoordinates
     generatorCount
     algebraicRank

@@ -37,30 +37,16 @@ def certifyCompleteIntegralPoints (base : Name) (support count : Option (TSyntax
   let input ← match support with
     | some input => pure input
     | none =>
-      let rootsInput ← optionalInput (base ++ `witness) `integralFiberRoots
-      let candidate ← `( (($witness).integralFiberRoots.map List.isEmpty).getD false &&
-        EllipticCurve.computePointCount $curve 2 == 1)
-      if !count.isSome || !rootsInput.isSome then
-        if count.isSome then
-          logInfo m!"Unverified {base} num_int_pts: supply exhaustive abscissa support"
+      unless count.isSome do return
+      let modulus ← (← optionalInput (base ++ `witness) `integralPointObstructionModulus)
+        |>.getDM `(2)
+      let candidate ← `(if ($witness).integralFiberRoots = some [] then
+        (verifyEmptyIntegralPointsFromCongruenceObstruction (curve := $curve) $modulus 0).toOption
+        else none)
+      unless ← hasOptionalProof candidate `num_int_pts do
+        logInfo m!"Unverified {base} num_int_pts: supply exhaustive abscissa support"
         return
-      if ← hasOptionalProof (← `(if $candidate then some () else none)) `num_int_pts then
-        let noModTwo ← `(∀ x y : ZMod 2,
-          ¬ (($curve).baseChange (ZMod 2)).toAffine.Equation x y)
-        let noModTwoProof ← `(by
-          simp only [WeierstrassCurve.Affine.equation_iff]
-          decide +kernel)
-        let noModName := rootIdent (base ++ `integral_points_no_mod_two)
-        checked (base ++ `integral_points_no_mod_two) (← `($noModTwo)) noModTwoProof
-        let emptyRootsProof ← `(by decide +kernel)
-        let support ← `(IntegralXSupport.ofNoAffinePointsMod $noModName)
-        checked (base ++ `integral_points_empty_native_xcoords)
-          (← `(($witness).integralFiberRoots = some [])) emptyRootsProof
-        pure support
-      else
-        if count.isSome then
-          logInfo m!"Unverified {base} num_int_pts: supply exhaustive abscissa support"
-        return
+      `((($candidate).get (by rfl)).support)
   let validName := base ++ `integral_fiber_roots_valid
   unless (← getEnv).contains validName do
     logInfo m!"Unverified {base} num_int_pts: supply the checked integral fiber roots"

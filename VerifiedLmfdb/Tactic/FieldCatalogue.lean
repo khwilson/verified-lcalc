@@ -313,8 +313,8 @@ private def stored : List Route :=
     flat ["curvedata"] "num_int_pts" vl[`EllipticWitness.numIntegralPoints] `num_int_pts
       [vl[`EllipticCertificate.integralPoints], vl[`IntegralPointsFact.complete],
         vl[`CompleteIntegralPointFacts.integralPoints_card]]
-      "Exact count given exhaustive abscissa support. Otherwise checks a lower bound."
-      [vl[`IntegralCurveProofs.integralXSupport]]
+      "Exact count given exhaustive support or a residue obstruction. Otherwise a lower bound."
+      [vl[`IntegralCurveProofs.integralXSupport], vl[`EllipticWitness.integralPointObstructionModulus]]
       (verify := vl[`CertifyEC.certifyCompleteIntegralPoints]),
     flat ["curvedata"] "optimality" vl[`EllipticWitness.optimality] `optimality
       [vl[`EllipticCertificate.optimal], vl[`OptimalFact.correct]]
@@ -648,6 +648,13 @@ def extensions : List Path :=
       [vl[`EllipticCertificate.modularParametrization], vl[`ModularParametrizationFacts.degree_eq]]
       "Independently checked minimum map, differential and period evidence."
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
+    checkedPath ["integral_point_obstruction_modulus"]
+      [vl[`EllipticWitness.integralPointObstructionModulus]] `num_int_pts
+      [vl[`EllipticCertificate.integralPoints], vl[`IntegralPointsFact.complete],
+        vl[`CompleteIntegralPointFacts.integralPoints_card]]
+      "An empty native abscissa list with a checked affine residue obstruction at 2, 3 or 4."
+      [vl[`EllipticWitness.integralFiberRoots], vl[`EllipticWitness.numIntegralPoints]]
+      (verify := vl[`verifyEmptyIntegralPointsFromCongruenceObstruction]),
     checkedPath ["ap"] [vl[`EllipticWitness.primeCoefficients]] `ap_correct
       [vl[`EllipticCertificate.primeCoefficients], vl[`PrimeCoefficientsFact.correct]]
       "Explicit prime-indexed coefficient pairs."
