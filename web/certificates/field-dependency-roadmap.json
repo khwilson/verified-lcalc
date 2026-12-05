@@ -1502,7 +1502,7 @@
         {
           "declaration": "VerifiedLmfdb.IsogenyClassDegreeFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 939,
+          "line": 922,
           "role": "output",
           "route": "ec_classdata.class_deg#route:0"
         },
@@ -1557,7 +1557,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.isogenyClassDegree"
             },
             {
-              "line": 939,
+              "line": 922,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyClassDegreeFact.correct"
             }
@@ -1585,7 +1585,7 @@
               "role": "output"
             },
             {
-              "line": 939,
+              "line": 922,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyClassDegreeFact.correct",
               "role": "output"
@@ -1727,7 +1727,7 @@
         {
           "declaration": "VerifiedLmfdb.IsogenyClassFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1105,
+          "line": 1088,
           "role": "output",
           "route": "ec_classdata.class_size#route:0"
         },
@@ -1782,7 +1782,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.isogenyClass"
             },
             {
-              "line": 1105,
+              "line": 1088,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyClassFact.correct"
             }
@@ -1810,7 +1810,7 @@
               "role": "output"
             },
             {
-              "line": 1105,
+              "line": 1088,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyClassFact.correct",
               "role": "output"
@@ -2175,7 +2175,7 @@
         {
           "declaration": "VerifiedLmfdb.IsogenyMatrixFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 949,
+          "line": 932,
           "role": "output",
           "route": "ec_classdata.isogeny_matrix#route:0"
         },
@@ -2230,7 +2230,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.isogenyMatrix"
             },
             {
-              "line": 949,
+              "line": 932,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyMatrixFact.correct"
             }
@@ -2258,7 +2258,7 @@
               "role": "output"
             },
             {
-              "line": 949,
+              "line": 932,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyMatrixFact.correct",
               "role": "output"
@@ -2850,7 +2850,7 @@
         {
           "declaration": "VerifiedLmfdb.CremonaLabelFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 975,
+          "line": 958,
           "role": "output",
           "route": "ec_curvedata.Ciso#route:0"
         },
@@ -2912,7 +2912,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.cremonaCatalogue"
             },
             {
-              "line": 975,
+              "line": 958,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.CremonaLabelFact.correct"
             },
@@ -2945,7 +2945,7 @@
               "role": "output"
             },
             {
-              "line": 975,
+              "line": 958,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.CremonaLabelFact.correct",
               "role": "output"
@@ -3093,7 +3093,7 @@
         {
           "declaration": "VerifiedLmfdb.CremonaLabelFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 975,
+          "line": 958,
           "role": "output",
           "route": "ec_curvedata.Clabel#route:0"
         },
@@ -3155,7 +3155,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.cremonaCatalogue"
             },
             {
-              "line": 975,
+              "line": 958,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.CremonaLabelFact.correct"
             },
@@ -3188,7 +3188,7 @@
               "role": "output"
             },
             {
-              "line": 975,
+              "line": 958,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.CremonaLabelFact.correct",
               "role": "output"
@@ -3336,7 +3336,7 @@
         {
           "declaration": "VerifiedLmfdb.CremonaLabelFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 975,
+          "line": 958,
           "role": "output",
           "route": "ec_curvedata.Cnumber#route:0"
         },
@@ -3398,7 +3398,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.cremonaCatalogue"
             },
             {
-              "line": 975,
+              "line": 958,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.CremonaLabelFact.correct"
             },
@@ -3431,7 +3431,7 @@
               "role": "output"
             },
             {
-              "line": 975,
+              "line": 958,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.CremonaLabelFact.correct",
               "role": "output"
@@ -4124,7 +4124,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 920,
+          "line": 903,
           "role": "output",
           "route": "ec_curvedata.adelic_genus#route:0"
         },
@@ -4200,7 +4200,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepAdelicImage"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous"
             },
@@ -4243,7 +4243,7 @@
               "role": "output"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
               "role": "output"
@@ -4403,7 +4403,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 920,
+          "line": 903,
           "role": "output",
           "route": "ec_curvedata.adelic_index#route:0"
         },
@@ -4472,7 +4472,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepAdelicImage"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous"
             },
@@ -4510,7 +4510,7 @@
               "role": "output"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
               "role": "output"
@@ -4664,7 +4664,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 920,
+          "line": 903,
           "role": "output",
           "route": "ec_curvedata.adelic_level#route:0"
         },
@@ -4733,7 +4733,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepAdelicImage"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous"
             },
@@ -4771,7 +4771,7 @@
               "role": "output"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
               "role": "output"
@@ -5610,7 +5610,7 @@
         {
           "declaration": "VerifiedLmfdb.IsogenyClassDegreeFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 939,
+          "line": 922,
           "role": "output",
           "route": "ec_curvedata.class_deg#route:0"
         },
@@ -5665,7 +5665,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.isogenyClassDegree"
             },
             {
-              "line": 939,
+              "line": 922,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyClassDegreeFact.correct"
             }
@@ -5693,7 +5693,7 @@
               "role": "output"
             },
             {
-              "line": 939,
+              "line": 922,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyClassDegreeFact.correct",
               "role": "output"
@@ -5835,7 +5835,7 @@
         {
           "declaration": "VerifiedLmfdb.IsogenyClassFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1105,
+          "line": 1088,
           "role": "output",
           "route": "ec_curvedata.class_size#route:0"
         },
@@ -5890,7 +5890,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.isogenyClass"
             },
             {
-              "line": 1105,
+              "line": 1088,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyClassFact.correct"
             }
@@ -5918,7 +5918,7 @@
               "role": "output"
             },
             {
-              "line": 1105,
+              "line": 1088,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyClassFact.correct",
               "role": "output"
@@ -6060,7 +6060,7 @@
         {
           "declaration": "VerifiedLmfdb.ComplexMultiplicationFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 959,
+          "line": 942,
           "role": "output",
           "route": "ec_curvedata.cm#route:0"
         },
@@ -6122,7 +6122,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.complexMultiplication"
             },
             {
-              "line": 959,
+              "line": 942,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.ComplexMultiplicationFact.correct"
             },
@@ -6155,7 +6155,7 @@
               "role": "output"
             },
             {
-              "line": 959,
+              "line": 942,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.ComplexMultiplicationFact.correct",
               "role": "output"
@@ -6786,7 +6786,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepElladicImageFact.listing",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 910,
+          "line": 893,
           "role": "output",
           "route": "ec_curvedata.elladic_images#route:0"
         },
@@ -6855,7 +6855,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepElladicImage"
             },
             {
-              "line": 910,
+              "line": 893,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepElladicImageFact.listing"
             },
@@ -6893,7 +6893,7 @@
               "role": "output"
             },
             {
-              "line": 910,
+              "line": 893,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepElladicImageFact.listing",
               "role": "output"
@@ -7290,7 +7290,7 @@
         {
           "declaration": "VerifiedLmfdb.FaltingsHeightIndexFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1054,
+          "line": 1037,
           "role": "output",
           "route": "ec_curvedata.faltings_index#route:0"
         },
@@ -7359,7 +7359,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.faltingsIndex"
             },
             {
-              "line": 1054,
+              "line": 1037,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.FaltingsHeightIndexFact.correct"
             },
@@ -7397,7 +7397,7 @@
               "role": "output"
             },
             {
-              "line": 1054,
+              "line": 1037,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.FaltingsHeightIndexFact.correct",
               "role": "output"
@@ -7551,7 +7551,7 @@
         {
           "declaration": "VerifiedLmfdb.FaltingsAreaRatioFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1064,
+          "line": 1047,
           "role": "output",
           "route": "ec_curvedata.faltings_ratio#route:0"
         },
@@ -7613,7 +7613,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.faltingsRatio"
             },
             {
-              "line": 1064,
+              "line": 1047,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.FaltingsAreaRatioFact.correct"
             },
@@ -7646,7 +7646,7 @@
               "role": "output"
             },
             {
-              "line": 1064,
+              "line": 1047,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.FaltingsAreaRatioFact.correct",
               "role": "output"
@@ -7792,7 +7792,7 @@
         {
           "declaration": "VerifiedLmfdb.IntrinsicTorsionOrderFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 968,
+          "line": 951,
           "role": "output",
           "route": "ec_curvedata.intrinsic_torsion#route:0"
         },
@@ -7847,7 +7847,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.intrinsicTorsion"
             },
             {
-              "line": 968,
+              "line": 951,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IntrinsicTorsionOrderFact.correct"
             },
@@ -7874,7 +7874,7 @@
               "role": "output"
             },
             {
-              "line": 968,
+              "line": 951,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IntrinsicTorsionOrderFact.correct",
               "role": "output"
@@ -8241,7 +8241,7 @@
         {
           "declaration": "VerifiedLmfdb.IsogenyMatrixFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 949,
+          "line": 932,
           "role": "output",
           "route": "ec_curvedata.isogeny_degrees#route:0"
         },
@@ -8296,7 +8296,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.isogenyMatrix"
             },
             {
-              "line": 949,
+              "line": 932,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyMatrixFact.correct"
             }
@@ -8324,7 +8324,7 @@
               "role": "output"
             },
             {
-              "line": 949,
+              "line": 932,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IsogenyMatrixFact.correct",
               "role": "output"
@@ -9571,7 +9571,7 @@
         {
           "declaration": "VerifiedLmfdb.MinimalTwistFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1022,
+          "line": 1005,
           "role": "output",
           "route": "ec_curvedata.min_quad_twist_ainvs#route:0"
         },
@@ -9640,7 +9640,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.minimumQuadraticTwist"
             },
             {
-              "line": 1022,
+              "line": 1005,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.MinimalTwistFact.correct"
             },
@@ -9678,7 +9678,7 @@
               "role": "output"
             },
             {
-              "line": 1022,
+              "line": 1005,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.MinimalTwistFact.correct",
               "role": "output"
@@ -9832,7 +9832,7 @@
         {
           "declaration": "VerifiedLmfdb.MinimalTwistFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1022,
+          "line": 1005,
           "role": "output",
           "route": "ec_curvedata.min_quad_twist_disc#route:0"
         },
@@ -9901,7 +9901,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.minimumQuadraticTwist"
             },
             {
-              "line": 1022,
+              "line": 1005,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.MinimalTwistFact.correct"
             },
@@ -9939,7 +9939,7 @@
               "role": "output"
             },
             {
-              "line": 1022,
+              "line": 1005,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.MinimalTwistFact.correct",
               "role": "output"
@@ -10093,7 +10093,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepModellImageFact.listing",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 896,
+          "line": 879,
           "role": "output",
           "route": "ec_curvedata.modell_images#route:0"
         },
@@ -10162,7 +10162,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepModellImage"
             },
             {
-              "line": 896,
+              "line": 879,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepModellImageFact.listing"
             },
@@ -10200,7 +10200,7 @@
               "role": "output"
             },
             {
-              "line": 896,
+              "line": 879,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepModellImageFact.listing",
               "role": "output"
@@ -10354,7 +10354,7 @@
         {
           "declaration": "VerifiedLmfdb.ModulusImagesFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1036,
+          "line": 1019,
           "role": "output",
           "route": "ec_curvedata.modm_images#route:0"
         },
@@ -10423,7 +10423,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.modulusImages"
             },
             {
-              "line": 1036,
+              "line": 1019,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.ModulusImagesFact.correct"
             },
@@ -10461,7 +10461,7 @@
               "role": "output"
             },
             {
-              "line": 1036,
+              "line": 1019,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.ModulusImagesFact.correct",
               "role": "output"
@@ -10615,7 +10615,7 @@
         {
           "declaration": "VerifiedLmfdb.MaximalElladicGaloisRepFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 988,
+          "line": 971,
           "role": "output",
           "route": "ec_curvedata.nonmax_primes#route:0"
         },
@@ -10677,7 +10677,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.nonmaxPrimes"
             },
             {
-              "line": 988,
+              "line": 971,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.MaximalElladicGaloisRepFact.correct"
             },
@@ -10710,7 +10710,7 @@
               "role": "output"
             },
             {
-              "line": 988,
+              "line": 971,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.MaximalElladicGaloisRepFact.correct",
               "role": "output"
@@ -10858,7 +10858,7 @@
         {
           "declaration": "VerifiedLmfdb.MaximalElladicGaloisRepFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 988,
+          "line": 971,
           "role": "output",
           "route": "ec_curvedata.nonmax_rad#route:0"
         },
@@ -10920,7 +10920,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.nonmaxPrimes"
             },
             {
-              "line": 988,
+              "line": 971,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.MaximalElladicGaloisRepFact.correct"
             },
@@ -10953,7 +10953,7 @@
               "role": "output"
             },
             {
-              "line": 988,
+              "line": 971,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.MaximalElladicGaloisRepFact.correct",
               "role": "output"
@@ -12223,7 +12223,7 @@
         {
           "declaration": "VerifiedLmfdb.RegulatorFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1072,
+          "line": 1055,
           "role": "output",
           "route": "ec_curvedata.regulator#route:0"
         },
@@ -12278,7 +12278,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.regulator"
             },
             {
-              "line": 1072,
+              "line": 1055,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.RegulatorFact.correct"
             }
@@ -12306,7 +12306,7 @@
               "role": "output"
             },
             {
-              "line": 1072,
+              "line": 1055,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.RegulatorFact.correct",
               "role": "output"
@@ -12820,7 +12820,7 @@
         {
           "declaration": "VerifiedLmfdb.SerreInvariantsFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 998,
+          "line": 981,
           "role": "output",
           "route": "ec_curvedata.serre_invariants#route:0"
         },
@@ -12882,7 +12882,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.serreInvariants"
             },
             {
-              "line": 998,
+              "line": 981,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.SerreInvariantsFact.correct"
             },
@@ -12915,7 +12915,7 @@
               "role": "output"
             },
             {
-              "line": 998,
+              "line": 981,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.SerreInvariantsFact.correct",
               "role": "output"
@@ -13063,7 +13063,7 @@
         {
           "declaration": "VerifiedLmfdb.AnalyticShaOrderFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1015,
+          "line": 998,
           "role": "output",
           "route": "ec_curvedata.sha#route:0"
         },
@@ -13125,7 +13125,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.roundedAnalyticSha"
             },
             {
-              "line": 1015,
+              "line": 998,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.AnalyticShaOrderFact.correct"
             },
@@ -13158,7 +13158,7 @@
               "role": "output"
             },
             {
-              "line": 1015,
+              "line": 998,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.AnalyticShaOrderFact.correct",
               "role": "output"
@@ -13306,7 +13306,7 @@
         {
           "declaration": "VerifiedLmfdb.AnalyticShaOrderFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1015,
+          "line": 998,
           "role": "output",
           "route": "ec_curvedata.sha_primes#route:0"
         },
@@ -13375,7 +13375,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.roundedAnalyticSha"
             },
             {
-              "line": 1015,
+              "line": 998,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.AnalyticShaOrderFact.correct"
             },
@@ -13413,7 +13413,7 @@
               "role": "output"
             },
             {
-              "line": 1015,
+              "line": 998,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.AnalyticShaOrderFact.correct",
               "role": "output"
@@ -14234,7 +14234,7 @@
         {
           "declaration": "VerifiedLmfdb.SzpiroRatioFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1006,
+          "line": 989,
           "role": "output",
           "route": "ec_curvedata.szpiro_ratio#route:0"
         },
@@ -14296,7 +14296,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.modifiedSzpiroRatio"
             },
             {
-              "line": 1006,
+              "line": 989,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.SzpiroRatioFact.correct"
             },
@@ -14329,7 +14329,7 @@
               "role": "output"
             },
             {
-              "line": 1006,
+              "line": 989,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.SzpiroRatioFact.correct",
               "role": "output"
@@ -14711,7 +14711,7 @@
         {
           "declaration": "VerifiedLmfdb.TorsionPrimeSupportFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1095,
+          "line": 1078,
           "role": "output",
           "route": "ec_curvedata.torsion_primes#route:0"
         },
@@ -14787,7 +14787,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.torsionPrimes"
             },
             {
-              "line": 1095,
+              "line": 1078,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionPrimeSupportFact.correct"
             },
@@ -14820,7 +14820,7 @@
               "role": "output"
             },
             {
-              "line": 1095,
+              "line": 1078,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionPrimeSupportFact.correct",
               "role": "output"
@@ -14983,7 +14983,7 @@
         {
           "declaration": "VerifiedLmfdb.TorsionSubgroupFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1087,
+          "line": 1070,
           "role": "output",
           "route": "ec_curvedata.torsion_structure#route:0"
         },
@@ -15059,7 +15059,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.torsionSubgroup"
             },
             {
-              "line": 1087,
+              "line": 1070,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionSubgroupFact.correct"
             },
@@ -15092,7 +15092,7 @@
               "role": "output"
             },
             {
-              "line": 1087,
+              "line": 1070,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionSubgroupFact.correct",
               "role": "output"
@@ -15257,7 +15257,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepAdelicImageFact.generators",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 918,
+          "line": 901,
           "role": "output",
           "route": "ec_galrep.adelic_gens#route:0"
         },
@@ -15326,7 +15326,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepAdelicImage"
             },
             {
-              "line": 918,
+              "line": 901,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.generators"
             },
@@ -15364,7 +15364,7 @@
               "role": "output"
             },
             {
-              "line": 918,
+              "line": 901,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.generators",
               "role": "output"
@@ -15529,7 +15529,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 920,
+          "line": 903,
           "role": "output",
           "route": "ec_galrep.adelic_image#route:0"
         },
@@ -15591,7 +15591,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepAdelicImage"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous"
             },
@@ -15624,7 +15624,7 @@
               "role": "output"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
               "role": "output"
@@ -16022,7 +16022,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepElladicImageFact.row",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 908,
+          "line": 891,
           "role": "output",
           "route": "ec_galrep.elladic_image#route:0"
         },
@@ -16084,7 +16084,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepElladicImage"
             },
             {
-              "line": 908,
+              "line": 891,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepElladicImageFact.row"
             },
@@ -16117,7 +16117,7 @@
               "role": "output"
             },
             {
-              "line": 908,
+              "line": 891,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepElladicImageFact.row",
               "role": "output"
@@ -16534,7 +16534,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepModellImageFact.row",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 892,
+          "line": 875,
           "role": "output",
           "route": "ec_galrep.modell_image#route:0"
         },
@@ -16562,14 +16562,14 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepModellImageFact.modTwo",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 900,
+          "line": 883,
           "role": "output",
           "route": "ec_galrep.modell_image#route:1"
         },
         {
           "declaration": "VerifiedLmfdb.ModTwoImageFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 886,
+          "line": 869,
           "role": "output",
           "route": "ec_galrep.modell_image#route:1"
         },
@@ -16617,7 +16617,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepModellImage"
             },
             {
-              "line": 892,
+              "line": 875,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepModellImageFact.row"
             },
@@ -16650,7 +16650,7 @@
               "role": "output"
             },
             {
-              "line": 892,
+              "line": 875,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepModellImageFact.row",
               "role": "output"
@@ -16705,12 +16705,12 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepModellImage"
             },
             {
-              "line": 900,
+              "line": 883,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepModellImageFact.modTwo"
             },
             {
-              "line": 886,
+              "line": 869,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.ModTwoImageFact.correct"
             }
@@ -16738,13 +16738,13 @@
               "role": "output"
             },
             {
-              "line": 900,
+              "line": 883,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepModellImageFact.modTwo",
               "role": "output"
             },
             {
-              "line": 886,
+              "line": 869,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.ModTwoImageFact.correct",
               "role": "output"
@@ -16907,7 +16907,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepModellImageFact.row",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 892,
+          "line": 875,
           "role": "output",
           "route": "ec_galrep.prime#route:0"
         },
@@ -16942,7 +16942,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepElladicImageFact.row",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 908,
+          "line": 891,
           "role": "output",
           "route": "ec_galrep.prime#route:1"
         },
@@ -16977,7 +16977,7 @@
         {
           "declaration": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 920,
+          "line": 903,
           "role": "output",
           "route": "ec_galrep.prime#route:2"
         },
@@ -17037,7 +17037,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepModellImage"
             },
             {
-              "line": 892,
+              "line": 875,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepModellImageFact.row"
             },
@@ -17070,7 +17070,7 @@
               "role": "output"
             },
             {
-              "line": 892,
+              "line": 875,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepModellImageFact.row",
               "role": "output"
@@ -17124,7 +17124,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepElladicImage"
             },
             {
-              "line": 908,
+              "line": 891,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepElladicImageFact.row"
             },
@@ -17157,7 +17157,7 @@
               "role": "output"
             },
             {
-              "line": 908,
+              "line": 891,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepElladicImageFact.row",
               "role": "output"
@@ -17211,7 +17211,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.galoisRepAdelicImage"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous"
             },
@@ -17244,7 +17244,7 @@
               "role": "output"
             },
             {
-              "line": 920,
+              "line": 903,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
               "role": "output"
@@ -17432,7 +17432,7 @@
         {
           "declaration": "VerifiedLmfdb.IwasawaInvariantsFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1044,
+          "line": 1027,
           "role": "output",
           "route": "ec_iwasawa.iwdata#route:0"
         },
@@ -17501,7 +17501,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.iwasawa"
             },
             {
-              "line": 1044,
+              "line": 1027,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IwasawaInvariantsFact.correct"
             },
@@ -17539,7 +17539,7 @@
               "role": "output"
             },
             {
-              "line": 1044,
+              "line": 1027,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IwasawaInvariantsFact.correct",
               "role": "output"
@@ -17691,7 +17691,7 @@
         {
           "declaration": "VerifiedLmfdb.IwasawaInvariantsFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1044,
+          "line": 1027,
           "role": "output",
           "route": "ec_iwasawa.iwp0#route:0"
         },
@@ -17760,7 +17760,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.iwasawa"
             },
             {
-              "line": 1044,
+              "line": 1027,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IwasawaInvariantsFact.correct"
             },
@@ -17798,7 +17798,7 @@
               "role": "output"
             },
             {
-              "line": 1044,
+              "line": 1027,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.IwasawaInvariantsFact.correct",
               "role": "output"
@@ -22356,7 +22356,7 @@
         {
           "declaration": "VerifiedLmfdb.CanonicalHeightFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1080,
+          "line": 1063,
           "role": "output",
           "route": "ec_mwbsd.heights#route:0"
         },
@@ -22411,7 +22411,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.canonicalHeight"
             },
             {
-              "line": 1080,
+              "line": 1063,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.CanonicalHeightFact.correct"
             }
@@ -22439,7 +22439,7 @@
               "role": "output"
             },
             {
-              "line": 1080,
+              "line": 1063,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.CanonicalHeightFact.correct",
               "role": "output"
@@ -24798,7 +24798,7 @@
         {
           "declaration": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1117,
+          "line": 1100,
           "role": "output",
           "route": "ec_padic.lmfdb_iso#route:0"
         },
@@ -24860,7 +24860,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -24893,7 +24893,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -24949,7 +24949,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -24982,7 +24982,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -25389,7 +25389,7 @@
         {
           "declaration": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1117,
+          "line": 1100,
           "role": "output",
           "route": "ec_padic.p#route:0"
         },
@@ -25470,7 +25470,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -25519,7 +25519,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -25592,7 +25592,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -25641,7 +25641,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -26058,7 +26058,7 @@
         {
           "declaration": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1117,
+          "line": 1100,
           "role": "output",
           "route": "ec_padic.prec#route:0"
         },
@@ -26139,7 +26139,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -26188,7 +26188,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -26261,7 +26261,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -26310,7 +26310,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -26727,7 +26727,7 @@
         {
           "declaration": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1117,
+          "line": 1100,
           "role": "output",
           "route": "ec_padic.unit#route:0"
         },
@@ -26815,7 +26815,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -26869,7 +26869,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -26948,7 +26948,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -27002,7 +27002,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -27425,7 +27425,7 @@
         {
           "declaration": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 1117,
+          "line": 1100,
           "role": "output",
           "route": "ec_padic.val#route:0"
         },
@@ -27492,7 +27492,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -27531,7 +27531,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -27592,7 +27592,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.storedPadicRegulator"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct"
             },
@@ -27631,7 +27631,7 @@
               "role": "output"
             },
             {
-              "line": 1117,
+              "line": 1100,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
               "role": "output"
@@ -28036,7 +28036,7 @@
         {
           "declaration": "VerifiedLmfdb.TorsionGrowthFact.field",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 927,
+          "line": 910,
           "role": "output",
           "route": "ec_torsion_growth.degree#route:0"
         },
@@ -28104,7 +28104,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.torsionGrowth"
             },
             {
-              "line": 927,
+              "line": 910,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionGrowthFact.field"
             },
@@ -28143,7 +28143,7 @@
               "role": "output"
             },
             {
-              "line": 927,
+              "line": 910,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionGrowthFact.field",
               "role": "output"
@@ -28574,7 +28574,7 @@
         {
           "declaration": "VerifiedLmfdb.TorsionGrowthFact.field",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 927,
+          "line": 910,
           "role": "output",
           "route": "ec_torsion_growth.field#route:0"
         },
@@ -28656,7 +28656,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.torsionGrowth"
             },
             {
-              "line": 927,
+              "line": 910,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionGrowthFact.field"
             },
@@ -28705,7 +28705,7 @@
               "role": "output"
             },
             {
-              "line": 927,
+              "line": 910,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionGrowthFact.field",
               "role": "output"
@@ -29670,7 +29670,7 @@
         {
           "declaration": "VerifiedLmfdb.TorsionGrowthFact.subgroup",
           "module": "VerifiedLmfdb.Certificate.Facts",
-          "line": 929,
+          "line": 912,
           "role": "output",
           "route": "ec_torsion_growth.torsion#route:0"
         },
@@ -29752,7 +29752,7 @@
               "name": "VerifiedLmfdb.EllipticCertificate.torsionGrowth"
             },
             {
-              "line": 929,
+              "line": 912,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionGrowthFact.subgroup"
             },
@@ -29801,7 +29801,7 @@
               "role": "output"
             },
             {
-              "line": 929,
+              "line": 912,
               "module": "VerifiedLmfdb.Certificate.Facts",
               "name": "VerifiedLmfdb.TorsionGrowthFact.subgroup",
               "role": "output"
@@ -31773,7 +31773,7 @@
       "label": "VerifiedLmfdb.CremonaLabelFact.correct",
       "declaration": "VerifiedLmfdb.CremonaLabelFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 975,
+      "line": 958,
       "dependency_layer": 0
     },
     {
@@ -31953,7 +31953,7 @@
       "label": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
       "declaration": "VerifiedLmfdb.GaloisRepAdelicImageFact.simultaneous",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 920,
+      "line": 903,
       "dependency_layer": 0
     },
     {
@@ -32169,7 +32169,7 @@
       "label": "VerifiedLmfdb.IsogenyClassDegreeFact.correct",
       "declaration": "VerifiedLmfdb.IsogenyClassDegreeFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 939,
+      "line": 922,
       "dependency_layer": 0
     },
     {
@@ -32214,7 +32214,7 @@
       "label": "VerifiedLmfdb.IsogenyClassFact.correct",
       "declaration": "VerifiedLmfdb.IsogenyClassFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1105,
+      "line": 1088,
       "dependency_layer": 0
     },
     {
@@ -32241,7 +32241,7 @@
       "label": "VerifiedLmfdb.ComplexMultiplicationFact.correct",
       "declaration": "VerifiedLmfdb.ComplexMultiplicationFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 959,
+      "line": 942,
       "dependency_layer": 0
     },
     {
@@ -32358,7 +32358,7 @@
       "label": "VerifiedLmfdb.GaloisRepElladicImageFact.listing",
       "declaration": "VerifiedLmfdb.GaloisRepElladicImageFact.listing",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 910,
+      "line": 893,
       "dependency_layer": 0
     },
     {
@@ -32457,7 +32457,7 @@
       "label": "VerifiedLmfdb.FaltingsHeightIndexFact.correct",
       "declaration": "VerifiedLmfdb.FaltingsHeightIndexFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1054,
+      "line": 1037,
       "dependency_layer": 0
     },
     {
@@ -32511,7 +32511,7 @@
       "label": "VerifiedLmfdb.FaltingsAreaRatioFact.correct",
       "declaration": "VerifiedLmfdb.FaltingsAreaRatioFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1064,
+      "line": 1047,
       "dependency_layer": 0
     },
     {
@@ -32547,7 +32547,7 @@
       "label": "VerifiedLmfdb.IntrinsicTorsionOrderFact.correct",
       "declaration": "VerifiedLmfdb.IntrinsicTorsionOrderFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 968,
+      "line": 951,
       "dependency_layer": 0
     },
     {
@@ -32637,7 +32637,7 @@
       "label": "VerifiedLmfdb.IsogenyMatrixFact.correct",
       "declaration": "VerifiedLmfdb.IsogenyMatrixFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 949,
+      "line": 932,
       "dependency_layer": 0
     },
     {
@@ -32745,7 +32745,7 @@
       "label": "VerifiedLmfdb.MinimalTwistFact.correct",
       "declaration": "VerifiedLmfdb.MinimalTwistFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1022,
+      "line": 1005,
       "dependency_layer": 0
     },
     {
@@ -32817,7 +32817,7 @@
       "label": "VerifiedLmfdb.GaloisRepModellImageFact.listing",
       "declaration": "VerifiedLmfdb.GaloisRepModellImageFact.listing",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 896,
+      "line": 879,
       "dependency_layer": 0
     },
     {
@@ -32871,7 +32871,7 @@
       "label": "VerifiedLmfdb.ModulusImagesFact.correct",
       "declaration": "VerifiedLmfdb.ModulusImagesFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1036,
+      "line": 1019,
       "dependency_layer": 0
     },
     {
@@ -32925,7 +32925,7 @@
       "label": "VerifiedLmfdb.MaximalElladicGaloisRepFact.correct",
       "declaration": "VerifiedLmfdb.MaximalElladicGaloisRepFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 988,
+      "line": 971,
       "dependency_layer": 0
     },
     {
@@ -33159,7 +33159,7 @@
       "label": "VerifiedLmfdb.RegulatorFact.correct",
       "declaration": "VerifiedLmfdb.RegulatorFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1072,
+      "line": 1055,
       "dependency_layer": 0
     },
     {
@@ -33240,7 +33240,7 @@
       "label": "VerifiedLmfdb.SerreInvariantsFact.correct",
       "declaration": "VerifiedLmfdb.SerreInvariantsFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 998,
+      "line": 981,
       "dependency_layer": 0
     },
     {
@@ -33276,7 +33276,7 @@
       "label": "VerifiedLmfdb.AnalyticShaOrderFact.correct",
       "declaration": "VerifiedLmfdb.AnalyticShaOrderFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1015,
+      "line": 998,
       "dependency_layer": 0
     },
     {
@@ -33411,7 +33411,7 @@
       "label": "VerifiedLmfdb.SzpiroRatioFact.correct",
       "declaration": "VerifiedLmfdb.SzpiroRatioFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1006,
+      "line": 989,
       "dependency_layer": 0
     },
     {
@@ -33492,7 +33492,7 @@
       "label": "VerifiedLmfdb.TorsionPrimeSupportFact.correct",
       "declaration": "VerifiedLmfdb.TorsionPrimeSupportFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1095,
+      "line": 1078,
       "dependency_layer": 0
     },
     {
@@ -33528,7 +33528,7 @@
       "label": "VerifiedLmfdb.TorsionSubgroupFact.correct",
       "declaration": "VerifiedLmfdb.TorsionSubgroupFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1087,
+      "line": 1070,
       "dependency_layer": 0
     },
     {
@@ -33762,7 +33762,7 @@
       "label": "VerifiedLmfdb.CanonicalHeightFact.correct",
       "declaration": "VerifiedLmfdb.CanonicalHeightFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1080,
+      "line": 1063,
       "dependency_layer": 0
     },
     {
@@ -34050,7 +34050,7 @@
       "label": "VerifiedLmfdb.GaloisRepAdelicImageFact.generators",
       "declaration": "VerifiedLmfdb.GaloisRepAdelicImageFact.generators",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 918,
+      "line": 901,
       "dependency_layer": 0
     },
     {
@@ -34113,7 +34113,7 @@
       "label": "VerifiedLmfdb.GaloisRepElladicImageFact.row",
       "declaration": "VerifiedLmfdb.GaloisRepElladicImageFact.row",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 908,
+      "line": 891,
       "dependency_layer": 0
     },
     {
@@ -34140,7 +34140,7 @@
       "label": "VerifiedLmfdb.GaloisRepModellImageFact.row",
       "declaration": "VerifiedLmfdb.GaloisRepModellImageFact.row",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 892,
+      "line": 875,
       "dependency_layer": 0
     },
     {
@@ -34158,7 +34158,7 @@
       "label": "VerifiedLmfdb.GaloisRepModellImageFact.modTwo",
       "declaration": "VerifiedLmfdb.GaloisRepModellImageFact.modTwo",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 900,
+      "line": 883,
       "dependency_layer": 0
     },
     {
@@ -34167,7 +34167,7 @@
       "label": "VerifiedLmfdb.ModTwoImageFact.correct",
       "declaration": "VerifiedLmfdb.ModTwoImageFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 886,
+      "line": 869,
       "dependency_layer": 0
     },
     {
@@ -34203,7 +34203,7 @@
       "label": "VerifiedLmfdb.IwasawaInvariantsFact.correct",
       "declaration": "VerifiedLmfdb.IwasawaInvariantsFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1044,
+      "line": 1027,
       "dependency_layer": 0
     },
     {
@@ -34554,7 +34554,7 @@
       "label": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
       "declaration": "VerifiedLmfdb.PadicRegulatorBallFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 1117,
+      "line": 1100,
       "dependency_layer": 0
     },
     {
@@ -34743,7 +34743,7 @@
       "label": "VerifiedLmfdb.TorsionGrowthFact.field",
       "declaration": "VerifiedLmfdb.TorsionGrowthFact.field",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 927,
+      "line": 910,
       "dependency_layer": 0
     },
     {
@@ -34851,7 +34851,7 @@
       "label": "VerifiedLmfdb.TorsionGrowthFact.subgroup",
       "declaration": "VerifiedLmfdb.TorsionGrowthFact.subgroup",
       "module": "VerifiedLmfdb.Certificate.Facts",
-      "line": 929,
+      "line": 912,
       "dependency_layer": 0
     },
     {
