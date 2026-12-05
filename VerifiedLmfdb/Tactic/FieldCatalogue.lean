@@ -456,6 +456,12 @@ private def stored : List Route :=
         [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
         "The finite three-root AGM enclosure lies within the reported error."
         [vl[`EllipticWitness.realPeriodThreeRoots], vl[`GlobalMinimalityFact.correct]]
+        vl[`CertifyEC.certifyBSDFacts] (some `real_period_fact),
+      checkedPath ["real_period"] [vl[`EllipticWitness.realPeriod]]
+        `real_period_report_matches
+        [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+        "The finite one-root AGM enclosure lies within the reported error."
+        [vl[`EllipticWitness.realPeriodOneRoot], vl[`GlobalMinimalityFact.correct]]
         vl[`CertifyEC.certifyBSDFacts] (some `real_period_fact)]⟩,
     flat ["mwbsd"] "sha_an" vl[`EllipticWitness.analyticSha] `sha_an_report_matches
       [vl[`EllipticCertificate.analyticSha], vl[`AnalyticShaFact.correct]]
@@ -735,6 +741,12 @@ def extensions : List Path :=
       "Three separated roots and a dyadic AGM enclosure for the full minimal real period."
       [vl[`EllipticWitness.realPeriod], vl[`GlobalMinimalityFact.correct]]
       vl[`verifyRealPeriodThreeRoots] (some `real_period_fact),
+    checkedPath ["real_period_one_root"] [vl[`EllipticWitness.realPeriodOneRoot]]
+      `real_period_one_root_valid
+      [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+      "One real root with a strictly positive quadratic factor and a dyadic AGM enclosure."
+      [vl[`EllipticWitness.realPeriod], vl[`GlobalMinimalityFact.correct]]
+      vl[`verifyRealPeriodOneRoot] (some `real_period_fact),
     checkedPath ["minimality"] [vl[`EllipticWitness.minimality]] `global_minimal
       [vl[`EllipticCertificate.minimalWeierstrassEquation], vl[`GlobalMinimalityFact.correct]]
       "Global minimality from the shared validated transcript."

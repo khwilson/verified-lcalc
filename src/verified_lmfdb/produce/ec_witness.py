@@ -15,7 +15,10 @@ from verified_lmfdb.paths import ROOT, checkout
 from verified_lmfdb.produce.discriminant import Discriminant, MinimalityInconclusive
 from verified_lmfdb.produce.equation import Equation, primes
 from verified_lmfdb.produce.mod_two_image import propose_mod_two_image
-from verified_lmfdb.produce.real_period import propose_three_root_period
+from verified_lmfdb.produce.real_period import (
+    propose_one_root_period,
+    propose_three_root_period,
+)
 from verified_lmfdb.produce.tate import tame_tamagawa, wild_data
 from verified_lmfdb.produce.torsion import point_order, torsion_bound
 
@@ -114,6 +117,7 @@ GENERATED_EVIDENCE = EVIDENCE_PROOFS.keys() | {
     "special_value_evidence",
     "real_period_evidence",
     "real_period_three_roots",
+    "real_period_one_root",
 }
 LEAN_EVIDENCE = {"abc_quality_evidence", "analytic_witness", "special_value_evidence"}
 
@@ -541,13 +545,15 @@ def propose_native(
     else:
         witness["minimality"] = [str(factor) for factor in minimality]
     if "real_period" in witness:
-        period = (
-            propose_three_root_period(equation) if "minimality" in witness else None
-        )
-        if period is None:
-            obligations.append("real_period_three_roots_inconclusive")
+        if equation.discriminant < 0:
+            key, proposer = "real_period_one_root", propose_one_root_period
         else:
-            witness["real_period_three_roots"] = period
+            key, proposer = "real_period_three_roots", propose_three_root_period
+        period = proposer(equation) if "minimality" in witness else None
+        if period is None:
+            obligations.append(f"{key}_inconclusive")
+        else:
+            witness[key] = period
             witness["real_period_evidence"] = {"error": "1/1000000000000"}
     local_data = wild_data(equation)
     if local_data is None:

@@ -596,15 +596,20 @@ def decode (j : Json) : Except String EllipticWitness := do
   let padicRegulatorClassLabel ← row.mapM fun report =>
     optionalValue report "lmfdb_iso" Json.getStr?
   let realPeriod ← decimalEnclosureClaim j (← nativeKey `realPeriod)
+  let bracket (data : Json) (key : String) : Except String (ℚ × ℚ) := do
+    let endpoints ← array (← data.getObjVal? key) 2
+    unless endpoints.size == 2 do throw "Expected two rational root endpoints"
+    return (← rationalValue endpoints[0]!, ← rationalValue endpoints[1]!)
   let realPeriodThreeRoots ← optionalClaim j `realPeriodThreeRoots fun data => do
-    let bracket (key : String) : Except String (ℚ × ℚ) := do
-      let endpoints ← array (← data.getObjVal? key) 2
-      unless endpoints.size == 2 do throw "Expected two rational root endpoints"
-      return (← rationalValue endpoints[0]!, ← rationalValue endpoints[1]!)
     return {
-      root₁ := ← bracket "root1"
-      root₂ := ← bracket "root2"
-      root₃ := ← bracket "root3"
+      root₁ := ← bracket data "root1"
+      root₂ := ← bracket data "root2"
+      root₃ := ← bracket data "root3"
+      steps := ← nonnegativeInteger (← data.getObjVal? "steps")
+      precisionBits := ← nonnegativeInteger (← data.getObjVal? "precision_bits") }
+  let realPeriodOneRoot ← optionalClaim j `realPeriodOneRoot fun data => do
+    return {
+      root := ← bracket data "root"
       steps := ← nonnegativeInteger (← data.getObjVal? "steps")
       precisionBits := ← nonnegativeInteger (← data.getObjVal? "precision_bits") }
   let tamagawaProduct ← optionalClaim j `tamagawaProduct nonnegativeInteger
@@ -699,6 +704,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     padicRegulatorClassLabel := padicRegulatorClassLabel.join
     realPeriod
     realPeriodThreeRoots
+    realPeriodOneRoot
     tamagawaProduct
     analyticSha
     sha
