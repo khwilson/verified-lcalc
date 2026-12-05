@@ -91,6 +91,10 @@ input_file witnessModTwo11_a2_divisors where
   path := "tests/fixtures/lmfdb/11.a2-divisors-mod-two-image.json"
   text := true
 
+input_file witness_analytic_sha_17_a4 where
+  path := "tests/fixtures/lmfdb/17.a4-analytic-sha.json"
+  text := true
+
 lean_lib VerifiedLmfdbTests where
   srcDir := "tests"
   needs := #[
@@ -113,6 +117,7 @@ lean_lib VerifiedLmfdbTests where
     `@/witnessModTwo11_a2_divisors,
     `@/witness_real_period_17_a2,
     `@/witness_real_period_37_a1,
+    `@/witness_analytic_sha_17_a4,
     `@/torsionFixture120b4]
 
 input_file witness_data_witnesses_11a1 where
@@ -219,6 +224,7 @@ lean_lib RegressionTests where
     .one `consumers.Iwasawa,
     .one `consumers.LmfdbCatalogue,
     .one `consumers.LowRankBSD,
+    .one `consumers.LowRankFullBSD,
     .one `consumers.LowRankBSDDefaultAbsent,
     .one `consumers.ModularParametrization,
     .one `consumers.ModTwoImage,

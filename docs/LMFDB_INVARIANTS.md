@@ -199,8 +199,8 @@ reviewed LMFDB ordering and base-26 encoding.
 | `faltings_ratio` | `faltingsRatio` | Exact positive integer quotient of the greatest area of a globally minimal representative in the proved complete rational isogeny class by the input area. |
 | `real_period` | `realPeriod` | A supplied `RealPeriodFact` at `certificate.realPeriod` bounds the full minimal real period, including both real components when present. |
 | `tamagawa_product` | `tamagawaProduct` | A supplied `TamagawaProductFact` at `certificate.tamagawaProduct` proves the exact intrinsic product over all rational finite places. |
-| `sha_an` | `analyticSha` | A supplied or composed `AnalyticShaFact` at `certificate.analyticSha` encloses the analytic BSD quotient for an explicit modular realization, with exact analytic order and positive denominator. |
-| `sha`, `sha_primes` | `sha`, `shaPrimes` | `certificate.roundedAnalyticSha` checks that the quotient enclosure is strictly inside the positive integer's rounding cell and that any listed primes are distinct and exactly its prime support. |
+| `sha_an` | `analyticSha` | A supplied or composed `AnalyticShaFact` at `certificate.analyticSha` encloses the analytic BSD quotient around the natural `value` for an explicit modular realization, with exact analytic order and positive denominator. |
+| `sha`, `sha_primes` | `sha`, `shaPrimes` | `certificate.analyticSha` identifies the exact Sha cardinality when the optional BSD equality is proved and the radius is strictly below one. Any supplied primes must be distinct and equal its prime support. |
 | `ngens` | `generatorCount` | Length of the checked `gens` list. A basis or spanning claim needs its own evidence. |
 | `torsion_generator_orders` | `torsionGeneratorOrders` | Project-specific raw order list. The checked torsion family gives the positive exact order at each coordinate index. |
 | `torsion_structure` | `torsionStructure` | An additive equivalence onto the full rational torsion subgroup, for cyclic factors or two factors `[2, n]` with verified independence and a matching divisor. |
@@ -427,17 +427,32 @@ family. The certificate derives the count from that family.
 
 ## Real period, Tamagawa product, and analytic quotient
 
-Submit the Lean proof records using `with_proofs`. JSON decimal reports are
-parsed exactly and any explicit `real_period_evidence.error` or
-`sha_an_evidence.error` must match the radius proved in the attachment.
-If the raw radius is omitted, the certificate retains the attached radius.
-An attached quotient also checks any submitted `analytic_rank` against its
-proved order. Missing attachments leave the corresponding catalogue rows
-unverified. `AnalyticShaFact.ofFactors` composes a proved leading coefficient
-and exact torsion cardinality with period, regulator, and Tamagawa evidence
-using rational interval arithmetic and a strictly positive denominator lower
-endpoint. Rounding rejects intervals touching a half-integer boundary. The
-checked integer and prime support concern the analytic quotient.
+Submit proved records using `with_proofs`. JSON decimal reports are parsed exactly.
+An explicit period radius must match the attached Fact. An explicit Sha radius
+must contain the attached natural-centered enclosure when measured around the
+reported decimal. If a radius is omitted with an attachment, the certificate
+uses the attached radius for the report comparison. A submitted `analytic_rank`
+is compared with the proved order.
+
+Without a Sha attachment, `verifyAnalyticSha` uses the checked Taylor leading
+coefficient, full torsion order, real period, regulator and intrinsic Tamagawa
+product. The lower endpoint of the product in the denominator must be positive.
+The verifier checks containment in the submitted decimal interval first, then
+moves the center to the natural `sha` and adds the absolute displacement to the
+radius. A raw report without the prerequisite Facts stays unverified.
+
+An independent equality with `Nat.card E.sha` can be supplied in the Fact's
+`exact_eq` field. Together with radius below one, it identifies both the exact
+analytic value and the algebraic cardinality. Positive exact cardinality gives
+finiteness. Prime support is checked against the exact cardinality in this
+case. Wider enclosures retain their certified bounds and any supplied equality.
+
+The separate `VerifiedLmfdb.Verification.AnalyticShaLowRank` module can supply
+the equality from the opt-in full BSD axiom at analytic order zero or one, for
+an explicit arithmetic modular realization. A parameterized `with_proofs`
+attachment can take this equality as a premise and an opted-in consumer can
+specialize the imported certificate with the axiom. The default command keeps
+its ordinary axiom audit.
 
 ### Modular parametrization data
 

@@ -81,6 +81,23 @@ prove the enclosure, Lean can still use a matching enclosure supplied through
 `with_proofs.realPeriod`. `produce ec-witness` proposes brackets from the equation
 for stored real periods when it finds three real roots.
 
+### Analytic Sha quotient
+
+Supply `sha_an` as the decimal center, `sha_an_evidence.error` as its
+rational radius, and `sha` as a positive integer. With checked leading
+coefficient, torsion order, full real period, regulator and Tamagawa
+product, Lean checks that the computed interval lies inside that decimal
+enclosure. `Name.certificate.analyticSha` gives the enclosure recentered at
+`sha` and retains its proved order and positive denominator.
+
+A Lean attachment can provide an enclosure or add an independent
+`exact_eq` proof to a previously checked one. If the Fact has that
+proof and radius strictly below one, `AnalyticShaFact.card_eq` and
+`quotient_eq` identify the exact cardinality and quotient. With a checked
+`sha_primes` list, `AnalyticShaFact.primes_eq` proves its exact prime support.
+The optional low-rank adapter lives in
+`VerifiedLmfdb.Verification.AnalyticShaLowRank`.
+
 ## Check a large discriminant prime
 
 The usual `minimality` list contains prime factors of the absolute discriminant

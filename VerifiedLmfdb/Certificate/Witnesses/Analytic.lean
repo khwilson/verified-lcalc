@@ -51,7 +51,7 @@ public import TauCeti.AlgebraicGeometry.EllipticCurve.Tamagawa.Product
   the intrinsic product over finite places. `ComplexPeriodAreaReport` retains a reported
   covolume pending a comparison with the curve's Néron differential.
 * `AnalyticShaFact` encloses the BSD quotient obtained from the leading coefficient.
-  `RoundedAnalyticShaFact` identifies its nearest integer and optional prime support.
+  `AnalyticShaFact` stores a natural-centered enclosure and optional exact BSD equality.
   Finiteness and order of the cohomological Sha group require independent evidence.
 * `PadicRegulatorReport` preserves the reported ball. `StoredPadicRegulatorEvidence`
   retains the independent class, basis and sigma evaluation hypotheses for a native

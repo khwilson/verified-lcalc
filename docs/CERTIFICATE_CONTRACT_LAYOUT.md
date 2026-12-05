@@ -83,7 +83,7 @@ namespaces, statements and proofs are unchanged.
 | `Certificate.CheckedElliptic` | `Verification.Support.CheckedElliptic` |
 | `Certificate.EllipticWitness` | `Verification.Support.EllipticWitness` |
 | `Certificate.SerreInvariants` | `Verification.Support.SerreInvariants` |
-| `Certificate.Analytic.BSDQuotient` | `Verification.Support.BSDQuotient` |
+| `Certificate.Analytic.BSDQuotient` | `Verification.AnalyticSha` (via `Verification.Support.BSDQuotient`) |
 | loose `VerifiedLmfdb.Certificate` | `Verification.ArtifactCheck` |
 
 This removes the remaining `Certificate` imports of `Verification`. Later groups

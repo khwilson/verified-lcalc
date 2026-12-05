@@ -115,8 +115,8 @@ module can import `VerifiedLmfdb.Verification.StoredInvariants`.
 | `regulator` | `curvedata` | Checked | [`RegulatorFacts.within_error`](../Facts.lean). The structure bounds the error against TauCeti’s regulator. The command currently constructs it for proved rank zero, where the regulator equals one. |
 | `semistable` | `curvedata` | Checked | [`SemistableFact.correct`](../Facts.lean). The Boolean characterizes semistable reduction of the rational curve using a checked globally minimal model. |
 | `serre_invariants` | `curvedata` | Checked semistable recipe | [`EllipticWitness.serreInvariants`](EllipticWitness.lean) carries all exceptional triples. [`SemistableSerreRecipeFact`](../Facts.lean) verifies the full list on a globally minimal semistable equation with good reduction at two. |
-| `sha` | `curvedata` | Checked | [`RoundedAnalyticShaFact.rounds`](../Facts.lean). The enclosure for the analytic BSD quotient singles out the reported nearest integer. Available at `certificate.roundedAnalyticSha`. |
-| `sha_primes` | `curvedata` | Checked | [`RoundedAnalyticShaFact.primes`](../Facts.lean). Prime divisors of that rounded integer. Available at `certificate.roundedAnalyticSha`. |
+| `sha` | `curvedata` | Checked | [`AnalyticShaFact`](../Facts.lean). A radius below one and a proved BSD equality give exact Sha cardinality. Available at `certificate.analyticSha`. |
+| `sha_primes` | `curvedata` | Checked | [`AnalyticShaFact.primes`](../Facts.lean). Checked prime support of the exact Sha cardinality. Available at `certificate.analyticSha`. |
 | `signD` | `curvedata` | Checked | [`DiscriminantFact.correct`](../Facts.lean). Sign of the integral equation’s discriminant. |
 | `squarefree_disc` | `curvedata` | Checked | [`SquarefreeDiscriminantFact.correct`](../Facts.lean). The Boolean characterizes squarefreeness of the absolute minimal discriminant. |
 | `stable_faltings_height` | `curvedata` | Checked | [`PeriodGeometryFacts.stableHeight`](Algebraic.lean). Enclosure for the height plus the logarithmic correction from the j-invariant denominator and discriminant. |
@@ -144,7 +144,7 @@ module can import `VerifiedLmfdb.Verification.StoredInvariants`.
 | `ngens` | `mwbsd` | Checked | [`EllipticCertificate.mwGenerators`](EllipticCertificate.lean). Length of the supplied and checked generator list, checked against `ngens` at ingestion. |
 | `rank_bounds` | `mwbsd` | Checked | [`EllipticCurve.AlgebraicRankBounds`](Algebraic.lean), stored in [`RankFact.bounds`](../Facts.lean). Both endpoints bound Mathlib’s integer-module finrank of the rational points. |
 | `real_period` | `mwbsd` | Checked | [`RealPeriodFact.correct`](../Facts.lean). Enclosure for the full minimal real period, including all real components. Available at `certificate.realPeriod`. |
-| `sha_an` | `mwbsd` | Checked | [`AnalyticShaFact.correct`](Analytic.lean). Enclosure for the analytic BSD quotient for each arithmetic modular realization. Available at `certificate.analyticSha`. |
+| `sha_an` | `mwbsd` | Checked | [`AnalyticShaFact.correct`](../Facts.lean). Enclosure for the analytic BSD quotient for each arithmetic modular realization. Available at `certificate.analyticSha`. |
 | `special_value` | `mwbsd` | Checked | [`SpecialLValueFacts.correct`](../Facts.lean). At proved order $r=0$ or $1$, the reported value differs from the Taylor leading coefficient $L^{(r)}(1)/r!$ by at most the supplied error for each arithmetic modular realization. |
 | `tamagawa_product` | `mwbsd` | Checked | [`TamagawaProductFact.correct`](../Facts.lean). Equality with the product of intrinsic Tamagawa factors over finite places. Available at `certificate.tamagawaProduct`. |
 | `torsion_generators` | `mwbsd` | Checked | The `torsion` member of [`EllipticCertificate.mwGenerators`](EllipticCertificate.lean) holds the submitted points and any checked exact orders. Full generation and invariant-factor generator images use those same indices. |

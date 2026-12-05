@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Tactic.CertifyECCommon
-public import VerifiedLmfdb.Verification.Support.BSDQuotient
+public import VerifiedLmfdb.Verification.AnalyticSha
 public import VerifiedLmfdb.Verification.RealPeriodThreeRoots
 import VerifiedLmfdb.Verification.StoredInvariants
 
@@ -104,80 +104,157 @@ private def certifyTamagawaProduct (base : Name) (curve : Ident)
   emit (← `(def $name : TamagawaProductFact $curve := $fact))
   if attached.isNone then auditAxioms name.getId
 
-private def validateShaReports (base : Name)
-    (report value primes : Option (TSyntax `term)) :
-    CommandElabM (Option (Ident × TSyntax `term)) := do
-  let support ← if let some ps := primes then do
-    let supplied := rootIdent (base ++ `reported_sha_primes)
-    emit (← `(def $supplied : List Nat := $ps))
-    checked (base ++ `sha_primes_distinct) (← `(($supplied).Nodup)) (← `(by decide +kernel))
-    pure (some supplied)
-  else pure none
-  let some value := value | return none
-  let n := rootIdent (base ++ `reported_sha)
-  emit (← `(def $n : Nat := $value))
-  checked (base ++ `sha_positive) (← `(0 < $n)) (← `(by decide +kernel))
+/-- Check a finite comparison even when its data projections mention local proof arguments.
+The fallback gives the kernel the same decision proof without requiring syntactic closure. -/
+private def kernelComparison : CommandElabM (TSyntax `term) :=
+  `(by
+    first
+    | decide +kernel
+    | run_tac
+        let goal ← Lean.Elab.Tactic.getMainGoal
+        goal.withContext do
+          goal.assign (← Lean.Meta.mkDecideProof (← goal.getType))
+        Lean.Elab.Tactic.replaceMainGoal [])
+
+private def composeAnalyticSha (base : Name) (curve : Ident) (report value : TSyntax `term)
+    (facts : Array (Name × TSyntax `term)) : CommandElabM (Option (TSyntax `term)) := do
+  let lookup (slot : Name) : CommandElabM (TSyntax `term) :=
+    match facts.find? (fun entry => entry.1 == slot) with
+    | some entry => pure entry.2
+    | none => `(none)
+  let hl ← lookup `specialValue
+  let ht ← lookup `torsionOrder
+  let hp ← lookup `realPeriod
+  let hr ← lookup `regulator
+  let hc ← lookup `tamagawaProduct
+  let inputs ← `(do
+    let leading ← ($hl : Option (SpecialLValueFacts $curve))
+    let torsion ← ($ht : Option (TorsionOrderFact $curve))
+    let period ← ($hp : Option (RealPeriodFact $curve))
+    let regulator ← ($hr : Option (RegulatorFact (($curve).baseChange ℚ)))
+    let tamagawa ← ($hc : Option (TamagawaProductFact $curve))
+    pure (leading, torsion, period, regulator, tamagawa))
+  unless ← hasOptionalProof inputs `analyticSha do return none
+  let leading ← `(($hl : Option (SpecialLValueFacts $curve)).get (by rfl))
+  let torsion ← `(($ht : Option (TorsionOrderFact $curve)).get (by rfl))
+  let period ← `(($hp : Option (RealPeriodFact $curve)).get (by rfl))
+  let regulator ← `(($hr : Option (RegulatorFact (($curve).baseChange ℚ))).get (by rfl))
+  let tamagawa ← `(($hc : Option (TamagawaProductFact $curve)).get (by rfl))
+  let claim := rootIdent (base ++ `sha_an_claim)
+  emit (← `(def $claim : DecimalEnclosureClaim := $report))
+  let valid := base ++ `sha_an_report_matches
+  checked valid (← `(decide (AnalyticShaFact.Valid $leading $torsion $period $regulator $tamagawa
+    ($claim).reported (($claim).error.getD 0)) = true)) (← kernelComparison)
+  some <$> `(AnalyticShaFact.ofValid $leading $torsion $period $regulator $tamagawa $value
+    ($claim).reported (($claim).error.getD 0) (of_decide_eq_true $(rootIdent valid)))
+
+private def checkAttachedSha (base : Name) (fact : TSyntax `term)
+    (report value : Option (TSyntax `term)) : CommandElabM Unit := do
+  if let some n := value then
+    checked (base ++ `sha_value_matches) (← `(($fact).value = $n))
+      (← `(by first | rfl | decide +kernel))
   if let some raw := report then
-    checked (base ++ `sha_report_consistent)
-      (← `(let raw : DecimalEnclosureClaim := $raw
-        if let some error := raw.error then |raw.reported - ($n : ℚ)| + error < 1 / 2
-        else True))
-      (← `(by dsimp only; first | decide +kernel | trivial))
-  let support ← if let some ps := support then do
-    let name := base ++ `sha_prime_report_matches
-    checked name (← `(($ps).toFinset = ($n).primeFactors)) (← `(by decide +kernel))
-    `(some ⟨($ps).toFinset, $(rootIdent name)⟩)
-  else `(none)
-  return some (n, support)
+    checked (base ++ `sha_an_report_matches)
+      (← `(let claim : DecimalEnclosureClaim := $raw
+        ($fact).error.val + |(($fact).value : ℚ) - claim.reported| ≤
+          claim.error.getD ($fact).error.val))
+      (← kernelComparison)
 
-private def certifyRoundedSha (base : Name) (curve : Ident) (analytic : Ident)
-    (n : Ident) (support : TSyntax `term) (report : Option (TSyntax `term)) :
-    CommandElabM Unit := do
-  let rounds := base ++ `sha_rounds
-  let proof ← if report.isSome then
-    let agreement := rootIdent (base ++ `sha_an_report_matches)
-    `(by
-      first
-      | decide +kernel
-      | rw [← ($agreement).1, ← ($agreement).2]
-        simp only [Option.getD_some]
-        decide +kernel)
-  else `(by decide +kernel)
-  checked rounds
-    (← `(|($analytic).reported - ($n : ℚ)| + ($analytic).error.val < 1 / 2))
-    proof
-  let rounded := rootIdent (← catalogueFactName base `sha)
-  emit (← `(def $rounded : RoundedAnalyticShaFact $curve :=
-    ⟨$analytic, $n, $(rootIdent (base ++ `sha_positive)), $(rootIdent rounds), $support⟩))
+/-- Check either strict tightness or its complement by kernel reduction. The radius may
+come from a previous certificate with local proof arguments, so syntactic closure of
+the comparison is not required. -/
+private def checkShaRadius (base : Name) (fact : TSyntax `term) : CommandElabM Bool := do
+  let kernelProof ← kernelComparison
+  let saved ← get
+  try
+    checked (base ++ `sha_radius_lt_one) (← `(($fact).error.val < 1)) kernelProof
+    return true
+  catch _ =>
+    set saved
+    checked (base ++ `sha_radius_ge_one) (← `(1 ≤ ($fact).error.val)) kernelProof
+    return false
 
-private def certifyAnalyticSha (base : Name) (curve : Ident)
-    (attachment : Option Ident) : CommandElabM Unit := do
+/-- Check analytic Sha after the arithmetic and numerical prerequisite facts have been assembled. -/
+def certifyAnalyticSha (base : Name) (curve : Ident)
+    (facts : Array (Name × TSyntax `term)) : CommandElabM Unit := do
   let w := base ++ `witness
   let report ← optionalInput w `analyticSha
-  validateEnclosureRadius base `sha_an_error_nonnegative report
   let value ← optionalInput w `sha
   let primes ← optionalInput w `shaPrimes
-  let rounded ← validateShaReports base report value primes
-  let some fact ← attachedFact attachment `analyticSha |
-    if report.isSome || value.isSome || primes.isSome then
-      logInfo m!"Unverified {base} analytic BSD quotient: supply a proved enclosure"
-    return
-  if let some order ← optionalInput w `catalogueAnalyticRank then
-    checked (base ++ `sha_an_order_matches)
-      (← `((($fact).order : Nat) = $order)) (← `(by first | rfl | decide +kernel))
-  let analytic := rootIdent (← catalogueFactName base `analyticSha)
-  emit (← `(def $analytic : AnalyticShaFact $curve := $fact))
-  checkEnclosureReport base `sha_an_report_matches report (← `($analytic))
-  if let some (n, support) := rounded then
-    certifyRoundedSha base curve analytic n support report
-  else if primes.isSome then
-    logInfo m!"Unverified {base} sha_primes: supply the rounded quotient sha"
+  let attachment := base ++ `integral_proofs
+  let proofs := if (← getEnv).contains attachment then some (rootIdent attachment) else none
+  let attached ← attachedFact proofs `analyticSha
+  unless report.isSome || value.isSome || primes.isSome || attached.isSome do return
+  let replayOptions (opts : Options) := maxRecDepth.set opts (max 6000 (maxRecDepth.get opts))
+  withScope (fun scope => { scope with opts := replayOptions scope.opts }) do
+    validateEnclosureRadius base `sha_an_error_nonnegative report
+    let support ← primes.mapM fun ps => do
+      let supplied := rootIdent (base ++ `reported_sha_primes)
+      emit (← `(def $supplied : List Nat := $ps))
+      checked (base ++ `sha_primes_distinct) (← `(($supplied).Nodup)) (← `(by decide +kernel))
+      pure supplied
+    if let some n := value then
+      let supplied := rootIdent (base ++ `reported_sha)
+      emit (← `(def $supplied : Nat := $n))
+      checked (base ++ `sha_positive) (← `(0 < $supplied)) (← `(by decide +kernel))
+      if let some ps := support then
+        checked (base ++ `sha_prime_report_matches)
+          (← `(($ps).toFinset = ($supplied).primeFactors)) (← `(by decide +kernel))
+    let fact ← match attached, report, value with
+      | some fact, _, _ => do
+        checkAttachedSha base fact report value
+        pure (some fact)
+      | none, some report, some value => composeAnalyticSha base curve report value facts
+      | _, _, _ => pure none
+    let some fact := fact |
+      logInfo m!"Unverified {base} analytic BSD quotient: supply a natural value and checked \
+        factor enclosures or a proved attachment"
+      return
+    if let some order ← optionalInput w `catalogueAnalyticRank then
+      checked (base ++ `sha_an_order_matches)
+        (← `((($fact).order : Nat) = $order)) (← `(by first | rfl | decide +kernel))
+    let exact := base ++ `sha_exact
+    let canIdentify ← match attached with
+      | none => pure false
+      | some _ => do
+        if ← hasOptionalProof (← `(($fact).exact_eq)) exact then checkShaRadius base fact
+        else pure false
+    let fact ← match canIdentify, support with
+      | true, some ps => do
+        let supportMatches := base ++ `sha_primes_match_value
+        checked supportMatches (← `(($ps).toFinset = ($fact).value.primeFactors))
+          (← kernelComparison)
+        `({ $fact with primes := some ⟨($ps).toFinset, $(rootIdent supportMatches)⟩ })
+      | true, none => pure fact
+      | false, _ => `({ $fact with primes := none })
+    let name := rootIdent (← catalogueFactName base `analyticSha)
+    emit (← `(def $name : AnalyticShaFact $curve := $fact))
+    auditAxioms name.getId
+    unless canIdentify do
+      if support.isSome then
+        logInfo m!"Unverified {base} sha_primes: supply exact Sha equality and radius below one"
+      return
+    let proof := base ++ `sha_exact_proof_present
+    let tight := base ++ `sha_radius_lt_one
+    checked proof (← `(($name).exact_eq.isSome = true)) (← `(by rfl))
+    checked exact
+      (← `(∀ m : Modularity.ArithmeticModularRealization $curve,
+        Nat.card (($curve).baseChange ℚ).sha = ($name).value))
+      (← `(fun m => ($name).card_eq m $(rootIdent proof) $(rootIdent tight)))
+    if ← hasOptionalProof (← `(($name).primes)) `shaPrimes then
+      let supplied := base ++ `sha_primes_present
+      checked supplied (← `(($name).primes.isSome = true)) (← `(by rfl))
+      checked (base ++ `sha_primes_exact)
+        (← `(∀ m : Modularity.ArithmeticModularRealization $curve,
+          (($name).primes.get $(rootIdent supplied)).val =
+            (Nat.card (($curve).baseChange ℚ).sha).primeFactors))
+        (← `(fun m => ($name).primes_eq m $(rootIdent proof) $(rootIdent tight)
+          $(rootIdent supplied)))
 
-/-- Check all submitted period, Tamagawa product and analytic quotient claims. -/
+/-- Check submitted period and Tamagawa-product claims before the final numerical dispatch. -/
 def certifyBSDFacts (base : Name) (attachment : Option Ident) : CommandElabM Unit := do
   let curve := rootIdent (base ++ `curve)
   certifyRealPeriod base curve attachment
   certifyTamagawaProduct base curve attachment
-  certifyAnalyticSha base curve attachment
 
 end VerifiedLmfdb.CertifyEC
