@@ -236,8 +236,6 @@ private def galoisFactsTerm (base : Name) :
   for (slot, constructor, first, second) in
       #[(`galoisRepAdelicImage, ``GaloisRepAdelicImageFact.ofChecked,
           `adelicGenerators, `adelicImage),
-        (`galoisRepModellImage, ``GaloisRepModellImageFact.ofChecked,
-          `modPrimeImage, `modPrimeImages),
         (`galoisRepElladicImage, ``GaloisRepElladicImageFact.ofChecked,
           `padicImage, `padicImages)] do
     let left ← optionalFactTerm base first
@@ -251,6 +249,18 @@ private def galoisFactsTerm (base : Name) :
       noncomputableFact := true
     else
       fields := fields.push (slot, ← `(none))
+  let row ← optionalFactTerm base `modPrimeImage
+  let listing ← optionalFactTerm base `modPrimeImages
+  let modTwo ← optionalFactTerm base `modTwoImage
+  let rowDecl ← catalogueFactName base `modPrimeImage
+  let listDecl ← catalogueFactName base `modPrimeImages
+  let modTwoDecl ← catalogueFactName base `modTwoImage
+  if env.contains rowDecl || env.contains listDecl || env.contains modTwoDecl then
+    fields := fields.push (`galoisRepModellImage, ← `(GaloisRepModellImageFact.ofChecked
+      $row $listing $modTwo))
+    noncomputableFact := noncomputableFact || env.contains rowDecl || env.contains listDecl
+  else
+    fields := fields.push (`galoisRepModellImage, ← `(none))
   pure (fields, noncomputableFact)
 
 private def nativeConstructor (slot : Name) : Option Name :=

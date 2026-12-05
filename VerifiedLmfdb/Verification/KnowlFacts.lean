@@ -299,10 +299,13 @@ def MordellWeilGeneratorsFact.ofChecked {curve : WeierstrassCurve ℤ}
 
 /-- Combine checked residual image routes without inferring coverage from a single row. -/
 def GaloisRepModellImageFact.ofChecked {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]
-    (row : Option (ModPrimeImageFact curve)) (listing : Option (ModPrimeImageListFact curve)) :
-    Option (GaloisRepModellImageFact curve) :=
-  if h : (row.isSome || listing.isSome) = true then some ⟨row, listing, h⟩ else none
+    [(curve.baseChange ℚ).IsElliptic]
+    (row : Option (@ModPrimeImageFact curve inferInstance (Classical.decEq _)))
+    (listing : Option (@ModPrimeImageListFact curve inferInstance (Classical.decEq _)))
+    (modTwo : Option (ModTwoImageFact curve) := none) : Option (GaloisRepModellImageFact curve) :=
+  if h : (row.isSome || listing.isSome || modTwo.isSome) = true then
+    some ⟨row, listing, modTwo, h⟩
+  else none
 
 /-- Combine checked prime-adic image routes without inferring coverage from a single row. -/
 def GaloisRepElladicImageFact.ofChecked {curve : WeierstrassCurve ℤ}

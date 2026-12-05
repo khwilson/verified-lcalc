@@ -165,6 +165,24 @@ def rationalValue (j : Json) : Except String Rat := do
     if value.contains '/' then rational j else return (← integer j : Int)
   | _ => return (← integer j : Int)
 
+/-- Decode the submitted case and its exact rational roots or optional reduction prime. -/
+def modTwoImageWitness (j : Json) : Except String ModTwoImageWitness := do
+  let label ← j.getObjValAs? String "label"
+  let cubic ← match ← j.getObjValAs? String "case" with
+    | "split" => do
+      let roots ← array (← j.getObjVal? "roots") 3
+      unless roots.size == 3 do throw "Expected three rational roots"
+      pure (.split (← rationalValue roots[0]!) (← rationalValue roots[1]!)
+        (← rationalValue roots[2]!))
+    | "linear_quadratic" => pure (.linearQuadratic (← rationalValue (← j.getObjVal? "root")))
+    | "irreducible" => do
+      let prime ← match optionalData j "reduction_prime" with
+        | none => pure none
+        | some value => some <$> nonnegativeInteger value
+      pure (.irreducible prime)
+    | _ => throw "Unknown mod-two cubic case"
+  return ⟨cubic, label⟩
+
 /-- A complete native p-adic row pasted beside the curve coefficients. -/
 def hasFlatStoredPadicRegulator (j : Json) : Bool :=
   ["lmfdb_iso", "p", "prec", "val", "unit"].all fun key => (optionalData j key).isSome
@@ -443,6 +461,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     let some prime ← optionalValue j "prime" nonnegativeInteger
       | throw "modell_image requires the prime of the residual row"
     return (prime, ← value.getStr?)
+  let modTwoImage ← optionalClaim j `modTwoImage modTwoImageWitness
   let modPrimeImages ← optionalClaim j `modPrimeImages fun value => do
     (← array value 256).toList.mapM Json.getStr?
   let padicImage ← optionalClaim j `padicImage fun value => do
@@ -636,6 +655,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     adelicGenus
     adelicImage
     modPrimeImage
+    modTwoImage
     modPrimeImages
     padicImage
     padicImages

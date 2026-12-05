@@ -1,0 +1,17 @@
+{
+  "ainvs": [
+    0,
+    0,
+    0,
+    -3,
+    -1
+  ],
+  "lmfdb_label": "648.a1",
+  "prime": 2,
+  "modell_image": "2Cn",
+  "mod_two_image": {
+    "case": "irreducible",
+    "reduction_prime": 5,
+    "label": "2Cn"
+  }
+}

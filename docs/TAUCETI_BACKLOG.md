@@ -564,6 +564,19 @@ classification supplies a geometric premise.
 · [Pinned inner automorphisms](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Algebra/Group/End.lean)
 · [Candidate open-subgroup API](https://github.com/TauCetiProject/TauCeti/pull/45304)
 
+At prime two, `TwoTorsionRoots.equivRoots` packages Mathlib's affine
+root criterion as an equivalence over an extension of characteristic different
+from two, using the unique ordinate of a nonidentity two-torsion point.
+`TwoTorsionRoots.action_xCoord` identifies the coordinate action, and
+`TwoTorsionRoots.faithful` specializes it to the splitting field of the
+separable two-division polynomial of a nonsingular curve. These are local
+upstream candidates. The residual checker uses TauCeti's order-three and
+order-six cubic Galois classifications and proves the LMFDB matrix comparisons
+separately. The absolute-Galois comparison and extension to other primes remain
+part of TC-22.
+[Pin for the affine root criterion](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Point.lean#L720)
+· [Pin for the cubic classification](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/FieldTheory/GaloisGroups/Cubic.lean)
+
 ## TC-23 — certified conductor rosters and catalogue ordering
 
 - **Roadmap target:** [LMFDB I1](roadmaps/LMFDB_Q_CERTIFICATION.md), with a

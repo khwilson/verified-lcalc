@@ -63,7 +63,7 @@
   "ec_galrep.conductor": "Supply global minimality, the relevant local reduction transcripts and an arithmetic modular realization identifying the level and its prime exponents.",
   "ec_galrep.elladic_image": "Supply exact integral Tate-module image certificates in a fixed basis for the submitted primes. Add an exhaustion theorem before asserting a complete prime list.",
   "ec_galrep.lmfdb_label": "Supply the ordered conductor roster and the complete ordered reduced models in the class. Keep the curve key as provenance until its catalogue position is proved.",
-  "ec_galrep.modell_image": "Supply exact geometric residual image and conjugacy proofs for each submitted prime, with exhaustion for a complete list.",
+  "ec_galrep.modell_image": "Replay the finite two-division cubic witness at prime two. Supply an exact geometric residual image and conjugacy proof at other primes.",
   "ec_galrep.prime": "Bind the prime to the verified image row. Preserve zero as the adelic key and check primality on the residual or prime-adic route.",
   "ec_iwasawa.iwdata": "Supply the sort-specific interpolation evidence per prime. Prove uniform vanishing for an all-good-prime threshold and preserve the source sentinels.",
   "ec_iwasawa.iwp0": "Supply the sort-specific interpolation evidence per prime. Prove uniform vanishing for an all-good-prime threshold and preserve the source sentinels.",
