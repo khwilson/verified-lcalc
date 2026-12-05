@@ -674,6 +674,12 @@ def extensions : List Path :=
         vl[`ModTwoImageFact.correct]]
       "A single exact image at prime two, including full image when the LMFDB row is omitted."
       (verify := vl[`verifyModTwoImage]) (fact := some `mod_two_image_fact),
+    checkedPath ["mellin_moment"] [vl[`EllipticWitness.mellinMoment]] `mellin_moment_valid
+      [vl[`EllipticCertificate.mellinMoment], vl[`MellinMomentFact.correct]]
+      "Conditional real enclosure of the specified scaled central Mellin derivative."
+      [vl[`EllipticCertificate.conductor], vl[`EllipticCertificate.rootNumber],
+        vl[`EllipticCertificate.dirichletCoefficients]]
+      (verify := vl[`verifyMellinDerivative]) (fact := some `mellin_moment_fact),
     checkedPath ["ap"] [vl[`EllipticWitness.primeCoefficients]] `ap_correct
       [vl[`EllipticCertificate.primeCoefficients], vl[`PrimeCoefficientsFact.correct]]
       "Explicit prime-indexed coefficient pairs."

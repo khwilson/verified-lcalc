@@ -597,6 +597,13 @@ def decode (j : Json) : Except String EllipticWitness := do
       unit := ← integer (← report.getObjVal? "unit") }
   let padicRegulatorClassLabel ← row.mapM fun report =>
     optionalValue report "lmfdb_iso" Json.getStr?
+  let mellinMoment ← optionalClaim j `mellinMoment fun data => do
+    let order ← nonnegativeInteger (← data.getObjVal? "order")
+    let bits ← nonnegativeInteger (← data.getObjVal? "precision_bits")
+    let cutoff ← nonnegativeInteger (← data.getObjVal? "cutoff")
+    let stepsPerUnit ← nonnegativeInteger (← data.getObjVal? "steps_per_unit")
+    let tailUpper ← rationalValue (← data.getObjVal? "tail_upper")
+    return (order, { policy := ⟨bits⟩, cutoff, stepsPerUnit, tailUpper })
   let realPeriod ← decimalEnclosureClaim j (← nativeKey `realPeriod)
   let realPeriodThreeRoots ← optionalClaim j `realPeriodThreeRoots fun data => do
     let bracket (key : String) : Except String (ℚ × ℚ) := do
@@ -699,6 +706,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     iwasawaThreshold
     padicRegulator
     padicRegulatorClassLabel := padicRegulatorClassLabel.join
+    mellinMoment
     realPeriod
     realPeriodThreeRoots
     tamagawaProduct

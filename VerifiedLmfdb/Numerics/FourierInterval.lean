@@ -95,9 +95,29 @@ private theorem dyadicPolynomialBounds_exp_toRat (lo hi : Rat) (bits : Nat)
     simp only [expBounds, expOfNatWithPrec_eq, _root_.Dyadic.toRat_ofIntWithPrec_eq_mul_two_pow]
     positivity
 
+private theorem logMomentBounds_sound (order : ℕ) (left right : ℚ) (bits : ℕ) (t : ℝ)
+    (hl : 1 ≤ left) (hlr : left ≤ right) (ht : t ∈ Icc (left : ℝ) (right : ℝ)) :
+    (EllipticCurve.logMomentBounds order left right bits).Contains (Real.log t ^ order) := by
+  have hleft : (1 : ℝ) ≤ (left : ℝ) := by exact_mod_cast hl
+  have ht1 : 1 ≤ t := hleft.trans ht.1
+  have hpos : 0 < t := zero_lt_one.trans_le ht1
+  have hlog := Real.log_nonneg ht1
+  have hlo := (logBounds_sound left 8 bits hl).1.trans
+    (Real.log_le_log (zero_lt_one.trans_le hleft) ht.1)
+  have hhi := (Real.log_le_log hpos ht.2).trans (logBounds_sound right 8 bits (hl.trans hlr)).2
+  unfold EllipticCurve.logMomentBounds
+  split
+  · next h =>
+    subst order
+    simpa only [pow_one, RealInterval.Contains, Set.mem_Icc] using And.intro hlo hhi
+  · change ((_ ^ order : ℚ) : ℝ) ≤ _ ∧ _ ≤ ((_ ^ order : ℚ) : ℝ)
+    push_cast
+    exact ⟨pow_le_pow_left₀ (le_max_left _ _) (max_le hlog hlo) _,
+      pow_le_pow_left₀ hlog (hhi.trans (le_max_right _ _)) _⟩
+
 /-- Integral bounds of a cell follow from genuine pointwise bounds of log and
 the Fourier series. The partial series is evaluated by rounded Horner arithmetic. -/
-theorem derivativeCellBounds_sound (a : Nat → Int) (cs : List Int)
+theorem mellinMomentCellBounds_sound (order : ℕ) (a : Nat → Int) (cs : List Int)
     (al ah left right : Rat) (bits : Nat) (cell : RealInterval)
     (alpha : ℝ) (f : ℝ → ℝ)
     (hl : 1 ≤ left) (hlr : left ≤ right)
@@ -105,10 +125,10 @@ theorem derivativeCellBounds_sound (a : Nat → Int) (cs : List Int)
     (hc : cs = (List.range cs.length).map (fun j => a (j + 1)))
     (hb : ∀ j, |(a (j + 1) : ℝ)| ≤ ((j + 1 : Nat) : ℝ) ^ 3)
     (hf : ∀ t, 0 < t → HasSum (fun j => (a (j + 1) : ℝ) * Real.exp (-alpha * t) ^ (j + 1)) (f t))
-    (hi : IntervalIntegrable (fun t => Real.log t * f t) volume (left : ℝ) (right : ℝ))
-    (he : EllipticCurve.derivativeCellBounds cs al ah left right bits = some cell) :
-    cell.Contains (∫ t in (left : ℝ)..(right : ℝ), Real.log t * f t) := by
-  unfold EllipticCurve.derivativeCellBounds at he
+    (hi : IntervalIntegrable (fun t => Real.log t ^ order * f t) volume (left : ℝ) (right : ℝ))
+    (he : EllipticCurve.mellinMomentCellBounds order cs al ah left right bits = some cell) :
+    cell.Contains (∫ t in (left : ℝ)..(right : ℝ), Real.log t ^ order * f t) := by
+  unfold EllipticCurve.mellinMomentCellBounds at he
   dsimp only at he
   have hq : Prod.map Dyadic.toRat Dyadic.toRat (rationalExpDyadicBounds (-ah * right)
       (-al * left) bits) = rationalExpBounds (-ah * right) (-al * left) bits := rfl
@@ -124,13 +144,13 @@ theorem derivativeCellBounds_sound (a : Nat → Int) (cs : List Int)
     apply roundInterval_sound
     have hp (t : ℝ) (ht : t ∈ Icc (left : ℝ) (right : ℝ)) :
         (intervalMul
-          ((logBounds left 8 bits).1,(logBounds right 8 bits).2)
+          (EllipticCurve.logMomentBounds order left right bits)
           ((intervalMul (rationalExpBounds (-ah*right) (-al*left) bits)
             (polynomialBounds bits (rationalExpBounds (-ah*right) (-al*left) bits) cs)).1-rem,
            (intervalMul (rationalExpBounds (-ah*right) (-al*left) bits)
             (polynomialBounds bits (rationalExpBounds (-ah*right) (-al*left) bits) cs)).2 +
               rem)).Contains
-          (Real.log t * f t) := by
+          (Real.log t ^ order * f t) := by
       have hl' : (1 : ℝ) ≤ (left : ℝ) := by exact_mod_cast hl
       have hpos : 0 < t := by linarith [ht.1]
       have hq := rationalExpBounds_correct (-ah*right) (-al*left) bits (-alpha*t)
@@ -150,10 +170,9 @@ theorem derivativeCellBounds_sound (a : Nat → Int) (cs : List Int)
         have he := abs_le.mp herr
         constructor <;> linarith [hprefix.1,hprefix.2,he.1,he.2]
       apply intervalMul_sound _ _ _ _ _ hbound
-      exact ⟨(logBounds_sound left 8 bits hl).1.trans (Real.log_le_log (by linarith) ht.1),
-        (Real.log_le_log hpos ht.2).trans (logBounds_sound right 8 bits (hl.trans hlr)).2⟩
+      exact logMomentBounds_sound order left right bits t hl hlr ht
     let b := intervalMul
-      ((logBounds left 8 bits).1,(logBounds right 8 bits).2)
+      (EllipticCurve.logMomentBounds order left right bits)
       ((intervalMul (rationalExpBounds (-ah*right) (-al*left) bits)
         (polynomialBounds bits (rationalExpBounds (-ah*right) (-al*left) bits) cs)).1-rem,
        (intervalMul (rationalExpBounds (-ah*right) (-al*left) bits)
@@ -166,12 +185,28 @@ theorem derivativeCellBounds_sound (a : Nat → Int) (cs : List Int)
       (intervalIntegrable_const : IntervalIntegrable
       (fun _ : ℝ => (b.2 : ℝ)) volume _ _) (fun t ht => (hp t ht).2)
     change (((intervalMul (right-left,right-left) b).1 : Rat) : ℝ) ≤
-      (∫ t in (left : ℝ)..(right : ℝ), Real.log t * f t) ∧
-      (∫ t in (left : ℝ)..(right : ℝ), Real.log t * f t) ≤
+      (∫ t in (left : ℝ)..(right : ℝ), Real.log t ^ order * f t) ∧
+      (∫ t in (left : ℝ)..(right : ℝ), Real.log t ^ order * f t) ≤
         (((intervalMul (right-left,right-left) b).2 : Rat) : ℝ)
     simp only [intervalMul, ite_eq_left (sub_nonneg.mpr hlr), ite_self,
       Rat.cast_mul, Rat.cast_sub]
     constructor
     · simpa only [intervalIntegral.integral_const, smul_eq_mul] using hlo
     · simpa only [intervalIntegral.integral_const, smul_eq_mul] using hhi
+/-- Integral bounds of a cell follow from genuine pointwise bounds of log and
+the Fourier series. The partial series is evaluated by rounded Horner arithmetic. -/
+theorem derivativeCellBounds_sound (a : Nat → Int) (cs : List Int)
+    (al ah left right : Rat) (bits : Nat) (cell : RealInterval)
+    (alpha : ℝ) (f : ℝ → ℝ)
+    (hl : 1 ≤ left) (hlr : left ≤ right)
+    (ha : (al : ℝ) ≤ alpha ∧ alpha ≤ (ah : ℝ)) (ha0 : 0 < alpha)
+    (hc : cs = (List.range cs.length).map (fun j => a (j + 1)))
+    (hb : ∀ j, |(a (j + 1) : ℝ)| ≤ ((j + 1 : Nat) : ℝ) ^ 3)
+    (hf : ∀ t, 0 < t → HasSum (fun j => (a (j + 1) : ℝ) * Real.exp (-alpha * t) ^ (j + 1)) (f t))
+    (hi : IntervalIntegrable (fun t => Real.log t * f t) volume (left : ℝ) (right : ℝ))
+    (he : EllipticCurve.derivativeCellBounds cs al ah left right bits = some cell) :
+    cell.Contains (∫ t in (left : ℝ)..(right : ℝ), Real.log t * f t) := by
+  simpa only [pow_one] using mellinMomentCellBounds_sound 1 a cs al ah left right bits cell
+    alpha f hl hlr ha ha0 hc hb hf (by simpa only [pow_one] using hi) he
+
 end VerifiedLmfdb.Numerics

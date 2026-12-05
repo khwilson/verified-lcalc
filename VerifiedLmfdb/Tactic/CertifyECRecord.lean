@@ -6,6 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.Support.CheckedElliptic
+public import VerifiedLmfdb.Verification.MellinDerivative
 public import VerifiedLmfdb.Verification.TorsionBoundFacts
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 public import VerifiedLmfdb.Tactic.CertifyECArithmeticFacts
@@ -295,6 +296,34 @@ private def directFacts (specialized : Array Name) :
           slots := slots.push (slot, fact)
   return slots
 
+private def certifyMellinMoment (base : Name) (curve : Ident)
+    (facts : Array (Name × TSyntax `term)) : CommandElabM Unit := do
+  let some input ← optionalInput (base ++ `witness) `mellinMoment | return
+  let lookup (field : Name) := (facts.find? (fun pair => pair.1 == field)).map Prod.snd
+  let some conductor := lookup `conductor | return
+  let some rootNumber := lookup `rootNumber | return
+  let some coefficients := lookup `dirichletCoefficients | return
+  let prerequisites ← `(do
+    let conductor ← ($conductor : Option (ConductorFact $curve))
+    let rootNumber ← ($rootNumber : Option (RootNumberFact $curve))
+    let coefficients ← ($coefficients : Option (DirichletCoefficientsFact $curve))
+    pure (conductor, rootNumber, coefficients))
+  unless ← hasOptionalProof prerequisites `mellin_moment do
+    logInfo m!"Unverified {base} Mellin moment: supply checked level, sign, and coefficients"
+    return
+  let candidate := rootIdent (base ++ `mellin_moment_candidate)
+  emit (← `(def $candidate : Option (Σ order : ℕ, MellinMomentFact $curve order) := do
+    let (conductor, rootNumber, coefficients) ← ($prerequisites)
+    let data : ℕ × MellinMomentWitness := $input
+    let (order, witness) := data
+    let fact ← (verifyMellinDerivative order conductor rootNumber coefficients witness).toOption
+    pure ⟨order, fact⟩))
+  let valid := base ++ `mellin_moment_valid
+  checked valid (← `(($candidate).isSome = true)) (← `(by decide +kernel))
+  let name := rootIdent (← catalogueFactName base `mellinMoment)
+  emit (← `(def $name := ($candidate).get $(rootIdent valid)))
+  auditAxioms name.getId
+
 /-- Emit the indexed public certificate with a standard-axiom dependency audit. -/
 def certifyRecord (base : Name) : CommandElabM Unit := do
   let curve := rootIdent (base ++ `curve)
@@ -306,6 +335,7 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   let rational ← rationalFactsTerm base
   let algebraic ← algebraicFactsTerm base
   let arithmetic ← arithmeticFactsTerm base curve
+  certifyMellinMoment base curve arithmetic
   let analytic ← analyticFactsTerm base curve
   let torsion ← torsionFactsTerm base curve
   let geometry ← geometryFactsTerm base
