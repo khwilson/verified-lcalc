@@ -187,6 +187,8 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
   conductor : Option (ConductorFact curve) := none
   /-- The checked root number of the modular realization. -/
   rootNumber : Option (RootNumberFact curve) := none
+  /-- Conditional real enclosure of one supplied order of the scaled central Mellin derivative. -/
+  mellinMoment : Option (Σ order : ℕ, MellinMomentFact curve order) := none
   /-- Checked prime-power exponents of the level, for the supplied primes only. -/
   conductorValuation : Option (PrimeRowsFact curve
     (LocalValueFact ℕ (ConductorValuationSpec curve)) LocalValueFact.prime) := none

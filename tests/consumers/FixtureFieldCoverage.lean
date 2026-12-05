@@ -8,6 +8,7 @@ import VerifiedLmfdb.Tactic.FieldCatalogue
 import VerifiedLmfdbTests.Fixtures.LmfdbCI
 import VerifiedLmfdbTests.Fixtures.ModTwoImage
 import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
+import VerifiedLmfdbTests.Fixtures.OneRootRealPeriod
 import Lean
 
 /-! # Table-qualified evidence from imported LMFDB fixtures
@@ -101,6 +102,20 @@ theorem tamagawa17a2 :
     letI : Fact (Nat.Prime 17) := ⟨by decide +kernel⟩
     (LMFDB.C17a2.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 17) = 2 := by
   exact (LMFDB.C17a2.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)).correct
+
+/-- The imported 17.a2 certificate proves the product over all integer finite places. -/
+theorem tamagawaProduct17a2 :
+    (LMFDB.C17a2.curve.baseChange ℚ).tamagawaProduct (R := ℤ) = 2 :=
+  (LMFDB.C17a2.certificate.tamagawaProduct.get (by decide +kernel)).correct
+
+example : (let c := LMFDB.C17a2.certificate
+    let bad := c.badReduction.get (by decide +kernel)
+    (verifyTamagawaProduct bad [] 2).toOption) = none := rfl
+
+example : (let c := LMFDB.C17a2.certificate
+    let bad := c.badReduction.get (by decide +kernel)
+    let rows := c.tamagawaNumbers.checkedPrimeRows
+    (verifyTamagawaProduct bad (rows ++ rows) 4).toOption) = none := rfl
 
 /-- The imported 49.a4 fixture certifies its type III Tamagawa factor at 7. -/
 theorem tamagawa49a4 :
@@ -294,7 +309,13 @@ private structure Sample where
   kind : ProofKind
   isPartial : Bool
 
-open VerifiedLmfdbTests.ThreeRootRealPeriod
+open VerifiedLmfdbTests.ThreeRootRealPeriod VerifiedLmfdbTests.OneRootRealPeriod
+
+/-- The finite one-root fixture encloses the full minimal real period of 11.a2. -/
+theorem realPeriod11a2 :
+    let f := OneRoot11a2.certificate.realPeriod.get (by rfl)
+    |(OneRoot11a2.curve.baseChange ℚ).minimalRealPeriod - (f.reported : ℝ)| ≤ (f.error.val : ℝ) :=
+  (OneRoot11a2.certificate.realPeriod.get (by rfl)).correct
 
 /-- The finite three-root fixture encloses the full minimal real period of 17.a2. -/
 theorem realPeriod17a2 :
@@ -337,6 +358,8 @@ private def samples : List Sample :=
       .unconditional, false⟩,
    ⟨"ec_localdata", "tamagawa_number", "17.a2", ``tamagawa17a2,
       "Intrinsic local I₂ factor at 17.", .unconditional, false⟩,
+   ⟨"ec_mwbsd", "tamagawa_product", "17.a2", ``tamagawaProduct17a2,
+      "Exact product from the complete checked bad-prime roster.", .unconditional, false⟩,
    ⟨"ec_localdata", "tamagawa_number", "49.a4", ``tamagawa49a4,
       "Intrinsic local type III factor at 7.", .unconditional, false⟩,
    ⟨"ec_localdata", "tamagawa_number", "50.a3", ``tamagawa50a3,
@@ -384,6 +407,9 @@ private def samples : List Sample :=
       .unconditional, false⟩,
    ⟨"ec_curvedata", "analytic_rank", "112.a2", ``rank112,
       "Exact order at 1 of the modular realization.", .modularity, false⟩,
+   ⟨"ec_mwbsd", "real_period", "11.a2", ``realPeriod11a2,
+      "Full minimal period with one real root and absolute error 10^-12.",
+      .unconditional, false⟩,
    ⟨"ec_mwbsd", "real_period", "17.a2", ``realPeriod17a2,
       "Full minimal period within absolute error 10^-12.", .unconditional, false⟩,
    ⟨"ec_mwbsd", "real_period", "37.a1", ``realPeriod37a1,

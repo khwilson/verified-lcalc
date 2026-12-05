@@ -59,7 +59,7 @@ def withEquality : IntegralCurveProofs Inputs.curve where
   analyticSha := some { enclosed with exact_eq := some ⟨equality.exact_quotient⟩ }
 
 certify_ec ExactSha from
-  { equation := Inputs.curve, analyticSha := some ⟨1001 / 1000, some (102 / 1000)⟩,
+  { equation := Inputs.curve, analyticSha := some ⟨1001 / 1000, some (1 / 10)⟩,
     sha := some 1, shaPrimes := some [] }
   with_proofs withEquality
 

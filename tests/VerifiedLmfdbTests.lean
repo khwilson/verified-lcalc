@@ -6,6 +6,7 @@ public import VerifiedLmfdbTests.Fixtures.AssumedCurve37
 public import VerifiedLmfdbTests.Fixtures.Cubic
 public import VerifiedLmfdbTests.Fixtures.CanonicalHeight37
 public import VerifiedLmfdbTests.Fixtures.BSDPeriod
+public import VerifiedLmfdbTests.Fixtures.OneRootRealPeriod
 public import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
 public import VerifiedLmfdbTests.Fixtures.BSDTamagawa
 public import VerifiedLmfdbTests.Fixtures.BSDSha
@@ -14,6 +15,7 @@ public import VerifiedLmfdbTests.Fixtures.DegreeTwoIsogeny
 public import VerifiedLmfdbTests.Fixtures.ExtensionData
 public import VerifiedLmfdbTests.Fixtures.IsogenyClass
 public import VerifiedLmfdbTests.Fixtures.IntrinsicTorsionFaltingsIndex
+public import VerifiedLmfdbTests.Fixtures.MellinMoments
 public import VerifiedLmfdbTests.Fixtures.ModularParametrization
 public import VerifiedLmfdbTests.Fixtures.Iwasawa
 public import VerifiedLmfdbTests.Fixtures.LmfdbCatalogue

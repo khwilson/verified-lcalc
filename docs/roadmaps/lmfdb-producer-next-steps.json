@@ -85,7 +85,7 @@
   "ec_mwbsd.lmfdb_label": "Supply the ordered conductor roster and the complete ordered reduced models in the class. Keep the curve key as provenance until its catalogue position is proved.",
   "ec_mwbsd.ngens": "Check every weighted point encoding on the curve and prove list length. Supply independence and saturation separately for a basis claim.",
   "ec_mwbsd.rank_bounds": "Generate independent rational points for the lower bound and a descent upper-bound proof. Verify that the certified interval has one element before exporting exact rank.",
-  "ec_mwbsd.real_period": "For three real roots, replay exact root brackets and dyadic AGM bounds for the globally minimal model. Add finite bounds for the one-real-root case.",
+  "ec_mwbsd.real_period": "Replay root brackets and dyadic AGM bounds for the globally minimal model. For one real root, check positivity of the remaining quadratic factor.",
   "ec_mwbsd.sha_an": "Compose the checked BSD factors and recenter the enclosure at the reported natural value. Exact cardinality and prime support also need a BSD equality and radius below one.",
   "ec_mwbsd.special_value": "Generate an independent central Taylor enclosure and the required exact-order witness. At order two and above supply higher derivative enclosures, a strict gap and next nonvanishing.",
   "ec_mwbsd.tamagawa_product": "Generate exact local component-group proofs, including additive factors. Prove the bad-prime roster is complete before multiplying the factors.",

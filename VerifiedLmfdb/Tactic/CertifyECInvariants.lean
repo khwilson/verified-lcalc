@@ -10,6 +10,7 @@ public import VerifiedLmfdb.Verification.Support.SerreRecipe
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Regulator
 public import VerifiedLmfdb.Verification.Conductor
+public import VerifiedLmfdb.Verification.JInvariant
 public import VerifiedLmfdb.Verification.EllipticCurve.TorsionBound
 public import VerifiedLmfdb.Upstream.EllipticCurve.TorsionStructure
 public import VerifiedLmfdb.Verification.EllipticCurve.TwoFactorTorsion
@@ -747,9 +748,12 @@ def certifyStoredInvariants (base : Name)
     let hv := rootIdent (base ++ `j_invariant_value_valid)
     checked (base ++ `j_invariant_value_valid)
       (← `((($curve).c₄ : Rat) ^ 3 / (($curve).Δ : Rat) = $j)) (← `(by decide +kernel))
-    let sound ← catalogueChecker `jInvariant
+    let constructor ← catalogueChecker `jInvariant
+    let fact := rootIdent (← catalogueFactName base `jInvariant)
+    emit (← `(def $fact : JInvariantFact $curve := $constructor $curve $j $hv))
+    auditAxioms fact.getId
     checked (base ++ `j_invariant) (← `((($curve).baseChange ℚ).j = $j))
-      (← `($sound $curve $j $hv))
+      (← `(($fact).correct))
   if let some integral ← bindStored base `jIntegral `j_integral (← `(Bool)) then
     let hv := rootIdent (base ++ `j_integral_value_valid)
     checked (base ++ `j_integral_value_valid)

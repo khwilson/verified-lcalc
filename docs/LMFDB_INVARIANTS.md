@@ -428,10 +428,11 @@ family. The certificate derives the count from that family.
 ## Real period, Tamagawa product, and analytic quotient
 
 Submit proved records using `with_proofs`. JSON decimal reports are parsed exactly.
-An explicit period radius must match the attached Fact. An explicit Sha radius
-must contain the attached natural-centered enclosure when measured around the
-reported decimal. If a radius is omitted with an attachment, the certificate
-uses the attached radius for the report comparison. A submitted `analytic_rank`
+An explicit period radius must match the attached Fact. With exact Sha
+identification, the submitted decimal interval must contain the exact value.
+Otherwise it must contain the attached natural-centered enclosure. If a radius
+is omitted with an attachment, the certificate uses the attached radius for
+the report comparison. A submitted `analytic_rank`
 is compared with the proved order.
 
 Without a Sha attachment, `verifyAnalyticSha` uses the checked Taylor leading

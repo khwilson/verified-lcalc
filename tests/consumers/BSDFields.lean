@@ -152,6 +152,13 @@ run_cmd do
 
 variable [GivenShaEquality r]
 
+example : ExactSha.supplied.analyticSha = Inputs.supplied.analyticSha := by decide +kernel
+
+run_cmd do
+  expectRejected `ExactRadiusMismatch (← `(certify_ec ExactRadiusMismatch from
+    { equation := Inputs.curve, analyticSha := some ⟨1001 / 1000, some 0⟩, sha := some 1 }
+    with_proofs withEquality)) (some "sha_an_report_matches")
+
 example : (WideSha.certificate.analyticSha.get (by rfl)).error.val = 2 := rfl
 example : (WideSha.certificate.analyticSha.get (by rfl)).exact_eq.isSome = true := rfl
 example : (WideSha.certificate.analyticSha.get (by rfl)).primes.isNone = true := rfl
