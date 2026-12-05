@@ -13,6 +13,8 @@ from unittest.mock import patch
 from verified_lmfdb.produce import ec_witness
 from verified_lmfdb.produce.discriminant import Discriminant
 from verified_lmfdb.produce.ec_witness import build_input, report_fields
+from verified_lmfdb.produce.equation import Equation
+from verified_lmfdb.produce.mod_two_image import propose_mod_two_image
 
 ROOT = Path(__file__).resolve().parents[1]
 JOINED = ROOT / "tests/fixtures/lmfdb/112.a2-joined.json"
@@ -52,6 +54,26 @@ def produce(
     if not result.stdout:
         raise AssertionError(result.stderr)
     return result, json.loads(result.stdout), output
+
+
+class ModTwoProposalChecks(unittest.TestCase):
+    def test_replays_the_four_finite_witnesses(self) -> None:
+        for label in ("40.a2", "1040.c2", "648.a1", "11.a2"):
+            with self.subTest(curve=label):
+                fixture = ROOT / f"tests/fixtures/lmfdb/{label}-mod-two-image.json"
+                data = json.loads(fixture.read_text())
+                self.assertEqual(
+                    propose_mod_two_image(Equation(*data["ainvs"])),
+                    data["mod_two_image"],
+                )
+
+    def test_preserves_the_native_mod_two_row_when_joining(self) -> None:
+        data = joined()
+        row = next(row for row in rows(data, "ec_galrep") if row["prime"] == 2)
+        row["modell_image"] = "2B"
+        witness, _, sources = build_input(data)
+        self.assertEqual((witness["prime"], witness["modell_image"]), (2, "2B"))
+        self.assertEqual(sources["modell_image"], ["ec_galrep[2].modell_image"])
 
 
 class JoinChecks(unittest.TestCase):

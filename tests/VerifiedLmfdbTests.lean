@@ -21,6 +21,7 @@ public import VerifiedLmfdbTests.Fixtures.CremonaLabels
 public import VerifiedLmfdbTests.Fixtures.PeriodGeometry
 public import VerifiedLmfdbTests.Fixtures.SquarePeriod
 public import VerifiedLmfdbTests.Fixtures.GaloisImage
+public import VerifiedLmfdbTests.Fixtures.ModTwoImage
 public import VerifiedLmfdbTests.Fixtures.SerreInvariants
 public import VerifiedLmfdbTests.Fixtures.Curve11Arithmetic
 public import VerifiedLmfdbTests.Fixtures.Curve11Central

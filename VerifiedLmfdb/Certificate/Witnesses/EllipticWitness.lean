@@ -20,6 +20,24 @@ namespace VerifiedLmfdb
 
 open EllipticCurve
 
+/-- Finite evidence for the factorization type of the two-division cubic. -/
+inductive ModTwoCubicWitness where
+  /-- Three proposed distinct rational roots. -/
+  | split (r s t : ℚ)
+  /-- A rational root whose complementary factor should be irreducible. -/
+  | linearQuadratic (r : ℚ)
+  /-- An odd prime for the no-root test, or a request to check all rational root candidates. -/
+  | irreducible (reductionPrime : Option ℕ)
+  deriving Repr, DecidableEq
+
+/-- Finite cubic evidence and the proposed Sutherland label for the image at two. -/
+structure ModTwoImageWitness where
+  /-- The proposed way to check the factorization type. -/
+  cubic : ModTwoCubicWitness
+  /-- The label to compare with the image determined by the cubic. -/
+  label : String
+  deriving Repr, DecidableEq
+
 /-- Rational brackets and dyadic precision for the full real period when the
 2-division cubic has three distinct real roots. -/
 structure ThreeRootRealPeriodWitness where
@@ -89,6 +107,8 @@ structure EllipticWitness where
   adelicImage : Option (Nat × String) := none
   /-- A reported residual image at its source row's prime. -/
   modPrimeImage : Option (Nat × String) := none
+  /-- Finite two-division cubic evidence for a single image at prime two. -/
+  modTwoImage : Option ModTwoImageWitness := none
   /-- The reported curve-level residual image labels. -/
   modPrimeImages : Option (List String) := none
   /-- A source prime and its prime-adic image label. -/

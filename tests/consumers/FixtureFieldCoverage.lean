@@ -6,6 +6,7 @@ Authors: Kevin Wilson
 import CertifiedCurves.Json
 import VerifiedLmfdb.Tactic.FieldCatalogue
 import VerifiedLmfdbTests.Fixtures.LmfdbCI
+import VerifiedLmfdbTests.Fixtures.ModTwoImage
 import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
 import Lean
 
@@ -250,6 +251,29 @@ theorem rank37 (model : Modularity.ArithmeticModularRealization Curve37.curve) :
     analyticOrderAt model.formL 1 = 1 :=
   Curve37.catalogue_analytic_rank model
 
+open VerifiedLmfdbTests.ModTwoImage
+
+/-- The native residual image row of `40.a2` is the split Cartan at two. -/
+theorem modTwo40 : ModTwoImageSpec C40a2.curve "2Cs" := by
+  let fact := (C40a2.certificate.galoisRepModellImage.get (by decide +kernel)).modTwo.get
+    (by decide +kernel)
+  have label : fact.label = "2Cs" := by decide +kernel
+  exact label ▸ fact.correct
+
+/-- The native residual image row of `1040.c2` is the order-two Borel at two. -/
+theorem modTwo1040 : ModTwoImageSpec C1040c2.curve "2B" := by
+  let fact := (C1040c2.certificate.galoisRepModellImage.get (by decide +kernel)).modTwo.get
+    (by decide +kernel)
+  have label : fact.label = "2B" := by decide +kernel
+  exact label ▸ fact.correct
+
+/-- The native residual image row of `648.a1` is the nonsplit Cartan at two. -/
+theorem modTwo648 : ModTwoImageSpec C648a1.curve "2Cn" := by
+  let fact := (C648a1.certificate.galoisRepModellImage.get (by decide +kernel)).modTwo.get
+    (by decide +kernel)
+  have label : fact.label = "2Cn" := by decide +kernel
+  exact label ▸ fact.correct
+
 private inductive ProofKind
   | unconditional
   | modularity
@@ -350,6 +374,14 @@ private def samples : List Sample :=
       "Full rational cyclic group with the submitted generator.", .unconditional, false⟩,
    ⟨"ec_mwbsd", "xcoord_integral_points", "112.a2", ``integralFiber112,
       "Complete integral fiber at x = -2.", .unconditional, true⟩,
+   ⟨"ec_galrep", "modell_image", "40.a2", ``modTwo40,
+      "Exact trivial image at two in a basis of the four torsion points.", .unconditional, false⟩,
+   ⟨"ec_galrep", "modell_image", "1040.c2", ``modTwo1040,
+      "Exact order-two image at two in a basis beginning with the fixed nonzero point.",
+      .unconditional, false⟩,
+   ⟨"ec_galrep", "modell_image", "648.a1", ``modTwo648,
+      "Exact order-three image at two from the irreducible cubic with square discriminant.",
+      .unconditional, false⟩,
    ⟨"ec_curvedata", "analytic_rank", "112.a2", ``rank112,
       "Exact order at 1 of the modular realization.", .modularity, false⟩,
    ⟨"ec_mwbsd", "real_period", "17.a2", ``realPeriod17a2,
@@ -375,6 +407,8 @@ private def auditSample (sample : Sample) : CommandElabM Json := do
     throwError "Unexpected axioms for {sample.proof}: {dependencies}"
   let source := if sample.proof == ``rank37 then "data/witnesses/37a1.json"
     else if sample.proof == ``rank112 then "data/witnesses/112a2.json"
+    else if sample.field == "modell_image" then
+      s!"tests/fixtures/lmfdb/{sample.curve}-mod-two-image.json"
     else if sample.field == "real_period" then
       s!"tests/fixtures/lmfdb/{sample.curve}-real-period.json"
     else if sample.curve == "17.a2" then "tests/fixtures/lmfdb/17.a2-tamagawa.json"

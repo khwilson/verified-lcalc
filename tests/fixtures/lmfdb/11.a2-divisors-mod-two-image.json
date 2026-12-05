@@ -1,0 +1,15 @@
+{
+  "ainvs": [
+    0,
+    -1,
+    1,
+    -10,
+    -20
+  ],
+  "lmfdb_label": "11.a2",
+  "mod_two_image": {
+    "case": "irreducible",
+    "reduction_prime": null,
+    "label": "2G"
+  }
+}

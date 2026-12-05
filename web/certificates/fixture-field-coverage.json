@@ -1295,14 +1295,52 @@
     },
     {
       "checker_scopes": [
-        "Exact residual image up to conjugacy for the supported subgroup label."
+        "Exact residual image up to conjugacy for the supported subgroup label.",
+        "Exact residual image at two over the splitting field of the two-division polynomial."
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "curve": "40.a2",
+          "extent": "complete_for_sample",
+          "project_axioms": [],
+          "proof_line": 256,
+          "scope": "Exact trivial image at two in a basis of the four torsion points.",
+          "source": "tests/fixtures/lmfdb/40.a2-mod-two-image.json",
+          "statement": "ModTwoImageSpec C40a2.curve \"2Cs\"",
+          "status": "unconditional",
+          "theorem": "FixtureFieldCoverage.modTwo40",
+          "value_origin": "fixture_claim"
+        },
+        {
+          "curve": "1040.c2",
+          "extent": "complete_for_sample",
+          "project_axioms": [],
+          "proof_line": 263,
+          "scope": "Exact order-two image at two in a basis beginning with the fixed nonzero point.",
+          "source": "tests/fixtures/lmfdb/1040.c2-mod-two-image.json",
+          "statement": "ModTwoImageSpec C1040c2.curve \"2B\"",
+          "status": "unconditional",
+          "theorem": "FixtureFieldCoverage.modTwo1040",
+          "value_origin": "fixture_claim"
+        },
+        {
+          "curve": "648.a1",
+          "extent": "complete_for_sample",
+          "project_axioms": [],
+          "proof_line": 270,
+          "scope": "Exact order-three image at two from the irreducible cubic with square discriminant.",
+          "source": "tests/fixtures/lmfdb/648.a1-mod-two-image.json",
+          "statement": "ModTwoImageSpec C648a1.curve \"2Cn\"",
+          "status": "unconditional",
+          "theorem": "FixtureFieldCoverage.modTwo648",
+          "value_origin": "fixture_claim"
+        }
+      ],
       "field": "modell_image",
       "knowl": "ec.galois_rep_modell_image",
       "metadata_scopes": [],
       "report_only_scopes": [],
-      "status": "pending_review",
+      "status": "sampled",
       "table": "ec_galrep"
     },
     {

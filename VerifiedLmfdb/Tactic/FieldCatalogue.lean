@@ -504,12 +504,18 @@ private def stored : List Route :=
       "Full integral Tate-module image for the supported local subgroup label."
       [vl[`IntegralCurveProofs.padicImage]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `elladic_image_fact),
-    flat ["galrep"] "modell_image" vl[`EllipticWitness.modPrimeImage] `modell_image
-      [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.row],
-        vl[`ModPrimeImageFact.conjugate]]
-      "Exact residual image up to conjugacy for the supported subgroup label."
-      [vl[`IntegralCurveProofs.modPrimeImage]]
-      (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `modell_image_fact),
+    ⟨["galrep"], "modell_image", [
+      checkedPath ["modell_image"] [vl[`EllipticWitness.modPrimeImage]] `modell_image
+        [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.row],
+          vl[`ModPrimeImageFact.conjugate]]
+        "Exact residual image up to conjugacy for the supported subgroup label."
+        [vl[`IntegralCurveProofs.modPrimeImage]] (verify := vl[`CertifyEC.certifyGaloisFacts])
+        (fact := some `modell_image_fact),
+      checkedPath ["modell_image"] [vl[`EllipticWitness.modPrimeImage]] `modell_image
+        [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.modTwo],
+          vl[`ModTwoImageFact.correct]]
+        "Exact residual image at two over the splitting field of the two-division polynomial."
+        [vl[`EllipticWitness.modTwoImage]] (verify := vl[`CertifyEC.certifyGaloisFacts])]⟩,
     flat ["iwasawa"] "iwdata" vl[`EllipticWitness.iwasawaData] `iwasawa_fact
       [vl[`EllipticCertificate.iwasawa],
         vl[`IwasawaInvariantsFact.correct], vl[`IwasawaFacts.rows], vl[`IwasawaSeriesOrder.correct]]
@@ -655,6 +661,11 @@ def extensions : List Path :=
       [vl[`EllipticCertificate.modularParametrization], vl[`ModularParametrizationFacts.degree_eq]]
       "Independently checked minimum map, differential and period evidence."
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
+    checkedPath ["mod_two_image"] [vl[`EllipticWitness.modTwoImage]] `mod_two_image_fact
+      [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.modTwo],
+        vl[`ModTwoImageFact.correct]]
+      "A single exact image at prime two, including full image when the LMFDB row is omitted."
+      (verify := vl[`verifyModTwoImage]) (fact := some `mod_two_image_fact),
     checkedPath ["ap"] [vl[`EllipticWitness.primeCoefficients]] `ap_correct
       [vl[`EllipticCertificate.primeCoefficients], vl[`PrimeCoefficientsFact.correct]]
       "Explicit prime-indexed coefficient pairs."

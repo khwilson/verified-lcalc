@@ -834,16 +834,34 @@ primes as a finite set, rejects repetitions and composites, and checks the
 radical by multiplying over the proved support. The results are available
 through `Name.certificate.nonmaxPrimes`.
 
-For `modell_image`, submit the label and its `prime` from the local row.
-Attach `IntegralCurveProofs.modPrimeImage` with an exact image on the full
-geometric prime torsion and a conjugacy proof against the supported Sutherland
-label. The result is available at `Name.certificate.modPrimeImage`.
+For `modell_image`, submit the label and `prime` from the local row.
+An `IntegralCurveProofs.modPrimeImage` attachment supplies the exact geometric
+prime-torsion image and a conjugacy proof for the Sutherland label. Retrieve it
+through `Name.certificate.galoisRepModellImage` and its `row` projection.
+
+At prime two, `mod_two_image` accepts finite JSON evidence. Supply the label
+and one of these case objects. Roots use the command's exact rational format.
+
+| Case | Witness data | Checked label |
+| --- | --- | --- |
+| `split` | `roots` gives three distinct rational roots. | `2Cs` |
+| `linear_quadratic` | `root` gives the rational root of the cubic. Lean checks the complementary quadratic discriminant. | `2B` |
+| `irreducible` | `reduction_prime` gives an odd prime where the cubic has no root. Omit it or use `null` to check all rational root candidates. | `2Cn` for square discriminant, `2G` otherwise. |
+
+The `modTwo` projection of `Name.certificate.galoisRepModellImage` gives the
+typed `ModTwoImageFact` for the action on all four points killed by two over the
+cubic's splitting field. Its `correct` theorem identifies the exact subgroup
+in a suitable basis. Supply `mod_two_image` by itself for a full image when the
+LMFDB exception table omits the prime-two row. A submitted prime-two row must
+agree with the checked label. The single-curve producer tries small odd primes
+and rational root candidates directly from the equation.
+
 For `modell_images`, attach `IntegralCurveProofs.modPrimeImages` with one
 checked image per label in report order. The optional coverage field proves
 that the list accounts for exactly the non-surjective residual primes, given
 geometric non-CM and all-prime image evidence. Use the list's membership
-theorem `ModPrimeImageListFact.exists_of_mem_labels` to retrieve a verified
-entry from `Name.certificate.modPrimeImages`.
+theorem `ModPrimeImageListFact.exists_of_mem_labels` on the `listing` projection
+of `Name.certificate.galoisRepModellImage`.
 
 For `elladic_image`, submit the native label and its `prime` and attach
 `IntegralCurveProofs.padicImage`. The evidence identifies the exact Tate
