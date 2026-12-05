@@ -347,7 +347,11 @@ concern Riemann zeta and Dirichlet L-functions.
 
 The pure log-moment lemma is a candidate for Mathlib’s Mellin transform API.
 The cusp-form adapter and its weight-two normalization belong with TauCeti’s
-modular L-function interfaces.
+modular L-function interfaces. The local
+[`ModularRealization.mellin_moment_upper`](../VerifiedLmfdb/Verification/Modularity/MellinMoments.lean)
+proves the integral over `(1, ∞)` with the factor `1 + (-1)^k * ε` for
+any natural order `k`. The checked interval arithmetic and its certificate
+remain downstream of that identity.
 
 ## TC-14 — forward analytic-to-Mordell--Weil rank implication in ranks zero and one
 
@@ -405,8 +409,8 @@ For a globally minimal integral model over ℚ, build a computable enclosure
 from rational isolating intervals for the nonsingular division polynomial.
 Both formulas require verified square-root bounds and a positive AGM
 denominator. The three-real-root verifier replays outward-rounded dyadic AGM
-steps for both 17.a2 and 37.a1. The one-real-root formula still needs a finite
-enclosure route.
+steps for both 17.a2 and 37.a1. The one-real-root verifier proves a strictly
+positive quadratic factor and replays the same AGM enclosure for 11.a2.
 
 A reusable upstream transport theorem should identify global minimality over
 two Dedekind domains related by a ring equivalence compatible with their

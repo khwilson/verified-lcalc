@@ -240,8 +240,9 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyIsogenyClass]),
     flat ["curvedata"] "jinv" vl[`EllipticWitness.jInvariant] `j_invariant
-      [vl[`EllipticCertificate.jInvariant]]
-      "Exact rational j-invariant." (verify := vl[`Certification.j_invariant_of_exact_formula]),
+      [vl[`EllipticCertificate.jInvariant], vl[`JInvariantFact.correct]]
+      "Exact rational j-invariant." (verify := vl[`JInvariantFact.ofCheckedFormula])
+      (fact := some `j_invariant_fact),
     flat ["curvedata", "classdata"] "lmfdb_iso" vl[`EllipticWitness.lmfdbIso] `lmfdb_iso
       [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbLabelFact.correct]]
       "Class label from the conductor and the ordered roster."
@@ -465,6 +466,12 @@ private def stored : List Route :=
         [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
         "The finite three-root AGM enclosure lies within the reported error."
         [vl[`EllipticWitness.realPeriodThreeRoots], vl[`GlobalMinimalityFact.correct]]
+        vl[`CertifyEC.certifyBSDFacts] (some `real_period_fact),
+      checkedPath ["real_period"] [vl[`EllipticWitness.realPeriod]]
+        `real_period_report_matches
+        [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+        "The finite one-root AGM enclosure lies within the reported error."
+        [vl[`EllipticWitness.realPeriodOneRoot], vl[`GlobalMinimalityFact.correct]]
         vl[`CertifyEC.certifyBSDFacts] (some `real_period_fact)]⟩,
     flat ["mwbsd"] "sha_an" vl[`EllipticWitness.analyticSha] `sha_an_report_matches
       [vl[`EllipticCertificate.analyticSha], vl[`AnalyticShaFact.correct]]
@@ -683,6 +690,12 @@ def extensions : List Path :=
         vl[`ModTwoImageFact.correct]]
       "A single exact image at prime two, including full image when the LMFDB row is omitted."
       (verify := vl[`verifyModTwoImage]) (fact := some `mod_two_image_fact),
+    checkedPath ["mellin_moment"] [vl[`EllipticWitness.mellinMoment]] `mellin_moment_valid
+      [vl[`EllipticCertificate.mellinMoment], vl[`MellinMomentFact.correct]]
+      "Conditional real enclosure of the specified scaled central Mellin derivative."
+      [vl[`EllipticCertificate.conductor], vl[`EllipticCertificate.rootNumber],
+        vl[`EllipticCertificate.dirichletCoefficients]]
+      (verify := vl[`verifyMellinDerivative]) (fact := some `mellin_moment_fact),
     checkedPath ["ap"] [vl[`EllipticWitness.primeCoefficients]] `ap_correct
       [vl[`EllipticCertificate.primeCoefficients], vl[`PrimeCoefficientsFact.correct]]
       "Explicit prime-indexed coefficient pairs."
@@ -752,6 +765,12 @@ def extensions : List Path :=
       "Three separated roots and a dyadic AGM enclosure for the full minimal real period."
       [vl[`EllipticWitness.realPeriod], vl[`GlobalMinimalityFact.correct]]
       vl[`verifyRealPeriodThreeRoots] (some `real_period_fact),
+    checkedPath ["real_period_one_root"] [vl[`EllipticWitness.realPeriodOneRoot]]
+      `real_period_one_root_valid
+      [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+      "One real root with a strictly positive quadratic factor and a dyadic AGM enclosure."
+      [vl[`EllipticWitness.realPeriod], vl[`GlobalMinimalityFact.correct]]
+      vl[`verifyRealPeriodOneRoot] (some `real_period_fact),
     checkedPath ["minimality"] [vl[`EllipticWitness.minimality]] `global_minimal
       [vl[`EllipticCertificate.minimalWeierstrassEquation], vl[`GlobalMinimalityFact.correct]]
       "Global minimality from the shared validated transcript."

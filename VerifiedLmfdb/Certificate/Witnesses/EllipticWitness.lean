@@ -38,6 +38,18 @@ structure ModTwoImageWitness where
   label : String
   deriving Repr, DecidableEq
 
+/-- Replay settings and a proposed upper bound for a central Mellin moment's tail. -/
+structure MellinMomentWitness where
+  /-- Binary precision for the outward-rounded numerical bounds. -/
+  policy : PrecisionPolicy
+  /-- Right endpoint of the integration interval starting at one. -/
+  cutoff : ℕ
+  /-- Number of equal quadrature cells per unit interval. -/
+  stepsPerUnit : ℕ
+  /-- Absolute tail bound before applying the Fricke factor. -/
+  tailUpper : ℚ
+  deriving Repr, DecidableEq
+
 /-- Rational brackets and dyadic precision for the full real period when the
 2-division cubic has three distinct real roots. -/
 structure ThreeRootRealPeriodWitness where
@@ -47,6 +59,16 @@ structure ThreeRootRealPeriodWitness where
   root₂ : ℚ × ℚ
   /-- Strict bracket for the smallest real root. -/
   root₃ : ℚ × ℚ
+  /-- Number of arithmetic-geometric mean iterations. -/
+  steps : ℕ
+  /-- Number of fractional bits for outward dyadic rounding. -/
+  precisionBits : ℕ
+  deriving Repr, DecidableEq
+
+/-- A rational bracket, AGM iteration count, and dyadic precision for a one-root period. -/
+structure OneRootRealPeriodWitness where
+  /-- A strict sign-changing bracket for the real two-division root. -/
+  root : ℚ × ℚ
   /-- Number of arithmetic-geometric mean iterations. -/
   steps : ℕ
   /-- Number of fractional bits for outward dyadic rounding. -/
@@ -169,10 +191,14 @@ structure EllipticWitness where
   padicRegulator : Option PadicRegulatorClaim := none
   /-- The class label carried by a native stored p-adic regulator row. -/
   padicRegulatorClassLabel : Option String := none
+  /-- Derivative order and numerical settings for the scaled central Mellin transform. -/
+  mellinMoment : Option (ℕ × MellinMomentWitness) := none
   /-- Reported full real period and optional absolute error radius. -/
   realPeriod : Option DecimalEnclosureClaim := none
   /-- Finite real-period evidence for a cubic with three distinct real roots. -/
   realPeriodThreeRoots : Option ThreeRootRealPeriodWitness := none
+  /-- Finite period evidence when the two-division cubic has one real root. -/
+  realPeriodOneRoot : Option OneRootRealPeriodWitness := none
   /-- Reported product of finite-place Tamagawa numbers. -/
   tamagawaProduct : Option Nat := none
   /-- Reported analytic BSD quotient and optional absolute error radius. -/

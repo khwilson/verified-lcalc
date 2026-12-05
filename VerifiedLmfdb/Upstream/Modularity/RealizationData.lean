@@ -76,4 +76,9 @@ noncomputable def ModularRealization.formL {equation : WeierstrassCurve ℤ}
   letI : NeZero m.level := ⟨Nat.ne_of_gt m.positiveLevel⟩
   ModularForm.L (by decide : (0 : ℤ) < 2) m.form
 
+/-- The modular form on the imaginary axis scaled by the square root of its level. -/
+noncomputable def ModularRealization.imaginaryFunction {e : (WeierstrassCurve ℤ)}
+    (m : ModularRealization e) (t : ℝ) : ℂ :=
+  m.form (UpperHalfPlane.ofComplex (Complex.I * (t / Real.sqrt m.level)))
+
 end VerifiedLmfdb.Modularity

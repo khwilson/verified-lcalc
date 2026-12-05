@@ -10,6 +10,8 @@ public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 public import VerifiedLmfdb.Certificate.Tate.PotentialGoodReductionSpec
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Semistable
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import Mathlib.Analysis.MellinTransform
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import VerifiedLmfdb.Certificate.ModTwoImageSpec
 
 /-! # Knowl-keyed checked facts
@@ -768,6 +770,18 @@ structure ConductorFact (curve : WeierstrassCurve ℤ) where
   n : ℕ
   /-- The mathematical specification of the checked value. -/
   correct : ∀ M : Modularity.ArithmeticModularRealization curve, M.level = n
+
+/-- A real enclosure of the raw derivative of the scaled Mellin transform at one. -/
+structure MellinMomentFact (curve : WeierstrassCurve ℤ) (order : ℕ) where
+  /-- Checked lower endpoint. -/
+  lo : ℚ
+  /-- Checked upper endpoint. -/
+  hi : ℚ
+  /-- Every explicit arithmetic realization has its central derivative in the interval. -/
+  correct : ∀ m : Modularity.ArithmeticModularRealization curve,
+    let value := (iteratedDeriv order
+      (mellin m.toModularRealization.imaginaryFunction) 1).re
+    (lo : ℝ) ≤ value ∧ value ≤ (hi : ℝ)
 
 /-- The root number for each explicit arithmetic realization. -/
 structure RootNumberFact (curve : WeierstrassCurve ℤ) where

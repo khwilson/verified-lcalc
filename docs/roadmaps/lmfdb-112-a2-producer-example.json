@@ -465,11 +465,12 @@
       "status": "unsupported"
     },
     "real_period": {
-      "reason": "Missing evidence for the exact claim",
+      "radius": "1/1000000000000",
+      "reason": "Kernel-checked certificate theorem",
       "sources": [
         "ec_mwbsd.real_period"
       ],
-      "status": "unsupported"
+      "status": "checked"
     },
     "regulator": {
       "reason": "No certificate route in this producer",
@@ -800,7 +801,6 @@
   },
   "input_sha256": "d253711d5995b999321ea2ebc564bce11ffe0a43df98c6f60d022a1d6d5a134e",
   "obligations": [
-    "real_period_three_roots_inconclusive",
     "intrinsic_torsion_inconclusive",
     "special_value_precision_inconclusive"
   ],

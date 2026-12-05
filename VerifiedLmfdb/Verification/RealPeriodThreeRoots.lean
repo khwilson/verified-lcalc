@@ -31,7 +31,8 @@ private theorem twoDivisionValue_baseChange (E : WeierstrassCurve ℚ) (x : ℚ)
   simp [twoDivisionValue, WeierstrassCurve.baseChange, WeierstrassCurve.map_b₂,
     WeierstrassCurve.map_b₄, WeierstrassCurve.map_b₆]
 
-private theorem exists_root (E : WeierstrassCurve ℚ) (a b : ℚ) (hab : a < b)
+/-- A strict sign change locates a real two-division root inside the bracket. -/
+theorem existsTwoDivisionRoot (E : WeierstrassCurve ℚ) (a b : ℚ) (hab : a < b)
     (h : twoDivisionValue E a * twoDivisionValue E b < 0) :
     ∃ x ∈ Ioo (a : ℝ) (b : ℝ), ((E.baseChange ℝ).Ψ₂Sq).eval x = 0 := by
   let f := (E.baseChange ℝ).Ψ₂Sq
@@ -95,7 +96,8 @@ private theorem gap_contains {a b : ℚ × ℚ} {x y : ℝ}
 def periodBoundsFromAgm (i : RealInterval) : RealInterval :=
   (2 * EllipticCurve.piLower / i.2, 2 * EllipticCurve.piUpper / i.1)
 
-private theorem periodBounds_contains {i : RealInterval} {m : ℝ}
+/-- Positive AGM bounds give a sound enclosure of twice pi divided by the AGM. -/
+theorem periodBounds_contains {i : RealInterval} {m : ℝ}
     (hm : i.Contains m) (hlo : 0 < i.1) : (periodBoundsFromAgm i).Contains (2 * Real.pi / m) := by
   have hl : (0 : ℝ) < i.1 := by exact_mod_cast hlo
   have hm0 := hl.trans_le hm.1
@@ -125,7 +127,8 @@ private theorem integral_of_same_valuation {A B : Type*} [CommRing A] [CommRing 
     rw [← hv]
     exact hA.map_le_one _
 
-private theorem globalMinimal_int {E : WeierstrassCurve ℚ} [E.IsElliptic]
+/-- Transport global minimality over the integers of `ℚ` to the ring `ℤ`. -/
+theorem globalMinimal_int {E : WeierstrassCurve ℚ} [E.IsElliptic]
     (h : E.IsGlobalMinimal (𝓞 ℚ)) : E.IsGlobalMinimal ℤ := by
   open IsDedekindDomain in
   refine WeierstrassCurve.IsGlobalMinimal.of_forall_isMinimal fun v => ?_
@@ -178,9 +181,9 @@ private theorem verify_sound {curve : WeierstrassCurve ℤ} [(curve.baseChange �
     (hlo : 0 < i.1) :
     (periodBoundsFromAgm i).Contains (curve.baseChange ℚ).minimalRealPeriod := by
   let E := curve.baseChange ℚ
-  obtain ⟨a, ha, hfa⟩ := exists_root E _ _ hwidth.1 hsigns.1
-  obtain ⟨b, hb, hfb⟩ := exists_root E _ _ hwidth.2.1 hsigns.2.1
-  obtain ⟨c, hc, hfc⟩ := exists_root E _ _ hwidth.2.2 hsigns.2.2
+  obtain ⟨a, ha, hfa⟩ := existsTwoDivisionRoot E _ _ hwidth.1 hsigns.1
+  obtain ⟨b, hb, hfb⟩ := existsTwoDivisionRoot E _ _ hwidth.2.1 hsigns.2.1
+  obtain ⟨c, hc, hfc⟩ := existsTwoDivisionRoot E _ _ hwidth.2.2 hsigns.2.2
   have h₃₂ : (w.root₃.2 : ℝ) < w.root₂.1 := by exact_mod_cast horder.1
   have h₂₁ : (w.root₂.2 : ℝ) < w.root₁.1 := by exact_mod_cast horder.2
   have hcb := hc.2.trans (h₃₂.trans hb.1)
@@ -190,6 +193,18 @@ private theorem verify_sound {curve : WeierstrassCurve ℤ} [(curve.baseChange �
     (E.baseChange ℝ).realPeriod_eq_two_mul_pi_div_agm_of_three_real_roots hcb hba hf]
   exact periodBounds_contains (sqrtAgmBounds_sound _ _ (gap_contains ha hc) (gap_contains ha hb) hi)
     hlo
+
+/-- Build the real period Fact when a verified interval fits within the reported error. -/
+def RealPeriodFact.ofBounds {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (bounds : RealInterval) (reported error : ℚ)
+    (h : bounds.Contains (curve.baseChange ℚ).minimalRealPeriod) :
+    Except String (RealPeriodFact curve) :=
+  if he : 0 ≤ error ∧ reported - error ≤ bounds.1 ∧ bounds.2 ≤ reported + error then
+    .ok ⟨reported, ⟨error, he.1⟩, by
+      have hl : (reported : ℝ) - (error : ℝ) ≤ (bounds.1 : ℝ) := by exact_mod_cast he.2.1
+      have hh : (bounds.2 : ℝ) ≤ (reported : ℝ) + (error : ℝ) := by exact_mod_cast he.2.2
+      exact abs_le.mpr ⟨by linarith [hl.trans h.1], by linarith [h.2.trans hh]⟩⟩
+  else .error "computed real-period interval exceeds requested error"
 
 /-- Verify a full minimal real period with three sign-changing, disjoint root brackets.
 The computed AGM interval must be positive and fit inside the supplied absolute error. -/
@@ -207,16 +222,8 @@ def verifyRealPeriodThreeRoots {curve : WeierstrassCurve ℤ} [(curve.baseChange
         | none => throw "AGM bounds are not finite"
         | some interval =>
           if hp : 0 < interval.1 then
-            let p := periodBoundsFromAgm interval
-            if he : 0 ≤ error ∧ reported - error ≤ p.1 ∧ p.2 ≤ reported + error then
-              pure ⟨reported, ⟨error, he.1⟩, by
-                have h := verify_sound minimality w ho hw hs hi hp
-                have hl : (reported : ℝ) - (error : ℝ) ≤ (p.1 : ℝ) := by
-                  exact_mod_cast he.2.1
-                have hh : (p.2 : ℝ) ≤ (reported : ℝ) + (error : ℝ) := by
-                  exact_mod_cast he.2.2
-                exact abs_le.mpr ⟨by linarith [hl.trans h.1], by linarith [h.2.trans hh]⟩⟩
-            else throw "computed real-period interval exceeds requested error"
+            RealPeriodFact.ofBounds (periodBoundsFromAgm interval) reported error
+              (by exact verify_sound minimality w ho hw hs hi hp)
           else throw "AGM lower bound is not positive"
       else throw "each root bracket must have a strict sign change"
     else throw "each root bracket must have positive width"
