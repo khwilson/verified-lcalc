@@ -97,8 +97,8 @@ theorem not_isRoot_of_noRationalRoot (h : noRationalRoot W = true) (x : ℚ) :
   obtain ⟨hn, hd⟩ := rootDivisors W hx
   have hd' : x.den ∈ Nat.divisors 4 := Nat.mem_divisors.mpr ⟨hd, by decide⟩
   have hn' : x.num.natAbs ∈ W.b₆.natAbs.divisors := Nat.mem_divisors.mpr
-    ⟨Int.natAbs_dvd_natAbs.mpr hn, by simpa using hc.1⟩
-  obtain ⟨hp, hm⟩ := hc.2 _ hn' _ hd'
+    ⟨Int.natAbs_dvd_natAbs.mpr hn, by simpa using hc.left⟩
+  obtain ⟨hp, hm⟩ := hc.right _ hn' _ hd'
   have hz := homogeneous_of_root W hx
   obtain h | h := Int.natAbs_eq_natAbs_iff.mp (Int.natAbs_natCast x.num.natAbs).symm
   · exact hp (h ▸ hz)
@@ -107,7 +107,7 @@ theorem not_isRoot_of_noRationalRoot (h : noRationalRoot W = true) (x : ℚ) :
 /-- Check that an odd prime reduction of the cubic has no root. -/
 def noRootMod (p : ℕ) : Bool :=
   if hp : p.Prime ∧ p ≠ 2 then
-    letI : Fact p.Prime := ⟨hp.1⟩
+    letI : Fact p.Prime := ⟨hp.left⟩
     decide (∀ x : ZMod p, evaluate W x ≠ 0)
   else false
 
@@ -115,17 +115,17 @@ def noRootMod (p : ℕ) : Bool :=
 theorem not_isRoot_of_noRootMod {p : ℕ} (h : noRootMod W p = true) (x : ℚ) :
     ¬ (W.baseChange ℚ).Ψ₂Sq.IsRoot x := by
   by_cases hp : p.Prime ∧ p ≠ 2
-  · let : Fact p.Prime := ⟨hp.1⟩
+  · let : Fact p.Prime := ⟨hp.left⟩
     have hall : ∀ a : ZMod p, evaluate W a ≠ 0 :=
       of_decide_eq_true (by simpa only [noRootMod, dite_eq_left hp] using h)
     intro hx
     have h4 : (4 : ZMod p) ≠ 0 := by
       rw [show (4 : ZMod p) = ((2 : ℕ) : ZMod p) ^ 2 by norm_num, ne_eq]
-      exact pow_ne_zero 2 (fun h₂ => hp.2 ((Nat.dvd_prime Nat.prime_two).mp
-        ((ZMod.natCast_eq_zero_iff 2 p).mp h₂) |>.resolve_left hp.1.ne_one))
+      exact pow_ne_zero 2 (fun h₂ => hp.right ((Nat.dvd_prime Nat.prime_two).mp
+        ((ZMod.natCast_eq_zero_iff 2 p).mp h₂) |>.resolve_left hp.left.ne_one))
     have hd : (x.den : ZMod p) ≠ 0 := by
       intro hz
-      obtain ⟨k, hk⟩ := (rootDivisors W hx).2
+      obtain ⟨k, hk⟩ := (rootDivisors W hx).right
       exact h4 (by simpa [hz] using congrArg (fun n : ℕ => (n : ZMod p)) hk)
     have hz : homogeneous W (R := ZMod p) x.num x.den = 0 := by
       simpa [homogeneous] using congrArg (fun z : ℤ => (z : ZMod p)) (homogeneous_of_root W hx)

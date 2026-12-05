@@ -35,7 +35,8 @@ private def cycle : GL₂ :=
   ⟨!![0, 1; 1, 1], !![1, 1; 1, 0], by decide, by decide⟩
 
 private theorem eq_closure_of_card {H : Subgroup GL₂} {s : Set GL₂}
-    (h : H ≤ Subgroup.closure s) (hc : Nat.card (Subgroup.closure s) ≤ Nat.card H) : H = Subgroup.closure s := by
+    (h : H ≤ Subgroup.closure s) (hc : Nat.card (Subgroup.closure s) ≤ Nat.card H) :
+    H = Subgroup.closure s := by
   apply SetLike.coe_injective
   exact Set.eq_of_subset_of_ncard_le h hc (Set.toFinite _)
 
@@ -96,7 +97,7 @@ theorem cyclicThree (H : Subgroup GL₂) (h : Nat.card H = 3) :
   have hp : (g : Mat) ^ 3 = 1 := by
     have he := pow_card_eq_one' (x := (⟨g, hg⟩ : H))
     rw [h] at he
-    exact congrArg (fun a : H => (a.1 : Mat)) he
+    exact congrArg (fun a : H => (a.val : Mat)) he
   rcases hm (g : Mat) (Matrix.GeneralLinearGroup.det g).ne_zero hp with h₁ | h₂ | h₃
   · rw [show g = 1 from Units.ext h₁]
     exact (Subgroup.closure {cycle}).one_mem

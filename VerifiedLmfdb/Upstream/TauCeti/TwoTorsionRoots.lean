@@ -50,7 +50,7 @@ private theorem root_iff (x : K) :
 
 omit twoF elliptic in
 private theorem xCoord_mem (P : Nonzero (K := K) E) :
-    P.1.1.xCoord ∈ E.Ψ₂Sq.rootSet K := by
+    P.val.val.xCoord ∈ E.Ψ₂Sq.rootSet K := by
   obtain ⟨⟨P, htwo⟩, hne⟩ := P
   change (2 : ℤ) • P = 0 at htwo
   rw [two_zsmul] at htwo
@@ -58,12 +58,12 @@ private theorem xCoord_mem (P : Nonzero (K := K) E) :
   | zero => exact (hne rfl).elim
   | some x y h =>
     simpa only [Subtype.coe_mk, WeierstrassCurve.Affine.Point.xCoord_some] using
-      (root_iff E x).2
+      (root_iff E x).mpr
         (WeierstrassCurve.Affine.Point.isRoot_twoTorsionPolynomial_of_add_self h htwo)
 
 omit twoF twoK elliptic in
 private theorem xCoord_injective :
-    Function.Injective (fun P : Nonzero (K := K) E => P.1.1.xCoord) := by
+    Function.Injective (fun P : Nonzero (K := K) E => P.val.val.xCoord) := by
   rintro ⟨⟨P, hP⟩, hP₀⟩ ⟨⟨Q, hQ⟩, hQ₀⟩ h
   change (2 : ℤ) • P = 0 at hP
   change (2 : ℤ) • Q = 0 at hQ
@@ -76,21 +76,21 @@ private theorem xCoord_injective :
     | some u v hv =>
       simp only [WeierstrassCurve.Affine.Point.xCoord_some] at h
       subst u
-      have hψ := (WeierstrassCurve.Affine.Point.some_add_self_eq_zero_iff hy).1 hP
-      have hyv := WeierstrassCurve.Affine.Y_eq_of_evalEval_polynomialY_eq_zero hy.1 hψ hv.1
+      have hψ := (WeierstrassCurve.Affine.Point.some_add_self_eq_zero_iff hy).mp hP
+      have hyv := WeierstrassCurve.Affine.Y_eq_of_evalEval_polynomialY_eq_zero hy.left hψ hv.left
       subst v
       rfl
 
 /-- A nonidentity two-torsion point is determined by its abscissa, and every root is attained. -/
 noncomputable def equivRoots : Nonzero (K := K) E ≃ E.Ψ₂Sq.rootSet K :=
   Equiv.ofBijective (fun P : Nonzero (K := K) E =>
-    (⟨P.1.1.xCoord, xCoord_mem E P⟩ : E.Ψ₂Sq.rootSet K)) <| by
+    (⟨P.val.val.xCoord, xCoord_mem E P⟩ : E.Ψ₂Sq.rootSet K)) <| by
     refine ⟨fun _ _ h => xCoord_injective E (congrArg Subtype.val h), ?_⟩
     intro x
     obtain ⟨y, h, htwo⟩ := (WeierstrassCurve.Affine.Point.isRoot_twoTorsionPolynomial_iff
-      (W := (E⁄K).toAffine) twoK ((E⁄K).isUnit_Δ.ne_zero) (x.val : K)).1
-        ((root_iff (K := K) E x.val).1 x.2)
-    let P := WeierstrassCurve.Affine.Point.some x.1 y h
+      (W := (E⁄K).toAffine) twoK ((E⁄K).isUnit_Δ.ne_zero) (x.val : K)).mp
+        ((root_iff (K := K) E x.val).mp x.property)
+    let P := WeierstrassCurve.Affine.Point.some x.val y h
     refine ⟨⟨⟨P, ?_⟩, ?_⟩, ?_⟩
     · change (2 : ℤ) • P = 0
       rwa [two_zsmul]
@@ -102,7 +102,7 @@ omit twoF in
 /-- The equivalence to roots reads the abscissa. -/
 @[simp]
 theorem equivRoots_val (P : Nonzero (K := K) E) :
-    (equivRoots E P).val = P.1.1.xCoord := by
+    (equivRoots E P).val = P.val.val.xCoord := by
   simp [equivRoots, Equiv.ofBijective]
 
 omit elliptic in
@@ -126,7 +126,7 @@ theorem separable : E.Ψ₂Sq.Separable := by
   have hp : E.Ψ₂Sq ≠ 0 := by
     intro h
     simpa [h] using natDegree E
-  apply (Polynomial.discr_ne_zero_iff hp).1
+  apply (Polynomial.discr_ne_zero_iff hp).mp
   rw [discr]
   rw [show (16 : F) = 2 ^ 4 by ring]
   exact mul_ne_zero (pow_ne_zero 4 (NeZero.out (n := (2 : F)))) E.isUnit_Δ.ne_zero
@@ -135,9 +135,9 @@ omit twoF twoK elliptic in
 /-- The abscissa of an affine torsion point is transported by the same field automorphism. -/
 theorem action_xCoord (σ : K ≃ₐ[F] K) (P : Torsion (K := K) E) :
     (↑(Multiplicative.toAdd (E.torsionGaloisAction 2 σ) P) : (E⁄K).toAffine.Point).xCoord =
-      σ P.1.xCoord := by
+      σ P.val.xCoord := by
   rw [WeierstrassCurve.torsionGaloisAction_apply_coe, WeierstrassCurve.pointGaloisAction_apply]
-  cases P.1 with
+  cases P.val with
   | zero => simp [← WeierstrassCurve.Affine.Point.zero_def]
   | some x y h => simp [WeierstrassCurve.Affine.Point.map_some]
 
@@ -166,9 +166,9 @@ theorem faithful [DecidableEq E.Ψ₂Sq.SplittingField] :
   apply Polynomial.Gal.ext
   intro x hx
   obtain ⟨P, hP⟩ := (equivRoots (K := D) E).surjective ⟨x, hx⟩
-  have hr : P.1.1.xCoord = x := congrArg Subtype.val hP
-  have hσ := action_xCoord E σ P.1
-  have hτ := action_xCoord E τ P.1
+  have hr : P.val.val.xCoord = x := congrArg Subtype.val hP
+  have hσ := action_xCoord E σ P.val
+  have hτ := action_xCoord E τ P.val
   rw [h, hr] at hσ
   rw [hr] at hτ
   exact hσ.symm.trans hτ

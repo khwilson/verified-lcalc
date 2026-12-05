@@ -138,20 +138,20 @@ private theorem fixed_torsion_of_root {r : ℚ} (hr : (E curve).Ψ₂Sq.IsRoot r
     ∃ P : T curve, P ≠ 0 ∧ ∀ σ : K curve ≃ₐ[ℚ] K curve,
       Multiplicative.toAdd ((E curve).torsionGaloisAction 2 σ) P = P := by
   let x : (E curve).Ψ₂Sq.rootSet (K curve) := ⟨algebraMap ℚ (K curve) r, by
-    apply (Polynomial.mem_rootSet_of_ne (TwoTorsionRoots.separable (E curve)).ne_zero).2
+    apply (Polynomial.mem_rootSet_of_ne (TwoTorsionRoots.separable (E curve)).ne_zero).mpr
     rw [Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval, hr, map_zero]⟩
   let e := TwoTorsionRoots.equivRoots (K := K curve) (E curve)
   let P := e.symm x
-  refine ⟨P.1, P.2, fun σ => ?_⟩
+  refine ⟨P.val, P.property, fun σ => ?_⟩
   let f := Multiplicative.toAdd ((E curve).torsionGaloisAction 2 σ)
-  have hf : f P.1 ≠ 0 := fun hn => P.2 (f.injective (hn.trans (map_zero f).symm))
-  have hp : P.1.1.xCoord = x.1 := (TwoTorsionRoots.equivRoots_val _ P).symm.trans
+  have hf : f P.val ≠ 0 := fun hn => P.property (f.injective (hn.trans (map_zero f).symm))
+  have hp : P.val.val.xCoord = x.val := (TwoTorsionRoots.equivRoots_val _ P).symm.trans
     (congrArg Subtype.val (e.apply_symm_apply x))
-  have hq : (⟨f P.1, hf⟩ : TwoTorsionRoots.Nonzero (K := K curve) (E curve)) = P := by
+  have hq : (⟨f P.val, hf⟩ : TwoTorsionRoots.Nonzero (K := K curve) (E curve)) = P := by
     apply e.injective
     apply Subtype.ext
     rw [TwoTorsionRoots.equivRoots_val, TwoTorsionRoots.equivRoots_val]
-    change (↑(f P.1) : ((E curve)⁄(K curve)).toAffine.Point).xCoord = P.1.1.xCoord
+    change (↑(f P.val) : ((E curve)⁄(K curve)).toAffine.Point).xCoord = P.val.val.xCoord
     rw [TwoTorsionRoots.action_xCoord, hp]
     exact σ.commutes r
   exact congrArg Subtype.val hq
@@ -206,7 +206,8 @@ end ModTwoImage
 
 /-- Check the finite cubic evidence and compare the derived subgroup with the supplied label. -/
 @[expose] public def verifyModTwoImage {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] (witness : ModTwoImageWitness) : Except String (ModTwoImageFact curve) := do
+    [(curve.baseChange ℚ).IsElliptic] (witness : ModTwoImageWitness) :
+    Except String (ModTwoImageFact curve) := do
   let fact : ModTwoImageFact curve ← match witness.cubic with
     | .split r s t =>
       if h : ModTwoCubic.splitChecks curve r s t = true then
