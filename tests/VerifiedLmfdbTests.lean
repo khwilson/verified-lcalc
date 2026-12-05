@@ -14,6 +14,7 @@ public import VerifiedLmfdbTests.Fixtures.DegreeTwoIsogeny
 public import VerifiedLmfdbTests.Fixtures.ExtensionData
 public import VerifiedLmfdbTests.Fixtures.IsogenyClass
 public import VerifiedLmfdbTests.Fixtures.IntrinsicTorsionFaltingsIndex
+public import VerifiedLmfdbTests.Fixtures.MellinMoments
 public import VerifiedLmfdbTests.Fixtures.ModularParametrization
 public import VerifiedLmfdbTests.Fixtures.Iwasawa
 public import VerifiedLmfdbTests.Fixtures.LmfdbCatalogue

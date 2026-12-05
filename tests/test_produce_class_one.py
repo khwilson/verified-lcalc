@@ -67,6 +67,19 @@ def test_semistable_serre_proposal_replays_without_reference_values() -> None:
     assert proposed.results[SERRE]["status"] == Status.NOT_ATTEMPTED
 
 
+@LEAN_REQUIRED
+def test_class_one_replays_nontrivial_tamagawa_product() -> None:
+    _, pari = session()
+    equation = [1, -1, 1, -6, -4]
+    run = propose(equation, 1, 1, pari)
+    product = next(p for p in run.proposals if p.knowl == "ec.tamagawa_number")
+    required = {product.knowl, *product.requires}
+    selected = [p for p in run.proposals if p.knowl in required]
+    assert {p.knowl for p in selected} == required
+    assert payload(equation, selected)["tamagawa_product"] == 2
+    verify([(equation, selected)])
+
+
 def test_isolates_checker_rejection_with_its_dependents(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

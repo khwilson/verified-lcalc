@@ -103,10 +103,8 @@ private def minimalModelFactsTerm (base : Name) (curve : Ident)
         $kodaira $badReduction)),
     (`localRootNumbers, rootNumberFacts)] ++ localSlots
 
-/-- Package verified values and their proofs without retaining unchecked local fields. -/
-def arithmeticFactsTerm (base : Name) (curve : Ident) :
-    CommandElabM (Array (Name × TSyntax `term)) := do
-  let witness := rootIdent (base ++ `witness)
+/-- Reconstruct the shared typed bad-reduction evidence from checked declarations. -/
+def badReductionFactsTerm (base : Name) : CommandElabM (TSyntax `term) := do
   let env ← getEnv
   let numBadPrimes ← simpleArithmeticFact base `claimed_num_bad_primes `num_bad_primes
   let badPrimes ← if env.contains (base ++ `bad_reduction_primes) then
@@ -114,15 +112,27 @@ def arithmeticFactsTerm (base : Name) (curve : Ident) :
     `(some ⟨$(rootIdent (base ++ `claimed_bad_primes)), ($hv).1,
       $(rootIdent (base ++ `bad_primes)), $(rootIdent (base ++ `bad_reduction_primes))⟩)
   else `(none)
-  let badReduction ← if env.contains (base ++ `global_minimality_fact) then
+  if env.contains (base ++ `global_minimality_fact) then
     let minimality := rootIdent (base ++ `global_minimality_fact)
     `(BadReductionFact.ofChecked $minimality $badPrimes $numBadPrimes)
   else `(none)
-  let minimalModel ← minimalModelFactsTerm base curve badReduction
-  let tamagawa ← if env.contains (base ++ `tamagawa_numbers) then
+
+/-- Collect the intrinsic local factors that were individually checked. -/
+def tamagawaRowsTerm (base : Name) (curve : Ident) : CommandElabM (TSyntax `term) := do
+  let env ← getEnv
+  if env.contains (base ++ `tamagawa_numbers) then
     `(checkedTamagawaFacts $curve $(rootIdent (base ++ `claimed_local_invariants))
       $(rootIdent (base ++ `tamagawa_numbers)))
   else `([])
+
+/-- Package verified values and their proofs without retaining unchecked local fields. -/
+def arithmeticFactsTerm (base : Name) (curve : Ident) :
+    CommandElabM (Array (Name × TSyntax `term)) := do
+  let witness := rootIdent (base ++ `witness)
+  let env ← getEnv
+  let badReduction ← badReductionFactsTerm base
+  let minimalModel ← minimalModelFactsTerm base curve badReduction
+  let tamagawa ← tamagawaRowsTerm base curve
   let localData ← simpleArithmeticFact base `localData `local_data_valid
   let pgr ← if env.contains (base ++ `potential_good_reduction) then
     `(some (PotentialGoodReductionFact.ofDenominator (curve := $curve)

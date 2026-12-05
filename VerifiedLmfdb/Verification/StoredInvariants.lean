@@ -6,6 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.WildCertification
+public import VerifiedLmfdb.Verification.JInvariant
 public import VerifiedLmfdb.Certificate.LocalReductionSpecs
 public import VerifiedLmfdb.Verification.Tate.Tamagawa
 public import VerifiedLmfdb.Verification.Tate.Kodaira
@@ -21,14 +22,6 @@ modularity/arithmetic-compatibility assumption. -/
 @[expose] public section
 namespace VerifiedLmfdb.Certification
 open EllipticCurve Modularity NumberField
-
-/-- Mathlib's actual j-invariant, evaluated by an exact rational formula. -/
-theorem j_invariant_of_exact_formula (e : WeierstrassCurve ℤ)
-    [(e.baseChange ℚ).IsElliptic] (q : Rat)
-    (h : (e.c₄ : Rat) ^ 3 / (e.Δ : Rat) = q) : (e.baseChange ℚ).j = q := by
-  rw [WeierstrassCurve.j_eq]
-  simpa only [WeierstrassCurve.baseChange, WeierstrassCurve.map_c₄,
-    WeierstrassCurve.map_Δ, eq_intCast, map_intCast, div_eq_mul_inv, mul_comm] using h
 
 /-- Compute whether the reduced denominator of the rational j-invariant is one. -/
 def jDenominatorIsOne (e : WeierstrassCurve ℤ) : Bool :=

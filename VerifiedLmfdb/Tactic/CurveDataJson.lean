@@ -511,6 +511,8 @@ def decode (j : Json) : Except String EllipticWitness := do
     integralCoordinates := (integralCoordinates.push (x, y)).push (x, -y - b)
   unless integralCoordinates.size ≤ 8192 do throw "Too many integral coordinates"
   let numIntegralPoints ← optionalClaim j `numIntegralPoints nonnegativeInteger
+  let integralPointObstructionModulus ←
+    optionalValue j "integral_point_obstruction_modulus" nonnegativeInteger
   let generatorCoordinates ← optionalClaim j `generatorCoordinates weightedCoordinates
   let generatorCount ← optionalClaim j `generatorCount nonnegativeInteger
   let algebraicRank ← algebraicRankClaim j
@@ -595,6 +597,13 @@ def decode (j : Json) : Except String EllipticWitness := do
       unit := ← integer (← report.getObjVal? "unit") }
   let padicRegulatorClassLabel ← row.mapM fun report =>
     optionalValue report "lmfdb_iso" Json.getStr?
+  let mellinMoment ← optionalClaim j `mellinMoment fun data => do
+    let order ← nonnegativeInteger (← data.getObjVal? "order")
+    let bits ← nonnegativeInteger (← data.getObjVal? "precision_bits")
+    let cutoff ← nonnegativeInteger (← data.getObjVal? "cutoff")
+    let stepsPerUnit ← nonnegativeInteger (← data.getObjVal? "steps_per_unit")
+    let tailUpper ← rationalValue (← data.getObjVal? "tail_upper")
+    return (order, { policy := ⟨bits⟩, cutoff, stepsPerUnit, tailUpper })
   let realPeriod ← decimalEnclosureClaim j (← nativeKey `realPeriod)
   let bracket (data : Json) (key : String) : Except String (ℚ × ℚ) := do
     let endpoints ← array (← data.getObjVal? key) 2
@@ -702,6 +711,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     iwasawaThreshold
     padicRegulator
     padicRegulatorClassLabel := padicRegulatorClassLabel.join
+    mellinMoment
     realPeriod
     realPeriodThreeRoots
     realPeriodOneRoot
@@ -728,6 +738,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     integralCoordinates := pointData
     integralFiberRoots
     numIntegralPoints
+    integralPointObstructionModulus
     generatorCoordinates
     generatorCount
     algebraicRank

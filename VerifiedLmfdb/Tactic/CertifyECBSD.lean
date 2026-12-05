@@ -5,7 +5,8 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Tactic.CertifyECCommon
+public import VerifiedLmfdb.Tactic.CertifyECArithmeticFacts
+public import VerifiedLmfdb.Verification.Tate.TamagawaProduct
 public import VerifiedLmfdb.Verification.Support.BSDQuotient
 public import VerifiedLmfdb.Verification.RealPeriodOneRoot
 import VerifiedLmfdb.Verification.StoredInvariants
@@ -91,26 +92,47 @@ private def certifyRealPeriod (base : Name) (curve : Ident)
     let name := rootIdent (← catalogueFactName base `realPeriod)
     emit (← `(def $name : RealPeriodFact $curve := $fact))
 
-private def certifyTamagawaProduct (base : Name) (curve : Ident)
-    (attachment : Option Ident) : CommandElabM Unit := do
+private def tamagawaFromRows (base : Name) (curve : Ident) :
+    CommandElabM (Option (TSyntax `term)) := do
+  unless (← getEnv).contains (base ++ `bad_reduction_primes) do return none
+  let bad ← badReductionFactsTerm base
+  let rows ← tamagawaRowsTerm base curve
+  let candidate ← `(do
+    let bad ← ($bad : Option (BadReductionFact $curve))
+    let rows : List (LocalTamagawaFact $curve) := $rows
+    (verifyTamagawaProduct bad rows (rows.map LocalTamagawaFact.value).prod).toOption)
+  if ← hasOptionalProof candidate `tamagawaProduct then
+    some <$> `(($candidate).get (by rfl))
+  else return none
+
+private def tamagawaOneFromTranscript (base : Name) (curve : Ident) :
+    CommandElabM (Option (TSyntax `term)) := do
+  unless (← getEnv).contains (base ++ `minimality_valid) do return none
+  let m := rootIdent (base ++ `minimality)
+  let hm := rootIdent (base ++ `minimality_valid)
+  let support ← `(($m).primes.all (EllipticCurve.supportsTamagawaOne $curve))
+  unless ← hasOptionalProof (← `(if $support then some () else none)) `tamagawaProduct do
+    return none
+  let check := base ++ `tamagawa_product_one_valid
+  checked check (← `($support = true)) (← `(by decide +kernel))
+  some <$> `((⟨1, EllipticCurve.tamagawaProduct_eq_one_of_supported_primes $curve ($m).primes
+    (fun p hp hd => (Certification.minimal_prime_mem_iff $curve $m $hm p).mpr ⟨hp, hd⟩)
+    $(rootIdent check)⟩ : TamagawaProductFact $curve))
+
+/-- Check the product after the local factors and bad-prime roster have been verified. -/
+def certifyTamagawaProduct (base : Name) : CommandElabM Unit := do
+  let curve := rootIdent (base ++ `curve)
+  let name := base ++ `integral_proofs
+  let attachment := if (← getEnv).contains name then some (rootIdent name) else none
   let report ← optionalInput (base ++ `witness) `tamagawaProduct
   let attached ← attachedFact attachment `tamagawaProduct
   let fact ← if let some fact := attached then pure fact else do
     unless report.isSome do return
-    unless (← getEnv).contains (base ++ `minimality_valid) do
-      logInfo m!"Unverified {base} Tamagawa product: supply checked minimality or a proved product"
+    if let some fact ← tamagawaOneFromTranscript base curve then pure fact
+    else if let some fact ← tamagawaFromRows base curve then pure fact
+    else
+      logInfo m!"Unverified {base} Tamagawa product: supply complete checked factors"
       return
-    let m := rootIdent (base ++ `minimality)
-    let hm := rootIdent (base ++ `minimality_valid)
-    let support ← `(($m).primes.all (EllipticCurve.supportsTamagawaOne $curve))
-    unless ← hasOptionalProof (← `(if $support then some () else none)) `tamagawaProduct do
-      logInfo m!"Unverified {base} Tamagawa product: some bad factor requires a proved value"
-      return
-    let check := base ++ `tamagawa_product_one_valid
-    checked check (← `($support = true)) (← `(by decide +kernel))
-    `((⟨1, EllipticCurve.tamagawaProduct_eq_one_of_supported_primes $curve ($m).primes
-      (fun p hp hd => (Certification.minimal_prime_mem_iff $curve $m $hm p).mpr ⟨hp, hd⟩)
-      $(rootIdent check)⟩ : TamagawaProductFact $curve))
   if let some value := report then
     checked (base ++ `tamagawa_product_report_matches)
       (← `((($fact).value : Nat) = $value)) (← `(by first | rfl | decide +kernel))
@@ -187,11 +209,10 @@ private def certifyAnalyticSha (base : Name) (curve : Ident)
   else if primes.isSome then
     logInfo m!"Unverified {base} sha_primes: supply the rounded quotient sha"
 
-/-- Check all submitted period, Tamagawa product and analytic quotient claims. -/
+/-- Check the submitted period and analytic quotient claims. -/
 def certifyBSDFacts (base : Name) (attachment : Option Ident) : CommandElabM Unit := do
   let curve := rootIdent (base ++ `curve)
   certifyRealPeriod base curve attachment
-  certifyTamagawaProduct base curve attachment
   certifyAnalyticSha base curve attachment
 
 end VerifiedLmfdb.CertifyEC
