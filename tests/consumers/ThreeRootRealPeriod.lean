@@ -50,6 +50,19 @@ example : Overlap.certificate.realPeriod = none := rfl
 example : NoSignChange.certificate.realPeriod = none := rfl
 example : TooNarrow.certificate.realPeriod = none := rfl
 
+certify_ec OverlapWithProof from Overlap.witness
+  with_proofs { realPeriod := C37a1.certificate.realPeriod }
+
+certify_ec NoMinimalityWithProof from { C37a1.witness with minimality := none }
+  with_proofs { realPeriod := C37a1.certificate.realPeriod }
+
+certify_ec NoReportWithProof from { C37a1.witness with realPeriod := none }
+  with_proofs { realPeriod := C37a1.certificate.realPeriod }
+
+example : OverlapWithProof.certificate.realPeriod = C37a1.certificate.realPeriod := rfl
+example : NoMinimalityWithProof.certificate.realPeriod = C37a1.certificate.realPeriod := rfl
+example : NoReportWithProof.certificate.realPeriod = C37a1.certificate.realPeriod := rfl
+
 run_cmd do
   for name in [``imported_real_period_17a2, ``imported_real_period_37a1] do
     let dependencies ← liftTermElabM (Lean.collectAxioms name)

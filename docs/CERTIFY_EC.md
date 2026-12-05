@@ -76,9 +76,10 @@ descending root order, plus `steps` and `precision_bits`. Supply checked global
 minimality for the submitted equation. Lean verifies the sign changes and
 replays dyadic arithmetic-geometric mean bounds, then checks that the full
 minimal real period is inside the requested radius. The checked enclosure is
-available through `Name.certificate.realPeriod`. A failed enclosure leaves that
-Fact absent. `produce ec-witness` proposes brackets from the equation for stored
-real periods when it finds three real roots.
+available through `Name.certificate.realPeriod`. If the finite witness cannot
+prove the enclosure, Lean can still use a matching enclosure supplied through
+`with_proofs.realPeriod`. `produce ec-witness` proposes brackets from the equation
+for stored real periods when it finds three real roots.
 
 ## Check a large discriminant prime
 
