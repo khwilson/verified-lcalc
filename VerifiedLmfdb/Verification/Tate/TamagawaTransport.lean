@@ -54,6 +54,7 @@ noncomputable def integerPlaceCompletionEquiv (v : HeightOneSpectrum (𝓞 ℚ))
       change adicCompletionCongr v (RationalPrimes.integerPlace v) (.refl ℚ) h (x : _) = (x : _)
       exact map_ratCast _ x)
 
+/-- The completion equivalence preserves the normalized adic valuation. -/
 @[simp] theorem integerPlaceCompletionEquiv_valuation (v : HeightOneSpectrum (𝓞 ℚ))
     (x : v.adicCompletion ℚ) : Valued.v (integerPlaceCompletionEquiv v x) = Valued.v x :=
   valued_adicCompletionCongr (fun x => integerPlace_valuation v x) x
