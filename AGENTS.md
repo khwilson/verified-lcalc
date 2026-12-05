@@ -145,16 +145,22 @@
   recheck affected rubrics after revisions.
 - Submit a GitHub PR comment review using the [review template](.github/review_template.md).
   Start with `Verdict: Approve` or `Verdict: Changes Requested` and record the
-  reviewed base branch on line two. Queue sync uses the latest verdict by a
-  collaborator with write access for the current head and base branch. If
-  that verdict pins an old base commit, queue sync waits for a fresh review.
-  The review record supplies the head commit. GitHub comment reviews support
-  the shared author and reviewer account.
+  reviewed base branch on line two and its full SHA on line three. The review
+  record supplies the head commit. Queue sync uses the latest trusted verdict
+  and carries a pinned verdict across retargets or branch updates only when
+  both reviewed Git trees still match and the merge of the reviewed commits
+  matches GitHub's current merge preview. GitHub comment reviews support the
+  shared author and reviewer account.
 - The maintainer runs `verified-lmfdb queue sync --apply` to merge eligible
   ready PRs into `main`. It requires approval and passing GitHub branch
   protection checks. Both the Lean job with the ten-curve certificate suite
-  and the Python job must succeed on the candidate. Queue sync rechecks the
-  candidate before requesting the merge of its exact head. Check the axiom dependencies of new mathematical conclusions against
+  and the Python job must succeed on the candidate. On a history-only update,
+  the required workflows can verify a prior full result for the same PR and
+  matching base, head, tested merge tree, and CI environment. If the run's
+  receipt cannot be verified or the inputs differ, the workflows run the full
+  suites.
+  Queue sync rechecks the candidate before requesting the merge of its exact
+  head. Check the axiom dependencies of new mathematical conclusions against
   this project's explicit assumptions above.
 
 See the [TauCeti contributor rules](https://github.com/TauCetiProject/TauCeti/blob/main/AGENTS.md)
@@ -201,10 +207,15 @@ and [review rubrics](https://github.com/TauCetiProject/TauCetiReview/tree/main/r
   based on `main`, unless it depends on an unmerged PR: then it is based on that PR's
   branch, says so in its description, and is not merged before its base. The
   maintainer lands a base first. GitHub then retargets the dependent PR to `main`,
-  because head branches are deleted on merge. Recheck the diff against `main`
-  before approving the dependent PR. The maintainer can run queue sync to
-  perform approved merges. Issue workers and reviewers do not merge PRs, use
-  `--admin`, or change branch protection or repository settings.
+  because head branches are deleted on merge. If either reviewed tree changes,
+  the reviewer rechecks the dependent PR against `main`. The maintainer can
+  run `uv run --locked verified-lmfdb queue sync --apply --wait-seconds 300` to
+  follow approved children through retargeting and fresh CI checks in one run.
+  If strict protection requires updating a PR branch, sync requests the update
+  only when GitHub's merge preview preserves the approved head tree. The
+  update pins both preview parents and checks the current branch head. Issue
+  workers and reviewers do not merge PRs, use `--admin`, or change branch
+  protection or repository settings.
 - One Lake build owner per writable dependency directory (the project's
   `.lake/packages` and the Mathlib cache) at a time, not per checkout. Worktrees
   that share writable dependencies share one owner. Worktrees with independent

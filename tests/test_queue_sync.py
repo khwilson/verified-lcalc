@@ -4,6 +4,8 @@ import json
 import subprocess
 import unittest
 from collections.abc import Callable
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import mock
 from urllib.parse import unquote
 
@@ -11,6 +13,7 @@ from typer.testing import CliRunner
 
 from verified_lmfdb.cli import app
 from verified_lmfdb.queue import sync as queue_sync
+from verified_lmfdb.queue.refresh import reviewed_merge_tree
 from verified_lmfdb.queue.sync import (
     Change,
     GhClient,
@@ -204,6 +207,8 @@ class FakeGitHub:
         }
         self.checks: list[dict] = []
         self.merges: list[list[str]] = []
+        self.trees: dict[str, str] = {}
+        self.previews: dict[int, dict] = {}
         self.hook: Callable[[str, str], None] = lambda method, path: None
 
     def add(
@@ -226,6 +231,19 @@ class FakeGitHub:
         path = next(a for a in args if a.startswith("repos/") or a == "graphql")
         self.hook(method, path)
         if path == "graphql":
+            if any("potentialMergeCommit" in arg for arg in args):
+                number = int(next(arg for arg in args if arg.startswith("number="))[7:])
+                return json.dumps(
+                    {
+                        "data": {
+                            "repository": {
+                                "pullRequest": {
+                                    "potentialMergeCommit": self.previews.get(number)
+                                }
+                            }
+                        }
+                    }
+                )
             return json.dumps(
                 {
                     "data": {
@@ -238,6 +256,11 @@ class FakeGitHub:
                     }
                 }
             )
+        if "/git/commits/" in path:
+            sha = path.rsplit("/", 1)[-1]
+            if sha not in self.trees:
+                raise subprocess.CalledProcessError(1, ["gh", "api", path])
+            return json.dumps({"sha": sha, "tree": {"sha": self.trees[sha]}})
         if "/collaborators/" in path:
             login = path.split("/")[-2]
             return json.dumps({"permission": self.permission.get(login, "read")})
@@ -510,6 +533,13 @@ class MergeTests(unittest.TestCase):
             "user": {"login": "owner"},
         }
         self.api.reviews[20] = [self.review]
+        push_patch = mock.patch.object(queue_sync, "push_refresh")
+        self.push = push_patch.start()
+        self.addCleanup(push_patch.stop)
+
+        merge_tree_patch = mock.patch.object(queue_sync, "reviewed_merge_tree")
+        self.reviewed_merge_tree = merge_tree_patch.start()
+        self.addCleanup(merge_tree_patch.stop)
 
     def eligible(self) -> bool:
         return self.client.can_merge(self.client.pulls()[0], self.client.issues())
@@ -569,6 +599,268 @@ class MergeTests(unittest.TestCase):
             with self.subTest(overrides=overrides):
                 self.api.reviews[20] = [dict(self.review, **overrides)]
                 self.assertFalse(self.eligible())
+
+    def test_pinned_verdict_follows_matching_trees_across_retarget_and_refresh(
+        self,
+    ) -> None:
+        old_head, new_head = self.node["headRefOid"], "c" * 40
+        old_base, new_base = "d" * 40, self.node["baseRefOid"]
+        self.review["body"] = (
+            f"Verdict: Approve\nBase: queue/base\nBase commit: {old_base}"
+        )
+        self.node["headRefOid"] = new_head
+        self.api.trees = {
+            old_head: "1" * 40,
+            new_head: "1" * 40,
+            old_base: "2" * 40,
+            new_base: "2" * 40,
+        }
+        self.reviewed_merge_tree.return_value = "4" * 40
+        self.api.previews[20] = {
+            "tree": {"oid": "4" * 40},
+            "parents": {"nodes": [{"oid": new_base}, {"oid": new_head}]},
+        }
+        for check in self.api.checks:
+            check["head_sha"] = new_head
+        for changed in (None, new_head, new_base):
+            with self.subTest(changed=changed):
+                trees = self.api.trees.copy()
+                if changed:
+                    self.api.trees[changed] = "3" * 40
+                self.client = GhClient(REPO, self.api)
+                self.assertEqual(self.eligible(), changed is None)
+                self.api.trees = trees
+
+        self.client = GhClient(REPO, self.api)
+        self.api.trees.pop(old_base)
+        self.assertFalse(self.eligible())
+        self.api.trees[old_base] = "2" * 40
+        self.api.reviews[20].append(
+            dict(
+                self.review,
+                id=2,
+                body=f"Verdict: Changes Requested\nBase: main\nBase commit: {new_base}",
+                commit_id=new_head,
+            )
+        )
+        self.assertFalse(self.eligible())
+
+    def test_same_tip_tree_can_hide_a_changed_merge_result(self) -> None:
+        with TemporaryDirectory() as directory:
+            self.check_merge_results(directory)
+
+    def check_merge_results(self, directory: str) -> None:
+        def git(*args: str) -> str:
+            return subprocess.run(
+                ["git", *args],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+
+        git("init", "--initial-branch=main")
+        git("config", "user.email", "queue@example.test")
+        git("config", "user.name", "Queue tests")
+        base_file = Path(directory) / "base.txt"
+        base_file.write_text("original")
+        git("add", "base.txt")
+        git("commit", "-m", "initial")
+        git("switch", "-c", "reviewed")
+        (Path(directory) / "feature.txt").write_text("reviewed feature")
+        git("add", "feature.txt")
+        git("commit", "-m", "feature")
+        reviewed = git("rev-parse", "HEAD")
+        reviewed_tree = git("rev-parse", "HEAD^{tree}")
+        git("switch", "main")
+        base_file.write_text("new base content")
+        git("commit", "-am", "main moved")
+        base = git("rev-parse", "HEAD")
+
+        history_only = git(
+            "commit-tree", reviewed_tree, "-p", reviewed, "-m", "same content"
+        )
+        duplicate_tree = git(
+            "commit-tree",
+            reviewed_tree,
+            "-p",
+            reviewed,
+            "-p",
+            base,
+            "-m",
+            "revert base content",
+        )
+        expected = git("merge-tree", "--write-tree", base, reviewed)
+        self.assertNotEqual(expected, reviewed_tree)
+        self.assertEqual(
+            git("merge-tree", "--write-tree", base, duplicate_tree), reviewed_tree
+        )
+        self.review.update(
+            body=f"Verdict: Approve\nBase: main\nBase commit: {base}",
+            commit_id=reviewed,
+        )
+        self.api.trees = {
+            reviewed: reviewed_tree,
+            history_only: reviewed_tree,
+            duplicate_tree: reviewed_tree,
+        }
+        self.reviewed_merge_tree.side_effect = lambda _remote, old_base, old_head: (
+            reviewed_merge_tree(directory, old_base, old_head)
+        )
+        for head, approves in [(history_only, True), (duplicate_tree, False)]:
+            with self.subTest(head=head):
+                self.node.update(headRefOid=head, baseRefOid=base)
+                self.api.previews[20] = {
+                    "tree": {"oid": git("merge-tree", "--write-tree", base, head)},
+                    "parents": {"nodes": [{"oid": base}, {"oid": head}]},
+                }
+                verdict = self.client.latest_verdict(self.client.pulls()[0])
+                self.assertEqual(verdict, queue_sync.APPROVE if approves else None)
+
+    def test_refresh_requires_pinned_review_and_tree_preserving_preview(self) -> None:
+        head, base = self.node["headRefOid"], self.node["baseRefOid"]
+        self.node.update(
+            isCrossRepository=False, mergeStateStatus="BEHIND", headRefName="queue/pr"
+        )
+        self.api.trees[head] = "1" * 40
+        self.api.previews[20] = {
+            "tree": {"oid": "1" * 40},
+            "parents": {"nodes": [{"oid": base}, {"oid": head}]},
+        }
+        self.assertFalse(self.client.refresh(self.client.pulls()[0]))
+        self.review["body"] = f"Verdict: Approve\nBase: main\nBase commit: {base}"
+        for tree in ("2" * 40, "1" * 40):
+            self.api.previews[20]["tree"]["oid"] = tree
+            self.assertEqual(
+                self.client.refresh(self.client.pulls()[0]), tree == "1" * 40
+            )
+        self.push.assert_called_once_with(
+            f"https://github.com/{REPO}.git", "queue/pr", head, base, "1" * 40
+        )
+        self.api.previews[20]["parents"]["nodes"][0]["oid"] = "c" * 40
+        self.assertFalse(self.client.refresh(self.client.pulls()[0]))
+        self.assertEqual(self.push.call_count, 1)
+
+    def test_sync_follows_retarget_and_waits_for_checks_on_the_refresh_sha(
+        self,
+    ) -> None:
+        self.api.add(8, {"status:in-review"}, "Blocked by: #7")
+        self.node.update(headRefName="queue/parent", isCrossRepository=False)
+        parent_head, old_head, new_head, new_base = (
+            self.node["headRefOid"],
+            "c" * 40,
+            "d" * 40,
+            "e" * 40,
+        )
+        child = {
+            **self.node,
+            "number": 19,
+            "baseRefName": "queue/parent",
+            "baseRefOid": parent_head,
+            "headRefName": "queue/child",
+            "headRefOid": old_head,
+            "body": "Closes #8",
+            "closingIssuesReferences": {
+                "nodes": [ref(8)],
+                "pageInfo": {"hasNextPage": False},
+            },
+        }
+        self.api.pulls.append(child)
+        self.api.trees = {
+            parent_head: "1" * 40,
+            new_base: "1" * 40,
+            old_head: "2" * 40,
+            new_head: "2" * 40,
+        }
+        self.api.reviews[19] = [
+            dict(
+                self.review,
+                body=f"Verdict: Approve\nBase: queue/parent\nBase commit: {parent_head}",
+                commit_id=old_head,
+            )
+        ]
+        self.api.previews[19] = {
+            "tree": {"oid": "2" * 40},
+            "parents": {"nodes": [{"oid": new_base}, {"oid": old_head}]},
+        }
+        self.reviewed_merge_tree.return_value = "2" * 40
+        ticks = 0
+
+        def tick(_delay: float) -> None:
+            nonlocal ticks
+            ticks += 1
+            if ticks == 1:
+                child.update(
+                    baseRefName="main", baseRefOid=new_base, mergeStateStatus="BEHIND"
+                )
+            elif ticks == 2:
+                child.update(headRefOid=new_head, mergeStateStatus="CLEAN")
+                self.api.previews[19]["parents"]["nodes"][1]["oid"] = new_head
+            elif ticks == 3:
+                for check in self.api.checks:
+                    check["head_sha"] = new_head
+            else:
+                self.fail("kept waiting after current checks passed")
+
+        with (
+            mock.patch.object(queue_sync, "GhClient", return_value=self.client),
+            mock.patch.object(queue_sync.time, "sleep", side_effect=tick),
+        ):
+            result = CliRunner().invoke(
+                app, ["queue", "sync", "--apply", "--wait-seconds", "20"]
+            )
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ticks, 3)
+        self.assertEqual(len(self.api.merges), 2)
+        self.assertIn(f"sha={parent_head}", self.api.merges[0])
+        self.assertIn(f"sha={new_head}", self.api.merges[1])
+        self.assertEqual(self.push.call_count, 1)
+        self.assertEqual(self.api.labels(8), {"queue"})
+
+    def test_pending_child_does_not_block_an_independent_approved_pr(self) -> None:
+        self.node.update(headRefName="queue/parent", isCrossRepository=False)
+        head = self.node["headRefOid"]
+        for draft in (True, False):
+            with self.subTest(draft=draft):
+                self.api.add(7, {"status:in-review"})
+                self.api.pulls = [
+                    self.node,
+                    dict(
+                        self.node,
+                        number=21,
+                        headRefName="queue/child",
+                        baseRefName="queue/parent",
+                        baseRefOid=head,
+                        isDraft=draft,
+                    ),
+                    dict(
+                        self.node,
+                        number=22,
+                        headRefName="queue/independent",
+                        body="",
+                        closingIssuesReferences={
+                            "nodes": [],
+                            "pageInfo": {"hasNextPage": False},
+                        },
+                    ),
+                ]
+                self.api.reviews[21] = [
+                    dict(
+                        self.review,
+                        body=f"Verdict: Approve\nBase: queue/parent\nBase commit: {head}",
+                    )
+                ]
+                self.api.reviews[22] = [self.review]
+                self.api.merges.clear()
+
+                with mock.patch.object(
+                    queue_sync, "GhClient", return_value=self.client
+                ):
+                    result = CliRunner().invoke(app, ["queue", "sync", "--apply"])
+                self.assertEqual(result.exit_code, 0, result.output)
+                self.assertIn(f"repos/{REPO}/pulls/20/merge", self.api.merges[0])
+                self.assertIn(f"repos/{REPO}/pulls/22/merge", self.api.merges[1])
+                self.assertEqual(len(self.api.merges), 2)
 
     def test_requires_ready_main_pr_and_active_ci_protection(self) -> None:
         for key, values in {
