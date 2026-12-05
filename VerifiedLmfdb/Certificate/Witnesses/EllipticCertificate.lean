@@ -31,6 +31,10 @@ structure IntegralCurveProofs (curve : WeierstrassCurve ℤ)
   globalMinimality : Option (GlobalMinimalityFact curve) := none
   /-- Proved endpoints of a Mordell–Weil rank interval on the rational curve. -/
   algebraicRank : Option (AlgebraicRankBounds (curve.baseChange ℚ)) := none
+  /-- Checked curve membership with independent evidence for saturation of that same family. -/
+  mordellWeilSaturation : Option
+    (Σ generators : MwGeneratorsFact curve, MordellWeilSaturationWitness generators.family.2) :=
+    none
   /-- Exhaustive abscissa support for integral points on the supplied equation. -/
   integralXSupport : Option (IntegralXSupport curve) := none
   /-- Proof of the complete isogeny class and, optionally, its native LMFDB ordering. -/

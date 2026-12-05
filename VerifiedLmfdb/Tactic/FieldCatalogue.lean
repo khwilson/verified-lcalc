@@ -422,11 +422,20 @@ private def stored : List Route :=
       "Enclosure of the Euclidean covolume of the minimal normalized complex period lattice."
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `period_geometry_fact),
-    flat ["mwbsd"] "gens" vl[`EllipticWitness.generatorCoordinates] `generators.points_on_curve
-      [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
-        vl[`MwGeneratorsFact.correct]]
-      "Ordered rational affine points with curve membership."
-      (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
+    ⟨["mwbsd"], "gens", [
+      checkedPath ["gens"] [vl[`EllipticWitness.generatorCoordinates]]
+        `generators.points_on_curve
+        [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
+          vl[`MwGeneratorsFact.correct]]
+        "Ordered rational affine points with curve membership."
+        (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
+      checkedPath ["gens"] [vl[`EllipticWitness.generatorCoordinates]]
+        `mordell_weil_saturation_valid
+        [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
+          vl[`MwGeneratorsFact.basis], vl[`MordellWeilBasisFact.correct]]
+        "The supplied point classes form a basis of the rational points modulo torsion."
+        [vl[`IntegralCurveProofs.mordellWeilSaturation]]
+        (verify := vl[`CertifyEC.certifyMordellWeilBasis])]⟩,
     flat ["mwbsd"] "heights" vl[`EllipticWitness.canonicalHeights] `heights_report_matches
       [vl[`EllipticCertificate.canonicalHeight], vl[`CanonicalHeightFact.correct]]
       "Canonical height enclosures for the actual submitted generators in order."

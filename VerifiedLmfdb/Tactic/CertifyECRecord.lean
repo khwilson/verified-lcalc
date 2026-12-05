@@ -7,6 +7,7 @@ module
 
 public import VerifiedLmfdb.Verification.Support.CheckedElliptic
 public import VerifiedLmfdb.Verification.TorsionBoundFacts
+public import VerifiedLmfdb.Verification.MordellWeilSaturation
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 public import VerifiedLmfdb.Tactic.CertifyECArithmeticFacts
 public import VerifiedLmfdb.Tactic.CertifyECAnalyticFacts
@@ -49,8 +50,10 @@ private def generatorFamilyTerm (base : Name) : CommandElabM (TSyntax `term) := 
   let coords := rootIdent (base ++ `coordinates)
   let point := rootIdent (base ++ `point)
   let sound := rootIdent (base ++ `points_on_curve)
-  `(⟨⟨($coords).length, $point⟩, fun i => ($coords)[i], fun i =>
-    ⟨$sound (($coords)[i]).1 (($coords)[i]).2 (List.getElem_mem i.isLt), rfl⟩⟩)
+  `({ family := ⟨($coords).length, $point⟩
+      coordinates := fun i => ($coords)[i]
+      correct := fun i =>
+        ⟨$sound (($coords)[i]).1 (($coords)[i]).2 (List.getElem_mem i.isLt), rfl⟩ })
 
 private def infiniteOrderFactsTerm (base : Name) : CommandElabM (TSyntax `term) := do
   let ixName := base ++ `infinite_order_indices
@@ -141,6 +144,37 @@ private def optionalFactTerm (base field : Name) : CommandElabM (TSyntax `term) 
   else
     `(none)
 
+/-- Compose the finite saturation check with membership on the identical point family. -/
+def certifyMordellWeilBasis (base : Name) (free : Option (TSyntax `term)) :
+    CommandElabM (TSyntax `term) := do
+  let attachment := base ++ `integral_proofs
+  let proofs := if (← getEnv).contains attachment then some (rootIdent attachment) else none
+  let some source ← attachedFact proofs `mordellWeilSaturation | do
+    if let some generators := free then return ← `(some $generators)
+    if (← optionalInput (base ++ `witness) `generatorCount).isSome then
+      logInfo m!"Unverified {base} ngens: supply the generator coordinate list"
+    `(none)
+  let valid := base ++ `mordell_weil_saturation_valid
+  checked valid (← `(($source).2.valid = true)) (← `(by decide +kernel))
+  let curve := rootIdent (base ++ `curve)
+  let basis ← `(($source).2.toFact $(rootIdent valid))
+  let fact ← if let some submitted := free then do
+    let checkedFamily ← `(($submitted : MwGeneratorsFact $curve))
+    let matchesName := base ++ `mordell_weil_basis_coordinates_match
+    checked matchesName
+      (← `(List.ofFn ($checkedFamily).coordinates = List.ofFn ($source).1.coordinates))
+      (← `(by first | rfl | decide +kernel))
+    `(($checkedFamily).withBasis ($source).1 $(rootIdent matchesName) $basis)
+  else do
+    if let some count ← optionalInput (base ++ `witness) `generatorCount then
+      checked (base ++ `generators.count_valid)
+        (← `(($source).1.family.1 = $count)) (← `(by first | rfl | decide +kernel))
+    `({ ($source).1 with basis := some $basis })
+  let name := rootIdent (base ++ `mordell_weil_basis_fact)
+  emit (← `(noncomputable def $name : MwGeneratorsFact $curve := $fact))
+  auditAxioms name.getId
+  `(some $name)
+
 private def algebraicFactsTerm (base : Name) :
     CommandElabM (Array (Name × TSyntax `term)) := do
   let integral ← integralPointsTerm base
@@ -149,9 +183,9 @@ private def algebraicFactsTerm (base : Name) :
   let integral ← `(IntegralPointsFact.ofChecked $integral $fibers $completeIntegralPoints)
   let freeBase := base ++ `generators
   let free ← if (← getEnv).contains (freeBase ++ `point) then
-    let family ← generatorFamilyTerm freeBase
-    `(some $family)
-  else `(none)
+    some <$> generatorFamilyTerm freeBase
+  else pure none
+  let free ← certifyMordellWeilBasis base free
   let torsionBase := base ++ `torsion_generators
   let torsion ← if (← getEnv).contains (torsionBase ++ `point) then
     let family ← generatorFamilyTerm torsionBase
@@ -367,7 +401,7 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   let growthFieldDecl ← catalogueFactName base `torsionGrowthField
   let growthGroupDecl ← catalogueFactName base `torsionGrowthFactors
   let mut needsNoncomputable := noncomputableGalois || env.contains edgeName ||
-    env.contains className ||
+    env.contains className || env.contains (base ++ `mordell_weil_basis_fact) ||
     (env.contains growthFieldDecl && isNoncomputable env growthFieldDecl) ||
     (env.contains growthGroupDecl && isNoncomputable env growthGroupDecl) ||
     (env.contains degreeDecl && isNoncomputable env degreeDecl) ||
