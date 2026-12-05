@@ -400,9 +400,14 @@ once the division polynomial's real roots and their order are established.
 For a globally minimal integral model over ℚ, build a computable enclosure
 from rational isolating intervals for the nonsingular division polynomial.
 Both formulas require verified square-root bounds and a positive AGM
-denominator. Repeat the AGM interval updates with rational rounding until
-the target radius is proved. The 17.a2 fixture already uses exact roots and
-a proved AGM enclosure for its supplied decimal.
+denominator. The three-real-root verifier replays outward-rounded dyadic AGM
+steps for both 17.a2 and 37.a1. The one-real-root formula still needs a finite
+enclosure route.
+
+A reusable upstream transport theorem should identify global minimality over
+two Dedekind domains related by a ring equivalence compatible with their
+embeddings into the same fraction field. The local application identifies the
+adic valuations of `𝓞 ℚ` and `ℤ` to apply TauCeti's full-period theorem.
 
 [Period formulas](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/Analysis/SpecialFunctions/EllipticIntegral/RealPeriod.lean)
 
