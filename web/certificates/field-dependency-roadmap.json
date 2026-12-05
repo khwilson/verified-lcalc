@@ -1914,8 +1914,8 @@
           "status": "scoped_checker",
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
-            "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 127
+            "path": "VerifiedLmfdb/Verification/Conductor.lean",
+            "line": 21
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -1948,6 +1948,13 @@
           "route": "ec_classdata.conductor#route:0"
         },
         {
+          "declaration": "VerifiedLmfdb.ConductorFact.correct",
+          "module": "VerifiedLmfdb.Certificate.Facts",
+          "line": 770,
+          "role": "output",
+          "route": "ec_classdata.conductor#route:0"
+        },
+        {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
           "line": 249,
@@ -1962,9 +1969,9 @@
           "route": "ec_classdata.conductor#route:0"
         },
         {
-          "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
-          "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 127,
+          "declaration": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
+          "module": "VerifiedLmfdb.Verification.Conductor",
+          "line": 21,
           "role": "verify",
           "route": "ec_classdata.conductor#route:0"
         }
@@ -1993,9 +2000,9 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel"
             }
           ],
           "output": [
@@ -2003,6 +2010,11 @@
               "line": 187,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
               "name": "VerifiedLmfdb.EllipticCertificate.conductor"
+            },
+            {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct"
             }
           ],
           "prerequisites": [
@@ -2033,6 +2045,12 @@
               "role": "output"
             },
             {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct",
+              "role": "output"
+            },
+            {
               "line": 249,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
@@ -2045,9 +2063,9 @@
               "role": "prerequisites"
             },
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
               "role": "verify"
             }
           ],
@@ -3776,8 +3794,8 @@
           "status": "scoped_checker",
           "scope": "Absolute discriminant of the checked globally minimal equation. The supplied global-minimality Fact belongs to the same indexed curve.",
           "source": {
-            "path": "VerifiedLmfdb/Verification/KnowlFacts.lean",
-            "line": 33
+            "path": "VerifiedLmfdb/Verification/Discriminant.lean",
+            "line": 17
           },
           "accepts_external_evidence": true,
           "external_evidence": [
@@ -3827,8 +3845,8 @@
         },
         {
           "declaration": "VerifiedLmfdb.DiscriminantFact.ofMinimality",
-          "module": "VerifiedLmfdb.Verification.KnowlFacts",
-          "line": 33,
+          "module": "VerifiedLmfdb.Verification.Discriminant",
+          "line": 17,
           "role": "verify",
           "route": "ec_curvedata.absD#route:0"
         },
@@ -3864,8 +3882,8 @@
           "check_id": "minimal_discriminant_abs",
           "verify": [
             {
-              "line": 33,
-              "module": "VerifiedLmfdb.Verification.KnowlFacts",
+              "line": 17,
+              "module": "VerifiedLmfdb.Verification.Discriminant",
               "name": "VerifiedLmfdb.DiscriminantFact.ofMinimality"
             }
           ],
@@ -3916,8 +3934,8 @@
               "role": "prerequisites"
             },
             {
-              "line": 33,
-              "module": "VerifiedLmfdb.Verification.KnowlFacts",
+              "line": 17,
+              "module": "VerifiedLmfdb.Verification.Discriminant",
               "name": "VerifiedLmfdb.DiscriminantFact.ofMinimality",
               "role": "verify"
             }
@@ -3941,8 +3959,8 @@
           "check_id": "minimal_discriminant_abs",
           "verify": [
             {
-              "line": 33,
-              "module": "VerifiedLmfdb.Verification.KnowlFacts",
+              "line": 17,
+              "module": "VerifiedLmfdb.Verification.Discriminant",
               "name": "VerifiedLmfdb.DiscriminantFact.ofMinimality"
             }
           ],
@@ -3993,8 +4011,8 @@
               "role": "prerequisites"
             },
             {
-              "line": 33,
-              "module": "VerifiedLmfdb.Verification.KnowlFacts",
+              "line": 17,
+              "module": "VerifiedLmfdb.Verification.Discriminant",
               "name": "VerifiedLmfdb.DiscriminantFact.ofMinimality",
               "role": "verify"
             }
@@ -6265,8 +6283,8 @@
           "status": "scoped_checker",
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
-            "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 127
+            "path": "VerifiedLmfdb/Verification/Conductor.lean",
+            "line": 21
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -6299,6 +6317,13 @@
           "route": "ec_curvedata.conductor#route:0"
         },
         {
+          "declaration": "VerifiedLmfdb.ConductorFact.correct",
+          "module": "VerifiedLmfdb.Certificate.Facts",
+          "line": 770,
+          "role": "output",
+          "route": "ec_curvedata.conductor#route:0"
+        },
+        {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
           "line": 249,
@@ -6313,9 +6338,9 @@
           "route": "ec_curvedata.conductor#route:0"
         },
         {
-          "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
-          "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 127,
+          "declaration": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
+          "module": "VerifiedLmfdb.Verification.Conductor",
+          "line": 21,
           "role": "verify",
           "route": "ec_curvedata.conductor#route:0"
         },
@@ -6360,9 +6385,9 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel"
             }
           ],
           "output": [
@@ -6370,6 +6395,11 @@
               "line": 187,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
               "name": "VerifiedLmfdb.EllipticCertificate.conductor"
+            },
+            {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct"
             }
           ],
           "prerequisites": [
@@ -6400,6 +6430,12 @@
               "role": "output"
             },
             {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct",
+              "role": "output"
+            },
+            {
               "line": 249,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
@@ -6412,9 +6448,9 @@
               "role": "prerequisites"
             },
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
               "role": "verify"
             }
           ],
@@ -7757,7 +7793,7 @@
           "scope": "The cardinality is one when the entire rational torsion subgroup is trivial.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 727
+            "line": 728
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -7806,7 +7842,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 727,
+          "line": 728,
           "role": "verify",
           "route": "ec_curvedata.intrinsic_torsion#route:0"
         }
@@ -7835,7 +7871,7 @@
           "check_id": "intrinsic_torsion_fact",
           "verify": [
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -7886,7 +7922,7 @@
               "role": "output"
             },
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -11064,7 +11100,7 @@
           "scope": "Number of distinct prime divisors of the minimal discriminant.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 727
+            "line": 728
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -11113,7 +11149,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 727,
+          "line": 728,
           "role": "verify",
           "route": "ec_curvedata.num_bad_primes#route:0"
         }
@@ -11142,7 +11178,7 @@
           "check_id": "num_bad_primes",
           "verify": [
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -11194,7 +11230,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -12533,7 +12569,7 @@
         {
           "declaration": "VerifiedLmfdb.SemistableFact.ofMinimality",
           "module": "VerifiedLmfdb.Verification.KnowlFacts",
-          "line": 54,
+          "line": 33,
           "role": "verify",
           "route": "ec_curvedata.semistable#route:1"
         }
@@ -12639,7 +12675,7 @@
           "check_id": "semistable",
           "verify": [
             {
-              "line": 54,
+              "line": 33,
               "module": "VerifiedLmfdb.Verification.KnowlFacts",
               "name": "VerifiedLmfdb.SemistableFact.ofMinimality"
             }
@@ -12691,7 +12727,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 54,
+              "line": 33,
               "module": "VerifiedLmfdb.Verification.KnowlFacts",
               "name": "VerifiedLmfdb.SemistableFact.ofMinimality",
               "role": "verify"
@@ -12785,7 +12821,7 @@
           "scope": "Serre's exact exceptional triples for semistable curves with good reduction at two.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 727
+            "line": 728
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -12841,7 +12877,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 727,
+          "line": 728,
           "role": "verify",
           "route": "ec_curvedata.serre_invariants#route:0"
         }
@@ -12870,7 +12906,7 @@
           "check_id": "serre_invariants",
           "verify": [
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -12933,7 +12969,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -13530,7 +13566,7 @@
           "scope": "Sign of the discriminant of the supplied equation.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 727
+            "line": 728
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -13572,7 +13608,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 727,
+          "line": 728,
           "role": "verify",
           "route": "ec_curvedata.signD#route:0"
         }
@@ -13601,7 +13637,7 @@
           "check_id": "discriminant_sign",
           "verify": [
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -13641,7 +13677,7 @@
               "role": "output"
             },
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -14440,7 +14476,7 @@
           "scope": "Exact order of rational torsion when proved. Larger bounds alone give divisibility.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 727
+            "line": 728
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -14482,7 +14518,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 727,
+          "line": 728,
           "role": "verify",
           "route": "ec_curvedata.torsion#route:0"
         },
@@ -14525,7 +14561,7 @@
           "check_id": "torsion",
           "verify": [
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -14566,7 +14602,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -14948,7 +14984,7 @@
           "scope": "Full cyclic or two-factor presentation with identified submitted generators.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECInvariants.lean",
-            "line": 727
+            "line": 728
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -15004,7 +15040,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 727,
+          "line": 728,
           "role": "verify",
           "route": "ec_curvedata.torsion_structure#route:0"
         },
@@ -15047,7 +15083,7 @@
           "check_id": "torsion_presentation",
           "verify": [
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -15110,7 +15146,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -15745,8 +15781,8 @@
           "status": "scoped_checker",
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
-            "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 127
+            "path": "VerifiedLmfdb/Verification/Conductor.lean",
+            "line": 21
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -15779,6 +15815,13 @@
           "route": "ec_galrep.conductor#route:0"
         },
         {
+          "declaration": "VerifiedLmfdb.ConductorFact.correct",
+          "module": "VerifiedLmfdb.Certificate.Facts",
+          "line": 770,
+          "role": "output",
+          "route": "ec_galrep.conductor#route:0"
+        },
+        {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
           "line": 249,
@@ -15793,9 +15836,9 @@
           "route": "ec_galrep.conductor#route:0"
         },
         {
-          "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
-          "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 127,
+          "declaration": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
+          "module": "VerifiedLmfdb.Verification.Conductor",
+          "line": 21,
           "role": "verify",
           "route": "ec_galrep.conductor#route:0"
         }
@@ -15824,9 +15867,9 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel"
             }
           ],
           "output": [
@@ -15834,6 +15877,11 @@
               "line": 187,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
               "name": "VerifiedLmfdb.EllipticCertificate.conductor"
+            },
+            {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct"
             }
           ],
           "prerequisites": [
@@ -15864,6 +15912,12 @@
               "role": "output"
             },
             {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct",
+              "role": "output"
+            },
+            {
               "line": 249,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
@@ -15876,9 +15930,9 @@
               "role": "prerequisites"
             },
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
               "role": "verify"
             }
           ],
@@ -16956,7 +17010,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
           "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-          "line": 727,
+          "line": 728,
           "role": "verify",
           "route": "ec_galrep.prime#route:1"
         },
@@ -17112,7 +17166,7 @@
           "check_id": "elladic_image_prime",
           "verify": [
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants"
             }
@@ -17169,7 +17223,7 @@
               "role": "output"
             },
             {
-              "line": 727,
+              "line": 728,
               "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
               "name": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
               "role": "verify"
@@ -18156,8 +18210,8 @@
           "status": "scoped_checker",
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
-            "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 127
+            "path": "VerifiedLmfdb/Verification/Conductor.lean",
+            "line": 21
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -18190,6 +18244,13 @@
           "route": "ec_localdata.conductor#route:0"
         },
         {
+          "declaration": "VerifiedLmfdb.ConductorFact.correct",
+          "module": "VerifiedLmfdb.Certificate.Facts",
+          "line": 770,
+          "role": "output",
+          "route": "ec_localdata.conductor#route:0"
+        },
+        {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
           "line": 249,
@@ -18204,9 +18265,9 @@
           "route": "ec_localdata.conductor#route:0"
         },
         {
-          "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
-          "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 127,
+          "declaration": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
+          "module": "VerifiedLmfdb.Verification.Conductor",
+          "line": 21,
           "role": "verify",
           "route": "ec_localdata.conductor#route:0"
         }
@@ -18235,9 +18296,9 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel"
             }
           ],
           "output": [
@@ -18245,6 +18306,11 @@
               "line": 187,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
               "name": "VerifiedLmfdb.EllipticCertificate.conductor"
+            },
+            {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct"
             }
           ],
           "prerequisites": [
@@ -18275,6 +18341,12 @@
               "role": "output"
             },
             {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct",
+              "role": "output"
+            },
+            {
               "line": 249,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
@@ -18287,9 +18359,9 @@
               "role": "prerequisites"
             },
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
               "role": "verify"
             }
           ],
@@ -21842,8 +21914,8 @@
           "status": "scoped_checker",
           "scope": "Level of an arithmetic modular realization. The standalone theorem uses modularity.",
           "source": {
-            "path": "VerifiedLmfdb/Verification/StoredInvariants.lean",
-            "line": 127
+            "path": "VerifiedLmfdb/Verification/Conductor.lean",
+            "line": 21
           },
           "accepts_external_evidence": false,
           "external_evidence": [],
@@ -21876,6 +21948,13 @@
           "route": "ec_mwbsd.conductor#route:0"
         },
         {
+          "declaration": "VerifiedLmfdb.ConductorFact.correct",
+          "module": "VerifiedLmfdb.Certificate.Facts",
+          "line": 770,
+          "role": "output",
+          "route": "ec_mwbsd.conductor#route:0"
+        },
+        {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
           "line": 249,
@@ -21890,9 +21969,9 @@
           "route": "ec_mwbsd.conductor#route:0"
         },
         {
-          "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
-          "module": "VerifiedLmfdb.Verification.StoredInvariants",
-          "line": 127,
+          "declaration": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
+          "module": "VerifiedLmfdb.Verification.Conductor",
+          "line": 21,
           "role": "verify",
           "route": "ec_mwbsd.conductor#route:0"
         }
@@ -21921,9 +22000,9 @@
           "check_id": "conductor",
           "verify": [
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness"
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel"
             }
           ],
           "output": [
@@ -21931,6 +22010,11 @@
               "line": 187,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
               "name": "VerifiedLmfdb.EllipticCertificate.conductor"
+            },
+            {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct"
             }
           ],
           "prerequisites": [
@@ -21961,6 +22045,12 @@
               "role": "output"
             },
             {
+              "line": 770,
+              "module": "VerifiedLmfdb.Certificate.Facts",
+              "name": "VerifiedLmfdb.ConductorFact.correct",
+              "role": "output"
+            },
+            {
               "line": 249,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
@@ -21973,9 +22063,9 @@
               "role": "prerequisites"
             },
             {
-              "line": 127,
-              "module": "VerifiedLmfdb.Verification.StoredInvariants",
-              "name": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+              "line": 21,
+              "module": "VerifiedLmfdb.Verification.Conductor",
+              "name": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
               "role": "verify"
             }
           ],
@@ -32032,8 +32122,8 @@
       "node_type": "lean_declaration",
       "label": "VerifiedLmfdb.DiscriminantFact.ofMinimality",
       "declaration": "VerifiedLmfdb.DiscriminantFact.ofMinimality",
-      "module": "VerifiedLmfdb.Verification.KnowlFacts",
-      "line": 33,
+      "module": "VerifiedLmfdb.Verification.Discriminant",
+      "line": 17,
       "dependency_layer": 0
     },
     {
@@ -32406,12 +32496,21 @@
       "dependency_layer": 0
     },
     {
-      "id": "lean:VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+      "id": "lean:VerifiedLmfdb.ConductorFact.correct",
       "node_type": "lean_declaration",
-      "label": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
-      "declaration": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
-      "module": "VerifiedLmfdb.Verification.StoredInvariants",
-      "line": 127,
+      "label": "VerifiedLmfdb.ConductorFact.correct",
+      "declaration": "VerifiedLmfdb.ConductorFact.correct",
+      "module": "VerifiedLmfdb.Certificate.Facts",
+      "line": 770,
+      "dependency_layer": 0
+    },
+    {
+      "id": "lean:VerifiedLmfdb.ConductorFact.ofCheckedLevel",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
+      "declaration": "VerifiedLmfdb.ConductorFact.ofCheckedLevel",
+      "module": "VerifiedLmfdb.Verification.Conductor",
+      "line": 21,
       "dependency_layer": 0
     },
     {
@@ -32681,7 +32780,7 @@
       "label": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
       "declaration": "VerifiedLmfdb.CertifyEC.certifyStoredInvariants",
       "module": "VerifiedLmfdb.Tactic.CertifyECInvariants",
-      "line": 727,
+      "line": 728,
       "dependency_layer": 0
     },
     {
@@ -33329,7 +33428,7 @@
       "label": "VerifiedLmfdb.SemistableFact.ofMinimality",
       "declaration": "VerifiedLmfdb.SemistableFact.ofMinimality",
       "module": "VerifiedLmfdb.Verification.KnowlFacts",
-      "line": 54,
+      "line": 33,
       "dependency_layer": 0
     },
     {
@@ -36121,10 +36220,10 @@
       "reason": "VerifiedLmfdb.EllipticWitness.localData is recorded as this route's prerequisites declaration."
     },
     {
-      "from": "lean:VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+      "from": "lean:VerifiedLmfdb.ConductorFact.ofCheckedLevel",
       "to": "ec_curvedata.conductor#route:0",
       "kind": "verification_handler",
-      "reason": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness is recorded as this route's verify declaration."
+      "reason": "VerifiedLmfdb.ConductorFact.ofCheckedLevel is recorded as this route's verify declaration."
     },
     {
       "from": "ec_curvedata.conductor#route:0",
@@ -36151,10 +36250,10 @@
       "reason": "VerifiedLmfdb.EllipticWitness.localData is recorded as this route's prerequisites declaration."
     },
     {
-      "from": "lean:VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+      "from": "lean:VerifiedLmfdb.ConductorFact.ofCheckedLevel",
       "to": "ec_classdata.conductor#route:0",
       "kind": "verification_handler",
-      "reason": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness is recorded as this route's verify declaration."
+      "reason": "VerifiedLmfdb.ConductorFact.ofCheckedLevel is recorded as this route's verify declaration."
     },
     {
       "from": "ec_classdata.conductor#route:0",
@@ -36181,10 +36280,10 @@
       "reason": "VerifiedLmfdb.EllipticWitness.localData is recorded as this route's prerequisites declaration."
     },
     {
-      "from": "lean:VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+      "from": "lean:VerifiedLmfdb.ConductorFact.ofCheckedLevel",
       "to": "ec_mwbsd.conductor#route:0",
       "kind": "verification_handler",
-      "reason": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness is recorded as this route's verify declaration."
+      "reason": "VerifiedLmfdb.ConductorFact.ofCheckedLevel is recorded as this route's verify declaration."
     },
     {
       "from": "ec_mwbsd.conductor#route:0",
@@ -36211,10 +36310,10 @@
       "reason": "VerifiedLmfdb.EllipticWitness.localData is recorded as this route's prerequisites declaration."
     },
     {
-      "from": "lean:VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+      "from": "lean:VerifiedLmfdb.ConductorFact.ofCheckedLevel",
       "to": "ec_localdata.conductor#route:0",
       "kind": "verification_handler",
-      "reason": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness is recorded as this route's verify declaration."
+      "reason": "VerifiedLmfdb.ConductorFact.ofCheckedLevel is recorded as this route's verify declaration."
     },
     {
       "from": "ec_localdata.conductor#route:0",
@@ -36241,10 +36340,10 @@
       "reason": "VerifiedLmfdb.EllipticWitness.localData is recorded as this route's prerequisites declaration."
     },
     {
-      "from": "lean:VerifiedLmfdb.Certification.conductor_of_arithmetic_witness",
+      "from": "lean:VerifiedLmfdb.ConductorFact.ofCheckedLevel",
       "to": "ec_galrep.conductor#route:0",
       "kind": "verification_handler",
-      "reason": "VerifiedLmfdb.Certification.conductor_of_arithmetic_witness is recorded as this route's verify declaration."
+      "reason": "VerifiedLmfdb.ConductorFact.ofCheckedLevel is recorded as this route's verify declaration."
     },
     {
       "from": "ec_galrep.conductor#route:0",
