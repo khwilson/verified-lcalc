@@ -55,6 +55,36 @@ def produce(
 
 
 class JoinChecks(unittest.TestCase):
+    def test_real_period_proposals_replay_the_checked_fixtures(self) -> None:
+        for label in ("17.a2", "37.a1"):
+            with self.subTest(label=label):
+                fixture = ROOT / f"tests/fixtures/lmfdb/{label}-real-period.json"
+                expected = json.loads(fixture.read_text())
+                claims, _, _ = build_input(
+                    {"ainvs": expected["ainvs"], "real_period": expected["real_period"]}
+                )
+                obligations: list[str] = []
+                ec_witness.propose_native(claims, obligations)
+                self.assertNotIn("real_period_three_roots_inconclusive", obligations)
+                for key in (
+                    "real_period",
+                    "real_period_three_roots",
+                    "real_period_evidence",
+                ):
+                    self.assertEqual(claims[key], expected[key])
+
+    def test_one_root_model_keeps_the_native_report_without_period_evidence(
+        self,
+    ) -> None:
+        claims, _, _ = build_input(
+            {"ainvs": [0, -1, 1, -7820, -263580], "real_period": "1.2"}
+        )
+        obligations: list[str] = []
+        ec_witness.propose_native(claims, obligations)
+        self.assertEqual(claims["real_period"], "1.2")
+        self.assertIn("real_period_three_roots_inconclusive", obligations)
+        self.assertNotIn("real_period_three_roots", claims)
+
     def test_out_of_scope_additive_tamagawa_is_reported_unverified(self) -> None:
         # Genuine 98.a5 arithmetic: this p=7 additive row has Kodaira code -5,
         # outside the implemented Tamagawa routes.

@@ -6,6 +6,7 @@ Authors: Kevin Wilson
 import CertifiedCurves.Json
 import VerifiedLmfdb.Tactic.FieldCatalogue
 import VerifiedLmfdbTests.Fixtures.LmfdbCI
+import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
 import Lean
 
 /-! # Table-qualified evidence from imported LMFDB fixtures
@@ -269,6 +270,20 @@ private structure Sample where
   kind : ProofKind
   isPartial : Bool
 
+open VerifiedLmfdbTests.ThreeRootRealPeriod
+
+/-- The finite three-root fixture encloses the full minimal real period of 17.a2. -/
+theorem realPeriod17a2 :
+    let f := C17a2.certificate.realPeriod.get (by rfl)
+    |(C17a2.curve.baseChange ℚ).minimalRealPeriod - (f.reported : ℝ)| ≤ (f.error.val : ℝ) :=
+  (C17a2.certificate.realPeriod.get (by rfl)).correct
+
+/-- The finite three-root fixture encloses the full minimal real period of 37.a1. -/
+theorem realPeriod37a1 :
+    let f := C37a1.certificate.realPeriod.get (by rfl)
+    |(C37a1.curve.baseChange ℚ).minimalRealPeriod - (f.reported : ℝ)| ≤ (f.error.val : ℝ) :=
+  (C37a1.certificate.realPeriod.get (by rfl)).correct
+
 private def samples : List Sample :=
   [⟨"ec_curvedata", "ainvs", "179.a1", ``equation179, "Integral equation and nonsingularity.",
       .unconditional, false⟩,
@@ -337,6 +352,11 @@ private def samples : List Sample :=
       "Complete integral fiber at x = -2.", .unconditional, true⟩,
    ⟨"ec_curvedata", "analytic_rank", "112.a2", ``rank112,
       "Exact order at 1 of the modular realization.", .modularity, false⟩,
+   ⟨"ec_mwbsd", "real_period", "17.a2", ``realPeriod17a2,
+      "Full minimal period within absolute error 10^-12.", .unconditional, false⟩,
+   ⟨"ec_mwbsd", "real_period", "37.a1", ``realPeriod37a1,
+      "Full minimal period within absolute error 10^-12, with irrational roots.",
+      .unconditional, false⟩,
    ⟨"ec_curvedata", "analytic_rank", "37.a1", ``rank37,
       "Exact order at 1 for an explicitly supplied modular realization.", .conditional, false⟩]
 
@@ -355,6 +375,8 @@ private def auditSample (sample : Sample) : CommandElabM Json := do
     throwError "Unexpected axioms for {sample.proof}: {dependencies}"
   let source := if sample.proof == ``rank37 then "data/witnesses/37a1.json"
     else if sample.proof == ``rank112 then "data/witnesses/112a2.json"
+    else if sample.field == "real_period" then
+      s!"tests/fixtures/lmfdb/{sample.curve}-real-period.json"
     else if sample.curve == "17.a2" then "tests/fixtures/lmfdb/17.a2-tamagawa.json"
     else if sample.curve == "49.a4" then "tests/fixtures/lmfdb/49.a4-tamagawa.json"
     else if sample.curve == "50.a1" || sample.curve == "50.a3" then

@@ -67,6 +67,19 @@ rank requires separate evidence.
 The result can be checked again with `certify_ec MyCurve from_json "witness.json"`
 from a Lean file adjacent to the output.
 
+### Three-root real-period evidence
+
+Submit `real_period` with an exact decimal and `real_period_evidence.error`
+with a rational absolute radius. The optional `real_period_three_roots` object
+contains `root1`, `root2`, and `root3` as strict pairs of rational endpoints in
+descending root order, plus `steps` and `precision_bits`. Supply checked global
+minimality for the submitted equation. Lean verifies the sign changes and
+replays dyadic arithmetic-geometric mean bounds, then checks that the full
+minimal real period is inside the requested radius. The checked enclosure is
+available through `Name.certificate.realPeriod`. A failed enclosure leaves that
+Fact absent. `produce ec-witness` proposes brackets from the equation for stored
+real periods when it finds three real roots.
+
 ## Check a large discriminant prime
 
 The usual `minimality` list contains prime factors of the absolute discriminant
