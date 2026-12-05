@@ -201,6 +201,10 @@ in the nonsplit case. The rational witness adapter still needs to transport its 
 through the residue-field identification and then through the normalized
 terminal model. For specific additive factors, connect finite row evidence
 to the relevant `IsTateTerminal` and residue-polynomial hypotheses.
+For the global product, a reusable transport theorem would identify Tamagawa factors
+under a valued-field isomorphism carrying an integral minimal equation to an integral
+minimal equation. The application here transports between the completions at corresponding
+height-one primes of `𝓞 ℚ` and `ℤ` and compares their subgroups of nonsingular reduction.
 The full family-by-family payload, exact pinned formulas, and implemented
 versus planned boundary are tracked in the
 [L2 evidence-production roadmap](roadmaps/LMFDB_Q_CERTIFICATION.md#l2-exact-evidence-production).
@@ -930,7 +934,7 @@ equivalence as supplied evidence.
 `WeierstrassCurve.Affine.Equation.map`. Consider upstreaming the optional
 packaging constructor that turns a proof of no affine solutions over a finite
 residue ring into empty abscissa support over `ℤ`. This project uses that
-generic construction for the mod-two obstruction. Finite search and exact
+generic construction for the obstructions modulo 2, 3 and 4. Finite search and exact
 count packaging remain downstream verifier responsibilities.
 
 ### Knowl Fact packaging reuse audit (#175)

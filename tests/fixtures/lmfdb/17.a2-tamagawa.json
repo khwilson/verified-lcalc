@@ -9,6 +9,7 @@
   "minimality": [17, 17],
   "discriminant": 289,
   "conductor": 17,
+  "tamagawa_product": 2,
   "local_invariants": [
     {
       "prime": 17,
