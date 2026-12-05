@@ -737,6 +737,29 @@ analytic-rank facts retain the explicit modularity assumption.
 input. Import `CertifiedCurves.Data` to reuse the checked results; see
 `tests/consumers/CertifiedECDataConsumer.lean`.
 
+## Central Mellin derivative enclosures
+
+With checked `conductor`, `global_root_number` and `anlist`, the command can
+certify an enclosure of any natural-order derivative of the scaled Mellin
+transform at 1. Supply `mellin_moment` with integer fields `order`,
+`precision_bits`, `cutoff` and `steps_per_unit`, and an exact rational
+`tail_upper`. The tail bound covers the weighted integral above the cutoff
+before multiplication by the Fricke factor. Lean computes the finite
+quadrature from the checked coefficient prefix and checks the supplied upper
+tail bound. A vanishing Fricke factor gives the exact enclosure `[0, 0]`.
+
+`Name.certificate.mellinMoment` holds the derivative order and the
+`MellinMomentFact` with endpoints `lo`, `hi` and proof `correct`. The proof
+accepts an explicit `Modularity.ArithmeticModularRealization` of the same
+equation. It bounds the real part of the raw derivative with no factorial
+rescaling. The relation to the arithmetic L-function uses the
+[scaled Mellin normalization](../VerifiedLmfdb/Verification/Modularity/FirstDerivative.lean).
+An exact analytic rank also requires exact vanishing at the lower orders and
+nonvanishing at the claimed order.
+
+See the [389.a1 input](../tests/fixtures/lmfdb/389.a1-mellin.json) and the
+[imported consumer](../tests/consumers/MellinMoments.lean).
+
 ## Analytic-rank declarations and trust
 
 For prefix `MyCurve` the command exports:

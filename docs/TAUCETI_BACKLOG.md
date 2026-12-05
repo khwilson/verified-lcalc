@@ -343,7 +343,11 @@ concern Riemann zeta and Dirichlet L-functions.
 
 The pure log-moment lemma is a candidate for Mathlib’s Mellin transform API.
 The cusp-form adapter and its weight-two normalization belong with TauCeti’s
-modular L-function interfaces.
+modular L-function interfaces. The local
+[`ModularRealization.mellin_moment_upper`](../VerifiedLmfdb/Verification/Modularity/MellinMoments.lean)
+proves the integral over `(1, ∞)` with the factor `1 + (-1)^k * ε` for
+any natural order `k`. The checked interval arithmetic and its certificate
+remain downstream of that identity.
 
 ## TC-14 — forward analytic-to-Mordell--Weil rank implication in ranks zero and one
 
