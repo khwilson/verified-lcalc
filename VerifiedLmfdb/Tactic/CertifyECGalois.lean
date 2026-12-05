@@ -9,6 +9,7 @@ module
 public import VerifiedLmfdb.Upstream.AdelicImages
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 public import VerifiedLmfdb.Verification.Support.GaloisImage
+public import VerifiedLmfdb.Verification.ModTwoImage
 public import VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate
 public meta import Lean
 
@@ -18,7 +19,7 @@ public meta section
 
 namespace VerifiedLmfdb.CertifyEC
 
-open Lean Elab Command
+open Lean Elab Command Meta
 
 /-- Check the exceptional prime list and radical against complete non-CM local image evidence. -/
 private def certifyNonmaxPrimes (base : Name) (attachment : Option Ident) :
@@ -172,6 +173,29 @@ private def certifyAdelicImage (base : Name) (attachment : Option Ident) :
       { facts := $fact, partialLabel := $labelTerm }))
     auditAxioms outputName
 
+/-- Check a standalone splitting-field witness, including any separately submitted row at two. -/
+private def certifyModTwoImage (base : Name) : CommandElabM Unit := do
+  let some witness ← optionalInput (base ++ `witness) `modTwoImage | return
+  let input := rootIdent (base ++ `witness)
+  let curve := rootIdent (base ++ `curve)
+  let candidateName := base ++ `mod_two_image_candidate
+  let candidate := rootIdent candidateName
+  emit (← `(def $candidate : Option (ModTwoImageFact $curve) :=
+    let witness : ModTwoImageWitness := $witness
+    if ($input).modPrimeImage.any (fun row => row.1 == 2 && row.2 != witness.label) then none
+    else (verifyModTwoImage witness).toOption))
+  let result ← liftTermElabM <| withTransparency .all <| whnf (mkConst candidateName)
+  unless result.isAppOf ``Option.some do
+    logInfo m!"Unverified {base} mod-two image: the cubic evidence or reported label failed"
+    return
+  let validName := base ++ `mod_two_image_valid
+  let valid := rootIdent validName
+  checked validName (← `(($candidate).isSome = true)) (← `(by decide +kernel))
+  let factName ← catalogueFactName base `modTwoImage
+  let fact := rootIdent factName
+  emit (← `(def $fact : ModTwoImageFact $curve := ($candidate).get $valid))
+  auditAxioms factName
+
 /-- Compare one source row with a proved residual conjugacy class. -/
 private def certifyModPrimeImage (base : Name) (attachment : Option Ident) :
     CommandElabM Unit := do
@@ -179,8 +203,20 @@ private def certifyModPrimeImage (base : Name) (attachment : Option Ident) :
     | return
   checked (base ++ `modell_image_prime) (← `(Nat.Prime ($report).1))
     (← `(by decide +kernel))
-  let some proof ← attachedFact attachment `modPrimeImage
-    | logInfo m!"Unverified {base} modell_image: supply an exact residual image"
+  let some proof ← attachedFact attachment `modPrimeImage | do
+    let finiteName ← catalogueFactName base `modTwoImage
+    if (← getEnv).contains finiteName then
+      let atTwo ← liftTermElabM do
+        let query ← Term.elabTerm (← `(($report).1 == 2)) (some (mkConst ``Bool))
+        Term.synthesizeSyntheticMVarsNoPostponing
+        withTransparency .all <| whnf (← instantiateMVars query)
+      if atTwo.isConstOf ``Bool.true then
+        let fact := rootIdent finiteName
+        checked (base ++ `modell_image) (← `((2, ($fact).label) = $report))
+          (← `(by decide +kernel))
+        return
+    logInfo m!"Unverified {base} modell_image: supply an exact residual image"
+    return
   let curve := rootIdent (base ++ `curve)
   let outputName ← catalogueFactName base `modPrimeImage
   let fact := rootIdent outputName
@@ -278,6 +314,7 @@ def certifyGaloisFacts (base : Name) (attachment : Option Ident) : CommandElabM 
   certifyNonmaxPrimes base attachment
   certifyAdelicGenerators base attachment
   certifyAdelicImage base attachment
+  certifyModTwoImage base
   certifyModPrimeImage base attachment
   certifyModPrimeImages base attachment
   certifyPadicImage base attachment
