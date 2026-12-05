@@ -52,18 +52,17 @@ outputs. Search by table, field, or evidence, and use the filters to find
 missing components. Alternative routes apply under their own hypotheses.
 The fixture samples correspond to their displayed curves and proof scopes.
 
-When editing the catalogue or producer, regenerate the Lean contract and
-single-curve replay snapshots after building the verifier.
+Run `make certificate-reports` to compile the Lean fixture audit and generate the
+contract, fixture coverage, and dependency roadmap JSON for this checkout. Run
+`make test-certificate-reports` to also check the report data and assembled site.
 
-```sh
-uv run --locked verified-lmfdb reports contracts --write
-uv run --locked verified-lmfdb produce example --write
-uv run --locked verified-lmfdb reports roadmap --write
-```
+When the published field table changes, run
+`uv run --locked verified-lmfdb reports contracts --write` to update its Markdown.
+`uv run --locked verified-lmfdb produce example --write` updates the separately
+tracked single-curve replay when the producer changes.
 
-The existing
-**Refresh certificate companion** Pages workflow assembles the roadmap,
-fixture audit, and published curve catalogues together from `main`.
+The **Refresh certificate companion** Pages workflow generates the reports from
+`main` before assembling the site with the published curve catalogues.
 
 ## Verify and replay a signed release
 

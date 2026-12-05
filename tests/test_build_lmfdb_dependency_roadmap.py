@@ -4,9 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from verified_lmfdb.reports.roadmap import build_graph
+import pytest
+
+from verified_lmfdb.reports.roadmap import CONTRACTS, COVERAGE, build_graph
 
 ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.skipif(
+    not (CONTRACTS.is_file() and COVERAGE.is_file()),
+    reason="generate compiled inputs with make test-certificate-reports",
+)
 
 
 def test_graph_covers_compiled_table_qualified_catalogue_and_is_acyclic() -> None:

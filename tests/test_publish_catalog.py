@@ -115,22 +115,35 @@ def test_index_waits_for_the_current_release() -> None:
     assert len(gh.calls) == len(publish_catalog.RETRY_DELAYS) + 1
 
 
-def test_site_stamps_reports_and_downloads_published_catalogs(tmp_path: Path) -> None:
-    gh = FakeGitHub([published(1, 1), published(2, 3)])
-    assemble_site("", tmp_path, gh)
+@pytest.fixture
+def report_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    checkout = tmp_path / "checkout"
+    source = checkout / "web/certificates"
+    source.mkdir(parents=True)
+    (source / "index.html").write_text("page\n")
     for name in publish_catalog.STAMPED_REPORTS:
-        committed = json.loads(
-            (publish_catalog.ROOT / "web/certificates" / name).read_text()
-        )
-        assert json.loads((tmp_path / name).read_text()) == {
-            **committed,
+        (source / name).write_text(json.dumps({"report": name}))
+    monkeypatch.setattr(publish_catalog, "ROOT", checkout)
+    return source
+
+
+def test_site_stamps_reports_and_downloads_published_catalogs(
+    tmp_path: Path, report_source: Path
+) -> None:
+    gh = FakeGitHub([published(1, 1), published(2, 3)])
+    site = tmp_path / "site"
+    assemble_site("", site, gh)
+    for name in publish_catalog.STAMPED_REPORTS:
+        generated = json.loads((report_source / name).read_text())
+        assert json.loads((site / name).read_text()) == {
+            **generated,
             "git_revision": SHA,
         }
-    index = json.loads((tmp_path / "catalogs/index.json").read_text())
+    index = json.loads((site / "catalogs/index.json").read_text())
     assert index == ["ec-certificates-2-1.json", "ec-certificates-1-1.json"]
     for name in index:
         tag = name.removesuffix(".json")
-        assert json.loads((tmp_path / "catalogs" / name).read_text()) == {"tag": tag}
+        assert json.loads((site / "catalogs" / name).read_text()) == {"tag": tag}
 
 
 def test_site_rejects_an_invalid_revision(
@@ -242,6 +255,19 @@ def test_site_refuses_a_destination_inside_the_source(
     assert sorted(p.name for p in source.iterdir()) == ["index.html"]
 
 
+def test_site_requires_a_generated_report_in_the_source(
+    tmp_path: Path, report_source: Path
+) -> None:
+    name = publish_catalog.STAMPED_REPORTS[0]
+    (report_source / name).unlink()
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / name).write_text("{}")
+    with pytest.raises(SystemExit, match="run make certificate-reports"):
+        assemble_site("", site, FakeGitHub([]))
+
+
+@pytest.mark.usefixtures("report_source")
 def test_site_accepts_a_destination_beside_the_checkout(tmp_path: Path) -> None:
     # As in the Pages workflow, which assembles into $RUNNER_TEMP.
     site = tmp_path / "runner-temp/ec-site"
