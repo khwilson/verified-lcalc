@@ -35,12 +35,10 @@ private def modularFactsTerm (base : Name) (curve : Ident) (bad : TSyntax `term)
   let hdata := rootIdent (base ++ `local_data_valid)
   let n := rootIdent (base ++ `claimed_conductor)
   let w := rootIdent (base ++ `claimed_root_number)
-  let hn := rootIdent (base ++ `conductor_claim_valid)
   let hw := rootIdent (base ++ `root_number_claim_valid)
-  let levelProof ← `(fun M =>
-    (M.wildLevel_eq $gm $data $hdata).trans ((wildLevel_eq_fast $curve $data).trans $hn))
-  let conductor ← if env.contains (base ++ `conductor) then
-    `(some ⟨$n, $levelProof⟩)
+  let level := rootIdent (base ++ `conductor_fact)
+  let conductor ← if env.contains (base ++ `conductor_fact) then
+    `(some $level)
   else `(none)
   let rootNumber ← if env.contains (base ++ `root_number) then
     `(some ⟨$w, fun M =>
@@ -55,8 +53,8 @@ private def modularFactsTerm (base : Name) (curve : Ident) (bad : TSyntax `term)
       have hp := List.all_eq_true.mp $hv row hrow
       refine ⟨(Certification.factorization_of_prime_exponent_check _ _ _ hp).1, ?_⟩
       intro M
-      have he : ∀ A : Modularity.ArithmeticModularRealization $curve, A.level = $n := $levelProof
-      rw [he M]
+      have he : M.level = $n := ($level).correct M
+      rw [he]
       exact (Certification.factorization_of_prime_exponent_check _ _ _ hp).2)) $bad)
   else `(none)
   pure #[(`conductor, conductor), (`rootNumber, rootNumber),

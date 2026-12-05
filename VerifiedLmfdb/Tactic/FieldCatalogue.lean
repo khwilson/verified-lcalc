@@ -188,10 +188,10 @@ private def stored : List Route :=
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `cm_fact),
     flat ["curvedata", "classdata", "mwbsd", "localdata", "galrep"] "conductor"
       vl[`EllipticWitness.conductor] `conductor
-      [vl[`EllipticCertificate.conductor]]
+      [vl[`EllipticCertificate.conductor], vl[`ConductorFact.correct]]
       "Level of an arithmetic modular realization. The standalone theorem uses modularity."
       [vl[`EllipticWitness.minimality], vl[`EllipticWitness.localData]]
-      (verify := vl[`Certification.conductor_of_arithmetic_witness]),
+      (verify := vl[`ConductorFact.ofCheckedLevel]),
     flat ["curvedata"] "degree" vl[`EllipticWitness.modularDegree] `modular_degree
       [vl[`EllipticCertificate.modularDegree], vl[`ModularDegreeFact.correct]]
       "Least degree of the rational modular parametrization at the actual conductor."
