@@ -4,6 +4,7 @@ Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
 import VerifiedLmfdbTests.Fixtures.Curve27a3
+import VerifiedLmfdbTests.Fixtures.LmfdbCI
 
 /-! # Consume the checked complete integral-point set. -/
 
@@ -20,6 +21,11 @@ example : Checked.certificate.regulator.isSome = true := by rfl
 example :
     (Checked.certificate.regulator.get (by decide +kernel)).exact_value.isSome = true :=
   rfl
+
+/-- The imported 286.f1 certificate rules out all integral points via reduction modulo four. -/
+theorem imported_mod_four_integral_count : Nat.card LMFDB.C286f1.curve.integralPoints = 0 :=
+  ((LMFDB.C286f1.certificate.integralPoints.bind IntegralPointsFact.complete).get
+    (by decide +kernel)).integralPoints_card
 
 certify_ec SageRealLiteralRegulator from_json_string
   r#"{
@@ -245,6 +251,19 @@ private meta def expectCountRejected (name : Name) (command : Syntax) : CommandE
     if (← getEnv).contains (name ++ suffix) then
       throwError "Rejected integral point count leaked {name ++ suffix}"
 
+certify_ec ModTwoHasSolution from_json_string
+  r#"{"ainvs":[1,1,1,0,-1],"xcoord_integral_points":[],"num_int_pts":0}"#
+
+example : (ModTwoHasSolution.certificate.integralPoints.bind IntegralPointsFact.complete) =
+    none := rfl
+
+certify_ec ModThreeObstruction from_json_string
+  r#"{"ainvs":[0,0,0,2,2],"xcoord_integral_points":[],"num_int_pts":0,
+      "integral_point_obstruction_modulus":3}"#
+
+example : Nat.card ModThreeObstruction.curve.integralPoints = 0 :=
+  ModThreeObstruction.num_int_pts
+
 run_cmd do
   if (← getEnv).contains `NoSupport.num_int_pts then
     throwError "A raw count without exhaustive support became a theorem"
@@ -259,7 +278,12 @@ run_cmd do
       numIntegralPoints := some 1 }))
   expectCountRejected `UndersizedSeedFiber (← `(certify_ec UndersizedSeedFiber from
     { equation := curve, integralFiberRoots := some [(3, 4)], numIntegralPoints := some 1 }))
-  for fact in [``imported_complete_integer_count, ``Checked.certificate, ``Checked.algebraic_rank,
+  expectCountRejected `FalseObstructionCount (← `(certify_ec FalseObstructionCount
+    from_json_string
+      r#"{"ainvs":[1,1,1,0,-1],"xcoord_integral_points":[],"num_int_pts":1,
+          "integral_point_obstruction_modulus":4}"#))
+  for fact in [``imported_complete_integer_count, ``imported_mod_four_integral_count,
+      ``Checked.certificate, ``Checked.algebraic_rank,
       ``Checked.regulator_eq_one, ``Checked.regulator_within_error,
       ``imported_regulator_eq_one, ``imported_regulator_within_error,
       ``natCard_rational_points] do
