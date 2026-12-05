@@ -91,6 +91,14 @@ input_file witnessModTwo11_a2_divisors where
   path := "tests/fixtures/lmfdb/11.a2-divisors-mod-two-image.json"
   text := true
 
+input_file witnessMellin389a1 where
+  path := "tests/fixtures/lmfdb/389.a1-mellin.json"
+  text := true
+
+input_file witnessMellin37a1 where
+  path := "tests/fixtures/lmfdb/37.a1-mellin.json"
+  text := true
+
 lean_lib VerifiedLmfdbTests where
   srcDir := "tests"
   needs := #[
@@ -113,7 +121,9 @@ lean_lib VerifiedLmfdbTests where
     `@/witnessModTwo11_a2_divisors,
     `@/witness_real_period_17_a2,
     `@/witness_real_period_37_a1,
-    `@/torsionFixture120b4]
+    `@/torsionFixture120b4,
+    `@/witnessMellin389a1,
+    `@/witnessMellin37a1]
 
 input_file witness_data_witnesses_11a1 where
   path := "data/witnesses/11a1.json"
@@ -220,6 +230,7 @@ lean_lib RegressionTests where
     .one `consumers.LmfdbCatalogue,
     .one `consumers.LowRankBSD,
     .one `consumers.LowRankBSDDefaultAbsent,
+    .one `consumers.MellinMoments,
     .one `consumers.ModularParametrization,
     .one `consumers.ModTwoImage,
     .one `consumers.MordellWeilRank,

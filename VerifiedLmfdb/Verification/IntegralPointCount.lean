@@ -19,7 +19,7 @@ namespace VerifiedLmfdb
 open EllipticWitness WeierstrassCurve
 
 /-- Construct empty integral abscissa support from an affine reduction obstruction. -/
-def IntegralXSupport.ofNoAffinePointsMod {curve : WeierstrassCurve ℤ} {m : ℕ}
+@[expose] def IntegralXSupport.ofNoAffinePointsMod {curve : WeierstrassCurve ℤ} {m : ℕ}
     (h : ∀ x y : ZMod m, ¬ (curve.baseChange (ZMod m)).toAffine.Equation x y) :
     IntegralXSupport curve where
   xs := []
@@ -69,5 +69,37 @@ theorem integralPoints_finite_and_natCard_eq_fiber_count {curve : WeierstrassCur
   refine ⟨Finite.of_equiv _ e, ?_⟩
   rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
   exact Nat.card_congr e.symm
+
+/-- Check every affine pair in the finite residue ring and return empty support on success. -/
+@[expose] def emptyIntegralSupportAt (curve : WeierstrassCurve ℤ) (m : ℕ) [NeZero m] :
+    Option { support : IntegralXSupport curve // support.xs = [] } := by
+  let W := (curve.baseChange (ZMod m)).toAffine
+  letI (x y : ZMod m) : Decidable (¬ W.Equation x y) :=
+    decidable_of_iff _ (not_congr (W.equation_iff x y)).symm
+  exact if h : ∀ x y : ZMod m, ¬ W.Equation x y then
+    some ⟨IntegralXSupport.ofNoAffinePointsMod h, rfl⟩
+  else none
+
+/-- Certify that the affine integral-point set is empty by ruling out every affine solution at
+one of the supported moduli 2, 3 or 4. The reported count must be zero. -/
+@[expose] def verifyEmptyIntegralPointsFromCongruenceObstruction {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (modulus : ℕ) (reportedCount : ℕ) :
+    Except String (CompleteIntegralPointFacts curve) := do
+  let candidate ← match modulus with
+    | 2 => pure (emptyIntegralSupportAt curve 2)
+    | 3 => pure (emptyIntegralSupportAt curve 3)
+    | 4 => pure (emptyIntegralSupportAt curve 4)
+    | _ => throw "Unsupported integral-point obstruction modulus"
+  let some support := candidate | throw "The residue ring has an affine solution"
+  if hcount : reportedCount = 0 then
+    have valid : affineCoordinatesValid curve [] = true := rfl
+    have covers : support.val.xs ⊆ ([] : List (ℤ × ℤ)).map Prod.fst := by
+      rw [support.property]
+      exact List.nil_subset _
+    have hcard : (integralFiberSolutions curve []).card = reportedCount := hcount.symm
+    let exactCard := integralPoints_finite_and_natCard_eq_fiber_count valid support.val covers
+    return ⟨support.val, integralFiberSolutions curve [], mem_integralFiberSolutions_iff
+      valid support.val covers, reportedCount, hcard, exactCard.1, exactCard.2.trans hcard⟩
+  else throw "An affine congruence obstruction requires reported count zero"
 
 end VerifiedLmfdb

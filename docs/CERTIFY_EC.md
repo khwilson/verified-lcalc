@@ -57,8 +57,8 @@ under `input_provenance`. A rejected claim leaves the destination untouched.
 | `abc_quality` | For j distinct from 0 and 1728 the producer factors the associated abc product. Lean bounds the error in the reported decimal by $10^{-12}$. Products above $10^{12}$ require a separately supplied factorization. |
 | `analytic_rank`, `special_value` | Lean checks a central-value or first-derivative enclosure. The rank search uses the equation and conductor independently of the reported rank. The exact analytic rank uses the project's modularity assumption. For the leading coefficient the report gives an absolute error and marks a result partial when it does not establish the last printed place. |
 | `serre_invariants` | For a globally minimal semistable model with good reduction at two, Lean checks the complete exceptional list in the arithmetic Serre recipe. Identification with intrinsic residual invariants requires additional evidence. |
-| `tamagawa_product` | Lean proves the global product is one when the complete discriminant-prime list passes the local factor-one check. This includes 37.a1. On 112.a2 the local factor at seven is one, while the additive place at two leaves the product open. |
-| `num_int_pts` | If the reduction modulo two has no affine solutions, there are no integral points. In other cases, listed points and checked fibers can supply a lower bound. Exact positive counts require an exhaustion proof. |
+| `tamagawa_product` | Lean multiplies the checked intrinsic local factors when their primes cover the checked bad-prime list exactly once. The factor-one route also works directly from the complete discriminant-prime list. The product is 2 on 17.a2. |
+| `num_int_pts` | If the reduction modulo 2, 3 or 4 has no affine solutions, there are no integral points. In other cases, listed points and checked fibers can supply a lower bound. Exact positive counts require an exhaustion proof. |
 
 The Mordell–Weil generator check continues to prove membership of the
 submitted rational points. A proof of a basis, saturation, or exact algebraic
@@ -596,6 +596,14 @@ points or seed-fiber solutions is rejected.
 
 ### Complete integral-point counts
 
+For an empty `xcoord_integral_points` list and a supplied count, the command can
+prove completeness by checking for an affine congruence obstruction. The
+optional JSON key `integral_point_obstruction_modulus` (Lean field
+`integralPointObstructionModulus`) selects 2, 3 or 4. The command defaults to
+modulus 2 when the key is absent. Lean tests every affine residue pair and
+checks that the reported count is zero if it finds an obstruction. The
+[286.f1 fixture](../tests/fixtures/lmfdb/286.f1.json) uses modulus 4.
+
 `ec_curvedata.num_int_pts` supplies the claimed count and
 `ec_mwbsd.xcoord_integral_points` supplies candidate x-values. In JSON, include
 both fields and provide an equation-indexed support proof:
@@ -736,6 +744,29 @@ analytic-rank facts retain the explicit modularity assumption.
 `data/curve-data/provenance.json`. Lake tracks that directory as an explicit
 input. Import `CertifiedCurves.Data` to reuse the checked results; see
 `tests/consumers/CertifiedECDataConsumer.lean`.
+
+## Central Mellin derivative enclosures
+
+With checked `conductor`, `global_root_number` and `anlist`, the command can
+certify an enclosure of any natural-order derivative of the scaled Mellin
+transform at 1. Supply `mellin_moment` with integer fields `order`,
+`precision_bits`, `cutoff` and `steps_per_unit`, and an exact rational
+`tail_upper`. The tail bound covers the weighted integral above the cutoff
+before multiplication by the Fricke factor. Lean computes the finite
+quadrature from the checked coefficient prefix and checks the supplied upper
+tail bound. A vanishing Fricke factor gives the exact enclosure `[0, 0]`.
+
+`Name.certificate.mellinMoment` holds the derivative order and the
+`MellinMomentFact` with endpoints `lo`, `hi` and proof `correct`. The proof
+accepts an explicit `Modularity.ArithmeticModularRealization` of the same
+equation. It bounds the real part of the raw derivative with no factorial
+rescaling. The relation to the arithmetic L-function uses the
+[scaled Mellin normalization](../VerifiedLmfdb/Verification/Modularity/FirstDerivative.lean).
+An exact analytic rank also requires exact vanishing at the lower orders and
+nonvanishing at the claimed order.
+
+See the [389.a1 input](../tests/fixtures/lmfdb/389.a1-mellin.json) and the
+[imported consumer](../tests/consumers/MellinMoments.lean).
 
 ## Analytic-rank declarations and trust
 
