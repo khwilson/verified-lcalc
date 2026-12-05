@@ -451,12 +451,12 @@ private def stored : List Route :=
         "Enclosure for the full minimal real period including every real component."
         [vl[`IntegralCurveProofs.realPeriod]] vl[`CertifyEC.certifyBSDFacts]
         (some `real_period_fact),
-      checkedPath ["real_period_three_roots"] [vl[`EllipticWitness.realPeriodThreeRoots]]
-        `real_period_three_roots_valid
+      checkedPath ["real_period"] [vl[`EllipticWitness.realPeriod]]
+        `real_period_report_matches
         [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
-        "Three separated roots and a dyadic AGM enclosure for the full minimal real period."
-        [vl[`EllipticWitness.realPeriod], vl[`GlobalMinimalityFact.correct]]
-        vl[`verifyRealPeriodThreeRoots] (some `real_period_fact)]⟩,
+        "The finite three-root AGM enclosure lies within the reported error."
+        [vl[`EllipticWitness.realPeriodThreeRoots], vl[`GlobalMinimalityFact.correct]]
+        vl[`CertifyEC.certifyBSDFacts] (some `real_period_fact)]⟩,
     flat ["mwbsd"] "sha_an" vl[`EllipticWitness.analyticSha] `sha_an_report_matches
       [vl[`EllipticCertificate.analyticSha], vl[`AnalyticShaFact.correct]]
       "Enclosure of the analytic BSD quotient with exact order and positive denominator."
@@ -718,6 +718,12 @@ def extensions : List Path :=
       [vl[`EllipticCertificate.isogeny], vl[`DegreeTwoIsogenyFact.isLeast_degree]]
       "Minimum isogeny degree two for the specified source and target."
       (verify := vl[`CertifyEC.certifyIsogenyEdge]),
+    checkedPath ["real_period_three_roots"] [vl[`EllipticWitness.realPeriodThreeRoots]]
+      `real_period_three_roots_valid
+      [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+      "Three separated roots and a dyadic AGM enclosure for the full minimal real period."
+      [vl[`EllipticWitness.realPeriod], vl[`GlobalMinimalityFact.correct]]
+      vl[`verifyRealPeriodThreeRoots] (some `real_period_fact),
     checkedPath ["minimality"] [vl[`EllipticWitness.minimality]] `global_minimal
       [vl[`EllipticCertificate.minimalWeierstrassEquation], vl[`GlobalMinimalityFact.correct]]
       "Global minimality from the shared validated transcript."

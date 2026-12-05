@@ -577,7 +577,7 @@ def decode (j : Json) : Except String EllipticWitness := do
   let padicRegulatorClassLabel ← row.mapM fun report =>
     optionalValue report "lmfdb_iso" Json.getStr?
   let realPeriod ← decimalEnclosureClaim j (← nativeKey `realPeriod)
-  let realPeriodThreeRoots ← (optionalData j "real_period_three_roots").mapM fun data => do
+  let realPeriodThreeRoots ← optionalClaim j `realPeriodThreeRoots fun data => do
     let bracket (key : String) : Except String (ℚ × ℚ) := do
       let endpoints ← array (← data.getObjVal? key) 2
       unless endpoints.size == 2 do throw "Expected two rational root endpoints"
