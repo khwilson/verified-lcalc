@@ -373,6 +373,20 @@
       ],
       "status": "checked"
     },
+    "mod_two_image": {
+      "reason": "Kernel-checked certificate theorem",
+      "sources": [
+        "Python two-division cubic proposal"
+      ],
+      "status": "checked"
+    },
+    "modell_image": {
+      "reason": "Kernel-checked certificate theorem",
+      "sources": [
+        "ec_galrep[2].modell_image"
+      ],
+      "status": "checked"
+    },
     "modell_images": {
       "reason": "No certificate route in this producer",
       "sources": [
