@@ -3,9 +3,13 @@ Copyright (c) 2026 Kevin Wilson. All rights reserved.
 Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
-import VerifiedLmfdb.Tactic.CertifyEC
+module
+
+public import VerifiedLmfdb.Tactic.CertifyEC
 
 /-! # LMFDB fixtures for the four exact mod-2 images -/
+
+@[expose] public section
 
 namespace VerifiedLmfdbTests.ModTwoImage
 
