@@ -1047,7 +1047,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1294,7 +1294,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1524,7 +1524,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1749,7 +1749,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1972,7 +1972,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2197,7 +2197,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2422,7 +2422,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2647,7 +2647,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2879,7 +2879,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3122,7 +3122,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3365,7 +3365,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3606,7 +3606,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3843,7 +3843,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4167,7 +4167,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4439,7 +4439,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4700,7 +4700,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4931,7 +4931,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5154,7 +5154,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5407,7 +5407,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5632,7 +5632,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5857,7 +5857,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6089,7 +6089,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6339,7 +6339,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6583,7 +6583,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6822,7 +6822,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7076,7 +7076,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7326,7 +7326,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7580,7 +7580,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7814,7 +7814,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8038,7 +8038,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8263,7 +8263,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8472,7 +8472,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8674,7 +8674,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8907,7 +8907,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9143,7 +9143,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9368,7 +9368,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9607,7 +9607,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9868,7 +9868,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10129,7 +10129,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10390,7 +10390,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10644,7 +10644,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10887,7 +10887,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11121,7 +11121,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11353,7 +11353,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11589,7 +11589,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11805,7 +11805,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12018,7 +12018,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12245,7 +12245,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12541,7 +12541,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12849,7 +12849,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13092,7 +13092,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13342,7 +13342,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13580,7 +13580,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13791,7 +13791,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14020,7 +14020,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14263,7 +14263,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14504,7 +14504,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14754,7 +14754,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15026,7 +15026,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15293,7 +15293,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15558,7 +15558,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15803,7 +15803,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16051,7 +16051,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16306,7 +16306,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16563,7 +16563,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16887,7 +16887,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -17356,7 +17356,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -17615,7 +17615,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -17868,7 +17868,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18102,7 +18102,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18378,7 +18378,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18787,7 +18787,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -19133,7 +19133,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -19479,7 +19479,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -19828,7 +19828,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20083,7 +20083,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20429,7 +20429,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20782,7 +20782,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -21164,7 +21164,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -21554,7 +21554,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -21788,7 +21788,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22025,7 +22025,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22266,7 +22266,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22499,7 +22499,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22754,7 +22754,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23021,7 +23021,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23206,7 +23206,7 @@
         },
         "lean": {
           "status": "scoped_checker",
-          "scope": "Enclosure for the full minimal real period including every real component. Three separated roots and a dyadic AGM enclosure for the full minimal real period.",
+          "scope": "Enclosure for the full minimal real period including every real component. The finite three-root AGM enclosure lies within the reported error.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECBSD.lean",
             "line": 168
@@ -23268,13 +23268,6 @@
           "declaration": "VerifiedLmfdb.EllipticWitness.realPeriodThreeRoots",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
           "line": 155,
-          "role": "claim",
-          "route": "ec_mwbsd.real_period#route:1"
-        },
-        {
-          "declaration": "VerifiedLmfdb.EllipticWitness.realPeriod",
-          "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 153,
           "role": "prerequisites",
           "route": "ec_mwbsd.real_period#route:1"
         },
@@ -23284,19 +23277,12 @@
           "line": 630,
           "role": "prerequisites",
           "route": "ec_mwbsd.real_period#route:1"
-        },
-        {
-          "declaration": "VerifiedLmfdb.verifyRealPeriodThreeRoots",
-          "module": "VerifiedLmfdb.Verification.RealPeriodThreeRoots",
-          "line": 196,
-          "role": "verify",
-          "route": "ec_mwbsd.real_period#route:1"
         }
       ],
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23382,21 +23368,21 @@
           "kind": "checked",
           "status": "catalogued",
           "json": [
-            "real_period_three_roots"
+            "real_period"
           ],
           "claim": [
             {
-              "line": 155,
+              "line": 153,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-              "name": "VerifiedLmfdb.EllipticWitness.realPeriodThreeRoots"
+              "name": "VerifiedLmfdb.EllipticWitness.realPeriod"
             }
           ],
-          "check_id": "real_period_three_roots_valid",
+          "check_id": "real_period_report_matches",
           "verify": [
             {
-              "line": 196,
-              "module": "VerifiedLmfdb.Verification.RealPeriodThreeRoots",
-              "name": "VerifiedLmfdb.verifyRealPeriodThreeRoots"
+              "line": 168,
+              "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
+              "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts"
             }
           ],
           "output": [
@@ -23413,9 +23399,9 @@
           ],
           "prerequisites": [
             {
-              "line": 153,
+              "line": 155,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-              "name": "VerifiedLmfdb.EllipticWitness.realPeriod"
+              "name": "VerifiedLmfdb.EllipticWitness.realPeriodThreeRoots"
             },
             {
               "line": 630,
@@ -23423,13 +23409,13 @@
               "name": "VerifiedLmfdb.GlobalMinimalityFact.correct"
             }
           ],
-          "scope": "Three separated roots and a dyadic AGM enclosure for the full minimal real period.",
+          "scope": "The finite three-root AGM enclosure lies within the reported error.",
           "fact": "real_period_fact",
           "declarations": [
             {
-              "line": 155,
+              "line": 153,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-              "name": "VerifiedLmfdb.EllipticWitness.realPeriodThreeRoots",
+              "name": "VerifiedLmfdb.EllipticWitness.realPeriod",
               "role": "claim"
             },
             {
@@ -23445,9 +23431,9 @@
               "role": "output"
             },
             {
-              "line": 153,
+              "line": 155,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-              "name": "VerifiedLmfdb.EllipticWitness.realPeriod",
+              "name": "VerifiedLmfdb.EllipticWitness.realPeriodThreeRoots",
               "role": "prerequisites"
             },
             {
@@ -23457,9 +23443,9 @@
               "role": "prerequisites"
             },
             {
-              "line": 196,
-              "module": "VerifiedLmfdb.Verification.RealPeriodThreeRoots",
-              "name": "VerifiedLmfdb.verifyRealPeriodThreeRoots",
+              "line": 168,
+              "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
+              "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
               "role": "verify"
             }
           ],
@@ -23469,7 +23455,7 @@
       "examples": [],
       "checkerScopes": [
         "Enclosure for the full minimal real period including every real component.",
-        "Three separated roots and a dyadic AGM enclosure for the full minimal real period."
+        "The finite three-root AGM enclosure lies within the reported error."
       ],
       "reportOnlyScopes": [],
       "metadataScopes": [],
@@ -23610,7 +23596,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23840,7 +23826,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -24076,7 +24062,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -24320,7 +24306,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -24584,7 +24570,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -24832,7 +24818,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -25437,7 +25423,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -26106,7 +26092,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -26782,7 +26768,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -27459,7 +27445,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -28070,7 +28056,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -28622,7 +28608,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -29176,7 +29162,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -29718,7 +29704,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 840,
+        "line": 846,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -31158,11 +31144,11 @@
       "node_type": "route",
       "field_id": "ec_mwbsd.real_period",
       "route_index": 1,
-      "label": "Three separated roots and a dyadic AGM enclosure for the full minimal real period.",
+      "label": "The finite three-root AGM enclosure lies within the reported error.",
       "kind": "checked",
-      "scope": "Three separated roots and a dyadic AGM enclosure for the full minimal real period.",
+      "scope": "The finite three-root AGM enclosure lies within the reported error.",
       "json": [
-        "real_period_three_roots"
+        "real_period"
       ],
       "dependency_layer": 1
     },
@@ -33894,15 +33880,6 @@
       "declaration": "VerifiedLmfdb.GlobalMinimalityFact.correct",
       "module": "VerifiedLmfdb.Certificate.Facts",
       "line": 630,
-      "dependency_layer": 0
-    },
-    {
-      "id": "lean:VerifiedLmfdb.verifyRealPeriodThreeRoots",
-      "node_type": "lean_declaration",
-      "label": "VerifiedLmfdb.verifyRealPeriodThreeRoots",
-      "declaration": "VerifiedLmfdb.verifyRealPeriodThreeRoots",
-      "module": "VerifiedLmfdb.Verification.RealPeriodThreeRoots",
-      "line": 196,
       "dependency_layer": 0
     },
     {
@@ -37402,16 +37379,16 @@
       "reason": "This compiled route interprets or reports the table-qualified field."
     },
     {
-      "from": "lean:VerifiedLmfdb.EllipticWitness.realPeriodThreeRoots",
-      "to": "ec_mwbsd.real_period#route:1",
-      "kind": "typed_input",
-      "reason": "VerifiedLmfdb.EllipticWitness.realPeriodThreeRoots is the typed input claim for this route."
-    },
-    {
       "from": "lean:VerifiedLmfdb.EllipticWitness.realPeriod",
       "to": "ec_mwbsd.real_period#route:1",
+      "kind": "typed_input",
+      "reason": "VerifiedLmfdb.EllipticWitness.realPeriod is the typed input claim for this route."
+    },
+    {
+      "from": "lean:VerifiedLmfdb.EllipticWitness.realPeriodThreeRoots",
+      "to": "ec_mwbsd.real_period#route:1",
       "kind": "lean_prerequisite",
-      "reason": "VerifiedLmfdb.EllipticWitness.realPeriod is recorded as this route's prerequisites declaration."
+      "reason": "VerifiedLmfdb.EllipticWitness.realPeriodThreeRoots is recorded as this route's prerequisites declaration."
     },
     {
       "from": "lean:VerifiedLmfdb.GlobalMinimalityFact.correct",
@@ -37420,10 +37397,10 @@
       "reason": "VerifiedLmfdb.GlobalMinimalityFact.correct is recorded as this route's prerequisites declaration."
     },
     {
-      "from": "lean:VerifiedLmfdb.verifyRealPeriodThreeRoots",
+      "from": "lean:VerifiedLmfdb.CertifyEC.certifyBSDFacts",
       "to": "ec_mwbsd.real_period#route:1",
       "kind": "verification_handler",
-      "reason": "VerifiedLmfdb.verifyRealPeriodThreeRoots is recorded as this route's verify declaration."
+      "reason": "VerifiedLmfdb.CertifyEC.certifyBSDFacts is recorded as this route's verify declaration."
     },
     {
       "from": "ec_mwbsd.real_period#route:1",

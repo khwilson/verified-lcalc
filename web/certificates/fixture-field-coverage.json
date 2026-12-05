@@ -1136,7 +1136,7 @@
     {
       "checker_scopes": [
         "Enclosure for the full minimal real period including every real component.",
-        "Three separated roots and a dyadic AGM enclosure for the full minimal real period."
+        "The finite three-root AGM enclosure lies within the reported error."
       ],
       "evidence": [
         {
