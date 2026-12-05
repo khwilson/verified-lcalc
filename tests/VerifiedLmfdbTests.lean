@@ -6,6 +6,7 @@ public import VerifiedLmfdbTests.Fixtures.AssumedCurve37
 public import VerifiedLmfdbTests.Fixtures.Cubic
 public import VerifiedLmfdbTests.Fixtures.CanonicalHeight37
 public import VerifiedLmfdbTests.Fixtures.BSDPeriod
+public import VerifiedLmfdbTests.Fixtures.OneRootRealPeriod
 public import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
 public import VerifiedLmfdbTests.Fixtures.BSDTamagawa
 public import VerifiedLmfdbTests.Fixtures.BSDSha

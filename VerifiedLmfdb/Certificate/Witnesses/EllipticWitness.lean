@@ -65,6 +65,16 @@ structure ThreeRootRealPeriodWitness where
   precisionBits : ℕ
   deriving Repr, DecidableEq
 
+/-- A rational bracket, AGM iteration count, and dyadic precision for a one-root period. -/
+structure OneRootRealPeriodWitness where
+  /-- A strict sign-changing bracket for the real two-division root. -/
+  root : ℚ × ℚ
+  /-- Number of arithmetic-geometric mean iterations. -/
+  steps : ℕ
+  /-- Number of fractional bits for outward dyadic rounding. -/
+  precisionBits : ℕ
+  deriving Repr, DecidableEq
+
 /-- The single input record for elliptic-curve certification. `none` means that
 no data of that kind was supplied; `some []` is an explicitly supplied empty
 list, not a claim of completeness. Numerical results are rank candidates;
@@ -187,6 +197,8 @@ structure EllipticWitness where
   realPeriod : Option DecimalEnclosureClaim := none
   /-- Finite real-period evidence for a cubic with three distinct real roots. -/
   realPeriodThreeRoots : Option ThreeRootRealPeriodWitness := none
+  /-- Finite period evidence when the two-division cubic has one real root. -/
+  realPeriodOneRoot : Option OneRootRealPeriodWitness := none
   /-- Reported product of finite-place Tamagawa numbers. -/
   tamagawaProduct : Option Nat := none
   /-- Reported analytic BSD quotient and optional absolute error radius. -/

@@ -409,8 +409,8 @@ For a globally minimal integral model over ℚ, build a computable enclosure
 from rational isolating intervals for the nonsingular division polynomial.
 Both formulas require verified square-root bounds and a positive AGM
 denominator. The three-real-root verifier replays outward-rounded dyadic AGM
-steps for both 17.a2 and 37.a1. The one-real-root formula still needs a finite
-enclosure route.
+steps for both 17.a2 and 37.a1. The one-real-root verifier proves a strictly
+positive quadratic factor and replays the same AGM enclosure for 11.a2.
 
 A reusable upstream transport theorem should identify global minimality over
 two Dedekind domains related by a ring equivalence compatible with their

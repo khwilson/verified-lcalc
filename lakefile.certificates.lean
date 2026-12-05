@@ -59,6 +59,10 @@ input_file witness_tests_fixtures_lmfdb_37_a1_trace_hash where
   path := "tests/fixtures/lmfdb/37.a1-trace-hash-source.json"
   text := true
 
+input_file witness_real_period_11_a2 where
+  path := "tests/fixtures/lmfdb/11.a2-real-period.json"
+  text := true
+
 input_file witness_real_period_17_a2 where
   path := "tests/fixtures/lmfdb/17.a2-real-period.json"
   text := true
@@ -119,6 +123,7 @@ lean_lib VerifiedLmfdbTests where
     `@/witnessModTwo648_a1,
     `@/witnessModTwo11_a2,
     `@/witnessModTwo11_a2_divisors,
+    `@/witness_real_period_11_a2,
     `@/witness_real_period_17_a2,
     `@/witness_real_period_37_a1,
     `@/torsionFixture120b4,
@@ -236,6 +241,7 @@ lean_lib RegressionTests where
     .one `consumers.MordellWeilRank,
     .one `consumers.NumericalPrimitives,
     .one `consumers.PeriodGeometry,
+    .one `consumers.OneRootRealPeriod,
     .one `consumers.ThreeRootRealPeriod,
     .one `consumers.RawCertificateData,
     .one `consumers.RawWitnessImports,

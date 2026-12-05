@@ -99,6 +99,23 @@ private theorem le_upper {a : Interval Dyadic} {x : ℝ} {hi : Dyadic}
   rw [mem_iff_mem_map, Interval.mem_map_iff] at hx
   exact hx.2 hi hh
 
+/-- Enclose the real square root by finite dyadic endpoints when both are available. -/
+def rationalSqrtBounds (bits : ℕ) (i : RealInterval) : Option RealInterval :=
+  let j := sqrt (roundRationalInterval bits i) bits
+  match j.lb, j.ub with
+  | some lo, some hi => some (lo.toRat, hi.toRat)
+  | _, _ => none
+
+/-- The dyadic square-root bounds contain the square root of every enclosed real. -/
+theorem rationalSqrtBounds_sound (bits : ℕ) {i result : RealInterval} {x : ℝ}
+    (hx : i.Contains x) (h : rationalSqrtBounds bits i = some result) :
+    result.Contains (Real.sqrt x) := by
+  have hs := sqrt_mem bits (rounded_mem bits hx)
+  unfold rationalSqrtBounds at h
+  generalize hj : sqrt (roundRationalInterval bits i) bits = j at h hs
+  rcases j with ⟨_ | lo, _ | hi⟩ <;> cases h
+  exact ⟨lower_le hs rfl, le_upper hs rfl⟩
+
 private theorem lower_le_of_le {a : Interval Dyadic} {x : ℝ} {lo : Dyadic}
     (hx : x ∈ a) (hl : (lo : WithBot Dyadic) ≤ a.lb) : lo.toReal ≤ x := by
   rcases a with ⟨_ | l, u⟩

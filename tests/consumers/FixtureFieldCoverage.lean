@@ -8,6 +8,7 @@ import VerifiedLmfdb.Tactic.FieldCatalogue
 import VerifiedLmfdbTests.Fixtures.LmfdbCI
 import VerifiedLmfdbTests.Fixtures.ModTwoImage
 import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
+import VerifiedLmfdbTests.Fixtures.OneRootRealPeriod
 import Lean
 
 /-! # Table-qualified evidence from imported LMFDB fixtures
@@ -308,7 +309,13 @@ private structure Sample where
   kind : ProofKind
   isPartial : Bool
 
-open VerifiedLmfdbTests.ThreeRootRealPeriod
+open VerifiedLmfdbTests.ThreeRootRealPeriod VerifiedLmfdbTests.OneRootRealPeriod
+
+/-- The finite one-root fixture encloses the full minimal real period of 11.a2. -/
+theorem realPeriod11a2 :
+    let f := OneRoot11a2.certificate.realPeriod.get (by rfl)
+    |(OneRoot11a2.curve.baseChange ℚ).minimalRealPeriod - (f.reported : ℝ)| ≤ (f.error.val : ℝ) :=
+  (OneRoot11a2.certificate.realPeriod.get (by rfl)).correct
 
 /-- The finite three-root fixture encloses the full minimal real period of 17.a2. -/
 theorem realPeriod17a2 :
@@ -400,6 +407,9 @@ private def samples : List Sample :=
       .unconditional, false⟩,
    ⟨"ec_curvedata", "analytic_rank", "112.a2", ``rank112,
       "Exact order at 1 of the modular realization.", .modularity, false⟩,
+   ⟨"ec_mwbsd", "real_period", "11.a2", ``realPeriod11a2,
+      "Full minimal period with one real root and absolute error 10^-12.",
+      .unconditional, false⟩,
    ⟨"ec_mwbsd", "real_period", "17.a2", ``realPeriod17a2,
       "Full minimal period within absolute error 10^-12.", .unconditional, false⟩,
    ⟨"ec_mwbsd", "real_period", "37.a1", ``realPeriod37a1,
