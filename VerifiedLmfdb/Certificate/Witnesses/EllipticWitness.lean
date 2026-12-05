@@ -219,6 +219,8 @@ structure EllipticWitness where
   integralFiberRoots : Option (List (Int × Int)) := none
   /-- Claimed number of distinct affine integral points on this equation. -/
   numIntegralPoints : Option Nat := none
+  /-- Suggested modulus (2, 3 or 4) with no affine solutions, for a claimed empty list. -/
+  integralPointObstructionModulus : Option Nat := none
   /-- Rational affine coordinates for the LMFDB generator list, checked for membership. -/
   generatorCoordinates : Option (List (Rat × Rat)) := none
   /-- Claimed length of the supplied generator coordinate list. -/
