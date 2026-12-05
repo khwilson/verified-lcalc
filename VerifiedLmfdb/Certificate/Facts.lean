@@ -10,7 +10,7 @@ public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 public import VerifiedLmfdb.Certificate.Tate.PotentialGoodReductionSpec
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Semistable
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
-public import Mathlib.FieldTheory.SplittingField.Construction
+public import VerifiedLmfdb.Certificate.ModTwoImageSpec
 
 /-! # Knowl-keyed checked facts
 
@@ -860,23 +860,6 @@ structure IntegralPointsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange �
   complete : Option (CompleteIntegralPointFacts curve)
   /-- At least one route provides evidence. The member types state their exact scope. -/
   correct : (points.isSome || fibers.isSome || complete.isSome) = true
-
-/-- The four points killed by two and their exact matrix image in a suitable basis. -/
-def ModTwoImageSpec (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
-    (label : String) : Prop :=
-  let E := curve.baseChange ℚ
-  let K := E.Ψ₂Sq.SplittingField
-  (fun [_decEq : DecidableEq K] =>
-    let T := AddSubgroup.torsionBy (E.baseChange K).toAffine.Point ((2 : ℕ) : ℤ)
-    letI : Module (ZMod 2) T := AddSubgroup.torsionBy.zmodModule
-    Nat.card T = 4 ∧
-    ∃ rows, residualImageLabelGenerators label = some (2, rows) ∧
-      ∃ basis : Module.Basis (Fin 2) (ZMod 2) T, ∀ g,
-        g ∈ residualImageReferenceGroup 2 rows ↔
-          ∃ σ : K ≃ₐ[ℚ] K, ∀ P,
-            basis.equivFun (Multiplicative.toAdd (E.torsionGaloisAction 2 σ) P) =
-              Matrix.mulVec (g : Matrix (Fin 2) (Fin 2) (ZMod 2)) (basis.equivFun P))
-    (_decEq := Classical.decEq K)
 
 /-- Exact residual image at two, acting over the splitting field of the two-division cubic. -/
 structure ModTwoImageFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
