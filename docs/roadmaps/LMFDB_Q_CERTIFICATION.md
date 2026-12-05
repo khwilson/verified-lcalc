@@ -343,8 +343,11 @@ set. For CM curves it also needs the comparison with the maximal subgroup
 allowed by the geometric endomorphism order. Fix notation for Serre triples
 from the producer; derive group index, associated modular-curve genus and
 each triple under the appropriate subgroup and modular-curve comparison.
-The finite-level fixture proves the trivial image on the full 2-torsion
-of `y² = x³ − x` using the three rational nonzero points. The 338.e1 fixture
+Finite JSON witnesses prove all four residual images at two over the
+splitting field of the two-division polynomial. The checked output includes
+the full image for `11.a2`, whose LMFDB exception table omits the row at two.
+These single-prime certificates coexist with aggregate and geometric image
+routes. The 338.e1 fixture
 has explicit hypotheses giving geometric non-CM and the complete local
 image characterization. A future fixture should prove an adelic entanglement
 example where prime-wise images lose information.

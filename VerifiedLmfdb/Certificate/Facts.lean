@@ -10,6 +10,7 @@ public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 public import VerifiedLmfdb.Certificate.Tate.PotentialGoodReductionSpec
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Semistable
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import VerifiedLmfdb.Certificate.ModTwoImageSpec
 
 /-! # Knowl-keyed checked facts
 
@@ -860,15 +861,28 @@ structure IntegralPointsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange �
   /-- At least one route provides evidence. The member types state their exact scope. -/
   correct : (points.isSome || fibers.isSome || complete.isSome) = true
 
-/-- The submitted single row and the separately verified curve-level residual image list. -/
+/-- Exact residual image at two, acting over the splitting field of the two-division cubic. -/
+structure ModTwoImageFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
+  /-- The checked Sutherland label of the single row at prime two. -/
+  label : String
+  /-- The full image is the reference group for the checked label in some basis. -/
+  correct : ModTwoImageSpec curve label
+
+/-- Independently checked single residual image rows and the curve-level residual image list. -/
 structure GaloisRepModellImageFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)] where
+    [(curve.baseChange ℚ).IsElliptic] where
   /-- A checked single exact image at the submitted rational prime. -/
-  row : Option (ModPrimeImageFact curve)
+  row :
+    letI := Classical.decEq (AlgebraicClosure ℚ)
+    Option (ModPrimeImageFact curve)
   /-- The checked exact image list, with exhaustiveness only when proved. -/
-  listing : Option (ModPrimeImageListFact curve)
+  listing :
+    letI := Classical.decEq (AlgebraicClosure ℚ)
+    Option (ModPrimeImageListFact curve)
+  /-- A finite polynomial proof of the single exact image at prime two. -/
+  modTwo : Option (ModTwoImageFact curve)
   /-- At least one exact image route has been checked. -/
-  correct : (row.isSome || listing.isSome) = true
+  correct : (row.isSome || listing.isSome || modTwo.isSome) = true
 
 /-- The submitted single row and the separately verified curve-level prime-adic image list. -/
 structure GaloisRepElladicImageFact (curve : WeierstrassCurve ℤ)
