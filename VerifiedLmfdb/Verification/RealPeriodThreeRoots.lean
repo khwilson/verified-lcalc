@@ -111,6 +111,20 @@ private theorem periodBounds_contains {i : RealInterval} {m : ℝ}
   · exact (div_le_div_of_nonneg_right (by linarith [hp.2]) hm0.le).trans
       (div_le_div_of_nonneg_left (by linarith [Real.pi_pos, hp.2]) hl hm.1)
 
+private theorem integral_of_same_valuation {A B : Type*} [CommRing A] [CommRing B]
+    [Algebra A ℚ] [Algebra B ℚ] {v w : Valuation ℚ (WithZero (Multiplicative ℤ))}
+    (hA : v.Integers A) (hB : w.Integers B) (hv : ∀ q, v q = w q)
+    {W : WeierstrassCurve ℚ} (h : W.IsIntegral A) : W.IsIntegral B := by
+  obtain ⟨V, rfl⟩ := h
+  apply WeierstrassCurve.isIntegral_of_exists_lift B
+  all_goals
+    simp only [WeierstrassCurve.baseChange, WeierstrassCurve.map_a₁,
+      WeierstrassCurve.map_a₂, WeierstrassCurve.map_a₃, WeierstrassCurve.map_a₄,
+      WeierstrassCurve.map_a₆]
+    apply hB.exists_of_le_one
+    rw [← hv]
+    exact hA.map_le_one _
+
 private theorem globalMinimal_int {E : WeierstrassCurve ℚ} [E.IsElliptic]
     (h : E.IsGlobalMinimal (𝓞 ℚ)) : E.IsGlobalMinimal ℤ := by
   open IsDedekindDomain in
@@ -131,26 +145,9 @@ private theorem globalMinimal_int {E : WeierstrassCurve ℚ} [E.IsElliptic]
   let B := Localization.AtPrime w.asIdeal
   have hA := v.integers_valuation_of_isLocalizationAtPrime (K := ℚ) A
   have hB := w.integers_valuation_of_isLocalizationAtPrime (K := ℚ) B
-  have integral (W : WeierstrassCurve ℚ) : W.IsIntegral A ↔ W.IsIntegral B := by
-    constructor
-    · rintro ⟨V, rfl⟩
-      apply WeierstrassCurve.isIntegral_of_exists_lift B
-      all_goals
-        simp only [WeierstrassCurve.baseChange, WeierstrassCurve.map_a₁,
-          WeierstrassCurve.map_a₂, WeierstrassCurve.map_a₃, WeierstrassCurve.map_a₄,
-          WeierstrassCurve.map_a₆]
-        apply hB.exists_of_le_one
-        rw [← hval]
-        exact hA.map_le_one _
-    · rintro ⟨V, rfl⟩
-      apply WeierstrassCurve.isIntegral_of_exists_lift A
-      all_goals
-        simp only [WeierstrassCurve.baseChange, WeierstrassCurve.map_a₁,
-          WeierstrassCurve.map_a₂, WeierstrassCurve.map_a₃, WeierstrassCurve.map_a₄,
-          WeierstrassCurve.map_a₆]
-        apply hA.exists_of_le_one
-        rw [hval]
-        exact hB.map_le_one _
+  have integral (W : WeierstrassCurve ℚ) : W.IsIntegral A ↔ W.IsIntegral B :=
+    ⟨integral_of_same_valuation hA hB hval, integral_of_same_valuation hB hA
+      (fun q => (hval q).symm)⟩
   have haux (W : WeierstrassCurve ℚ) :
       W.valuation_Δ_aux A = W.valuation_Δ_aux B := by
     by_cases hW : W.IsIntegral A
