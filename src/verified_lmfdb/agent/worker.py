@@ -388,45 +388,46 @@ def work(
                 raise Stop(
                     f"git fetch {ctx.remote} failed: {fetched.stderr.strip()}", USAGE
                 )
-    mine = claim_issue(ctx, plan, resume_claim)
-    typer.echo(f"Holding the claim on #{n} with comment {mine}.")
-    if not plan.exists:
-        args = ["worktree", "add"]
-        if plan.has_branch:
-            args += [str(plan.path), plan.branch]
-        else:
-            args += ["-b", plan.branch, str(plan.path), plan.base]
-        added = git(ctx.root, *args, check=False)
-        if added.returncode != 0:
-            if resume_claim is None:
-                ctx.client.delete_comment(mine)
-            raise Stop(
-                f"git {' '.join(args)} failed: {added.stderr.strip()}. Deleted the "
-                f"claim comment {mine}.",
-                USAGE,
-            )
-    check_worker_worktree(ctx.root, plan.path, plan.branch)
-    ctx.client.mark_in_progress(n)
-
-    run.mkdir(parents=True)
-    call.prompt_file.write_text(
-        worker_brief(ctx.repo, plan, f"comment {mine}", timeout)
-    )
-    record: dict[str, object] = {
-        "role": "worker",
-        "issue": n,
-        "repo": ctx.repo,
-        "harness": ctx.chosen.name,
-        "branch": plan.branch,
-        "worktree": str(plan.path),
-        "base": plan.base,
-        "stacked_on": plan.stacked_on,
-        "forced_past": list(plan.forced),
-        "claim_comment": mine,
-    }
-    typer.echo(f"Running {ctx.chosen.name} in {plan.path}; logs in {run}.")
     try:
         with harness_token(ctx.app, ctx.repo, "worker", ctx.token) as credential:
+            # Provision the credential before changing the issue or claiming a worktree.
+            mine = claim_issue(ctx, plan, resume_claim)
+            typer.echo(f"Holding the claim on #{n} with comment {mine}.")
+            if not plan.exists:
+                args = ["worktree", "add"]
+                if plan.has_branch:
+                    args += [str(plan.path), plan.branch]
+                else:
+                    args += ["-b", plan.branch, str(plan.path), plan.base]
+                added = git(ctx.root, *args, check=False)
+                if added.returncode != 0:
+                    if resume_claim is None:
+                        ctx.client.delete_comment(mine)
+                    raise Stop(
+                        f"git {' '.join(args)} failed: {added.stderr.strip()}. Deleted the "
+                        f"claim comment {mine}.",
+                        USAGE,
+                    )
+            check_worker_worktree(ctx.root, plan.path, plan.branch)
+            ctx.client.mark_in_progress(n)
+
+            run.mkdir(parents=True)
+            call.prompt_file.write_text(
+                worker_brief(ctx.repo, plan, f"comment {mine}", timeout)
+            )
+            record: dict[str, object] = {
+                "role": "worker",
+                "issue": n,
+                "repo": ctx.repo,
+                "harness": ctx.chosen.name,
+                "branch": plan.branch,
+                "worktree": str(plan.path),
+                "base": plan.base,
+                "stacked_on": plan.stacked_on,
+                "forced_past": list(plan.forced),
+                "claim_comment": mine,
+            }
+            typer.echo(f"Running {ctx.chosen.name} in {plan.path}; logs in {run}.")
             outcome = execute(command, run, timeout, record, credential)
     except AppTokenError as error:
         raise Stop(str(error), HARNESS_FAILED) from None
