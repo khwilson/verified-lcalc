@@ -148,7 +148,8 @@
   reviewed base branch on line two and its full SHA on line three. The review
   record supplies the head commit. Queue sync uses the latest trusted verdict
   and carries a pinned verdict across retargets or branch updates only when
-  both reviewed Git trees still match. GitHub comment reviews support the
+  both reviewed Git trees still match and the merge of the reviewed commits
+  matches GitHub's current merge preview. GitHub comment reviews support the
   shared author and reviewer account.
 - The maintainer runs `verified-lmfdb queue sync --apply` to merge eligible
   ready PRs into `main`. It requires approval and passing GitHub branch

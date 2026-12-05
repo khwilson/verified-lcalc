@@ -1,15 +1,17 @@
-"""Push a history-only PR refresh with both parents fixed by the merge preview."""
+"""Compute and preserve merge trees for pinned review inputs."""
 
 import os
 import subprocess
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 AUTH = ("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential")
 
 
-def push_refresh(remote: str, branch: str, head: str, base: str, tree: str) -> None:
-    """Make a fixed-parent merge and update the branch only at its expected head."""
+@contextmanager
+def _fetched_commits(remote: str, *commits: str) -> Generator[Callable[..., str]]:
     with TemporaryDirectory(prefix="verified-lmfdb-refresh-") as directory:
         cwd = Path(directory)
 
@@ -24,10 +26,25 @@ def push_refresh(remote: str, branch: str, head: str, base: str, tree: str) -> N
                 timeout=60,
             ).stdout.strip()
 
+        git("init", "--bare", "--quiet")
+        git("fetch", "--quiet", "--no-tags", remote, *commits)
+        yield git
+
+
+def reviewed_merge_tree(remote: str, base: str, head: str) -> str | None:
+    """Calculate the clean merge tree for the exact commits a reviewer saw."""
+    try:
+        with _fetched_commits(remote, base, head) as git:
+            return git("merge-tree", "--write-tree", base, head).splitlines()[0]
+    except subprocess.SubprocessError, OSError, IndexError:
+        return None
+
+
+def push_refresh(remote: str, branch: str, head: str, base: str, tree: str) -> None:
+    """Make a fixed-parent merge and update the branch only at its expected head."""
+    with _fetched_commits(remote, head, base) as git:
         ref = f"refs/heads/{branch}"
         git("check-ref-format", ref)
-        git("init", "--bare", "--quiet")
-        git("fetch", "--quiet", "--no-tags", remote, head, base)
         if git("rev-parse", f"{head}^{{tree}}") != tree:
             raise ValueError("preview tree no longer identifies the reviewed head")
         commit = git(

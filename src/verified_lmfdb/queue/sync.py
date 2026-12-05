@@ -26,7 +26,7 @@ from urllib.parse import quote
 import typer
 
 from verified_lmfdb.queue.claims import Comment, active_claim
-from verified_lmfdb.queue.refresh import push_refresh
+from verified_lmfdb.queue.refresh import push_refresh, reviewed_merge_tree
 
 REPO = "khwilson/verified-lcalc"
 DEFAULT_BRANCH = "main"
@@ -310,6 +310,7 @@ class GhClient:
         self.repo = repo
         self.runner = runner
         self._trees: dict[str, str] = {}
+        self._reviewed_merges: dict[tuple[str, str], str] = {}
 
     def _pages(self, path: str) -> list[dict]:
         pages = json.loads(self.runner(["--paginate", "--slurp", path]))
@@ -443,6 +444,22 @@ class GhClient:
         first_tree = self._tree(first)
         return first_tree is not None and first_tree == self._tree(second)
 
+    def _approval_carries(self, pull: Pull, base: str, head: str) -> bool:
+        if (base, head) == (pull.base_commit, pull.head):
+            return True
+        expected = self._preview_tree(pull)
+        if expected is None:
+            return False
+        pair = (base, head)
+        if pair not in self._reviewed_merges:
+            tree = reviewed_merge_tree(
+                f"https://github.com/{self.repo}.git", base, head
+            )
+            if tree is None or not OID.fullmatch(tree):
+                return False
+            self._reviewed_merges[pair] = tree
+        return self._reviewed_merges[pair] == expected
+
     def latest_verdict(self, pull: Pull, *, require_pin: bool = False) -> str | None:
         """Use the newest trusted verdict if its reviewed inputs still match."""
         path = f"repos/{self.repo}/pulls/{pull.number}/reviews?per_page=100"
@@ -478,6 +495,10 @@ class GhClient:
                     and self._same_tree(reviewed_base, pull.base_commit)
                 ):
                     return None
+                if lines[0] == APPROVE and not self._approval_carries(
+                    pull, reviewed_base, reviewed_head
+                ):
+                    return None
             elif (
                 require_pin
                 or reviewed_head != pull.head
@@ -510,16 +531,7 @@ class GhClient:
             and self.required_ci_passed(pull.head)
         )
 
-    def can_refresh(self, pull: Pull, issues: list[Issue]) -> bool:
-        """Allow a branch update only when GitHub's preview preserves the head tree."""
-        if (
-            pull.merge_state != "BEHIND"
-            or not pull.same_repository
-            or not pull.head_ref
-            or pull.head_ref == DEFAULT_BRANCH
-            or not self.approved_candidate(pull, issues, require_pin=True)
-        ):
-            return False
+    def _preview_tree(self, pull: Pull) -> str | None:
         owner, name = self.repo.split("/")
         query = """
 query($owner: String!, $name: String!, $number: Int!) {
@@ -547,12 +559,26 @@ query($owner: String!, $name: String!, $number: Int!) {
         )
         pr = data["data"]["repository"]["pullRequest"]
         preview = (pr or {}).get("potentialMergeCommit")
-        return (
-            preview is not None
-            and [parent["oid"] for parent in preview["parents"]["nodes"]]
-            == [pull.base_commit, pull.head]
-            and preview["tree"]["oid"] == self._tree(pull.head)
-        )
+        if preview is None:
+            return None
+        parents = [parent["oid"] for parent in preview["parents"]["nodes"]]
+        if parents != [pull.base_commit, pull.head]:
+            return None
+        tree = preview["tree"]["oid"]
+        return tree if OID.fullmatch(tree) else None
+
+    def can_refresh(self, pull: Pull, issues: list[Issue]) -> bool:
+        """Allow a branch update only when GitHub's preview preserves the head tree."""
+        if (
+            pull.merge_state != "BEHIND"
+            or not pull.same_repository
+            or not pull.head_ref
+            or pull.head_ref == DEFAULT_BRANCH
+            or not self.approved_candidate(pull, issues, require_pin=True)
+        ):
+            return False
+        preview = self._preview_tree(pull)
+        return preview is not None and preview == self._tree(pull.head)
 
     def reviewed_children(self, parent: Pull, pulls: list[Pull]) -> dict[int, str]:
         """Find reviewed children to prioritize after landing a same-repo parent."""

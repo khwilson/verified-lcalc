@@ -4,6 +4,8 @@ import json
 import subprocess
 import unittest
 from collections.abc import Callable
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import mock
 from urllib.parse import unquote
 
@@ -11,6 +13,7 @@ from typer.testing import CliRunner
 
 from verified_lmfdb.cli import app
 from verified_lmfdb.queue import sync as queue_sync
+from verified_lmfdb.queue.refresh import reviewed_merge_tree
 from verified_lmfdb.queue.sync import (
     Change,
     GhClient,
@@ -534,6 +537,10 @@ class MergeTests(unittest.TestCase):
         self.push = push_patch.start()
         self.addCleanup(push_patch.stop)
 
+        merge_tree_patch = mock.patch.object(queue_sync, "reviewed_merge_tree")
+        self.reviewed_merge_tree = merge_tree_patch.start()
+        self.addCleanup(merge_tree_patch.stop)
+
     def eligible(self) -> bool:
         return self.client.can_merge(self.client.pulls()[0], self.client.issues())
 
@@ -608,6 +615,11 @@ class MergeTests(unittest.TestCase):
             old_base: "2" * 40,
             new_base: "2" * 40,
         }
+        self.reviewed_merge_tree.return_value = "4" * 40
+        self.api.previews[20] = {
+            "tree": {"oid": "4" * 40},
+            "parents": {"nodes": [{"oid": new_base}, {"oid": new_head}]},
+        }
         for check in self.api.checks:
             check["head_sha"] = new_head
         for changed in (None, new_head, new_base):
@@ -632,6 +644,78 @@ class MergeTests(unittest.TestCase):
             )
         )
         self.assertFalse(self.eligible())
+
+    def test_same_tip_tree_can_hide_a_changed_merge_result(self) -> None:
+        with TemporaryDirectory() as directory:
+            self.check_merge_results(directory)
+
+    def check_merge_results(self, directory: str) -> None:
+        def git(*args: str) -> str:
+            return subprocess.run(
+                ["git", *args],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+
+        git("init", "--initial-branch=main")
+        git("config", "user.email", "queue@example.test")
+        git("config", "user.name", "Queue tests")
+        base_file = Path(directory) / "base.txt"
+        base_file.write_text("original")
+        git("add", "base.txt")
+        git("commit", "-m", "initial")
+        git("switch", "-c", "reviewed")
+        (Path(directory) / "feature.txt").write_text("reviewed feature")
+        git("add", "feature.txt")
+        git("commit", "-m", "feature")
+        reviewed = git("rev-parse", "HEAD")
+        reviewed_tree = git("rev-parse", "HEAD^{tree}")
+        git("switch", "main")
+        base_file.write_text("new base content")
+        git("commit", "-am", "main moved")
+        base = git("rev-parse", "HEAD")
+
+        history_only = git(
+            "commit-tree", reviewed_tree, "-p", reviewed, "-m", "same content"
+        )
+        duplicate_tree = git(
+            "commit-tree",
+            reviewed_tree,
+            "-p",
+            reviewed,
+            "-p",
+            base,
+            "-m",
+            "revert base content",
+        )
+        expected = git("merge-tree", "--write-tree", base, reviewed)
+        self.assertNotEqual(expected, reviewed_tree)
+        self.assertEqual(
+            git("merge-tree", "--write-tree", base, duplicate_tree), reviewed_tree
+        )
+        self.review.update(
+            body=f"Verdict: Approve\nBase: main\nBase commit: {base}",
+            commit_id=reviewed,
+        )
+        self.api.trees = {
+            reviewed: reviewed_tree,
+            history_only: reviewed_tree,
+            duplicate_tree: reviewed_tree,
+        }
+        self.reviewed_merge_tree.side_effect = lambda _remote, old_base, old_head: (
+            reviewed_merge_tree(directory, old_base, old_head)
+        )
+        for head, approves in [(history_only, True), (duplicate_tree, False)]:
+            with self.subTest(head=head):
+                self.node.update(headRefOid=head, baseRefOid=base)
+                self.api.previews[20] = {
+                    "tree": {"oid": git("merge-tree", "--write-tree", base, head)},
+                    "parents": {"nodes": [{"oid": base}, {"oid": head}]},
+                }
+                verdict = self.client.latest_verdict(self.client.pulls()[0])
+                self.assertEqual(verdict, queue_sync.APPROVE if approves else None)
 
     def test_refresh_requires_pinned_review_and_tree_preserving_preview(self) -> None:
         head, base = self.node["headRefOid"], self.node["baseRefOid"]
@@ -699,6 +783,7 @@ class MergeTests(unittest.TestCase):
             "tree": {"oid": "2" * 40},
             "parents": {"nodes": [{"oid": new_base}, {"oid": old_head}]},
         }
+        self.reviewed_merge_tree.return_value = "2" * 40
         ticks = 0
 
         def tick(_delay: float) -> None:
@@ -710,6 +795,7 @@ class MergeTests(unittest.TestCase):
                 )
             elif ticks == 2:
                 child.update(headRefOid=new_head, mergeStateStatus="CLEAN")
+                self.api.previews[19]["parents"]["nodes"][1]["oid"] = new_head
             elif ticks == 3:
                 for check in self.api.checks:
                     check["head_sha"] = new_head
