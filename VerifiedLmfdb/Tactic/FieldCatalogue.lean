@@ -471,8 +471,9 @@ private def stored : List Route :=
       `tamagawa_product_report_matches
       [vl[`EllipticCertificate.tamagawaProduct], vl[`TamagawaProductFact.correct]]
       "Exact product of intrinsic finite-local Tamagawa factors."
-      [vl[`IntegralCurveProofs.tamagawaProduct]]
-      (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `tamagawa_product_fact),
+      [vl[`IntegralCurveProofs.tamagawaProduct], vl[`EllipticCertificate.badReduction],
+        vl[`EllipticCertificate.tamagawaNumbers]]
+      (verify := vl[`CertifyEC.certifyTamagawaProduct]) (fact := some `tamagawa_product_fact),
     flat ["mwbsd"] "torsion_generators" vl[`EllipticWitness.torsionGeneratorCoordinates]
       `torsion_generators.points_on_curve
       [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.torsion],
