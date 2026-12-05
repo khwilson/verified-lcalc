@@ -704,7 +704,7 @@
     },
     {
       "checker_scopes": [
-        "Exact count given exhaustive abscissa support. Otherwise checks a lower bound."
+        "Exact count given exhaustive support or a residue obstruction. Otherwise a lower bound."
       ],
       "evidence": [],
       "field": "num_int_pts",

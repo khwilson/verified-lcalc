@@ -1018,7 +1018,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_classdata.anlist#route:0"
         },
@@ -1047,7 +1047,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1087,7 +1087,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -1114,7 +1114,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -1294,7 +1294,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1524,7 +1524,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1749,7 +1749,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1950,14 +1950,14 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_classdata.conductor#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.localData",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 216,
+          "line": 218,
           "role": "prerequisites",
           "route": "ec_classdata.conductor#route:0"
         },
@@ -1972,7 +1972,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2007,12 +2007,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             }
@@ -2033,13 +2033,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -2197,7 +2197,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2422,7 +2422,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2647,7 +2647,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2879,7 +2879,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3122,7 +3122,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3365,7 +3365,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3606,7 +3606,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3821,7 +3821,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_curvedata.absD#route:0"
         },
@@ -3843,7 +3843,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3883,7 +3883,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -3910,7 +3910,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -4167,7 +4167,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4439,7 +4439,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4700,7 +4700,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4931,7 +4931,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5116,14 +5116,14 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_curvedata.analytic_rank#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.localData",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 216,
+          "line": 218,
           "role": "prerequisites",
           "route": "ec_curvedata.analytic_rank#route:0"
         },
@@ -5154,7 +5154,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5194,12 +5194,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             }
@@ -5226,13 +5226,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -5392,7 +5392,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_curvedata.bad_primes#route:0"
         },
@@ -5407,7 +5407,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5447,7 +5447,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -5474,7 +5474,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -5632,7 +5632,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5857,7 +5857,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6089,7 +6089,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6301,14 +6301,14 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_curvedata.conductor#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.localData",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 216,
+          "line": 218,
           "role": "prerequisites",
           "route": "ec_curvedata.conductor#route:0"
         },
@@ -6339,7 +6339,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6374,12 +6374,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             }
@@ -6400,13 +6400,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -6583,7 +6583,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6822,7 +6822,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7076,7 +7076,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7326,7 +7326,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7580,7 +7580,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7814,7 +7814,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8038,7 +8038,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8263,7 +8263,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8472,7 +8472,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8674,7 +8674,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8907,7 +8907,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9143,7 +9143,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9368,7 +9368,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9607,7 +9607,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9868,7 +9868,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10129,7 +10129,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10390,7 +10390,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10644,7 +10644,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10887,7 +10887,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11106,7 +11106,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_curvedata.num_bad_primes#route:0"
         },
@@ -11121,7 +11121,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11161,7 +11161,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -11188,7 +11188,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -11284,7 +11284,7 @@
         },
         "lean": {
           "status": "scoped_checker",
-          "scope": "Exact count given exhaustive abscissa support. Otherwise checks a lower bound.",
+          "scope": "Exact count given exhaustive support or a residue obstruction. Otherwise a lower bound.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECIntegralPoints.lean",
             "line": 20
@@ -11343,6 +11343,13 @@
           "route": "ec_curvedata.num_int_pts#route:0"
         },
         {
+          "declaration": "VerifiedLmfdb.EllipticWitness.integralPointObstructionModulus",
+          "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
+          "line": 186,
+          "role": "prerequisites",
+          "route": "ec_curvedata.num_int_pts#route:0"
+        },
+        {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyCompleteIntegralPoints",
           "module": "VerifiedLmfdb.Tactic.CertifyECIntegralPoints",
           "line": 20,
@@ -11353,7 +11360,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11401,9 +11408,14 @@
               "line": 35,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
               "name": "VerifiedLmfdb.IntegralCurveProofs.integralXSupport"
+            },
+            {
+              "line": 186,
+              "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
+              "name": "VerifiedLmfdb.EllipticWitness.integralPointObstructionModulus"
             }
           ],
-          "scope": "Exact count given exhaustive abscissa support. Otherwise checks a lower bound.",
+          "scope": "Exact count given exhaustive support or a residue obstruction. Otherwise a lower bound.",
           "fact": null,
           "declarations": [
             {
@@ -11437,6 +11449,12 @@
               "role": "prerequisites"
             },
             {
+              "line": 186,
+              "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
+              "name": "VerifiedLmfdb.EllipticWitness.integralPointObstructionModulus",
+              "role": "prerequisites"
+            },
+            {
               "line": 20,
               "module": "VerifiedLmfdb.Tactic.CertifyECIntegralPoints",
               "name": "VerifiedLmfdb.CertifyEC.certifyCompleteIntegralPoints",
@@ -11448,7 +11466,7 @@
       ],
       "examples": [],
       "checkerScopes": [
-        "Exact count given exhaustive abscissa support. Otherwise checks a lower bound."
+        "Exact count given exhaustive support or a residue obstruction. Otherwise a lower bound."
       ],
       "reportOnlyScopes": [],
       "metadataScopes": [],
@@ -11589,7 +11607,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11805,7 +11823,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11982,7 +12000,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.algebraicRank",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 190,
+          "line": 192,
           "role": "claim",
           "route": "ec_curvedata.rank#route:0"
         },
@@ -12018,7 +12036,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12031,7 +12049,7 @@
           ],
           "claim": [
             {
-              "line": 190,
+              "line": 192,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.algebraicRank"
             }
@@ -12067,7 +12085,7 @@
           "fact": null,
           "declarations": [
             {
-              "line": 190,
+              "line": 192,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.algebraicRank",
               "role": "claim"
@@ -12245,7 +12263,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12512,7 +12530,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_curvedata.semistable#route:0"
         },
@@ -12541,7 +12559,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12581,7 +12599,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -12608,7 +12626,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -12834,7 +12852,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_curvedata.serre_invariants#route:0"
         },
@@ -12849,7 +12867,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12894,7 +12912,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -12927,7 +12945,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -13092,7 +13110,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13342,7 +13360,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13580,7 +13598,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13776,7 +13794,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_curvedata.squarefree_disc#route:0"
         },
@@ -13791,7 +13809,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13831,7 +13849,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -13858,7 +13876,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -14020,7 +14038,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14263,7 +14281,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14504,7 +14522,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14697,7 +14715,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.torsionPrimes",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 200,
+          "line": 202,
           "role": "claim",
           "route": "ec_curvedata.torsion_primes#route:0"
         },
@@ -14754,7 +14772,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14767,7 +14785,7 @@
           ],
           "claim": [
             {
-              "line": 200,
+              "line": 202,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.torsionPrimes"
             }
@@ -14808,7 +14826,7 @@
           "fact": null,
           "declarations": [
             {
-              "line": 200,
+              "line": 202,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.torsionPrimes",
               "role": "claim"
@@ -14969,7 +14987,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.torsionStructure",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 198,
+          "line": 200,
           "role": "claim",
           "route": "ec_curvedata.torsion_structure#route:0"
         },
@@ -15026,7 +15044,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15039,7 +15057,7 @@
           ],
           "claim": [
             {
-              "line": 198,
+              "line": 200,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.torsionStructure"
             }
@@ -15080,7 +15098,7 @@
           "fact": null,
           "declarations": [
             {
-              "line": 198,
+              "line": 200,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.torsionStructure",
               "role": "claim"
@@ -15293,7 +15311,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15558,7 +15576,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15781,14 +15799,14 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_galrep.conductor#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.localData",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 216,
+          "line": 218,
           "role": "prerequisites",
           "route": "ec_galrep.conductor#route:0"
         },
@@ -15803,7 +15821,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15838,12 +15856,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             }
@@ -15864,13 +15882,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -16051,7 +16069,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16306,7 +16324,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16563,7 +16581,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16887,7 +16905,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -17356,7 +17374,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -17615,7 +17633,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -17868,7 +17886,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18080,14 +18098,14 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_localdata.conductor#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.localData",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 216,
+          "line": 218,
           "role": "prerequisites",
           "route": "ec_localdata.conductor#route:0"
         },
@@ -18102,7 +18120,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18137,12 +18155,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             }
@@ -18163,13 +18181,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -18333,14 +18351,14 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_localdata.conductor_valuation#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.localData",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 216,
+          "line": 218,
           "role": "prerequisites",
           "route": "ec_localdata.conductor_valuation#route:0"
         },
@@ -18378,7 +18396,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18423,12 +18441,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             },
@@ -18466,13 +18484,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -18534,12 +18552,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             },
@@ -18577,13 +18595,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -18772,7 +18790,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_localdata.discriminant_valuation#route:0"
         },
@@ -18787,7 +18805,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18832,7 +18850,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -18865,7 +18883,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -18921,7 +18939,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -18954,7 +18972,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -19118,7 +19136,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_localdata.j_denominator_valuation#route:0"
         },
@@ -19133,7 +19151,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -19178,7 +19196,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -19211,7 +19229,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -19267,7 +19285,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -19300,7 +19318,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -19464,7 +19482,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_localdata.kodaira_symbol#route:0"
         },
@@ -19479,7 +19497,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -19524,7 +19542,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -19557,7 +19575,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -19613,7 +19631,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -19646,7 +19664,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -19828,7 +19846,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20068,7 +20086,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_localdata.prime#route:0"
         },
@@ -20083,7 +20101,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20128,7 +20146,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -20161,7 +20179,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -20217,7 +20235,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -20250,7 +20268,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -20414,7 +20432,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_localdata.reduction_type#route:0"
         },
@@ -20429,7 +20447,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20474,7 +20492,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -20507,7 +20525,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -20563,7 +20581,7 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             }
@@ -20596,7 +20614,7 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
@@ -20760,14 +20778,14 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_localdata.root_number#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.localData",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 216,
+          "line": 218,
           "role": "prerequisites",
           "route": "ec_localdata.root_number#route:0"
         },
@@ -20782,7 +20800,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20827,12 +20845,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             }
@@ -20865,13 +20883,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -20927,12 +20945,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             }
@@ -20965,13 +20983,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -21164,7 +21182,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -21554,7 +21572,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -21766,14 +21784,14 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_mwbsd.conductor#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.localData",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 216,
+          "line": 218,
           "role": "prerequisites",
           "route": "ec_mwbsd.conductor#route:0"
         },
@@ -21788,7 +21806,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -21823,12 +21841,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             }
@@ -21849,13 +21867,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -21975,7 +21993,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.generatorCoordinates",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 186,
+          "line": 188,
           "role": "claim",
           "route": "ec_mwbsd.gens#route:0"
         },
@@ -22025,7 +22043,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22038,7 +22056,7 @@
           ],
           "claim": [
             {
-              "line": 186,
+              "line": 188,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.generatorCoordinates"
             }
@@ -22073,7 +22091,7 @@
           "fact": null,
           "declarations": [
             {
-              "line": 186,
+              "line": 188,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.generatorCoordinates",
               "role": "claim"
@@ -22266,7 +22284,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22499,7 +22517,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22697,7 +22715,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.generatorCount",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 188,
+          "line": 190,
           "role": "claim",
           "route": "ec_mwbsd.ngens#route:0"
         },
@@ -22725,7 +22743,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.generatorCoordinates",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 186,
+          "line": 188,
           "role": "prerequisites",
           "route": "ec_mwbsd.ngens#route:0"
         },
@@ -22754,7 +22772,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22767,7 +22785,7 @@
           ],
           "claim": [
             {
-              "line": 188,
+              "line": 190,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.generatorCount"
             }
@@ -22799,7 +22817,7 @@
           ],
           "prerequisites": [
             {
-              "line": 186,
+              "line": 188,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.generatorCoordinates"
             }
@@ -22808,7 +22826,7 @@
           "fact": null,
           "declarations": [
             {
-              "line": 188,
+              "line": 190,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.generatorCount",
               "role": "claim"
@@ -22832,7 +22850,7 @@
               "role": "output"
             },
             {
-              "line": 186,
+              "line": 188,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.generatorCoordinates",
               "role": "prerequisites"
@@ -22971,7 +22989,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.algebraicRankBounds",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 192,
+          "line": 194,
           "role": "claim",
           "route": "ec_mwbsd.rank_bounds#route:0"
         },
@@ -23021,7 +23039,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23034,7 +23052,7 @@
           ],
           "claim": [
             {
-              "line": 192,
+              "line": 194,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.algebraicRankBounds"
             }
@@ -23080,7 +23098,7 @@
           "fact": null,
           "declarations": [
             {
-              "line": 192,
+              "line": 194,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.algebraicRankBounds",
               "role": "claim"
@@ -23268,7 +23286,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23493,7 +23511,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23701,14 +23719,14 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 212,
+          "line": 214,
           "role": "prerequisites",
           "route": "ec_mwbsd.special_value#route:0"
         },
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.localData",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 216,
+          "line": 218,
           "role": "prerequisites",
           "route": "ec_mwbsd.special_value#route:0"
         },
@@ -23723,7 +23741,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23763,12 +23781,12 @@
           ],
           "prerequisites": [
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData"
             }
@@ -23795,13 +23813,13 @@
               "role": "output"
             },
             {
-              "line": 212,
+              "line": 214,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.minimality",
               "role": "prerequisites"
             },
             {
-              "line": 216,
+              "line": 218,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.localData",
               "role": "prerequisites"
@@ -23959,7 +23977,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -24146,7 +24164,7 @@
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.torsionGeneratorCoordinates",
           "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-          "line": 194,
+          "line": 196,
           "role": "claim",
           "route": "ec_mwbsd.torsion_generators#route:0"
         },
@@ -24203,7 +24221,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -24216,7 +24234,7 @@
           ],
           "claim": [
             {
-              "line": 194,
+              "line": 196,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.torsionGeneratorCoordinates"
             }
@@ -24256,7 +24274,7 @@
           "fact": null,
           "declarations": [
             {
-              "line": 194,
+              "line": 196,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
               "name": "VerifiedLmfdb.EllipticWitness.torsionGeneratorCoordinates",
               "role": "claim"
@@ -24467,7 +24485,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -24715,7 +24733,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -25320,7 +25338,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -25989,7 +26007,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -26665,7 +26683,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -27342,7 +27360,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -27953,7 +27971,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -28505,7 +28523,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -29059,7 +29077,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -29601,7 +29619,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 840,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -30690,9 +30708,9 @@
       "node_type": "route",
       "field_id": "ec_curvedata.num_int_pts",
       "route_index": 0,
-      "label": "Exact count given exhaustive abscissa support. Otherwise checks a lower bound.",
+      "label": "Exact count given exhaustive support or a residue obstruction. Otherwise a lower bound.",
       "kind": "checked",
-      "scope": "Exact count given exhaustive abscissa support. Otherwise checks a lower bound.",
+      "scope": "Exact count given exhaustive support or a residue obstruction. Otherwise a lower bound.",
       "json": [
         "num_int_pts"
       ],
@@ -31783,7 +31801,7 @@
       "label": "VerifiedLmfdb.EllipticWitness.minimality",
       "declaration": "VerifiedLmfdb.EllipticWitness.minimality",
       "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-      "line": 212,
+      "line": 214,
       "dependency_layer": 0
     },
     {
@@ -31972,7 +31990,7 @@
       "label": "VerifiedLmfdb.EllipticWitness.localData",
       "declaration": "VerifiedLmfdb.EllipticWitness.localData",
       "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-      "line": 216,
+      "line": 218,
       "dependency_layer": 0
     },
     {
@@ -32894,6 +32912,15 @@
       "dependency_layer": 0
     },
     {
+      "id": "lean:VerifiedLmfdb.EllipticWitness.integralPointObstructionModulus",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLmfdb.EllipticWitness.integralPointObstructionModulus",
+      "declaration": "VerifiedLmfdb.EllipticWitness.integralPointObstructionModulus",
+      "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
+      "line": 186,
+      "dependency_layer": 0
+    },
+    {
       "id": "lean:VerifiedLmfdb.CertifyEC.certifyCompleteIntegralPoints",
       "node_type": "lean_declaration",
       "label": "VerifiedLmfdb.CertifyEC.certifyCompleteIntegralPoints",
@@ -32971,7 +32998,7 @@
       "label": "VerifiedLmfdb.EllipticWitness.algebraicRank",
       "declaration": "VerifiedLmfdb.EllipticWitness.algebraicRank",
       "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-      "line": 190,
+      "line": 192,
       "dependency_layer": 0
     },
     {
@@ -33349,7 +33376,7 @@
       "label": "VerifiedLmfdb.EllipticWitness.torsionPrimes",
       "declaration": "VerifiedLmfdb.EllipticWitness.torsionPrimes",
       "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-      "line": 200,
+      "line": 202,
       "dependency_layer": 0
     },
     {
@@ -33385,7 +33412,7 @@
       "label": "VerifiedLmfdb.EllipticWitness.torsionStructure",
       "declaration": "VerifiedLmfdb.EllipticWitness.torsionStructure",
       "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-      "line": 198,
+      "line": 200,
       "dependency_layer": 0
     },
     {
@@ -33574,7 +33601,7 @@
       "label": "VerifiedLmfdb.EllipticWitness.generatorCoordinates",
       "declaration": "VerifiedLmfdb.EllipticWitness.generatorCoordinates",
       "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-      "line": 186,
+      "line": 188,
       "dependency_layer": 0
     },
     {
@@ -33664,7 +33691,7 @@
       "label": "VerifiedLmfdb.EllipticWitness.generatorCount",
       "declaration": "VerifiedLmfdb.EllipticWitness.generatorCount",
       "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-      "line": 188,
+      "line": 190,
       "dependency_layer": 0
     },
     {
@@ -33682,7 +33709,7 @@
       "label": "VerifiedLmfdb.EllipticWitness.algebraicRankBounds",
       "declaration": "VerifiedLmfdb.EllipticWitness.algebraicRankBounds",
       "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-      "line": 192,
+      "line": 194,
       "dependency_layer": 0
     },
     {
@@ -33853,7 +33880,7 @@
       "label": "VerifiedLmfdb.EllipticWitness.torsionGeneratorCoordinates",
       "declaration": "VerifiedLmfdb.EllipticWitness.torsionGeneratorCoordinates",
       "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticWitness",
-      "line": 194,
+      "line": 196,
       "dependency_layer": 0
     },
     {
@@ -36625,6 +36652,12 @@
       "to": "ec_curvedata.num_int_pts#route:0",
       "kind": "lean_prerequisite",
       "reason": "VerifiedLmfdb.IntegralCurveProofs.integralXSupport is recorded as this route's prerequisites declaration."
+    },
+    {
+      "from": "lean:VerifiedLmfdb.EllipticWitness.integralPointObstructionModulus",
+      "to": "ec_curvedata.num_int_pts#route:0",
+      "kind": "lean_prerequisite",
+      "reason": "VerifiedLmfdb.EllipticWitness.integralPointObstructionModulus is recorded as this route's prerequisites declaration."
     },
     {
       "from": "lean:VerifiedLmfdb.CertifyEC.certifyCompleteIntegralPoints",

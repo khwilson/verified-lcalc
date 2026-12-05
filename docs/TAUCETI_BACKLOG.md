@@ -908,7 +908,7 @@ equivalence as supplied evidence.
 `WeierstrassCurve.Affine.Equation.map`. Consider upstreaming the optional
 packaging constructor that turns a proof of no affine solutions over a finite
 residue ring into empty abscissa support over `ℤ`. This project uses that
-generic construction for the mod-two obstruction. Finite search and exact
+generic construction for the obstructions modulo 2, 3 and 4. Finite search and exact
 count packaging remain downstream verifier responsibilities.
 
 ### Knowl Fact packaging reuse audit (#175)
