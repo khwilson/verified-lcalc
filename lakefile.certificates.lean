@@ -63,6 +63,26 @@ input_file torsionFixture120b4 where
   path := "tests/fixtures/torsion/120.b4.json"
   text := true
 
+input_file witnessModTwo40_a2 where
+  path := "tests/fixtures/lmfdb/40.a2-mod-two-image.json"
+  text := true
+
+input_file witnessModTwo1040_c2 where
+  path := "tests/fixtures/lmfdb/1040.c2-mod-two-image.json"
+  text := true
+
+input_file witnessModTwo648_a1 where
+  path := "tests/fixtures/lmfdb/648.a1-mod-two-image.json"
+  text := true
+
+input_file witnessModTwo11_a2 where
+  path := "tests/fixtures/lmfdb/11.a2-mod-two-image.json"
+  text := true
+
+input_file witnessModTwo11_a2_divisors where
+  path := "tests/fixtures/lmfdb/11.a2-divisors-mod-two-image.json"
+  text := true
+
 lean_lib VerifiedLmfdbTests where
   srcDir := "tests"
   needs := #[
@@ -78,6 +98,11 @@ lean_lib VerifiedLmfdbTests where
     `@/witness_tests_fixtures_lmfdb_291_d1,
     `@/witness_tests_fixtures_lmfdb_107200_dh1_tamagawa,
     `@/witness_tests_fixtures_lmfdb_37_a1_trace_hash,
+    `@/witnessModTwo40_a2,
+    `@/witnessModTwo1040_c2,
+    `@/witnessModTwo648_a1,
+    `@/witnessModTwo11_a2,
+    `@/witnessModTwo11_a2_divisors,
     `@/torsionFixture120b4]
 
 input_file witness_data_witnesses_11a1 where
@@ -186,6 +211,7 @@ lean_lib RegressionTests where
     .one `consumers.LowRankBSD,
     .one `consumers.LowRankBSDDefaultAbsent,
     .one `consumers.ModularParametrization,
+    .one `consumers.ModTwoImage,
     .one `consumers.MordellWeilRank,
     .one `consumers.NumericalPrimitives,
     .one `consumers.PeriodGeometry,

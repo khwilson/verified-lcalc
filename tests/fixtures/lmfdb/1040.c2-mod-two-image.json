@@ -1,0 +1,17 @@
+{
+  "ainvs": [
+    0,
+    1,
+    0,
+    0,
+    100
+  ],
+  "lmfdb_label": "1040.c2",
+  "prime": 2,
+  "modell_image": "2B",
+  "mod_two_image": {
+    "case": "linear_quadratic",
+    "root": "-5",
+    "label": "2B"
+  }
+}
