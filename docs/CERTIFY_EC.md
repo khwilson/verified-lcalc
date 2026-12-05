@@ -58,7 +58,7 @@ under `input_provenance`. A rejected claim leaves the destination untouched.
 | `analytic_rank`, `special_value` | Lean checks a central-value or first-derivative enclosure. The rank search uses the equation and conductor independently of the reported rank. The exact analytic rank uses the project's modularity assumption. For the leading coefficient the report gives an absolute error and marks a result partial when it does not establish the last printed place. |
 | `serre_invariants` | For a globally minimal semistable model with good reduction at two, Lean checks the complete exceptional list in the arithmetic Serre recipe. Identification with intrinsic residual invariants requires additional evidence. |
 | `tamagawa_product` | Lean multiplies the checked intrinsic local factors when their primes cover the checked bad-prime list exactly once. The factor-one route also works directly from the complete discriminant-prime list. The product is 2 on 17.a2. |
-| `num_int_pts` | If the reduction modulo two has no affine solutions, there are no integral points. In other cases, listed points and checked fibers can supply a lower bound. Exact positive counts require an exhaustion proof. |
+| `num_int_pts` | If the reduction modulo 2, 3 or 4 has no affine solutions, there are no integral points. In other cases, listed points and checked fibers can supply a lower bound. Exact positive counts require an exhaustion proof. |
 
 The Mordell–Weil generator check continues to prove membership of the
 submitted rational points. A proof of a basis, saturation, or exact algebraic
@@ -595,6 +595,14 @@ raw count stays unverified, but a count below the number of distinct checked
 points or seed-fiber solutions is rejected.
 
 ### Complete integral-point counts
+
+For an empty `xcoord_integral_points` list and a supplied count, the command can
+prove completeness by checking for an affine congruence obstruction. The
+optional JSON key `integral_point_obstruction_modulus` (Lean field
+`integralPointObstructionModulus`) selects 2, 3 or 4. The command defaults to
+modulus 2 when the key is absent. Lean tests every affine residue pair and
+checks that the reported count is zero if it finds an obstruction. The
+[286.f1 fixture](../tests/fixtures/lmfdb/286.f1.json) uses modulus 4.
 
 `ec_curvedata.num_int_pts` supplies the claimed count and
 `ec_mwbsd.xcoord_integral_points` supplies candidate x-values. In JSON, include
