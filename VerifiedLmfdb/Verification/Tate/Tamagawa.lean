@@ -103,19 +103,20 @@ private theorem completedIntegral (e : WeierstrassCurve ℤ) (v : HeightOneSpect
 
 variable [Ring.HasFiniteQuotients R]
 
-private theorem tamagawaNumberAt_adicValued (e : WeierstrassCurve ℤ)
+/-- Express the completed-field Tamagawa factor using the normalized adic valuation. -/
+theorem tamagawaNumberAt_adicValued (e : WeierstrassCurve ℚ)
     (v : HeightOneSpectrum R) :
-    (e.baseChange ℚ).tamagawaNumberAt v =
-      ((e.baseChange ℚ).baseChange (v.adicCompletion ℚ)).tamagawaNumber
+    e.tamagawaNumberAt v =
+      (e.baseChange (v.adicCompletion ℚ)).tamagawaNumber
         (Valued.v : Valuation (v.adicCompletion ℚ) (WithZero (Multiplicative ℤ))) := by
   let F := v.adicCompletion ℚ
   let V : Valuation F (WithZero (Multiplicative ℤ)) := Valued.v
-  let W := (e.baseChange ℚ).baseChange F
+  let W := e.baseChange F
   rw [tamagawaNumberAt_def]
   convert W.tamagawaNumber_congr (ValuativeRel.valuation F)
     (ValuativeRel.isEquiv (ValuativeRel.valuation F) V) using 2
   dsimp only [W, WeierstrassCurve.baseChange]
-  exact congrArg (fun f : ℚ →+* F => (e.baseChange ℚ).map f) (Subsingleton.elim _ _)
+  exact congrArg (fun f : ℚ →+* F => e.map f) (Subsingleton.elim _ _)
 
 /-- Unit discriminant of the integral model gives Tamagawa factor one. -/
 theorem tamagawaNumberAt_eq_one_of_unit_discriminant (e : WeierstrassCurve ℤ)
@@ -658,6 +659,14 @@ private theorem integerPlaceValuation_eq (v : HeightOneSpectrum ℤ) (p k : ℕ)
   congr 1
   omega
 
+
+/-- A prime of `ℤ` with norm prime to the equation's discriminant contributes one. -/
+theorem tamagawaNumberAt_eq_one_of_not_dvd_norm (e : WeierstrassCurve ℤ)
+    (v : HeightOneSpectrum ℤ) (h : ¬ (v.asIdeal.absNorm : ℤ) ∣ e.Δ) :
+    (e.baseChange ℚ).tamagawaNumberAt v = 1 := by
+  apply tamagawaNumberAt_eq_one_of_unit_discriminant
+  simpa using integerPlaceValuation_eq v v.asIdeal.absNorm 0 e.Δ
+    (Int.ideal_span_absNorm_eq_self _).symm (by simp) (by simpa using h)
 
 /-- The intrinsic Tamagawa product is one when an exhaustive discriminant-prime
 list passes the good-or-`I₁` local support test. -/

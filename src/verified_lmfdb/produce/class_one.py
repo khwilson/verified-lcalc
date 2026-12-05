@@ -319,14 +319,18 @@ def reduction_candidates(
     for column, omitted in partial.items():
         if omitted:
             run.omitted_primes[LOCAL_KNOWLS[column]] = omitted
-    if all(e.c4 % p and valuation(e.discriminant, p) == 1 for p in bad):
+    factors = basic["tamagawa_number"]
+    if all(p in factors for p in bad):
         run.propose(
             "ec.tamagawa_number",
-            fields={"tamagawa_product": 1},
-            requires=(MINIMAL,),
+            fields={
+                "tamagawa_product": prod(factors[p]["tamagawa_number"] for p in bad)
+            },
+            requires=(MINIMAL, BAD, LOCAL_KNOWLS["tamagawa_number"]),
+            oracle="elllocalred",
         )
     else:
-        run.omit("ec.tamagawa_number", "non_I1_bad_reduction_requires_a_proved_product")
+        run.omit("ec.tamagawa_number", "missing_supported_tamagawa_factors")
 
 
 def propose_serre_invariants(factors: list[int]) -> list[list[int]]:

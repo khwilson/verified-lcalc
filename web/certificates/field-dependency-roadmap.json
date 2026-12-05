@@ -379,7 +379,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "dependencies": [],
       "dependency_layer": 0,
@@ -409,7 +409,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-26 · Complete trace fingerprint inputs",
-        "line": 639
+        "line": 643
       },
       "dependencies": [],
       "dependency_layer": 0,
@@ -427,7 +427,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-31 · Intrinsic Serre invariants",
-        "line": 871
+        "line": 875
       },
       "dependencies": [
         "milestone:G1"
@@ -890,7 +890,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "dependencies": [],
       "dependency_layer": 0,
@@ -920,7 +920,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-26 · Complete trace fingerprint inputs",
-        "line": 639
+        "line": 643
       },
       "dependencies": [],
       "dependency_layer": 0,
@@ -938,7 +938,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-31 · Intrinsic Serre invariants",
-        "line": 871
+        "line": 875
       },
       "dependencies": [
         "milestone:G1"
@@ -1033,7 +1033,7 @@
           "declaration": "FixtureFieldCoverage.dirichlet112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 180
+            "line": 194
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "List.map (fun n => (LMFDB.C112a2.curve.baseChange ℚ).LFunction (n + 1))\n    (List.range 20) =\n  [1, 0, -2, 0, -4, 0, -1, 0, 1, 0, 0, 0, 0, 0, 8, 0, -2, 0, 2, 0]",
@@ -1047,7 +1047,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1181,7 +1181,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 180,
+            "proof_line": 194,
             "scope": "All 20 stored coefficients for the 112.a2 equation after a₀.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "List.map (fun n => (LMFDB.C112a2.curve.baseChange ℚ).LFunction (n + 1))\n    (List.range 20) =\n  [1, 0, -2, 0, -4, 0, -1, 0, 1, 0, 0, 0, 0, 0, 8, 0, -2, 0, 2, 0]",
@@ -1280,7 +1280,7 @@
           "declaration": "FixtureFieldCoverage.primeCoefficients112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 186
+            "line": 200
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "have facts := LMFDB.C112a2.certificate.primeCoefficients.get ⋯;\nfacts.rows.length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ facts.rows → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
@@ -1294,7 +1294,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1416,7 +1416,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 186,
+            "proof_line": 200,
             "scope": "All 25 stored prime-indexed coefficients for the 112.a2 equation.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "have facts := LMFDB.C112a2.certificate.primeCoefficients.get ⋯;\nfacts.rows.length = 25 ∧\n  ∀ (p : ℕ) (a : ℤ),\n    (p, a) ∈ facts.rows → (LMFDB.C112a2.curve.baseChange ℚ).LFunction p = a",
@@ -1524,7 +1524,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1749,7 +1749,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -1972,7 +1972,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2197,7 +2197,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2347,7 +2347,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -2355,7 +2355,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -2422,7 +2422,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2572,7 +2572,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-26 · Complete trace fingerprint inputs",
-        "line": 639
+        "line": 643
       },
       "stages": {
         "roadmap": {
@@ -2580,7 +2580,7 @@
           "scope": "TC-26 · Complete trace fingerprint inputs",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 639
+            "line": 643
           }
         },
         "lean": {
@@ -2647,7 +2647,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -2797,7 +2797,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -2805,7 +2805,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -2879,7 +2879,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3040,7 +3040,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -3048,7 +3048,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -3122,7 +3122,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3283,7 +3283,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -3291,7 +3291,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -3365,7 +3365,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3592,7 +3592,7 @@
           "declaration": "FixtureFieldCoverage.abcQuality112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 202
+            "line": 216
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "|(LMFDB.C112a2.curve.baseChange ℚ).abcQuality LMFDB.C112a2.abc_quality_defined -\n      10348177494302118 / 10000000000000000| ≤\n  1 / 1000000000000000",
@@ -3606,7 +3606,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -3728,7 +3728,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 202,
+            "proof_line": 216,
             "scope": "Absolute error enclosure for the specified decimal.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "|(LMFDB.C112a2.curve.baseChange ℚ).abcQuality LMFDB.C112a2.abc_quality_defined -\n      10348177494302118 / 10000000000000000| ≤\n  1 / 1000000000000000",
@@ -3843,7 +3843,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4167,7 +4167,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4439,7 +4439,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4700,7 +4700,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -4931,7 +4931,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5138,7 +5138,7 @@
           "declaration": "FixtureFieldCoverage.rank112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 241
+            "line": 255
           },
           "fixture": "data/witnesses/112a2.json",
           "statement": "analyticOrderAt\n    (Modularity.modularWitness LMFDB.C112a2.curve\n        LMFDB.C112a2.nonsingular).formL\n    1 =\n  1",
@@ -5154,7 +5154,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5301,7 +5301,7 @@
             "project_axioms": [
               "VerifiedLmfdb.Assumptions.ellipticModularity"
             ],
-            "proof_line": 241,
+            "proof_line": 255,
             "scope": "Exact order at 1 of the modular realization.",
             "source": "data/witnesses/112a2.json",
             "statement": "analyticOrderAt\n    (Modularity.modularWitness LMFDB.C112a2.curve\n        LMFDB.C112a2.nonsingular).formL\n    1 =\n  1",
@@ -5407,7 +5407,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5632,7 +5632,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -5857,7 +5857,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6089,7 +6089,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6323,7 +6323,7 @@
           "declaration": "FixtureFieldCoverage.conductor112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 169
+            "line": 183
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "(Modularity.modularWitness LMFDB.C112a2.curve LMFDB.C112a2.nonsingular).level =\n  112",
@@ -6339,7 +6339,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6475,7 +6475,7 @@
             "project_axioms": [
               "VerifiedLmfdb.Assumptions.ellipticModularity"
             ],
-            "proof_line": 169,
+            "proof_line": 183,
             "scope": "Level of the modular realization.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "(Modularity.modularWitness LMFDB.C112a2.curve LMFDB.C112a2.nonsingular).level =\n  112",
@@ -6583,7 +6583,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -6822,7 +6822,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7076,7 +7076,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7326,7 +7326,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7580,7 +7580,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7814,7 +7814,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -7963,7 +7963,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -7971,7 +7971,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -8038,7 +8038,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8263,7 +8263,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8472,7 +8472,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8599,7 +8599,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -8607,7 +8607,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -8674,7 +8674,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -8824,7 +8824,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -8832,7 +8832,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -8907,7 +8907,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9068,7 +9068,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -9076,7 +9076,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -9143,7 +9143,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9368,7 +9368,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9607,7 +9607,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -9868,7 +9868,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10129,7 +10129,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10390,7 +10390,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10644,7 +10644,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -10887,7 +10887,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11121,7 +11121,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11353,7 +11353,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11589,7 +11589,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -11805,7 +11805,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12018,7 +12018,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12245,7 +12245,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12541,7 +12541,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -12769,7 +12769,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-31 · Intrinsic Serre invariants",
-        "line": 871
+        "line": 875
       },
       "stages": {
         "roadmap": {
@@ -12777,7 +12777,7 @@
           "scope": "TC-31 · Intrinsic Serre invariants",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 871
+            "line": 875
           }
         },
         "lean": {
@@ -12849,7 +12849,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13026,7 +13026,7 @@
           "scope": "Analytic quotient strictly inside the rounding cell of a positive integer.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECBSD.lean",
-            "line": 144
+            "line": 166
           },
           "accepts_external_evidence": true,
           "external_evidence": [
@@ -13084,7 +13084,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
           "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
-          "line": 144,
+          "line": 166,
           "role": "verify",
           "route": "ec_curvedata.sha#route:0"
         }
@@ -13092,7 +13092,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13113,7 +13113,7 @@
           "check_id": "sha_rounds",
           "verify": [
             {
-              "line": 144,
+              "line": 166,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
               "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts"
             }
@@ -13176,7 +13176,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 144,
+              "line": 166,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
               "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
               "role": "verify"
@@ -13269,7 +13269,7 @@
           "scope": "Complete distinct prime support of the checked rounded analytic quotient.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECBSD.lean",
-            "line": 144
+            "line": 166
           },
           "accepts_external_evidence": true,
           "external_evidence": [
@@ -13334,7 +13334,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
           "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
-          "line": 144,
+          "line": 166,
           "role": "verify",
           "route": "ec_curvedata.sha_primes#route:0"
         }
@@ -13342,7 +13342,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13363,7 +13363,7 @@
           "check_id": "sha_prime_report_matches",
           "verify": [
             {
-              "line": 144,
+              "line": 166,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
               "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts"
             }
@@ -13437,7 +13437,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 144,
+              "line": 166,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
               "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
               "role": "verify"
@@ -13580,7 +13580,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -13791,7 +13791,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14020,7 +14020,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14263,7 +14263,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14490,7 +14490,7 @@
           "declaration": "FixtureFieldCoverage.torsion112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 223
+            "line": 237
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "Nat.card\n    ↥(AddCommGroup.torsion (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point) =\n  2",
@@ -14504,7 +14504,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14627,7 +14627,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 223,
+            "proof_line": 237,
             "scope": "Exact rational torsion cardinality.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "Nat.card\n    ↥(AddCommGroup.torsion (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point) =\n  2",
@@ -14740,7 +14740,7 @@
           "declaration": "FixtureFieldCoverage.torsionPrimeSupport112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 194
+            "line": 208
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "∀ (p : ℕ),\n  p ∈ [2] ↔\n    Nat.Prime p ∧\n      p ∣\n        Nat.card\n          ↥(AddCommGroup.torsion\n              (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point)",
@@ -14754,7 +14754,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -14899,7 +14899,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 194,
+            "proof_line": 208,
             "scope": "Exact prime support [2] of the full rational torsion order.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "∀ (p : ℕ),\n  p ∈ [2] ↔\n    Nat.Prime p ∧\n      p ∣\n        Nat.card\n          ↥(AddCommGroup.torsion\n              (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point)",
@@ -15012,7 +15012,7 @@
           "declaration": "FixtureFieldCoverage.torsionStructure112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 228
+            "line": 242
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "∃ e, ↑(e 1) = LMFDB.C112a2.torsion_generators.point ⟨0, ⋯⟩",
@@ -15026,7 +15026,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15171,7 +15171,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 228,
+            "proof_line": 242,
             "scope": "Full rational cyclic group with the submitted generator.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "∃ e, ↑(e 1) = LMFDB.C112a2.torsion_generators.point ⟨0, ⋯⟩",
@@ -15293,7 +15293,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15558,7 +15558,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -15803,7 +15803,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16051,7 +16051,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16223,7 +16223,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -16231,7 +16231,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -16306,7 +16306,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16563,7 +16563,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -16887,7 +16887,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -17356,7 +17356,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -17615,7 +17615,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -17785,7 +17785,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -17793,7 +17793,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -17868,7 +17868,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18102,7 +18102,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18362,7 +18362,7 @@
           "declaration": "FixtureFieldCoverage.conductorValuation112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 174
+            "line": 188
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "(Modularity.modularWitness LMFDB.C112a2.curve\n          LMFDB.C112a2.nonsingular).level.factorization\n    2 =\n  4",
@@ -18378,7 +18378,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -18674,7 +18674,7 @@
             "project_axioms": [
               "VerifiedLmfdb.Assumptions.ellipticModularity"
             ],
-            "proof_line": 174,
+            "proof_line": 188,
             "scope": "Exponent of 2 in the level of the modular realization.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "(Modularity.modularWitness LMFDB.C112a2.curve\n          LMFDB.C112a2.nonsingular).level.factorization\n    2 =\n  4",
@@ -18787,7 +18787,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -19133,7 +19133,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -19479,7 +19479,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -19745,7 +19745,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -19753,7 +19753,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -19828,7 +19828,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20083,7 +20083,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20429,7 +20429,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -20782,7 +20782,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -21164,7 +21164,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -21554,7 +21554,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -21788,7 +21788,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22011,7 +22011,7 @@
           "declaration": "FixtureFieldCoverage.generator112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 208
+            "line": 222
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "(LMFDB.C112a2.curve.baseChange ℚ).toAffine.Equation 0 2",
@@ -22025,7 +22025,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22158,7 +22158,7 @@
             "curve": "112.a2",
             "extent": "partial",
             "project_axioms": [],
-            "proof_line": 208,
+            "proof_line": 222,
             "scope": "Membership of the supplied point.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "(LMFDB.C112a2.curve.baseChange ℚ).toAffine.Equation 0 2",
@@ -22266,7 +22266,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22416,7 +22416,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -22424,7 +22424,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -22499,7 +22499,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22740,7 +22740,7 @@
           "declaration": "FixtureFieldCoverage.generatorCount112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 212
+            "line": 226
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "LMFDB.C112a2.generators.coordinates.length = 1",
@@ -22754,7 +22754,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -22899,7 +22899,7 @@
             "curve": "112.a2",
             "extent": "partial",
             "project_axioms": [],
-            "proof_line": 212,
+            "proof_line": 226,
             "scope": "Length of the checked point list.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "LMFDB.C112a2.generators.coordinates.length = 1",
@@ -23021,7 +23021,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23209,7 +23209,7 @@
           "scope": "Enclosure for the full minimal real period including every real component.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECBSD.lean",
-            "line": 144
+            "line": 166
           },
           "accepts_external_evidence": true,
           "external_evidence": [
@@ -23260,7 +23260,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
           "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
-          "line": 144,
+          "line": 166,
           "role": "verify",
           "route": "ec_mwbsd.real_period#route:0"
         }
@@ -23268,7 +23268,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23289,7 +23289,7 @@
           "check_id": "real_period_report_matches",
           "verify": [
             {
-              "line": 144,
+              "line": 166,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
               "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts"
             }
@@ -23341,7 +23341,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 144,
+              "line": 166,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
               "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
               "role": "verify"
@@ -23434,7 +23434,7 @@
           "scope": "Enclosure of the analytic BSD quotient with exact order and positive denominator.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECBSD.lean",
-            "line": 144
+            "line": 166
           },
           "accepts_external_evidence": true,
           "external_evidence": [
@@ -23485,7 +23485,7 @@
         {
           "declaration": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
           "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
-          "line": 144,
+          "line": 166,
           "role": "verify",
           "route": "ec_mwbsd.sha_an#route:0"
         }
@@ -23493,7 +23493,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23514,7 +23514,7 @@
           "check_id": "sha_an_report_matches",
           "verify": [
             {
-              "line": 144,
+              "line": 166,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
               "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts"
             }
@@ -23566,7 +23566,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 144,
+              "line": 166,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
               "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
               "role": "verify"
@@ -23723,7 +23723,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23900,7 +23900,7 @@
           "scope": "Exact product of intrinsic finite-local Tamagawa factors.",
           "source": {
             "path": "VerifiedLmfdb/Tactic/CertifyECBSD.lean",
-            "line": 144
+            "line": 76
           },
           "accepts_external_evidence": true,
           "external_evidence": [
@@ -23918,7 +23918,7 @@
           "example_status": "unsupported"
         }
       },
-      "status": "pending_review",
+      "status": "sampled",
       "actualLean": [
         {
           "declaration": "VerifiedLmfdb.EllipticWitness.tamagawaProduct",
@@ -23949,9 +23949,23 @@
           "route": "ec_mwbsd.tamagawa_product#route:0"
         },
         {
-          "declaration": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
+          "declaration": "VerifiedLmfdb.EllipticCertificate.badReduction",
+          "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
+          "line": 160,
+          "role": "prerequisites",
+          "route": "ec_mwbsd.tamagawa_product#route:0"
+        },
+        {
+          "declaration": "VerifiedLmfdb.EllipticCertificate.tamagawaNumbers",
+          "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
+          "line": 178,
+          "role": "prerequisites",
+          "route": "ec_mwbsd.tamagawa_product#route:0"
+        },
+        {
+          "declaration": "VerifiedLmfdb.CertifyEC.certifyTamagawaProduct",
           "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
-          "line": 144,
+          "line": 76,
           "role": "verify",
           "route": "ec_mwbsd.tamagawa_product#route:0"
         }
@@ -23959,7 +23973,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -23980,9 +23994,9 @@
           "check_id": "tamagawa_product_report_matches",
           "verify": [
             {
-              "line": 144,
+              "line": 76,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
-              "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts"
+              "name": "VerifiedLmfdb.CertifyEC.certifyTamagawaProduct"
             }
           ],
           "output": [
@@ -24002,6 +24016,16 @@
               "line": 98,
               "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
               "name": "VerifiedLmfdb.IntegralCurveProofs.tamagawaProduct"
+            },
+            {
+              "line": 160,
+              "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
+              "name": "VerifiedLmfdb.EllipticCertificate.badReduction"
+            },
+            {
+              "line": 178,
+              "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
+              "name": "VerifiedLmfdb.EllipticCertificate.tamagawaNumbers"
             }
           ],
           "scope": "Exact product of intrinsic finite-local Tamagawa factors.",
@@ -24032,9 +24056,21 @@
               "role": "prerequisites"
             },
             {
-              "line": 144,
+              "line": 160,
+              "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
+              "name": "VerifiedLmfdb.EllipticCertificate.badReduction",
+              "role": "prerequisites"
+            },
+            {
+              "line": 178,
+              "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
+              "name": "VerifiedLmfdb.EllipticCertificate.tamagawaNumbers",
+              "role": "prerequisites"
+            },
+            {
+              "line": 76,
               "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
-              "name": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
+              "name": "VerifiedLmfdb.CertifyEC.certifyTamagawaProduct",
               "role": "verify"
             }
           ],
@@ -24189,7 +24225,7 @@
           "declaration": "FixtureFieldCoverage.torsionGenerator112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 216
+            "line": 230
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "LMFDB.C112a2.torsion_generators.coordinates = [(-2, 0)] ∧\n  AddSubgroup.closure (Set.range LMFDB.C112a2.torsion_generators.point) =\n    AddCommGroup.torsion (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point",
@@ -24203,7 +24239,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -24347,7 +24383,7 @@
             "curve": "112.a2",
             "extent": "complete_for_sample",
             "project_axioms": [],
-            "proof_line": 216,
+            "proof_line": 230,
             "scope": "The list [(-2, 0)] generates the full rational torsion subgroup.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "LMFDB.C112a2.torsion_generators.coordinates = [(-2, 0)] ∧\n  AddSubgroup.closure (Set.range LMFDB.C112a2.torsion_generators.point) =\n    AddCommGroup.torsion (LMFDB.C112a2.curve.baseChange ℚ).toAffine.Point",
@@ -24453,7 +24489,7 @@
           "declaration": "FixtureFieldCoverage.integralFiber112",
           "source": {
             "path": "tests/consumers/FixtureFieldCoverage.lean",
-            "line": 235
+            "line": 249
           },
           "fixture": "tests/fixtures/lmfdb/112.a2.json",
           "statement": "∀ (y : ℤ),\n  y ∈ LMFDB.C112a2.integral_y_fiber ⟨0, ⋯⟩ ↔\n    LMFDB.C112a2.curve.toAffine.Equation (-2) y",
@@ -24467,7 +24503,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -24600,7 +24636,7 @@
             "curve": "112.a2",
             "extent": "partial",
             "project_axioms": [],
-            "proof_line": 235,
+            "proof_line": 249,
             "scope": "Complete integral fiber at x = -2.",
             "source": "tests/fixtures/lmfdb/112.a2.json",
             "statement": "∀ (y : ℤ),\n  y ∈ LMFDB.C112a2.integral_y_fiber ⟨0, ⋯⟩ ↔\n    LMFDB.C112a2.curve.toAffine.Equation (-2) y",
@@ -24715,7 +24751,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -25320,7 +25356,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -25989,7 +26025,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -26665,7 +26701,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -27342,7 +27378,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -27953,7 +27989,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -28505,7 +28541,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -28976,7 +29012,7 @@
       "roadmap": {
         "path": "docs/TAUCETI_BACKLOG.md",
         "heading": "TC-23 · Certified conductor rosters and catalogue ordering",
-        "line": 567
+        "line": 571
       },
       "stages": {
         "roadmap": {
@@ -28984,7 +29020,7 @@
           "scope": "TC-23 · Certified conductor rosters and catalogue ordering",
           "source": {
             "path": "docs/TAUCETI_BACKLOG.md",
-            "line": 567
+            "line": 571
           }
         },
         "lean": {
@@ -29059,7 +29095,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -29601,7 +29637,7 @@
       "catalogueLink": {
         "path": "VerifiedLmfdb/Tactic/FieldCatalogue.lean",
         "declaration": "VerifiedLmfdb.FieldCatalogue.columns",
-        "line": 833,
+        "line": 834,
         "role": "audited table-to-route catalogue; this is not a per-field proof claim"
       },
       "routes": [
@@ -33178,7 +33214,7 @@
       "label": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
       "declaration": "VerifiedLmfdb.CertifyEC.certifyBSDFacts",
       "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
-      "line": 144,
+      "line": 166,
       "dependency_layer": 0
     },
     {
@@ -33848,6 +33884,24 @@
       "dependency_layer": 0
     },
     {
+      "id": "lean:VerifiedLmfdb.EllipticCertificate.tamagawaNumbers",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLmfdb.EllipticCertificate.tamagawaNumbers",
+      "declaration": "VerifiedLmfdb.EllipticCertificate.tamagawaNumbers",
+      "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
+      "line": 178,
+      "dependency_layer": 0
+    },
+    {
+      "id": "lean:VerifiedLmfdb.CertifyEC.certifyTamagawaProduct",
+      "node_type": "lean_declaration",
+      "label": "VerifiedLmfdb.CertifyEC.certifyTamagawaProduct",
+      "declaration": "VerifiedLmfdb.CertifyEC.certifyTamagawaProduct",
+      "module": "VerifiedLmfdb.Tactic.CertifyECBSD",
+      "line": 76,
+      "dependency_layer": 0
+    },
+    {
       "id": "lean:VerifiedLmfdb.EllipticWitness.torsionGeneratorCoordinates",
       "node_type": "lean_declaration",
       "label": "VerifiedLmfdb.EllipticWitness.torsionGeneratorCoordinates",
@@ -34313,15 +34367,6 @@
       "declaration": "VerifiedLmfdb.LocalReductionClaim.tamagawaTypeIVEvidence",
       "module": "VerifiedLmfdb.Certificate.Witnesses.InputData",
       "line": 211,
-      "dependency_layer": 0
-    },
-    {
-      "id": "lean:VerifiedLmfdb.EllipticCertificate.tamagawaNumbers",
-      "node_type": "lean_declaration",
-      "label": "VerifiedLmfdb.EllipticCertificate.tamagawaNumbers",
-      "declaration": "VerifiedLmfdb.EllipticCertificate.tamagawaNumbers",
-      "module": "VerifiedLmfdb.Certificate.Witnesses.EllipticCertificate",
-      "line": 178,
       "dependency_layer": 0
     },
     {
@@ -37311,10 +37356,22 @@
       "reason": "VerifiedLmfdb.IntegralCurveProofs.tamagawaProduct is recorded as this route's prerequisites declaration."
     },
     {
-      "from": "lean:VerifiedLmfdb.CertifyEC.certifyBSDFacts",
+      "from": "lean:VerifiedLmfdb.EllipticCertificate.badReduction",
+      "to": "ec_mwbsd.tamagawa_product#route:0",
+      "kind": "lean_prerequisite",
+      "reason": "VerifiedLmfdb.EllipticCertificate.badReduction is recorded as this route's prerequisites declaration."
+    },
+    {
+      "from": "lean:VerifiedLmfdb.EllipticCertificate.tamagawaNumbers",
+      "to": "ec_mwbsd.tamagawa_product#route:0",
+      "kind": "lean_prerequisite",
+      "reason": "VerifiedLmfdb.EllipticCertificate.tamagawaNumbers is recorded as this route's prerequisites declaration."
+    },
+    {
+      "from": "lean:VerifiedLmfdb.CertifyEC.certifyTamagawaProduct",
       "to": "ec_mwbsd.tamagawa_product#route:0",
       "kind": "verification_handler",
-      "reason": "VerifiedLmfdb.CertifyEC.certifyBSDFacts is recorded as this route's verify declaration."
+      "reason": "VerifiedLmfdb.CertifyEC.certifyTamagawaProduct is recorded as this route's verify declaration."
     },
     {
       "from": "ec_mwbsd.tamagawa_product#route:0",
@@ -38713,8 +38770,8 @@
   ],
   "summary": {
     "catalogue_status": {
-      "pending_review": 73,
-      "sampled": 28
+      "pending_review": 72,
+      "sampled": 29
     },
     "native_table_status": {
       "present": 101
