@@ -56,7 +56,8 @@ private meta def expectRejected (name label : Name) (command : Syntax) : Command
   let saved := (← get).messages
   let diagnostics ← try
     elabCommand command
-    ((← get).messages.toList.filter (·.severity == .error)).mapM fun message => message.data.toString
+    let errors := (← get).messages.toList.filter (·.severity == .error)
+    errors.mapM fun message => message.data.toString
   catch error =>
     pure [← error.toMessageData.toString]
   set { (← get) with messages := saved }
