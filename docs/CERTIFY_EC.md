@@ -57,7 +57,7 @@ under `input_provenance`. A rejected claim leaves the destination untouched.
 | `abc_quality` | For j distinct from 0 and 1728 the producer factors the associated abc product. Lean bounds the error in the reported decimal by $10^{-12}$. Products above $10^{12}$ require a separately supplied factorization. |
 | `analytic_rank`, `special_value` | Lean checks a central-value or first-derivative enclosure. The rank search uses the equation and conductor independently of the reported rank. The exact analytic rank uses the project's modularity assumption. For the leading coefficient the report gives an absolute error and marks a result partial when it does not establish the last printed place. |
 | `serre_invariants` | For a globally minimal semistable model with good reduction at two, Lean checks the complete exceptional list in the arithmetic Serre recipe. Identification with intrinsic residual invariants requires additional evidence. |
-| `tamagawa_product` | Lean proves the global product is one when the complete discriminant-prime list passes the local factor-one check. This includes 37.a1. On 112.a2 the local factor at seven is one, while the additive place at two leaves the product open. |
+| `tamagawa_product` | Lean multiplies the checked intrinsic local factors when their primes cover the checked bad-prime list exactly once. The factor-one route also works directly from the complete discriminant-prime list. The product is 2 on 17.a2. |
 | `num_int_pts` | If the reduction modulo 2, 3 or 4 has no affine solutions, there are no integral points. In other cases, listed points and checked fibers can supply a lower bound. Exact positive counts require an exhaustion proof. |
 
 The Mordell–Weil generator check continues to prove membership of the

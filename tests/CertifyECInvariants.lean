@@ -539,6 +539,10 @@ run_cmd do
     r#"{"ainvs":[1,-1,1,-6,-4],"minimality":[17,17],"prime":17,
         "discriminant_valuation":2,"reduction_type":1,"kodaira_symbol":6,
         "tamagawa_number":3}"#))
+  invariantRejected `WrongCompleteTamagawaProduct
+    (← `(certify_ec WrongCompleteTamagawaProduct from_json_string
+      r#"{"ainvs":[1,-1,1,-6,-4],"minimality":[17,17],"bad_primes":[17],"tamagawa_product":1,
+          "local_invariants":[{"prime":17,"tamagawa_number":2}]}"#))
   invariantRejected `WrongTypeIITamagawaTwo
     (← `(certify_ec WrongTypeIITamagawaTwo from_json_string
       r#"{"ainvs":[0,-1,0,-53,-133],"prime":5,"tamagawa_number":2,
@@ -946,3 +950,9 @@ example : TrivialCyclicStructure.certificate.torsionSubgroup.map
     (fun p => List.ofFn p.factor) = some [] := rfl
 
 example : RawAbcMetadata.certificate.abcQuality.isNone = true := rfl
+
+certify_ec UncheckedLocalTamagawaProduct from_json_string
+  r#"{"ainvs":[1,-1,1,-6,-4],"minimality":[17,17],"bad_primes":[17],"tamagawa_product":2,
+      "local_invariants":[{"prime":17,"discriminant_valuation":2}]}"#
+
+example : UncheckedLocalTamagawaProduct.certificate.tamagawaProduct = none := rfl
