@@ -59,12 +59,10 @@ VERIFIED_LMFDB_FIXTURE_COVERAGE=1 lake -f lakefile.certificates.lean env lean te
 ```
 
 The companion's fixture view includes the Lean statements and their source
-locations. The CI comparison regenerates the [JSON index](../web/certificates/fixture-field-coverage.json)
-from the compiled fixtures and checks the displayed source links. After
-changing a sample, run `uv run --locked verified-lmfdb reports fixture-coverage --write`
-to update the index. The **Refresh certificate companion** workflow deploys the
-fixture view alongside existing released curve catalogs and pins the source
-links to the deployed commit.
+locations. `make certificate-reports` generates its JSON index from the compiled
+fixtures and checks the displayed source links. The **Refresh certificate
+companion** workflow builds the same index before deploying the fixture view
+alongside existing curve catalogs. The source links point at the deployed commit.
 
 Each `sampled` entry links a curve identifier and theorem name to the
 statement verified. The `unconditional` samples use only Lean's standard

@@ -20,3 +20,8 @@ volunteer/
 
 # Coding-agent run logs (verified-lmfdb agent).
 /.agent-runs/
+
+# Reports generated from the compiled certificate catalogue and fixtures.
+/docs/roadmaps/lmfdb-field-contracts.json
+/web/certificates/field-dependency-roadmap.json
+/web/certificates/fixture-field-coverage.json
