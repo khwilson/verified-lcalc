@@ -240,8 +240,9 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyIsogenyClass]),
     flat ["curvedata"] "jinv" vl[`EllipticWitness.jInvariant] `j_invariant
-      [vl[`EllipticCertificate.jInvariant]]
-      "Exact rational j-invariant." (verify := vl[`Certification.j_invariant_of_exact_formula]),
+      [vl[`EllipticCertificate.jInvariant], vl[`JInvariantFact.correct]]
+      "Exact rational j-invariant." (verify := vl[`JInvariantFact.ofCheckedFormula])
+      (fact := some `j_invariant_fact),
     flat ["curvedata", "classdata"] "lmfdb_iso" vl[`EllipticWitness.lmfdbIso] `lmfdb_iso
       [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbLabelFact.correct]]
       "Class label from the conductor and the ordered roster."

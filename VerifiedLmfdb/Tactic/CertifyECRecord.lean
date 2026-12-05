@@ -28,14 +28,13 @@ private def invariantValue (base label : Name) : CommandElabM (TSyntax `term) :=
 
 private def rationalFactsTerm (base : Name) :
     CommandElabM (Array (Name × TSyntax `term)) := do
-  let j ← invariantValue base `j_invariant
   let integral ← invariantValue base `j_integral
   let abcQuality ← if (← getEnv).contains (base ++ `abc_quality) then
     `(some (Certification.abcQualityFactsOfCheck _
       $(rootIdent (base ++ `claimed_abc_quality))
       $(rootIdent (base ++ `abc_quality_valid))).facts)
   else `(none)
-  pure #[(`jInvariant, j), (`jIntegral, integral), (`abcQuality, abcQuality)]
+  pure #[(`jIntegral, integral), (`abcQuality, abcQuality)]
 
 private def integralPointsTerm (base : Name) : CommandElabM (TSyntax `term) := do
   let witnessName := base ++ `witness
