@@ -113,8 +113,7 @@ theorem rationalSqrtBounds_sound (bits : ℕ) {i result : RealInterval} {x : ℝ
   have hs := sqrt_mem bits (rounded_mem bits hx)
   unfold rationalSqrtBounds at h
   generalize hj : sqrt (roundRationalInterval bits i) bits = j at h hs
-  rcases j with ⟨_ | lo, _ | hi⟩ <;> simp at h
-  subst result
+  rcases j with ⟨_ | lo, _ | hi⟩ <;> cases h
   exact ⟨lower_le hs rfl, le_upper hs rfl⟩
 
 private theorem lower_le_of_le {a : Interval Dyadic} {x : ℝ} {lo : Dyadic}
