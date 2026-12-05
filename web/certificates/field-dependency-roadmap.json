@@ -23288,7 +23288,7 @@
         {
           "declaration": "VerifiedLmfdb.verifyRealPeriodThreeRoots",
           "module": "VerifiedLmfdb.Verification.RealPeriodThreeRoots",
-          "line": 199,
+          "line": 196,
           "role": "verify",
           "route": "ec_mwbsd.real_period#route:1"
         }
@@ -23394,7 +23394,7 @@
           "check_id": "real_period_three_roots_valid",
           "verify": [
             {
-              "line": 199,
+              "line": 196,
               "module": "VerifiedLmfdb.Verification.RealPeriodThreeRoots",
               "name": "VerifiedLmfdb.verifyRealPeriodThreeRoots"
             }
@@ -23457,7 +23457,7 @@
               "role": "prerequisites"
             },
             {
-              "line": 199,
+              "line": 196,
               "module": "VerifiedLmfdb.Verification.RealPeriodThreeRoots",
               "name": "VerifiedLmfdb.verifyRealPeriodThreeRoots",
               "role": "verify"
@@ -33902,7 +33902,7 @@
       "label": "VerifiedLmfdb.verifyRealPeriodThreeRoots",
       "declaration": "VerifiedLmfdb.verifyRealPeriodThreeRoots",
       "module": "VerifiedLmfdb.Verification.RealPeriodThreeRoots",
-      "line": 199,
+      "line": 196,
       "dependency_layer": 0
     },
     {
