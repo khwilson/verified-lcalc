@@ -38,6 +38,21 @@ structure ModTwoImageWitness where
   label : String
   deriving Repr, DecidableEq
 
+/-- Rational brackets and dyadic precision for the full real period when the
+2-division cubic has three distinct real roots. -/
+structure ThreeRootRealPeriodWitness where
+  /-- Strict bracket for the largest real root. -/
+  root₁ : ℚ × ℚ
+  /-- Strict bracket for the middle real root. -/
+  root₂ : ℚ × ℚ
+  /-- Strict bracket for the smallest real root. -/
+  root₃ : ℚ × ℚ
+  /-- Number of arithmetic-geometric mean iterations. -/
+  steps : ℕ
+  /-- Number of fractional bits for outward dyadic rounding. -/
+  precisionBits : ℕ
+  deriving Repr, DecidableEq
+
 /-- The single input record for elliptic-curve certification. `none` means that
 no data of that kind was supplied; `some []` is an explicitly supplied empty
 list, not a claim of completeness. Numerical results are rank candidates;
@@ -156,6 +171,8 @@ structure EllipticWitness where
   padicRegulatorClassLabel : Option String := none
   /-- Reported full real period and optional absolute error radius. -/
   realPeriod : Option DecimalEnclosureClaim := none
+  /-- Finite real-period evidence for a cubic with three distinct real roots. -/
+  realPeriodThreeRoots : Option ThreeRootRealPeriodWitness := none
   /-- Reported product of finite-place Tamagawa numbers. -/
   tamagawaProduct : Option Nat := none
   /-- Reported analytic BSD quotient and optional absolute error radius. -/

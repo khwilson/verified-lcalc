@@ -4,6 +4,8 @@ Part of verified-lmfdb.
 Authors: Kevin Wilson
 -/
 import CertifiedCurves.Invariants
+import VerifiedLmfdb.Verification.Conductor
+import VerifiedLmfdb.Verification.Discriminant
 import Lean
 
 /-! Reuse invariant certificates from a compiled certificate module. -/
@@ -153,6 +155,19 @@ open VerifiedLmfdb
 private def minimality : GlobalMinimalityFact Invariants37.curve :=
   (Invariants37.certificate.minimalWeierstrassEquation.get (by rfl))
 
+private def transcripts : LocalTranscriptsFact Invariants37.curve :=
+  Invariants37.certificate.localTranscripts.get (by rfl)
+
+#guard ((verifyConductor minimality transcripts 37).toOption.map ConductorFact.n) == some 37
+#guard (verifyConductor minimality transcripts 38).toOption.isNone
+
+/-- The executable comparison identifies the level for an explicitly supplied realization. -/
+theorem constructed_conductor
+    (model : Modularity.ArithmeticModularRealization Invariants37.curve) : model.level = 37 := by
+  let fact := (verifyConductor minimality transcripts 37).toOption.get (by decide +kernel)
+  have value : fact.n = 37 := by decide +kernel
+  exact (fact.correct model).trans value
+
 example : (verifyDiscriminant minimality 37).toOption.isSome = true := by decide +kernel
 example : (verifyDiscriminant minimality 38).toOption.isNone = true := by decide +kernel
 example : (verifySemistable minimality true).toOption.isSome = true := by decide +kernel
@@ -211,6 +226,7 @@ theorem constructed_semistability :
 open Lean Elab Command in
 run_cmd do
   for name in [``shared_minimality, ``constructed_discriminant, ``constructed_semistability,
+      ``constructed_conductor,
       ``reused_prerequisite_discriminant] do
     for axiomName in ← liftTermElabM (Lean.collectAxioms name) do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do

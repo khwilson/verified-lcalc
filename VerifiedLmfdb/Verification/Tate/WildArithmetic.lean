@@ -99,7 +99,7 @@ theorem wildLocalRoot_correct (e : (WeierstrassCurve ℤ)) (d : WildData) (hd : 
   | some w => exact wildRoot_correct e p Fact.out w
 
 /-- Executable counterpart of `wildLevel` over the discriminant prime list. -/
-noncomputable def wildLevelFast (e : (WeierstrassCurve ℤ)) (d : WildData) : Nat :=
+def wildLevelFast (e : (WeierstrassCurve ℤ)) (d : WildData) : Nat :=
   ∏ p ∈ (e.Δ).natAbs.primeFactors, p^wildExponent e d p
 /-- Executable counterpart of `wildSign` over the discriminant prime list. -/
 noncomputable def wildSignFast (e : (WeierstrassCurve ℤ)) (d : WildData) : Int :=

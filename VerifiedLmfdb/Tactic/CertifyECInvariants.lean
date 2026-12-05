@@ -9,6 +9,7 @@ module
 public import VerifiedLmfdb.Verification.Support.SerreRecipe
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Regulator
+public import VerifiedLmfdb.Verification.Conductor
 public import VerifiedLmfdb.Verification.EllipticCurve.TorsionBound
 public import VerifiedLmfdb.Upstream.EllipticCurve.TorsionStructure
 public import VerifiedLmfdb.Verification.EllipticCurve.TwoFactorTorsion
@@ -837,10 +838,16 @@ def certifyStoredInvariants (base : Name)
     let hv := rootIdent (base ++ `conductor_claim_valid)
     checked (base ++ `conductor_claim_valid) (← `(wildLevelFast $curve $d = $n))
       (← `(by decide +kernel))
-    let sound ← catalogueChecker `conductor
+    let ctor ← catalogueChecker `conductor
+    let minimality := rootIdent (base ++ `global_minimality_fact)
+    let factName := base ++ `conductor_fact
+    let fact := rootIdent factName
+    emit (← `(def $fact : ConductorFact $curve :=
+      $ctor $minimality ⟨$d, $hd⟩ $n $hv))
+    auditAxioms factName
     checked (base ++ `conductor)
       (← `((Modularity.modularWitness $curve $hn).level = $n))
-      (← `($sound $curve $hn $m $hm $d $hd $n $hv)) true
+      (← `(($fact).correct (Modularity.arithmeticModularWitness $curve $hn))) true
   else if conductor.isSome then
     logInfo m!"Unverified {base} conductor: supply minimality and localData evidence"
   certifyConductorValuations base curve hn checkedConductor
