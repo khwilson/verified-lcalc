@@ -209,6 +209,7 @@ class FakeGitHub:
         self.merges: list[list[str]] = []
         self.trees: dict[str, str] = {}
         self.previews: dict[int, dict] = {}
+        self.live_bases: dict[int, str] = {}
         self.hook: Callable[[str, str], None] = lambda method, path: None
 
     def add(
@@ -233,12 +234,15 @@ class FakeGitHub:
         if path == "graphql":
             if any("potentialMergeCommit" in arg for arg in args):
                 number = int(next(arg for arg in args if arg.startswith("number="))[7:])
+                node = next((pr for pr in self.pulls if pr["number"] == number), {})
+                live_base = self.live_bases.get(number, node.get("baseRefOid"))
                 return json.dumps(
                     {
                         "data": {
                             "repository": {
                                 "pullRequest": {
-                                    "potentialMergeCommit": self.previews.get(number)
+                                    "baseRef": {"target": {"oid": live_base}},
+                                    "potentialMergeCommit": self.previews.get(number),
                                 }
                             }
                         }
@@ -740,6 +744,26 @@ class MergeTests(unittest.TestCase):
         self.api.previews[20]["parents"]["nodes"][0]["oid"] = "c" * 40
         self.assertFalse(self.client.refresh(self.client.pulls()[0]))
         self.assertEqual(self.push.call_count, 1)
+
+    def test_refresh_rechecks_live_base_with_matching_stale_preview(self) -> None:
+        head, base = self.node["headRefOid"], self.node["baseRefOid"]
+        self.node.update(
+            isCrossRepository=False, mergeStateStatus="BEHIND", headRefName="queue/pr"
+        )
+        self.api.trees[head] = "1" * 40
+        self.api.previews[20] = {
+            "tree": {"oid": "1" * 40},
+            "parents": {"nodes": [{"oid": base}, {"oid": head}]},
+        }
+        self.review["body"] = f"Verdict: Approve\nBase: main\nBase commit: {base}"
+        planned = self.client.pulls()[0]
+        self.assertTrue(self.client.can_refresh(planned, self.client.issues()))
+
+        # GitHub advances the branch without updating the PR snapshot or preview.
+        self.api.live_bases[20] = "c" * 40
+        self.assertEqual(self.client.pulls()[0], planned)
+        self.assertFalse(self.client.refresh(planned))
+        self.push.assert_not_called()
 
     def test_sync_follows_retarget_and_waits_for_checks_on_the_refresh_sha(
         self,

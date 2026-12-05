@@ -537,6 +537,7 @@ class GhClient:
 query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
+      baseRef { target { oid } }
       potentialMergeCommit { tree { oid } parents(first: 3) { nodes { oid } } }
     }
   }
@@ -557,8 +558,11 @@ query($owner: String!, $name: String!, $number: Int!) {
                 ]
             )
         )
-        pr = data["data"]["repository"]["pullRequest"]
-        preview = (pr or {}).get("potentialMergeCommit")
+        pr = data["data"]["repository"]["pullRequest"] or {}
+        live_base = ((pr.get("baseRef") or {}).get("target") or {}).get("oid")
+        if live_base != pull.base_commit:
+            return None
+        preview = pr.get("potentialMergeCommit")
         if preview is None:
             return None
         parents = [parent["oid"] for parent in preview["parents"]["nodes"]]
@@ -607,8 +611,8 @@ query($owner: String!, $name: String!, $number: Int!) {
 
     def refresh(self, planned: Pull) -> bool:
         """Push a history-only refresh from the fixed preview and expected head."""
-        if not self.can_refresh(planned, self.issues()) or not self._still_current(
-            planned
+        if not self._still_current(planned) or not self.can_refresh(
+            planned, self.issues()
         ):
             return False
         tree = self._tree(planned.head)
