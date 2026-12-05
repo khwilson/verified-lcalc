@@ -63,7 +63,9 @@ private theorem basisFrom (P : T curve) (hP : P ≠ 0) :
 
 private theorem someBasis : Nonempty (Basis curve) := by
   have : Finite (T curve) := Nat.finite_of_card_ne_zero (by rw [card_torsion]; decide)
-  have : Nontrivial (T curve) := (Finite.one_lt_card_iff_nontrivial).mp (by rw [card_torsion]; decide)
+  have : Nontrivial (T curve) := (Finite.one_lt_card_iff_nontrivial).mp (by
+    rw [card_torsion]
+    decide)
   obtain ⟨P, hP⟩ := exists_ne (0 : T curve)
   obtain ⟨b, _⟩ := basisFrom curve P hP
   exact ⟨b⟩
@@ -203,8 +205,8 @@ end
 end ModTwoImage
 
 /-- Check the finite cubic evidence and compare the derived subgroup with the supplied label. -/
-@[expose] public def verifyModTwoImage {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
-    (witness : ModTwoImageWitness) : Except String (ModTwoImageFact curve) := do
+@[expose] public def verifyModTwoImage {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] (witness : ModTwoImageWitness) : Except String (ModTwoImageFact curve) := do
   let fact : ModTwoImageFact curve ← match witness.cubic with
     | .split r s t =>
       if h : ModTwoCubic.splitChecks curve r s t = true then

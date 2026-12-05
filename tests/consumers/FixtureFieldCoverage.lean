@@ -387,7 +387,8 @@ private def auditSample (sample : Sample) : CommandElabM Json := do
     throwError "Unexpected axioms for {sample.proof}: {dependencies}"
   let source := if sample.proof == ``rank37 then "data/witnesses/37a1.json"
     else if sample.proof == ``rank112 then "data/witnesses/112a2.json"
-    else if sample.field == "modell_image" then s!"tests/fixtures/lmfdb/{sample.curve}-mod-two-image.json"
+    else if sample.field == "modell_image" then
+      s!"tests/fixtures/lmfdb/{sample.curve}-mod-two-image.json"
     else if sample.curve == "17.a2" then "tests/fixtures/lmfdb/17.a2-tamagawa.json"
     else if sample.curve == "49.a4" then "tests/fixtures/lmfdb/49.a4-tamagawa.json"
     else if sample.curve == "50.a1" || sample.curve == "50.a3" then

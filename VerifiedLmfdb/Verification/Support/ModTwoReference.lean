@@ -34,8 +34,8 @@ private def lower : GL₂ :=
 private def cycle : GL₂ :=
   ⟨!![0, 1; 1, 1], !![1, 1; 1, 0], by decide, by decide⟩
 
-private theorem eq_closure_of_card {H : Subgroup GL₂} {s : Set GL₂} (h : H ≤ Subgroup.closure s)
-    (hc : Nat.card (Subgroup.closure s) ≤ Nat.card H) : H = Subgroup.closure s := by
+private theorem eq_closure_of_card {H : Subgroup GL₂} {s : Set GL₂}
+    (h : H ≤ Subgroup.closure s) (hc : Nat.card (Subgroup.closure s) ≤ Nat.card H) : H = Subgroup.closure s := by
   apply SetLike.coe_injective
   exact Set.eq_of_subset_of_ncard_le h hc (Set.toFinite _)
 
@@ -65,12 +65,11 @@ theorem fixedFirst (H : Subgroup GL₂) (h : Nat.card H = 2)
   unfold residualImageReferenceGroup
   have hs : {g : GL₂ | galoisMatrixRow g ∈ [(1, 1, 0, 1)]} = {upper} := by
     ext g
-    exact ⟨fun e => galoisMatrixRow_injective (List.mem_singleton.mp e), fun e => e ▸ by decide⟩
+    exact ⟨fun e => galoisMatrixRow_injective (List.mem_singleton.mp e),
+      fun e => e ▸ by decide⟩
   rw [hs]
-  refine eq_closure_of_card ?_ ?_
-  swap
-  · rw [h]
-    exact card_closure_singleton_le upper 2 (by decide) (by decide)
+  have hc := card_closure_singleton_le upper 2 (by decide) (by decide)
+  refine eq_closure_of_card ?_ (by rwa [h])
   intro g hg
   have hm : ∀ m : Mat, m.det ≠ 0 → m *ᵥ ![1, 0] = ![1, 0] →
       m = 1 ∨ m = !![1, 1; 0, 1] := by decide
@@ -86,12 +85,11 @@ theorem cyclicThree (H : Subgroup GL₂) (h : Nat.card H = 3) :
   unfold residualImageReferenceGroup
   have hs : {g : GL₂ | galoisMatrixRow g ∈ [(0, 1, 1, 1)]} = {cycle} := by
     ext g
-    exact ⟨fun e => galoisMatrixRow_injective (List.mem_singleton.mp e), fun e => e ▸ by decide⟩
+    exact ⟨fun e => galoisMatrixRow_injective (List.mem_singleton.mp e),
+      fun e => e ▸ by decide⟩
   rw [hs]
-  refine eq_closure_of_card ?_ ?_
-  swap
-  · rw [h]
-    exact card_closure_singleton_le cycle 3 (by decide) (by decide)
+  have hc := card_closure_singleton_le cycle 3 (by decide) (by decide)
+  refine eq_closure_of_card ?_ (by rwa [h])
   intro g hg
   have hm : ∀ m : Mat, m.det ≠ 0 → m ^ 3 = 1 →
       m = 1 ∨ m = !![0, 1; 1, 1] ∨ m = !![1, 1; 1, 0] := by decide
