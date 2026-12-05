@@ -708,13 +708,14 @@ def _advance(
                         )
                         continue
                     attempted.add(pull)
+                    reviewed_children = client.reviewed_children(pull, pulls)
                     if client.merge(pull):
                         typer.echo(
                             f"PR #{pull.number}: merged approved head {pull.head}"
                         )
                         awaiting_retarget.pop(pull.number, None)
                         awaiting_refresh.pop(pull.number, None)
-                        awaiting_retarget.update(client.reviewed_children(pull, pulls))
+                        awaiting_retarget.update(reviewed_children)
                         break
                     typer.echo(
                         f"skipped PR #{pull.number}: merge prerequisites changed"

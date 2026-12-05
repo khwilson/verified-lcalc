@@ -790,24 +790,40 @@ class MergeTests(unittest.TestCase):
             },
         }
         self.api.pulls.append(child)
+        reviewed_head = "f" * 40
         self.api.trees = {
             parent_head: "1" * 40,
             new_base: "1" * 40,
             old_head: "2" * 40,
             new_head: "2" * 40,
+            reviewed_head: "2" * 40,
         }
         self.api.reviews[19] = [
             dict(
                 self.review,
                 body=f"Verdict: Approve\nBase: queue/parent\nBase commit: {parent_head}",
-                commit_id=old_head,
+                commit_id=reviewed_head,
             )
         ]
         self.api.previews[19] = {
             "tree": {"oid": "2" * 40},
-            "parents": {"nodes": [{"oid": new_base}, {"oid": old_head}]},
+            "parents": {"nodes": [{"oid": parent_head}, {"oid": old_head}]},
         }
         self.reviewed_merge_tree.return_value = "2" * 40
+
+        def advance_live_base(method: str, path: str) -> None:
+            if method == "PUT" and path == f"repos/{REPO}/pulls/20/merge":
+                # Retargeting changes the live ref before GitHub's PR list catches up.
+                self.api.live_bases[19] = new_base
+
+        self.api.hook = advance_live_base
+        before_merge = self.client.pulls()
+        self.assertEqual(
+            self.client.reviewed_children(before_merge[0], before_merge),
+            {
+                19: "queue/parent",
+            },
+        )
         ticks = 0
 
         def tick(_delay: float) -> None:
@@ -817,6 +833,7 @@ class MergeTests(unittest.TestCase):
                 child.update(
                     baseRefName="main", baseRefOid=new_base, mergeStateStatus="BEHIND"
                 )
+                self.api.previews[19]["parents"]["nodes"][0]["oid"] = new_base
             elif ticks == 2:
                 child.update(headRefOid=new_head, mergeStateStatus="CLEAN")
                 self.api.previews[19]["parents"]["nodes"][1]["oid"] = new_head
