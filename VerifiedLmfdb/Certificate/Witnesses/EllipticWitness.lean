@@ -33,7 +33,7 @@ structure ThreeRootRealPeriodWitness where
   steps : ℕ
   /-- Number of fractional bits for outward dyadic rounding. -/
   precisionBits : ℕ
-  deriving Repr
+  deriving Repr, DecidableEq
 
 /-- The single input record for elliptic-curve certification. `none` means that
 no data of that kind was supplied; `some []` is an explicitly supplied empty
