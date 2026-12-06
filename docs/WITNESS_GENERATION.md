@@ -349,6 +349,14 @@ Fact inputs, the prerequisite witness inputs, and the rule Python uses to select
 A knowl can expose more than one route. Shared preparation, such as factoring the
 discriminant or isolating the roots of the two-division cubic, can serve several routes.
 
+Start every witness-generation issue with an **Interface** section. For each route,
+give its identifier and output Fact, the proposed `generate_*` signature and
+return value, and the existing or proposed `verify*` signature. Label inputs as
+checked Facts, prerequisite witnesses, or ordinary parameters. State which inputs
+must concern the same curve or indexed points, how the CLI selects the route, and
+which stored evidence the route can reuse. Then document the generation and proof
+strategy and give a replay target for acceptance.
+
 - **Fact inputs** correspond to actual Lean Facts. For example, an analytic-rank
   generator uses the checked value from `RootNumberFact` for its sign input.
   The Fact comes from a prior Lean check or a supplied Lean proof attachment. Python
@@ -448,7 +456,7 @@ runs an explicitly selected basis generator once for multiple dependents.
 
 ### Planned incremental runs
 
-Use the existing witness store as the checkpoint and evidence source. A
+Use the existing SQLite witness store as the checkpoint and evidence source. A
 single-curve producer can opt in with the same `--database PATH` option used
 by `store populate`. Track progress per curve and requested knowl. A run can
 stop after saving generated evidence and later resume from those witnesses.
