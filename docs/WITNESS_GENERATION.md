@@ -122,8 +122,9 @@ The class decides how generation works, and what we can promise.
 
 1. Capture and replay: unchanged.
 2. Join and validate rows: unchanged.
-3. Plan. Order the knowls by the prerequisite graph in
-   `web/certificates/field-dependency-roadmap.json`. Minimality comes before local data.
+3. Plan. Choose the generation routes for this run. Order selected routes by their
+   prerequisites, using the graph in `web/certificates/field-dependency-roadmap.json`.
+   Reuse available prerequisite evidence. Minimality comes before local data.
    The `a_p` route needs local minimality and the coefficient evidence. It does not need a
    global conductor certificate. The conductor claim is a separate route that needs the
    local reduction transcripts and a modular realization.
@@ -134,8 +135,8 @@ The class decides how generation works, and what we can promise.
 5. Verify with `certify_ec`. Dispatch on the supplied witness or proof attachment,
    run the corresponding Lean verifier, and publish the checked Fact.
 6. Report. Each knowl ends in exactly one status: `verified`, `generation_failed` (with a
-   reason), `rejected_by_checker`, `not_attempted` (missing prerequisite, no generator
-   yet, or a route that needs a Lean proof attachment, see below) or `claim_only` (no
+   reason), `rejected_by_checker`, `not_attempted` (route excluded, missing prerequisite,
+   no generator yet, or a required Lean proof attachment) or `claim_only` (no
    certificate theory yet: class 4, and the class 3 cases listed there).
 
 `verified` means the typed per-knowl certificate field is present in the `certify_ec`
@@ -368,6 +369,25 @@ discriminant implementation already has both witness shapes.
 [Lean primality routes](../VerifiedLmfdb/Verification/PrattMinimality.lean) ·
 [Python discriminant routes](../src/verified_lmfdb/produce/knowl.py)
 
+### Route selection and prerequisite reuse
+
+Route selection controls which generators may run. Resolve each prerequisite from
+supplied or saved evidence for the same curve and, where relevant, the same indexed
+points. Reuse that evidence before scheduling a generator. When a route needs a
+checked Fact, establish it by replay or use the supplied Lean proof attachment.
+An exclusion disables the generator while leaving its available evidence usable.
+
+A route may schedule a separate prerequisite generator only when that producer is
+also selected for the run. Order those selected producers by their dependencies.
+If no reusable evidence exists and the producer is outside the selection, report
+the downstream route as `not_attempted` with the missing prerequisite. An
+alternative selected route remains eligible if its own prerequisites are available.
+
+For example, a rank-one regulator route can consume a saved Mordell–Weil basis
+witness for the same point. Basis generation is opt-in. Select the basis route as
+well when the run should generate that witness. The same rule applies when
+requesting several knowls in bulk.
+
 ### Python layout
 
 Mirror Lean's `Verification/` module layout in
@@ -392,15 +412,25 @@ result. The generation functions return the evidence for that replay.
 ### Planned CLI access
 
 Use `verified-lmfdb produce knowl KNOWL INPUT --output PATH` as the entry
-point for a single knowl. Extend it with `--route ROUTE` to request a specific
-generation route. With automatic selection, the command uses the registered routes
-and their prerequisites. For example, the existing `--pratt` option can also
-be exposed as the discriminant's `pratt` route.
+point for a single knowl. Use the same route selection options for this command
+and the bulk producers.
 
-Add `verified-lmfdb produce routes [KNOWL]` for discovery. List the
-registered route names, their output Fact, their Fact and witness inputs, and
-whether the CLI can replay the required proof attachments. The single-knowl
-command and bulk producers should use the same registry and selection rules.
+- Repeat `--route ROUTE` to select an explicit set of eligible generator routes,
+  including any prerequisite producers desired for this run. Omission uses the
+  command's default selection.
+- Repeat `--skip-route ROUTE` to remove routes from the selection, including
+  routes in the default set. Exclusions take precedence. Available witness data
+  and checked Facts can still be reused.
+- Use `verified-lmfdb produce routes [KNOWL]` to discover stable route identifiers,
+  output Facts, Fact and witness inputs, and whether each route can replay the
+  required proof attachments. Within a single knowl, an unambiguous short route
+  name can be used, such as `--route pratt` for the discriminant. The existing
+  `--pratt` option can select that same route.
+
+Record the effective selection, the chosen route, and any missing prerequisite
+in the production report. Test that the regulator route reuses a saved basis
+with saturation excluded, reports a missing basis when evidence is absent, and
+runs an explicitly selected basis generator once for multiple dependents.
 `certify_ec` remains the Lean entry point for every supported witness.
 [Existing CLI entry points](../src/verified_lmfdb/cli.py)
 
