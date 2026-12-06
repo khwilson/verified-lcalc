@@ -45,6 +45,8 @@ structure Path where
   scope : String
   /-- Relative name of the checked fact used by certificate assembly, if routed here. -/
   fact : Option Name := none
+  /-- Whether this route supplies a verifier to the primary field lookup. -/
+  primaryChecker : Bool := true
   deriving Repr
 
 /-- One table-qualified column in the EC/Q schema. -/
@@ -62,11 +64,11 @@ structure Column where
 private def checkedPath (json : List String) (claim : List Name) (check : Name)
     (output : List Name) (scope : String) (prerequisites : List Name := [])
     (verify : Name := vl[`CertifyEC.certifyStoredInvariants])
-    (fact : Option Name := none) : Path :=
-  ⟨json, claim, some check, some verify, output, prerequisites, scope, fact⟩
+    (fact : Option Name := none) (primaryChecker : Bool := true) : Path :=
+  ⟨json, claim, some check, some verify, output, prerequisites, scope, fact, primaryChecker⟩
 
 private def reportPath (json : List String) (claim : List Name) (scope : String) : Path :=
-  ⟨json, claim, none, none, [], [], scope, none⟩
+  ⟨json, claim, none, none, [], [], scope, none, false⟩
 
 private def aliases (path : Path) (container : String) : List Path :=
   [path, { path with json := container :: path.json }]
@@ -421,11 +423,20 @@ private def stored : List Route :=
       "Enclosure of the Euclidean covolume of the minimal normalized complex period lattice."
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `period_geometry_fact),
-    flat ["mwbsd"] "gens" vl[`EllipticWitness.generatorCoordinates] `generators.points_on_curve
-      [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
-        vl[`MwGeneratorsFact.correct]]
-      "Ordered rational affine points with curve membership."
-      (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
+    ⟨["mwbsd"], "gens", [
+      checkedPath ["gens"] [vl[`EllipticWitness.generatorCoordinates]]
+        `generators.points_on_curve
+        [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
+          vl[`MwGeneratorsFact.correct]]
+        "Ordered rational affine points with curve membership."
+        (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
+      checkedPath ["gens"] [vl[`EllipticWitness.generatorCoordinates]]
+        `mordell_weil_saturation_valid
+        [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
+          vl[`MwGeneratorsFact.basis], vl[`MordellWeilBasisFact.correct]]
+        "The supplied point classes form a basis of the rational points modulo torsion."
+        [vl[`IntegralCurveProofs.mordellWeilSaturation]]
+        (verify := vl[`CertifyEC.certifyMordellWeilBasis]) (primaryChecker := false)]⟩,
     flat ["mwbsd"] "heights" vl[`EllipticWitness.canonicalHeights] `heights_report_matches
       [vl[`EllipticCertificate.canonicalHeight], vl[`CanonicalHeightFact.correct]]
       "Canonical height enclosures for the actual submitted generators in order."
@@ -908,7 +919,9 @@ private def checkers : NameMap Name :=
   allPaths.foldl (fun result path =>
     match path.claim, path.verify with
     | [.str receiver field], some checker =>
-      if receiver == vl[`EllipticWitness] then result.insert (.mkSimple field) checker else result
+      if path.primaryChecker && receiver == vl[`EllipticWitness] then
+        result.insert (.mkSimple field) checker
+      else result
     | _, _ => result) {}
 
 private def outputFacts : NameMap Name :=

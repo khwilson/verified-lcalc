@@ -23,6 +23,8 @@ public import TauCeti.NumberTheory.QuadraticOrder.Basic
 public import TauCeti.AlgebraicGeometry.EllipticCurve.PointCount
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Data.PNat.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.NumberTheory.FundamentalDiscriminant
 public import Mathlib.RingTheory.AdjoinRoot
 
@@ -86,6 +88,36 @@ namespace VerifiedLmfdb
 open EllipticCurve TauCeti
 
 /-! ## Integral and rational points -/
+
+/-- Finite observations used to certify saturation at a single prime. -/
+structure MordellWeilPrimeWitness {W : WeierstrassCurve ℚ} [W.IsElliptic]
+    {n : ℕ} (points : Fin n → W.toAffine.Point) (p : ℕ) where
+  /-- The number of coordinates in the finite observation space. -/
+  dimension : ℕ
+  /-- A homomorphism from the rational points modulo torsion to a group killed by `p`.
+  A caller may obtain it from good reduction followed by finite quotient coordinates. -/
+  observe : W.toAffine.PointModTorsion →+ (Fin dimension → ZMod p)
+  /-- The observed column for each supplied point. -/
+  images : Matrix (Fin dimension) (Fin n) (ZMod p)
+  /-- The submitted matrix records the actual observations. -/
+  images_correct : ∀ i j, images i j = observe (Submodule.Quotient.mk (points j)) i
+  /-- A candidate left inverse to check over `ZMod p`. -/
+  leftInverse : Matrix (Fin n) (Fin dimension) (ZMod p)
+
+/-- Global prerequisites and finite observations for a saturation certificate. -/
+structure MordellWeilSaturationWitness {W : WeierstrassCurve ℚ} [W.IsElliptic]
+    {n : ℕ} (points : Fin n → W.toAffine.Point) where
+  /-- A nonzero common multiple of the orders in the quotient by the submitted span. -/
+  indexMultiple : ℕ+
+  /-- Multiplication by this integer lands in the submitted span on the full quotient by torsion. -/
+  annihilates : ∀ x : W.toAffine.PointModTorsion,
+    (indexMultiple : ℕ) • x ∈ Submodule.span ℤ (Set.range
+      (fun i : Fin n => (Submodule.Quotient.mk (points i) : W.toAffine.PointModTorsion)))
+  /-- Independence of the submitted classes over ℤ. -/
+  independent : LinearIndependent ℤ
+    (fun i : Fin n => (Submodule.Quotient.mk (points i) : W.toAffine.PointModTorsion))
+  /-- Observations are required at every prime divisor of the supplied index multiple. -/
+  prime : (p : (indexMultiple : ℕ).primeFactors) → MordellWeilPrimeWitness points p.val
 
 /-! ## Rational torsion -/
 

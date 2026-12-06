@@ -60,9 +60,13 @@ under `input_provenance`. A rejected claim leaves the destination untouched.
 | `tamagawa_product` | Lean multiplies the checked intrinsic local factors when their primes cover the checked bad-prime list exactly once. The factor-one route also works directly from the complete discriminant-prime list. The product is 2 on 17.a2. |
 | `num_int_pts` | If the reduction modulo 2, 3 or 4 has no affine solutions, there are no integral points. In other cases, listed points and checked fibers can supply a lower bound. Exact positive counts require an exhaustion proof. |
 
-The Mordell–Weil generator check continues to prove membership of the
-submitted rational points. A proof of a basis, saturation, or exact algebraic
-rank requires separate evidence.
+The Mordell–Weil generator check proves membership of the submitted rational
+points. Supply a Lean `with_proofs` attachment in `mordellWeilSaturation`
+to check a basis modulo torsion. That attachment pairs the checked point
+family with a proved index multiple and observations at every prime that
+divides it. The resulting optional basis is available in the free family
+under `Name.certificate.mwGenerators`. See the
+[Mordell–Weil evidence guide](ALGEBRAIC_RANK.md#saturation-of-a-full-rank-family).
 
 The result can be checked again with `certify_ec MyCurve from_json "witness.json"`
 from a Lean file adjacent to the output.
