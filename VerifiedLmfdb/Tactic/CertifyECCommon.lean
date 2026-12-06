@@ -54,6 +54,10 @@ deriving instance ToExpr for IsogenyEdgeClaim
 deriving instance ToExpr for AdelicGeneratorsClaim
 deriving instance ToExpr for TorsionGrowthFieldClaim
 deriving instance ToExpr for CanonicalHeightsClaim
+deriving instance ToExpr for HeightDuplicationIdentity
+deriving instance ToExpr for CanonicalHeightGapWitness
+deriving instance ToExpr for CanonicalHeightDoublingRow
+deriving instance ToExpr for CanonicalHeightDoublingWitness
 deriving instance ToExpr for Sum
 deriving instance ToExpr for ModTwoCubicWitness
 deriving instance ToExpr for ModTwoImageWitness

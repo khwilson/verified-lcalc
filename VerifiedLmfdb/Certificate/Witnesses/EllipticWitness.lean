@@ -165,6 +165,8 @@ structure EllipticWitness where
   torsionGrowthFactors : Option (List ℕ) := none
   /-- Reported canonical heights in the order of `generatorCoordinates`. -/
   canonicalHeights : Option CanonicalHeightsClaim := none
+  /-- Exact doubling and height-gap evidence for the submitted canonical heights. -/
+  canonicalHeightDoubling : Option CanonicalHeightDoublingWitness := none
   /-- Stored regulator value and any explicit error evidence. -/
   regulator : Option RegulatorClaim := none
   /-- Reported minimum degree of the modular parametrization. -/

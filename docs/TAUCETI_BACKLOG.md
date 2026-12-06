@@ -477,6 +477,9 @@ The certificate command checks a supplied enclosure against
 `WeierstrassCurve.Affine.Point.canonicalHeight` in the logarithmic
 x-coordinate normalization. The 37.a1 fixture proves one such enclosure
 using an upper bound for the doubling map and exact evaluation at 8P.
+The rational JSON route in `Verification/CanonicalHeight.lean` proves a
+uniform gap from two checked duplication identities. It covers infinity and
+torsion and requires ellipticity of the supplied integral equation.
 
 The reusable target is an explicit, computable nonnegative bound depending
 on an integral nonsingular Weierstrass equation over ℚ for
@@ -488,6 +491,10 @@ canonical-height doubling law. An explicit uniform bound then gives an
 error divided by `4^n` when enclosing the height using the naive height of
 `2^n • P`. Include points at infinity, torsion, and nonminimal equations
 in the specification unless a particular bound explicitly assumes minimality.
+An upstream API can expose the projective duplication height bound separately
+from the curve-specific witness format. The pinned revision uses
+`Point.tendsto_naiveHeight_two_pow_nsmul_div_four_pow` and does not expose the
+explicit Tate-limit API listed above.
 
 ## TC-20 — complex period area and Faltings ratio
 

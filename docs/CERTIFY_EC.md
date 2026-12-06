@@ -956,12 +956,25 @@ through `Name.certificate.adelicGenerators`.
 Use the LMFDB `ec_mwbsd` fields `gens` and `heights` together. The height
 array accepts exact decimal numbers, decimal strings, and Sage real-literal
 objects. An optional `"heights_evidence":{"errors":[...]}` supplies explicit
-absolute error radii in generator order. Attach `IntegralCurveProofs.canonicalHeights`
-with the indexed Lean proofs for those points, centers, and optional radii.
+absolute error radii in generator order. Supply `canonical_height_doubling` for
+finite replay or attach `IntegralCurveProofs.canonicalHeights` with the indexed
+Lean proofs for those points, centers, and optional radii.
 `Name.certificate.canonicalHeight` exports the enclosures for the checked
 `gens` points. The submitted digits alone supply no error estimate. The height
 is the BSD normalization, the limit of the logarithmic x-coordinate height of
 the doubled points divided by the corresponding powers of four.
+
+The `canonical_height_doubling` object has `gap` and `points` fields. `gap`
+contains `x_identity` and `z_identity`. Each identity gives the four coefficients
+of `numerator_multiplier` and `denominator_multiplier` in increasing powers of
+the numerator coordinate, and a positive `constant`. Lean checks that the
+linear combination of the quartic duplication coordinates equals the specified
+constant times the seventh power of the relevant coordinate. Each `points` entry
+gives `start`, `doublings`, `doubles`, `precision_bits` and `terms`. Coordinates
+are exact rational pairs, and an entry of `null` in `doubles` denotes infinity.
+The command checks the starting points and every double in generator order,
+bounds the final naïve height, and checks that the requested radius contains
+the resulting canonical-height interval. Omit the witness to use an attached proof.
 
 Place one native `ec_torsion_growth` row under the JSON key `torsion_growth`.
 For example, the row for `y² = x³ + x` over ℚ(i) has
