@@ -364,12 +364,6 @@ def SzpiroRatioFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChange
   ⟨source, ⟨source.one_lt_conductor, source.error_nonneg, source.within_error⟩⟩
 
 /-- Construct the public Fact from existing checked evidence. -/
-def AnalyticShaOrderFact.ofEvidence {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic]
-    (source : RoundedAnalyticShaFact curve) : AnalyticShaOrderFact curve :=
-  ⟨source, ⟨source.value_pos, source.rounds, fun ps _ => ps.property⟩⟩
-
-/-- Construct the public Fact from existing checked evidence. -/
 def MinimalTwistFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
     (source : MinimumQuadraticTwistEvidence curve) : MinimalTwistFact curve :=
   ⟨source, ⟨source.minimum.minimal, source.minimum.conductor_minimal⟩⟩

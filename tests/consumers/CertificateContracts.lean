@@ -28,7 +28,6 @@ open VerifiedLmfdb Lean Elab Command
 #check RealPeriodFact
 #check TamagawaProductFact
 #check AnalyticShaFact
-#check RoundedAnalyticShaFact
 #check PadicRegulatorClaim
 #check StoredPadicRegulatorEvidence
 #check StoredPadicRegulatorFact.contains
@@ -213,7 +212,7 @@ run_cmd do
     `VerifiedLmfdb.Verification.Support.SerreRecipe,
     `VerifiedLmfdb.Verification.Support.Arithmetic,
     `VerifiedLmfdb.Verification.KnowlFacts,
-    `VerifiedLmfdb.Verification.Support.BSDQuotient,
+    `VerifiedLmfdb.Verification.AnalyticSha,
     `VerifiedLmfdb.Verification.Support.CheckedElliptic,
     `VerifiedLmfdb.Verification.Support.EllipticWitness,
     `VerifiedLmfdb.Verification.Support.SerreInvariants,

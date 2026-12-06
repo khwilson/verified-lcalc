@@ -293,7 +293,5 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
   tamagawaProduct : Option (TamagawaProductFact curve) := none
   /-- Checked analytic BSD quotient enclosure under explicit modular realizations. -/
   analyticSha : Option (AnalyticShaFact curve) := none
-  /-- Checked rounded analytic quotient and any verified prime support. -/
-  roundedAnalyticSha : Option (AnalyticShaOrderFact curve) := none
 
 end VerifiedLmfdb

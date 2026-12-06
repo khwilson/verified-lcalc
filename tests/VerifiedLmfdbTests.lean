@@ -10,6 +10,7 @@ public import VerifiedLmfdbTests.Fixtures.OneRootRealPeriod
 public import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
 public import VerifiedLmfdbTests.Fixtures.BSDTamagawa
 public import VerifiedLmfdbTests.Fixtures.BSDSha
+public import VerifiedLmfdbTests.Fixtures.AnalyticSha
 public import VerifiedLmfdbTests.Fixtures.DegreeTwoIsogeny
 public import VerifiedLmfdbTests.Fixtures.ExtensionData
 public import VerifiedLmfdbTests.Fixtures.IsogenyClass

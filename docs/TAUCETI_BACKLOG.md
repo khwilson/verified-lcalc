@@ -977,3 +977,23 @@ Fact; squarefreeness also consumes the already validated factorization. Consecut
 coefficients reuse `coefficients_of_minimal_witness` and its proved local conditions;
 prime coefficients and potential reduction reuse their existing finite soundness APIs.
 No additional mathematical theorem or compatibility axiom is introduced by this routing.
+
+## TC-34 — full BSD at analytic order zero and one
+
+Replace the opt-in assumption in `Assumptions.LowRankFullBSD` with a theorem
+for a nonsingular Weierstrass curve over `ℚ`. Its input is a continuation of
+the curve's actual coefficient L-series on an open connected domain
+containing 1 and a proof that the order there is at most one. Its output is
+TauCeti's `BirchSwinnertonDyer` predicate and finiteness of Sha, using the
+bundle's finiteness field once the TauCeti pin includes it.
+
+Theorem 1.1 of *Exact Birch–Swinnerton-Dyer Formula from Low Selmer Corank*
+uses the full `q`-power Selmer corank at a prime `q`. Formalize the forward
+Gross–Zagier–Kolyvagin comparison and finiteness of Sha (TC-14), then use the
+Kummer exact sequence to identify that corank with the Mordell–Weil rank.
+Track the full real Néron period, the canonical height pairing with the
+pairing normalized by half of its polarization, the intrinsic Tamagawa
+product, and the normalized Taylor coefficient in
+`WeierstrassCurve.bsdQuotient` and `BirchSwinnertonDyer`.
+[OpenAI preprint](https://github.com/openai/math/blob/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026/exact-bsd-low-selmer-corank.pdf)
+[Pinned TauCeti BSD statement](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/BirchSwinnertonDyer/Statement.lean)
