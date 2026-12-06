@@ -28,8 +28,9 @@ for one matching Witness per knowl is superseded by the constructor design below
 
 ## Terminology
 
-* A **Fact** is a checked output: data and one `correct` field stating its
-  mathematical specification, indexed by the curve and any explicit realization.
+* A **Fact** is a checked output. It carries data and an aggregate `correct`
+  proof of its mathematical specification, indexed by the curve and any explicit
+  realization. It may also carry named proofs of individual guarantees.
 * **Raw input** contains proposed values, transcripts and references to shared
   inputs. Parsing constructs this data without establishing mathematical claims.
 * A **verification constructor** constructs a Fact from supplied data and checked
@@ -46,6 +47,29 @@ a `correct` projection. Project support slots and proof attachments can carry
 their existing indexed evidence structures.
 Transcripts are supplied once, checked once, and their named results are reused.
 Constructors consume already established Facts where appropriate.
+
+### Conjunctive correctness
+
+The maintainer approved optional named proof fields alongside `correct` on
+2026-12-06. New or revised Facts may use these fields to expose individual
+guarantees. Existing Facts may retain their current representation. When a Fact
+carries a single proof field, consumers can use named projection theorems in
+`Verification/` to obtain the component proofs of a conjunction.
+
+If a Fact stores the components of a conjunction as named proof fields, Lean's
+`type_of%` can refer to their proposition types in `correct`. The verification
+constructor can assemble the aggregate proof from the same component proofs.
+For example, a local Tamagawa Fact can use the following proof fields.
+
+```lean
+  kodaira_eq :
+    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
+    (curve.baseChange ℚ).reductionSymbol (RationalLocalRing (prime : ℕ)) = symbol
+  tamagawa_eq :
+    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
+    (curve.baseChange ℚ).tamagawaNumberAt (rationalPlace (prime : ℕ)) = value
+  correct : (type_of% kodaira_eq) ∧ (type_of% tamagawa_eq)
+```
 
 ## Layering rule: `Certificate` holds data, Props and approved specifications
 

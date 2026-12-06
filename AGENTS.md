@@ -77,11 +77,17 @@
   membership or bound type for partial evidence.
 - Organize checked Facts by LMFDB knowl, as specified in
   [the knowl-keyed certificate design](docs/KNOWL_KEYED_CERTIFICATE.md). Each knowl
-  has one Fact structure containing its data and a single `correct` field. Columns
-  sharing a knowl are fields of one Fact; columns with no knowl keep column-named
-  types. Facts live in one module and the certificate has one optional field per
+  has one Fact structure containing its data and an aggregate `correct` proof.
+  Columns sharing a knowl are fields of one Fact; columns with no knowl keep
+  column-named types. Facts live in one module and the certificate has one optional field per
   knowl. Per-prime knowls hold rows with their own `correct` and exhaustive bad-prime
   coverage. Document data/proof fields and inductive constructors.
+- The maintainer approved optional named proof fields on 2026-12-06. A Fact may
+  carry them alongside its aggregate `correct` proof. For conjunctive
+  specifications, `type_of%` can refer to the named fields' propositions when
+  stating `correct`. The verification constructor can assemble `correct` from
+  the same component proofs. Existing Facts may keep their current fields and
+  expose individual guarantees with named projection theorems.
 - Maintainer-approved constructor design (2026-12-03): parsing produces ordinary
   untrusted data. Store curves/transcripts once, establish shared prerequisite
   Facts during verification, and pass them to verification constructors. A Fact
