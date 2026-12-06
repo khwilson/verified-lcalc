@@ -147,3 +147,41 @@ All command failures roll back generated declarations. All accepted point and
 rank theorems are audited against standard Lean axioms only. Compilation makes
 them importable from `.olean` files; `CertifiedECPointsConsumer.lean` checks that
 reuse path.
+
+
+## Saturation of a full-rank family
+
+The optional `IntegralCurveProofs.mordellWeilSaturation` attachment pairs a
+checked generator family with a `MordellWeilSaturationWitness` for those points.
+The witness supplies linear independence of their images in TauCeti's
+`PointModTorsion` and a positive integer `indexMultiple` that annihilates the
+quotient by their span. It can be the actual index, a proved multiple of it,
+or a positive integer with a direct proof that multiplying every point
+class by it lands in the span. A numerical upper bound alone does not
+identify the possible prime divisors. If the finite index is proved at
+most `B`, the factorial `B!` gives a multiple covering all possibilities.
+
+For each prime divisor, supply checked observations into a product of
+copies of `ZMod p` and a proposed left inverse to the matrix of observed
+point classes. At a prime of good reduction, the observation can be formed
+from the reduction homomorphism and characters of the finite residue
+group that kill both its `p`-multiples and the reductions of rational
+torsion. Combining observations from several good primes is allowed.
+Lean compares the matrix with the supplied homomorphism and checks the
+left-inverse identity. The type of the witness requires coverage of every
+prime divisor of the index multiple.
+
+`Name.certificate.mwGenerators` exposes the basis in its free family's
+`basis` field. The basis vectors are the classes of the same points in
+source order. When both raw coordinates and saturation evidence are
+supplied, the command checks agreement before attaching the basis. A
+coordinate-only submission still yields checked curve membership. Use
+a Lean `noncomputable section` for attachments built using classical
+point choices or noncomputable reduction maps.
+
+The rank-one regression uses TauCeti's proved equivalence of the rational
+points of `y² = x³ - x + 1` with `ℤ`. Its observation is reduction of that
+integer coordinate modulo two. The inverse image of one passes and the
+inverse image of two fails the same check. A producer for a named generator
+still needs independent index-bound and reduction evidence for the point
+it submits.
