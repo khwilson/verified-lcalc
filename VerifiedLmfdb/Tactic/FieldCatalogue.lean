@@ -439,8 +439,8 @@ private def stored : List Route :=
         (verify := vl[`CertifyEC.certifyMordellWeilBasis]) (primaryChecker := false)]⟩,
     flat ["mwbsd"] "heights" vl[`EllipticWitness.canonicalHeights] `heights_report_matches
       [vl[`EllipticCertificate.canonicalHeight], vl[`CanonicalHeightFact.correct]]
-      "Canonical height enclosures for the actual submitted generators in order."
-      [vl[`IntegralCurveProofs.canonicalHeights]]
+      "Canonical height enclosures for the ordered generators from a checked doubling trace or an attached proof."
+      [vl[`EllipticWitness.generatorCoordinates]]
       (verify := vl[`CertifyEC.certifyExtensionData]) (fact := some `canonical_heights_fact),
     flat ["mwbsd"] "ngens" vl[`EllipticWitness.generatorCount] `generators.count_valid
       [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
@@ -676,6 +676,12 @@ private def enclosureEvidence : List Path :=
 /-- Project JSON extensions outside the stored LMFDB schema. -/
 def extensions : List Path :=
   [
+    checkedPath ["canonical_height_doubling"] [vl[`EllipticWitness.canonicalHeightDoubling]]
+      `canonical_height_doubling_valid
+      [vl[`EllipticCertificate.canonicalHeight], vl[`CanonicalHeightFact.correct]]
+      "Canonical-height enclosures from a checked height gap and exact ordered doubles."
+      [vl[`EllipticWitness.generatorCoordinates], vl[`EllipticWitness.canonicalHeights]]
+      (verify := vl[`verifyCanonicalHeightDoubling]) (fact := some `canonical_heights_fact),
     checkedPath [] [vl[`IntegralCurveProofs.modularParametrization]]
       `modular_parametrization_evidence
       [vl[`EllipticCertificate.modularParametrization], vl[`ModularParametrizationFacts.degree_eq]]

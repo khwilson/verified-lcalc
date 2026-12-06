@@ -255,6 +255,13 @@ error radius.
   using its dyadic logarithm bounds. For `j = 0` or `1728` the value is undefined.
 - **Proof attachments.** Real period needs `IntegralCurveProofs.realPeriod`.
   Stable and unstable Faltings heights need `IntegralCurveProofs.periodGeometry`.
+  For canonical heights, `produce.canonical_height.generate_canonical_height` proposes
+  the Bézout identities and exact ordered doubles for `canonical_height_doubling`.
+  The public checker uses the submitted `heights` and radii to check containment.
+  The caller provides the exact equation, rational points, doubling counts and
+  binary precision. The generator omits a proposal if the coordinates or traces
+  exceed the JSON reader's limits. This route only requires point membership on the
+  submitted curve.
   The analytic BSD quotient needs `IntegralCurveProofs.analyticSha` together
   with the corresponding period, leading coefficient, regulator and other BSD
   inputs. The regulator JSON route needs an independently checked algebraic

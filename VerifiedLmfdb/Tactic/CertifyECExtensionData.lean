@@ -6,6 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Tactic.CertifyECCommon
+public import VerifiedLmfdb.Verification.CanonicalHeight
 public import VerifiedLmfdb.Verification.Support.ExtensionData
 import Mathlib.Data.List.OfFn
 
@@ -92,10 +93,27 @@ private def certifyCanonicalHeights (base : Name) (proofs : Option Ident) : Comm
         errors.length == ($coordinates).length &&
           errors.all (fun radius => decide (0 ≤ radius))) = true))
     (← `(by decide +kernel))
+  let points := rootIdent (base ++ `generators.point)
+  let outputName ← catalogueFactName base `canonicalHeights
+  let fact := rootIdent outputName
+  if let some witness ← optionalInput (base ++ `witness) `canonicalHeightDoubling then
+    let verified ← `(verifyCanonicalHeightDoubling $points $witness
+      (fun i ↦ ($report).reported[i.val]?.getD 0)
+      (fun i ↦ (($report).errors.getD [])[i.val]?.getD 0))
+    let valid := rootIdent (base ++ `canonical_height_doubling_valid)
+    checked (base ++ `canonical_height_doubling_valid) (← `(($verified).toOption.isSome = true))
+      (← `(by decide +kernel))
+    emit (← `(def $fact : CanonicalHeightFacts $points :=
+      (($verified).toOption.get $valid).toCanonicalHeightFacts))
+    checked (base ++ `heights_report_matches)
+      (← `(List.ofFn ($fact).reported = ($report).reported ∧
+        ($report).errors.getD (List.ofFn ($fact).error) = List.ofFn ($fact).error))
+      (← `(by constructor <;> first | rfl | decide +kernel))
+    auditAxioms outputName
+    return
   let some evidence ← attachedFact proofs `canonicalHeights |
     logInfo m!"Unverified {base} heights: supply proved canonical height enclosures"
     return
-  let points := rootIdent (base ++ `generators.point)
   let onCurve := rootIdent (base ++ `generators.points_on_curve)
   let equal := rootIdent (base ++ `heights_points_match)
   checked (base ++ `heights_points_match)
@@ -106,8 +124,6 @@ private def certifyCanonicalHeights (base : Name) (proofs : Option Ident) : Comm
     (← `(List.ofFn ($evidence).2.reported = ($report).reported ∧
       ($report).errors.getD (List.ofFn ($evidence).2.error) = List.ofFn ($evidence).2.error))
     (← `(by constructor <;> first | rfl | decide +kernel))
-  let outputName ← catalogueFactName base `canonicalHeights
-  let fact := rootIdent outputName
   emit (← `(def $fact : CanonicalHeightFacts $points :=
     CanonicalHeightFacts.ofPointListEq
       (source := ($evidence).1) (target := ⟨($coordinates).length, $points⟩)

@@ -215,6 +215,7 @@ lean_lib RegressionTests where
     .one `consumers.Additive,
     .one `consumers.AdelicInfrastructure,
     .one `consumers.BSDFields,
+    .one `consumers.CanonicalHeight,
     .one `consumers.CatalogueAnalyticRank,
     .one `consumers.CertificateCompatibility,
     .one `consumers.CertificateContracts,

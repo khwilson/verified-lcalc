@@ -165,6 +165,33 @@ def rationalValue (j : Json) : Except String Rat := do
     if value.contains '/' then rational j else return (← integer j : Int)
   | _ => return (← integer j : Int)
 
+/-- Decode the shared gap identities and ordered exact doubling traces. -/
+def canonicalHeightDoublingWitness (j : Json) : Except String CanonicalHeightDoublingWitness := do
+  let identity (j : Json) : Except String HeightDuplicationIdentity := do
+    let coefficients (key : String) := do
+      (← array (← field j key) 4).toList.mapM integer
+    return ⟨← coefficients "numerator_multiplier", ← coefficients "denominator_multiplier",
+      ← nonnegativeInteger (← field j "constant")⟩
+  let coordinates (j : Json) : Except String (ℚ × ℚ) := do
+    let values ← array j 2
+    unless values.size == 2 do throw "Expected two rational coordinates"
+    return (← rationalValue values[0]!, ← rationalValue values[1]!)
+  let gap ← field j "gap"
+  let xIdentity ← identity (← field gap "x_identity")
+  let zIdentity ← identity (← field gap "z_identity")
+  let points ← (← array (← field j "points") 256).toList.mapM fun row => do
+    let start ← coordinates (← field row "start")
+    let doublings ← nonnegativeInteger (← field row "doublings")
+    let doubles ← (← array (← field row "doubles") 256).toList.mapM fun point =>
+      if point == .null then pure none else some <$> coordinates point
+    let precisionBits ← nonnegativeInteger (← field row "precision_bits")
+    let terms ← nonnegativeInteger (← field row "terms")
+    unless 0 < precisionBits && precisionBits ≤ 512 do
+      throw "Canonical-height precision must be between 1 and 512 bits"
+    unless terms ≤ 256 do throw "Too many canonical-height logarithm terms"
+    return ⟨start, doublings, doubles, precisionBits, terms⟩
+  return ⟨⟨xIdentity, zIdentity⟩, points⟩
+
 /-- Decode the submitted case and its exact rational roots or optional reduction prime. -/
 def modTwoImageWitness (j : Json) : Except String ModTwoImageWitness := do
   let label ← j.getObjValAs? String "label"
@@ -573,6 +600,8 @@ def decode (j : Json) : Except String EllipticWitness := do
     optionalData row "torsion").mapM fun value => do
       (← array value 256).toList.mapM nonnegativeInteger
   let canonicalHeights ← canonicalHeightsClaim j
+  let canonicalHeightDoubling ←
+    optionalValue j "canonical_height_doubling" canonicalHeightDoublingWitness
   let regulator ← regulatorClaim j
   let modularDegree ← optionalClaim j `modularDegree nonnegativeInteger
   let maninConstant ← optionalClaim j `maninConstant nonnegativeInteger
@@ -698,6 +727,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     torsionGrowthField
     torsionGrowthFactors
     canonicalHeights
+    canonicalHeightDoubling
     regulator
     modularDegree
     maninConstant
