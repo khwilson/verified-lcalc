@@ -95,18 +95,17 @@ class Equation:
             a6 + r * a4 + r**2 * a2 + r**3 - t * a3 - r * t * a1 - t**2,
         )
 
+    def affine_residual(self, x: int, y: int) -> int:
+        """Evaluate the difference of the two sides of the affine equation."""
+        return y * (y + self.a1 * x + self.a3) - (
+            x**3 + self.a2 * x**2 + self.a4 * x + self.a6
+        )
+
     def ap(self, p: int) -> int:
         """Propose p+1 minus the count of all reduced points, including infinity."""
         if p == 2:
             return 2 - sum(
-                (
-                    y * (y + self.a1 * x + self.a3)
-                    - (x**3 + self.a2 * x**2 + self.a4 * x + self.a6)
-                )
-                % 2
-                == 0
-                for x in range(2)
-                for y in range(2)
+                self.affine_residual(x, y) % 2 == 0 for x in range(2) for y in range(2)
             )
         squares = {x * x % p for x in range(1, p)}
         trace = 0
