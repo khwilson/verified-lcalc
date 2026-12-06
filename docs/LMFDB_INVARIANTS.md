@@ -138,7 +138,7 @@ reviewed LMFDB ordering and base-26 encoding.
 
 | JSON data | Lean witness field | Mathematical output / required evidence |
 | --- | --- | --- |
-| `heights` | `canonicalHeights` | `certificate.canonicalHeight` bounds the actual canonical heights of the ordered `gens` points using supplied Lean enclosures. |
+| `heights` | `canonicalHeights` | `certificate.canonicalHeight` bounds the actual canonical heights of the ordered `gens` points using an exact doubling witness with a checked uniform gap or an attached Lean enclosure. |
 | `torsion_growth.field`, `torsion_growth.degree` | `torsionGrowthField` | `certificate.torsionGrowth.bind TorsionGrowthFact.field` gives an irreducible polynomial, absolute degree, and a new torsion point over that field for this curve. |
 | `torsion_growth.torsion` | `torsionGrowthFactors` | `certificate.torsionGrowth` links the exact factor list and defining polynomial to an additive equivalence onto the full torsion subgroup. Supply `IntegralCurveProofs.torsionGrowth` through `with_proofs`. |
 | `ainvs` | `equation` | Actual Mathlib `WeierstrassCurve ℤ`; nonsingularity is checked. |

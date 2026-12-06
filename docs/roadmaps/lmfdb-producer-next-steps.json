@@ -81,7 +81,7 @@
   "ec_mwbsd.area": "Generate certified period integrals for the minimal equation, including the real component count or normalized complex lattice for the submitted field.",
   "ec_mwbsd.conductor": "Supply global minimality, the relevant local reduction transcripts and an arithmetic modular realization identifying the level and its prime exponents.",
   "ec_mwbsd.gens": "Check every weighted point encoding on the curve and prove list length. Supply independence and saturation separately for a basis claim.",
-  "ec_mwbsd.heights": "Supply a proved Mordell–Weil basis and canonical height enclosures. Use the empty basis regulator when a rank-zero proof is available.",
+  "ec_mwbsd.heights": "Generate the checked duplication identities and exact ordered doubling traces for the submitted generators. Choose the doubling schedule to fit the reported canonical-height radii.",
   "ec_mwbsd.lmfdb_label": "Supply the ordered conductor roster and the complete ordered reduced models in the class. Keep the curve key as provenance until its catalogue position is proved.",
   "ec_mwbsd.ngens": "Check every weighted point encoding on the curve and prove list length. Supply independence and saturation separately for a basis claim.",
   "ec_mwbsd.rank_bounds": "Generate independent rational points for the lower bound and a descent upper-bound proof. Verify that the certified interval has one element before exporting exact rank.",

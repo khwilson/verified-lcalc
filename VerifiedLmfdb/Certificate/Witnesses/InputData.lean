@@ -98,6 +98,46 @@ structure CanonicalHeightsClaim where
   errors : Option (List ℚ) := none
   deriving Repr, DecidableEq
 
+/-- A pair of cubic multipliers for the quartic x-coordinate duplication map. -/
+structure HeightDuplicationIdentity where
+  /-- Coefficients multiplying the numerator, in increasing powers of the first coordinate. -/
+  numeratorMultiplier : List ℤ
+  /-- Coefficients multiplying the denominator in the same order. -/
+  denominatorMultiplier : List ℤ
+  /-- Positive coefficient of the corresponding seventh power. -/
+  constant : ℕ
+  deriving Repr, DecidableEq
+
+/-- The two Bézout identities used to control growth and cancellation under doubling. -/
+structure CanonicalHeightGapWitness where
+  /-- Identity for the seventh power of the numerator coordinate. -/
+  xIdentity : HeightDuplicationIdentity
+  /-- Identity for the seventh power of the denominator coordinate. -/
+  zIdentity : HeightDuplicationIdentity
+  deriving Repr, DecidableEq
+
+/-- One ordered affine starting point and its exact doubling trace. -/
+structure CanonicalHeightDoublingRow where
+  /-- Affine coordinates of the corresponding submitted generator. -/
+  start : ℚ × ℚ
+  /-- Submitted number of doubling steps. -/
+  doublings : ℕ
+  /-- Affine coordinates after each doubling, or `none` at infinity. -/
+  doubles : List (Option (ℚ × ℚ))
+  /-- Binary precision for outward rounding of the logarithm. -/
+  precisionBits : ℕ
+  /-- Number of terms for the logarithm of the final abscissa's height. -/
+  terms : ℕ
+  deriving Repr, DecidableEq
+
+/-- All finite evidence for checking the canonical heights of an ordered generator list. -/
+structure CanonicalHeightDoublingWitness where
+  /-- Gap evidence shared by every generator of the same curve. -/
+  gap : CanonicalHeightGapWitness
+  /-- One trace per submitted generator, in the original order. -/
+  points : List CanonicalHeightDoublingRow
+  deriving Repr, DecidableEq
+
 /-- A stored regulator decimal and optional explicit absolute-error evidence. -/
 structure RegulatorClaim where
   /-- Exact rational interpretation of the stored decimal. -/
