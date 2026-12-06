@@ -28,8 +28,8 @@ for one matching Witness per knowl is superseded by the constructor design below
 
 ## Terminology
 
-* A **Fact** is a checked output: data and one `correct` field stating its
-  mathematical specification, indexed by the curve and any explicit realization.
+* A **Fact** is a checked output. It carries data and a `correct` proof of
+  its mathematical specification, indexed by the curve and any explicit realization.
 * **Raw input** contains proposed values, transcripts and references to shared
   inputs. Parsing constructs this data without establishing mathematical claims.
 * A **verification constructor** constructs a Fact from supplied data and checked
@@ -46,6 +46,25 @@ a `correct` projection. Project support slots and proof attachments can carry
 their existing indexed evidence structures.
 Transcripts are supplied once, checked once, and their named results are reused.
 Constructors consume already established Facts where appropriate.
+
+### Conjunctive correctness
+
+A Fact with a conjunctive `correct` stores each component as a named proof
+field. Its `correct` field conjoins the propositions proved by those fields.
+Lean's `type_of%` reads the proposition of a proof field by name. The
+verification constructor builds `correct` from the same component proofs.
+
+A local Tamagawa Fact uses the following proof fields.
+
+```lean
+  kodaira_eq :
+    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
+    (curve.baseChange ℚ).reductionSymbol (RationalLocalRing (prime : ℕ)) = symbol
+  tamagawa_eq :
+    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
+    (curve.baseChange ℚ).tamagawaNumberAt (rationalPlace (prime : ℕ)) = value
+  correct : (type_of% kodaira_eq) ∧ (type_of% tamagawa_eq)
+```
 
 ## Layering rule: `Certificate` holds data, Props and approved specifications
 
