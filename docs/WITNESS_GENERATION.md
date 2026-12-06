@@ -122,8 +122,9 @@ The class decides how generation works, and what we can promise.
 
 1. Capture and replay: unchanged.
 2. Join and validate rows: unchanged.
-3. Plan. Choose the generation routes for this run. Order selected routes by their
-   prerequisites, using the graph in `web/certificates/field-dependency-roadmap.json`.
+3. Plan. Choose the target knowls and eligible generation routes for this run.
+   Order selected routes by their prerequisites, using the graph in
+   `web/certificates/field-dependency-roadmap.json`.
    Reuse available prerequisite evidence. Minimality comes before local data.
    The `a_p` route needs local minimality and the coefficient evidence. It does not need a
    global conductor certificate. The conductor claim is a separate route that needs the
@@ -134,7 +135,7 @@ The class decides how generation works, and what we can promise.
    Reuse a prerequisite across routes when it concerns the same inputs.
 5. Verify with `certify_ec`. Dispatch on the supplied witness or proof attachment,
    run the corresponding Lean verifier, and publish the checked Fact.
-6. Report. Each knowl ends in exactly one status: `verified`, `generation_failed` (with a
+6. Report. Each requested knowl ends in exactly one status: `verified`, `generation_failed` (with a
    reason), `rejected_by_checker`, `not_attempted` (route excluded, missing prerequisite,
    no generator yet, or a required Lean proof attachment) or `claim_only` (no
    certificate theory yet: class 4, and the class 3 cases listed there).
@@ -369,13 +370,17 @@ discriminant implementation already has both witness shapes.
 [Lean primality routes](../VerifiedLmfdb/Verification/PrattMinimality.lean) ·
 [Python discriminant routes](../src/verified_lmfdb/produce/knowl.py)
 
-### Route selection and prerequisite reuse
+### Knowl and route selection
 
-Route selection controls which generators may run. Resolve each prerequisite from
-supplied or saved evidence for the same curve and, where relevant, the same indexed
-points. Reuse that evidence before scheduling a generator. When a route needs a
-checked Fact, establish it by replay or use the supplied Lean proof attachment.
-An exclusion disables the generator while leaving its available evidence usable.
+Knowl selection sets the outputs to attempt. Route selection controls which
+generators may run. For example, excluding the real-period knowl from a run
+still leaves a saved real-period witness available for analytic Sha.
+
+Resolve each prerequisite from supplied or saved evidence for the same curve
+and, where relevant, the same indexed points. Reuse that evidence before
+scheduling a generator. When a route needs a checked Fact, establish it by
+replay or use the supplied Lean proof attachment. An exclusion disables the
+generator while leaving its available evidence usable.
 
 A route may schedule a separate prerequisite generator only when that producer is
 also selected for the run. Order those selected producers by their dependencies.
@@ -411,10 +416,14 @@ result. The generation functions return the evidence for that replay.
 
 ### Planned CLI access
 
-Use `verified-lmfdb produce knowl KNOWL INPUT --output PATH` as the entry
-point for a single knowl. Use the same route selection options for this command
-and the bulk producers.
+Keep `verified-lmfdb produce knowl KNOWL INPUT --output PATH` for a single
+knowl. Extend the multi-knowl producers, including `produce ec-witness` and
+`store populate`, with the same selection rules.
 
+- Use `--all` to request every knowl in the producer catalogue for the input,
+  or repeat `--knowl KNOWL` for a selection. Omission uses the command's
+  usual selection. Repeat `--skip-knowl KNOWL` to exclude targets from any of
+  these sets.
 - Repeat `--route ROUTE` to select an explicit set of eligible generator routes,
   including any prerequisite producers desired for this run. Omission uses the
   command's default selection.
@@ -427,12 +436,51 @@ and the bulk producers.
   name can be used, such as `--route pratt` for the discriminant. The existing
   `--pratt` option can select that same route.
 
-Record the effective selection, the chosen route, and any missing prerequisite
-in the production report. Test that the regulator route reuses a saved basis
+The knowl set and route set are independent. With `--all`, the usual route
+selection still applies, including opt-in basis generation. Record the effective
+knowl and route selections, the chosen routes, and any missing prerequisites in
+the production report. Test `--all`, a selected subset, and exclusions on
+single-curve and bulk runs. Test that the regulator route reuses a saved basis
 with saturation excluded, reports a missing basis when evidence is absent, and
 runs an explicitly selected basis generator once for multiple dependents.
 `certify_ec` remains the Lean entry point for every supported witness.
 [Existing CLI entry points](../src/verified_lmfdb/cli.py)
+
+### Planned incremental runs
+
+Use the existing witness store as the checkpoint and evidence source. A
+single-curve producer can opt in with the same `--database PATH` option used
+by `store populate`. Track progress per curve and requested knowl. A run can
+stop after saving generated evidence and later resume from those witnesses.
+Record each run's selection in its report and keep the witness data available
+to subsequent selections.
+
+Rerunning the same selection completes pending generation or replay. Running
+with a different selection adds the requested coverage to the same store.
+For each new knowl, look up saved prerequisite evidence for the exact equation
+and other relevant inputs, such as the ordered basis points and required
+precision. Reuse compatible fragments and generate only missing or insufficient
+evidence through eligible routes. Save expensive intermediate witnesses even
+when the final knowl is still waiting for another prerequisite. Check a new
+conclusion in Lean using the combined witness and any required proof
+attachments. Reuse completed results for the same evidence and verifier
+revision. If that revision changes, replay compatible evidence under the new
+revision and retain its provenance. Reconsider a prior omission when new
+prerequisites become available.
+
+For example, these planned invocations first check periods and later add
+analytic Sha to the same store.
+
+```bash
+verified-lmfdb store populate --database witnesses.sqlite --knowl ec.q.real_period
+verified-lmfdb store populate --database witnesses.sqlite --knowl ec.q.analytic_sha_value
+```
+
+The second run can reuse the saved period witness and supply the remaining
+evidence needed for Sha. Keep the earlier period result available. Test that
+the period generator is called once across the two runs and that an interrupted
+run can resume from the witness saved before verification.
+[Current checkpoint and replay behaviour](#storing-generated-witnesses)
 
 ## Phases
 
