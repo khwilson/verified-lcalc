@@ -122,21 +122,22 @@ The class decides how generation works, and what we can promise.
 
 1. Capture and replay: unchanged.
 2. Join and validate rows: unchanged.
-3. Plan. Order the knowls by the prerequisite graph in
-   `web/certificates/field-dependency-roadmap.json`. Minimality comes before local data.
+3. Plan. Choose the target knowls and eligible generation routes for this run.
+   Order selected routes by their prerequisites, using the graph in
+   `web/certificates/field-dependency-roadmap.json`.
+   Reuse available prerequisite evidence. Minimality comes before local data.
    The `a_p` route needs local minimality and the coefficient evidence. It does not need a
    global conductor certificate. The conductor claim is a separate route that needs the
    local reduction transcripts and a modular realization.
-4. Generate. One Python generator per knowl, from the row and the witnesses of its
-   prerequisites to either a JSON witness or a failure with a reason. The JSON is the
-   encoding of that knowl's Witness structure from the knowl-keyed design
-   ([KNOWL_KEYED_CERTIFICATE.md](KNOWL_KEYED_CERTIFICATE.md)). The goal of every
-   generator is a JSON file the Lean reader parses and the checker accepts with
-   `decide +kernel`, so a witness is small finite data plus a decidable check.
-5. Verify with `certify_ec`. Unchanged.
-6. Report. Each knowl ends in exactly one status: `verified`, `generation_failed` (with a
-   reason), `rejected_by_checker`, `not_attempted` (missing prerequisite, no generator
-   yet, or a route that needs a Lean proof attachment, see below) or `claim_only` (no
+4. Generate. Select a generation route for the requested Fact. Pass its checked Facts and
+   prerequisite witnesses as separate inputs. A generator returns a candidate witness in
+   the encoding accepted by its Lean verifier, or a reason generation could not finish.
+   Reuse a prerequisite across routes when it concerns the same inputs.
+5. Verify with `certify_ec`. Dispatch on the supplied witness or proof attachment,
+   run the corresponding Lean verifier, and publish the checked Fact.
+6. Report. Each requested knowl ends in exactly one status: `verified`, `generation_failed` (with a
+   reason), `rejected_by_checker`, `not_attempted` (route excluded, missing prerequisite,
+   no generator yet, or a required Lean proof attachment) or `claim_only` (no
    certificate theory yet: class 4, and the class 3 cases listed there).
 
 `verified` means the typed per-knowl certificate field is present in the `certify_ec`
@@ -340,31 +341,166 @@ that requires separate proof.
   2. Mutate the evidence in a generated witness. The checker must reject it, or the
      certificate must not contain the claimed fact.
 
-## Where the code lives
+## Generator and verifier routes
 
-- Generators are Python, in the `produce` subpackage of the `verified_lmfdb` package
-  (`src/verified_lmfdb/`, queue item 4b, #127), as subcommands of
-  `verified-lmfdb produce`. They call PARI through `cypari2` and other C libraries as
-  needed. They emit JSON and nothing else: they never import or call Lean to decide
-  anything, except the optional dry run in class 2.
-- Lean owns the JSON schema. Each knowl's Witness structure and its reader in `Tactic/`
-  define the format, and the Python side mirrors it. To stop the two drifting, a test
-  generates sample JSON from the Python types and parses it with the Lean reader.
-- The Lean proposer in `benchmarks/` is retired as the Python generators replace it.
-- Every generated witness records provenance: the PARI version and function for an oracle
-  result, the column for a row result.
+The unit of the interface is a route to a Fact. Each route names the Lean Fact it produces,
+the Lean verifier and its accepted witness, the corresponding Python generator, the checked
+Fact inputs, the prerequisite witness inputs, and the rule Python uses to select the route.
+A knowl can expose more than one route. Shared preparation, such as factoring the
+discriminant or isolating the roots of the two-division cubic, can serve several routes.
+
+Start every witness-generation issue with an **Interface** section. For each route,
+give its identifier and output Fact, the proposed `generate_*` signature and
+return value, and the existing or proposed `verify*` signature. Label inputs as
+checked Facts, prerequisite witnesses, or ordinary parameters. State which inputs
+must concern the same curve or indexed points, how the CLI selects the route, and
+which stored evidence the route can reuse. Then document the generation and proof
+strategy and give a replay target for acceptance.
+
+- **Fact inputs** correspond to actual Lean Facts. For example, an analytic-rank
+  generator uses the checked value from `RootNumberFact` for its sign input.
+  The Fact comes from a prior Lean check or a supplied Lean proof attachment. Python
+  can read the data projected from that Fact. Replay obtains the proof through
+  `certify_ec`.
+- **Witness inputs** carry evidence in the encoding accepted by Lean. For example,
+  a regulator generator can read the point representatives in a basis witness to
+  propose height and pairing bounds. Lean checks that witness for the basis Fact
+  that `verifyRegulator` consumes. The generator returns the regulator evidence
+  for the selected route.
+
+Python tries routes according to their prerequisites and the search budget. For
+example, a discriminant generator can choose the ordinary factor payload or include
+Pratt data for expensive primality checks. `certify_ec` uses the supplied payload to
+choose the Lean check. Both routes establish the same minimality proposition.
+When Python tries another route after a failed candidate, it submits a new witness.
+Record the chosen route with the verification result. The current
+discriminant implementation already has both witness shapes.
+[Lean primality routes](../VerifiedLmfdb/Verification/PrattMinimality.lean) ·
+[Python discriminant routes](../src/verified_lmfdb/produce/knowl.py)
+
+### Knowl and route selection
+
+Knowl selection sets the outputs to attempt. Route selection controls which
+generators may run. For example, excluding the real-period knowl from a run
+still leaves a saved real-period witness available for analytic Sha.
+
+Resolve each prerequisite from supplied or saved evidence for the same curve
+and, where relevant, the same indexed points. Reuse that evidence before
+scheduling a generator. When a route needs a checked Fact, establish it by
+replay or use the supplied Lean proof attachment. An exclusion disables the
+generator while leaving its available evidence usable.
+
+A route may schedule a separate prerequisite generator only when that producer is
+also selected for the run. Order those selected producers by their dependencies.
+If no reusable evidence exists and the producer is outside the selection, report
+the downstream route as `not_attempted` with the missing prerequisite. An
+alternative selected route remains eligible if its own prerequisites are available.
+
+For example, a rank-one regulator route can consume a saved Mordell–Weil basis
+witness for the same point. Basis generation is opt-in. Select the basis route as
+well when the run should generate that witness. The same rule applies when
+requesting several knowls in bulk.
+
+### Python layout
+
+Mirror Lean's `Verification/` module layout in
+`src/verified_lmfdb/produce/`, with Python names in snake case. For example,
+`Verification/Regulator.lean` corresponds to `produce/regulator.py`, and
+`Verification/RealPeriodOneRoot.lean` corresponds to
+`produce/real_period_one_root.py`. Place common arithmetic and numerical
+routines where the corresponding generators can share them.
+
+Name a generator `generate_<fact>` when it has one route. When a Fact has
+several routes, qualify the names by their method or evidence, such as
+`generate_real_period_one_root` and `generate_real_period_three_roots`.
+Register the routes with the existing knowl dispatcher and cross-check their
+Lean verifier, witness format, and typed output against the Lean field catalogue.
+Keep route preference and resource budgets in the Python dispatcher. The
+[knowl-keyed certificate design](KNOWL_KEYED_CERTIFICATE.md) governs the witness
+encoding, and the Lean readers under `Tactic/` define what replay accepts.
+Test each route by generating a sample witness and replaying it through the Lean
+reader and checker. The outer producer invokes Lean and records the verification
+result. The generation functions return the evidence for that replay.
+
+### Planned CLI access
+
+Keep `verified-lmfdb produce knowl KNOWL INPUT --output PATH` for a single
+knowl. Extend the multi-knowl producers, including `produce ec-witness` and
+`store populate`, with the same selection rules.
+
+- Use `--all` to request every knowl in the producer catalogue for the input,
+  or repeat `--knowl KNOWL` for a selection. Omission uses the command's
+  usual selection. Repeat `--skip-knowl KNOWL` to exclude targets from any of
+  these sets.
+- Repeat `--route ROUTE` to select an explicit set of eligible generator routes,
+  including any prerequisite producers desired for this run. Omission uses the
+  command's default selection.
+- Repeat `--skip-route ROUTE` to remove routes from the selection, including
+  routes in the default set. Exclusions take precedence. Available witness data
+  and checked Facts can still be reused.
+- Use `verified-lmfdb produce routes [KNOWL]` to discover stable route identifiers,
+  output Facts, Fact and witness inputs, and whether each route can replay the
+  required proof attachments. Within a single knowl, an unambiguous short route
+  name can be used, such as `--route pratt` for the discriminant. The existing
+  `--pratt` option can select that same route.
+
+The knowl set and route set are independent. With `--all`, the usual route
+selection still applies, including opt-in basis generation. Record the effective
+knowl and route selections, the chosen routes, and any missing prerequisites in
+the production report. Test `--all`, a selected subset, and exclusions on
+single-curve and bulk runs. Test that the regulator route reuses a saved basis
+with saturation excluded, reports a missing basis when evidence is absent, and
+runs an explicitly selected basis generator once for multiple dependents.
+`certify_ec` remains the Lean entry point for every supported witness.
+[Existing CLI entry points](../src/verified_lmfdb/cli.py)
+
+### Planned incremental runs
+
+Use the existing SQLite witness store as the checkpoint and evidence source. A
+single-curve producer can opt in with the same `--database PATH` option used
+by `store populate`. Track progress per curve and requested knowl. A run can
+stop after saving generated evidence and later resume from those witnesses.
+Record each run's selection in its report and keep the witness data available
+to subsequent selections.
+
+Rerunning the same selection completes pending generation or replay. Running
+with a different selection adds the requested coverage to the same store.
+For each new knowl, look up saved prerequisite evidence for the exact equation
+and other relevant inputs, such as the ordered basis points and required
+precision. Reuse compatible fragments and generate only missing or insufficient
+evidence through eligible routes. Save expensive intermediate witnesses even
+when the final knowl is still waiting for another prerequisite. Check a new
+conclusion in Lean using the combined witness and any required proof
+attachments. Reuse completed results for the same evidence and verifier
+revision. If that revision changes, replay compatible evidence under the new
+revision and retain its provenance. Reconsider a prior omission when new
+prerequisites become available.
+
+For example, these planned invocations first check periods and later add
+analytic Sha to the same store.
+
+```bash
+verified-lmfdb store populate --database witnesses.sqlite --knowl ec.q.real_period
+verified-lmfdb store populate --database witnesses.sqlite --knowl ec.q.analytic_sha_value
+```
+
+The second run can reuse the saved period witness and supply the remaining
+evidence needed for Sha. Keep the earlier period result available. Test that
+the period generator is called once across the two runs and that an interrupted
+run can resume from the witness saved before verification.
+[Current checkpoint and replay behaviour](#storing-generated-witnesses)
 
 ## Phases
 
-Each phase is its own PR, and each leaves `certify_ec` unchanged.
+Each phase is its own PR and uses `certify_ec` as the public Lean entry point.
 
 1. The Python package that replaced `scripts/` (queue item 4b, #127), then the PARI dependency
-   (settled, see Decisions) and the status schema and generator registry keyed by knowl. The
-   registry waits for the Witness structures from the knowl-keyed migration. Until then,
-   the existing producer keeps working.
+   (settled, see Decisions), the status schema, and the existing generator registry.
+   Extend that registry to describe the supported routes for each knowl as the
+   matching Witness structures become available.
 2. Port the supported class 1 JSON routes to Python in one batch and retire their Lean
    benchmark counterparts. Record the outcomes for each knowl on the ten CI curves.
-   Optional primality certificates for large discriminant factors remain future work.
+   Include the optional Pratt route for large discriminant factors.
 3. Class 2 parameter generation, with a precision schedule per knowl and recorded
    timings, after measuring the kernel cost of each recipe.
 4. Class 3 generators that PARI can supply, such as Vélu isogenies, torsion and
