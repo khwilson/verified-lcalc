@@ -127,13 +127,12 @@ The class decides how generation works, and what we can promise.
    The `a_p` route needs local minimality and the coefficient evidence. It does not need a
    global conductor certificate. The conductor claim is a separate route that needs the
    local reduction transcripts and a modular realization.
-4. Generate. One Python generator per knowl, from the row and the witnesses of its
-   prerequisites to either a JSON witness or a failure with a reason. The JSON is the
-   encoding of that knowl's Witness structure from the knowl-keyed design
-   ([KNOWL_KEYED_CERTIFICATE.md](KNOWL_KEYED_CERTIFICATE.md)). The goal of every
-   generator is a JSON file the Lean reader parses and the checker accepts with
-   `decide +kernel`, so a witness is small finite data plus a decidable check.
-5. Verify with `certify_ec`. Unchanged.
+4. Generate. Select a generation route for the requested Fact. Pass its checked Facts and
+   prerequisite witnesses as separate inputs. A generator returns a candidate witness in
+   the encoding accepted by its Lean verifier, or a reason generation could not finish.
+   Reuse a prerequisite across routes when it concerns the same inputs.
+5. Verify with `certify_ec`. Dispatch on the supplied witness or proof attachment,
+   run the corresponding Lean verifier, and publish the checked Fact.
 6. Report. Each knowl ends in exactly one status: `verified`, `generation_failed` (with a
    reason), `rejected_by_checker`, `not_attempted` (missing prerequisite, no generator
    yet, or a route that needs a Lean proof attachment, see below) or `claim_only` (no
@@ -340,31 +339,82 @@ that requires separate proof.
   2. Mutate the evidence in a generated witness. The checker must reject it, or the
      certificate must not contain the claimed fact.
 
-## Where the code lives
+## Generator and verifier routes
 
-- Generators are Python, in the `produce` subpackage of the `verified_lmfdb` package
-  (`src/verified_lmfdb/`, queue item 4b, #127), as subcommands of
-  `verified-lmfdb produce`. They call PARI through `cypari2` and other C libraries as
-  needed. They emit JSON and nothing else: they never import or call Lean to decide
-  anything, except the optional dry run in class 2.
-- Lean owns the JSON schema. Each knowl's Witness structure and its reader in `Tactic/`
-  define the format, and the Python side mirrors it. To stop the two drifting, a test
-  generates sample JSON from the Python types and parses it with the Lean reader.
-- The Lean proposer in `benchmarks/` is retired as the Python generators replace it.
-- Every generated witness records provenance: the PARI version and function for an oracle
-  result, the column for a row result.
+The unit of the interface is a route to a Fact. Each route names the Lean Fact it produces,
+the Lean verifier and its accepted witness, the corresponding Python generator, the checked
+Fact inputs, the prerequisite witness inputs, and the rule Python uses to select the route.
+A knowl can expose more than one route. Shared preparation, such as factoring the
+discriminant or isolating the roots of the two-division cubic, can serve several routes.
+
+- **Fact inputs** correspond to actual Lean Facts. For example, an analytic-rank
+  generator uses the checked value from `RootNumberFact` for its sign input.
+  The Fact comes from a prior Lean check or a supplied Lean proof attachment. Python
+  can read the data projected from that Fact. Replay obtains the proof through
+  `certify_ec`.
+- **Witness inputs** carry evidence in the encoding accepted by Lean. For example,
+  a regulator generator can read the point representatives in a basis witness to
+  propose height and pairing bounds. Lean checks that witness for the basis Fact
+  that `verifyRegulator` consumes. The generator returns the regulator evidence
+  for the selected route.
+
+Python tries routes according to their prerequisites and the search budget. For
+example, a discriminant generator can choose the ordinary factor payload or include
+Pratt data for expensive primality checks. `certify_ec` uses the supplied payload to
+choose the Lean check. Both routes establish the same minimality proposition.
+When Python tries another route after a failed candidate, it submits a new witness.
+Record the chosen route with the verification result. The current
+discriminant implementation already has both witness shapes.
+[Lean primality routes](../VerifiedLmfdb/Verification/PrattMinimality.lean) ·
+[Python discriminant routes](../src/verified_lmfdb/produce/knowl.py)
+
+### Python layout
+
+Mirror Lean's `Verification/` module layout in
+`src/verified_lmfdb/produce/`, with Python names in snake case. For example,
+`Verification/Regulator.lean` corresponds to `produce/regulator.py`, and
+`Verification/RealPeriodOneRoot.lean` corresponds to
+`produce/real_period_one_root.py`. Place common arithmetic and numerical
+routines where the corresponding generators can share them.
+
+Name a generator `generate_<fact>` when it has one route. When a Fact has
+several routes, qualify the names by their method or evidence, such as
+`generate_real_period_one_root` and `generate_real_period_three_roots`.
+Register the routes with the existing knowl dispatcher and cross-check their
+Lean verifier, witness format, and typed output against the Lean field catalogue.
+Keep route preference and resource budgets in the Python dispatcher. The
+[knowl-keyed certificate design](KNOWL_KEYED_CERTIFICATE.md) governs the witness
+encoding, and the Lean readers under `Tactic/` define what replay accepts.
+Test each route by generating a sample witness and replaying it through the Lean
+reader and checker. The outer producer invokes Lean and records the verification
+result. The generation functions return the evidence for that replay.
+
+### Planned CLI access
+
+Use `verified-lmfdb produce knowl KNOWL INPUT --output PATH` as the entry
+point for a single knowl. Extend it with `--route ROUTE` to request a specific
+generation route. With automatic selection, the command uses the registered routes
+and their prerequisites. For example, the existing `--pratt` option can also
+be exposed as the discriminant's `pratt` route.
+
+Add `verified-lmfdb produce routes [KNOWL]` for discovery. List the
+registered route names, their output Fact, their Fact and witness inputs, and
+whether the CLI can replay the required proof attachments. The single-knowl
+command and bulk producers should use the same registry and selection rules.
+`certify_ec` remains the Lean entry point for every supported witness.
+[Existing CLI entry points](../src/verified_lmfdb/cli.py)
 
 ## Phases
 
-Each phase is its own PR, and each leaves `certify_ec` unchanged.
+Each phase is its own PR and uses `certify_ec` as the public Lean entry point.
 
 1. The Python package that replaced `scripts/` (queue item 4b, #127), then the PARI dependency
-   (settled, see Decisions) and the status schema and generator registry keyed by knowl. The
-   registry waits for the Witness structures from the knowl-keyed migration. Until then,
-   the existing producer keeps working.
+   (settled, see Decisions), the status schema, and the existing generator registry.
+   Extend that registry to describe the supported routes for each knowl as the
+   matching Witness structures become available.
 2. Port the supported class 1 JSON routes to Python in one batch and retire their Lean
    benchmark counterparts. Record the outcomes for each knowl on the ten CI curves.
-   Optional primality certificates for large discriminant factors remain future work.
+   Include the optional Pratt route for large discriminant factors.
 3. Class 2 parameter generation, with a precision schedule per knowl and recorded
    timings, after measuring the kernel cost of each recipe.
 4. Class 3 generators that PARI can supply, such as Vélu isogenies, torsion and
