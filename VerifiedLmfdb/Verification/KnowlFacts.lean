@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Certificate.Facts
+public import VerifiedLmfdb.Verification.Discriminant
 public import VerifiedLmfdb.Certificate.Witnesses
 public import VerifiedLmfdb.Verification.StoredInvariants
 public import VerifiedLmfdb.Verification.CurveData
@@ -28,27 +28,6 @@ def GlobalMinimalityFact.ofTranscript {curve : WeierstrassCurve ℤ}
     [(curve.baseChange ℚ).IsElliptic] (transcript : MinimalityWitness)
     (valid : transcript.Valid curve) : GlobalMinimalityFact curve :=
   ⟨globalMinimal_of_witness curve transcript valid⟩
-
-/-- Construct a discriminant Fact from shared minimality and a proved formula evaluation. -/
-def DiscriminantFact.ofMinimality {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] (minimality : GlobalMinimalityFact curve)
-    (value : ℕ) (formula : curve.Δ.natAbs = value) : DiscriminantFact curve :=
-  ⟨some value, none, ⟨fun _ hd => ⟨minimality.correct, formula.trans (Option.mem_some_iff.mp hd)⟩,
-    fun _ hs => nomatch hs⟩⟩
-
-/-- Construct sign evidence for the indexed equation from the proved sign formula. -/
-def DiscriminantFact.ofSign {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] (value : ℤ) (formula : curve.Δ.sign = value) :
-    DiscriminantFact curve :=
-  ⟨none, some value, And.intro (fun _ hd => nomatch hd)
-    (fun _ hs => formula.trans (Option.mem_some_iff.mp hs))⟩
-
-/-- Add checked sign evidence to a discriminant Fact without changing its absolute component. -/
-def DiscriminantFact.withSign {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] (fact : DiscriminantFact curve)
-    (value : ℤ) (formula : curve.Δ.sign = value) : DiscriminantFact curve :=
-  ⟨fact.absolute, some value, ⟨fact.correct.1,
-    fun _ hs => formula.trans (Option.mem_some_iff.mp hs)⟩⟩
 
 /-- Construct semistability from shared minimality and the checked invariant criterion. -/
 def SemistableFact.ofMinimality {curve : WeierstrassCurve ℤ}
@@ -89,14 +68,6 @@ def DirichletCoefficientsFact.ofModelCoefficients {curve : WeierstrassCurve ℤ}
     DirichletCoefficientsFact curve :=
   ⟨values, Certification.coefficients_of_minimal_witness curve nonsingular
     transcript valid values formula⟩
-
-/-- Check the absolute discriminant formula using previously established global minimality. -/
-def verifyDiscriminant {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] (minimality : GlobalMinimalityFact curve) (value : ℕ) :
-    Except String (DiscriminantFact curve) :=
-  if h : curve.Δ.natAbs = value then
-    .ok (DiscriminantFact.ofMinimality minimality value h)
-  else .error "Absolute discriminant does not match the globally minimal equation"
 
 /-- Check the invariant criterion for semistability on the supplied minimal equation. -/
 def verifySemistable {curve : WeierstrassCurve ℤ}
@@ -299,10 +270,13 @@ def MordellWeilGeneratorsFact.ofChecked {curve : WeierstrassCurve ℤ}
 
 /-- Combine checked residual image routes without inferring coverage from a single row. -/
 def GaloisRepModellImageFact.ofChecked {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)]
-    (row : Option (ModPrimeImageFact curve)) (listing : Option (ModPrimeImageListFact curve)) :
-    Option (GaloisRepModellImageFact curve) :=
-  if h : (row.isSome || listing.isSome) = true then some ⟨row, listing, h⟩ else none
+    [(curve.baseChange ℚ).IsElliptic]
+    (row : Option (@ModPrimeImageFact curve inferInstance (Classical.decEq _)))
+    (listing : Option (@ModPrimeImageListFact curve inferInstance (Classical.decEq _)))
+    (modTwo : Option (ModTwoImageFact curve) := none) : Option (GaloisRepModellImageFact curve) :=
+  if h : (row.isSome || listing.isSome || modTwo.isSome) = true then
+    some ⟨row, listing, modTwo, h⟩
+  else none
 
 /-- Combine checked prime-adic image routes without inferring coverage from a single row. -/
 def GaloisRepElladicImageFact.ofChecked {curve : WeierstrassCurve ℤ}
@@ -388,12 +362,6 @@ def SerreInvariantsFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseCh
 def SzpiroRatioFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
     (source : ModifiedSzpiroRatioFacts curve) : SzpiroRatioFact curve :=
   ⟨source, ⟨source.one_lt_conductor, source.error_nonneg, source.within_error⟩⟩
-
-/-- Construct the public Fact from existing checked evidence. -/
-def AnalyticShaOrderFact.ofEvidence {curve : WeierstrassCurve ℤ}
-    [(curve.baseChange ℚ).IsElliptic]
-    (source : RoundedAnalyticShaFact curve) : AnalyticShaOrderFact curve :=
-  ⟨source, ⟨source.value_pos, source.rounds, fun ps _ => ps.property⟩⟩
 
 /-- Construct the public Fact from existing checked evidence. -/
 def MinimalTwistFact.ofEvidence {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]

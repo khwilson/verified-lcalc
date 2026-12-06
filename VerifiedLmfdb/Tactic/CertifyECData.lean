@@ -63,9 +63,7 @@ private def certifyRationalCoordinates (base field : Name) (curve witness : TSyn
 private def certifyGeneratorCount (base : Name) (witness : TSyntax `term) : CommandElabM Unit := do
   let some input ← CertifyEC.optionalInput (base ++ `witness) `generatorCount | return
   let coordinatesName := base ++ `generators.coordinates
-  unless (← getEnv).contains coordinatesName do
-    logInfo m!"Unverified {base} ngens: supply the generator coordinate list"
-    return
+  unless (← getEnv).contains coordinatesName do return
   let coordinates := CertifyEC.rootIdent coordinatesName
   let count := CertifyEC.rootIdent (base ++ `generators.count)
   CertifyEC.emit (← `(def $count : Nat := $input))

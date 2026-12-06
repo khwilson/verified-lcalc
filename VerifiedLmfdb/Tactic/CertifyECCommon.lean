@@ -46,6 +46,8 @@ deriving instance ToExpr for AbcQualityClaim
 deriving instance ToExpr for RegulatorClaim
 deriving instance ToExpr for PadicRegulatorClaim
 deriving instance ToExpr for DecimalEnclosureClaim
+deriving instance ToExpr for ThreeRootRealPeriodWitness
+deriving instance ToExpr for OneRootRealPeriodWitness
 deriving instance ToExpr for SpecialLValueClaim
 deriving instance ToExpr for TorsionBoundWitness
 deriving instance ToExpr for IsogenyEdgeClaim
@@ -53,6 +55,9 @@ deriving instance ToExpr for AdelicGeneratorsClaim
 deriving instance ToExpr for TorsionGrowthFieldClaim
 deriving instance ToExpr for CanonicalHeightsClaim
 deriving instance ToExpr for Sum
+deriving instance ToExpr for ModTwoCubicWitness
+deriving instance ToExpr for ModTwoImageWitness
+deriving instance ToExpr for MellinMomentWitness
 deriving instance ToExpr for EllipticWitness
 
 

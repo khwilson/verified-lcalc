@@ -294,15 +294,19 @@ def assemble_site(
     # on every run. Check before anything is created.
     if site_dir.resolve().is_relative_to(source):
         raise SystemExit(f"The site directory {site_dir} must be outside {source}")
-    (site_dir / "catalogs").mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source, site_dir, symlinks=True, dirs_exist_ok=True)
     if not REVISION.fullmatch(revision):
         raise SystemExit("Invalid companion source revision")
+    reports = {}
     for name in STAMPED_REPORTS:
-        path = site_dir / name
-        report = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            reports[name] = json.loads((source / name).read_text(encoding="utf-8"))
+        except FileNotFoundError as error:
+            raise SystemExit(f"Missing {name}; run make certificate-reports") from error
+    (site_dir / "catalogs").mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source, site_dir, symlinks=True, dirs_exist_ok=True)
+    for name, report in reports.items():
         stamped = {**report, "git_revision": revision}
-        path.write_text(
+        (site_dir / name).write_text(
             json.dumps(stamped, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
     names = retry(lambda: Releases(repository, gh).published_catalog_index(tag))

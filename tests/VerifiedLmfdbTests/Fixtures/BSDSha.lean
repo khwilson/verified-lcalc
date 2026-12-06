@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdbTests.Fixtures.BSDTamagawa
-public import VerifiedLmfdb.Verification.Support.BSDQuotient
+public import VerifiedLmfdb.Verification.AnalyticSha
 
 /-! # Conditional certification of the analytic quotient of 37.a1
 
@@ -34,7 +34,7 @@ def proofAttachment (h : QuotientEvidence 1) : IntegralCurveProofs model where
   tamagawaProduct := some product
   analyticSha := some
     { order := 1
-      reported := 1
+      value := 1
       error := ⟨1 / 100, by decide +kernel⟩
       order_correct m := (h.2 m).1
       denominator_pos := h.1

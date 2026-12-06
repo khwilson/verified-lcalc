@@ -6,6 +6,9 @@ Authors: Kevin Wilson
 import CertifiedCurves.Json
 import VerifiedLmfdb.Tactic.FieldCatalogue
 import VerifiedLmfdbTests.Fixtures.LmfdbCI
+import VerifiedLmfdbTests.Fixtures.ModTwoImage
+import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
+import VerifiedLmfdbTests.Fixtures.OneRootRealPeriod
 import Lean
 
 /-! # Table-qualified evidence from imported LMFDB fixtures
@@ -99,6 +102,20 @@ theorem tamagawa17a2 :
     letI : Fact (Nat.Prime 17) := ⟨by decide +kernel⟩
     (LMFDB.C17a2.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 17) = 2 := by
   exact (LMFDB.C17a2.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)).correct
+
+/-- The imported 17.a2 certificate proves the product over all integer finite places. -/
+theorem tamagawaProduct17a2 :
+    (LMFDB.C17a2.curve.baseChange ℚ).tamagawaProduct (R := ℤ) = 2 :=
+  (LMFDB.C17a2.certificate.tamagawaProduct.get (by decide +kernel)).correct
+
+example : (let c := LMFDB.C17a2.certificate
+    let bad := c.badReduction.get (by decide +kernel)
+    (verifyTamagawaProduct bad [] 2).toOption) = none := rfl
+
+example : (let c := LMFDB.C17a2.certificate
+    let bad := c.badReduction.get (by decide +kernel)
+    let rows := c.tamagawaNumbers.checkedPrimeRows
+    (verifyTamagawaProduct bad (rows ++ rows) 4).toOption) = none := rfl
 
 /-- The imported 49.a4 fixture certifies its type III Tamagawa factor at 7. -/
 theorem tamagawa49a4 :
@@ -249,6 +266,29 @@ theorem rank37 (model : Modularity.ArithmeticModularRealization Curve37.curve) :
     analyticOrderAt model.formL 1 = 1 :=
   Curve37.catalogue_analytic_rank model
 
+open VerifiedLmfdbTests.ModTwoImage
+
+/-- The native residual image row of `40.a2` is the split Cartan at two. -/
+theorem modTwo40 : ModTwoImageSpec C40a2.curve "2Cs" := by
+  let fact := (C40a2.certificate.galoisRepModellImage.get (by decide +kernel)).modTwo.get
+    (by decide +kernel)
+  have label : fact.label = "2Cs" := by decide +kernel
+  exact label ▸ fact.correct
+
+/-- The native residual image row of `1040.c2` is the order-two Borel at two. -/
+theorem modTwo1040 : ModTwoImageSpec C1040c2.curve "2B" := by
+  let fact := (C1040c2.certificate.galoisRepModellImage.get (by decide +kernel)).modTwo.get
+    (by decide +kernel)
+  have label : fact.label = "2B" := by decide +kernel
+  exact label ▸ fact.correct
+
+/-- The native residual image row of `648.a1` is the nonsplit Cartan at two. -/
+theorem modTwo648 : ModTwoImageSpec C648a1.curve "2Cn" := by
+  let fact := (C648a1.certificate.galoisRepModellImage.get (by decide +kernel)).modTwo.get
+    (by decide +kernel)
+  have label : fact.label = "2Cn" := by decide +kernel
+  exact label ▸ fact.correct
+
 private inductive ProofKind
   | unconditional
   | modularity
@@ -268,6 +308,26 @@ private structure Sample where
   scope : String
   kind : ProofKind
   isPartial : Bool
+
+open VerifiedLmfdbTests.ThreeRootRealPeriod VerifiedLmfdbTests.OneRootRealPeriod
+
+/-- The finite one-root fixture encloses the full minimal real period of 11.a2. -/
+theorem realPeriod11a2 :
+    let f := OneRoot11a2.certificate.realPeriod.get (by rfl)
+    |(OneRoot11a2.curve.baseChange ℚ).minimalRealPeriod - (f.reported : ℝ)| ≤ (f.error.val : ℝ) :=
+  (OneRoot11a2.certificate.realPeriod.get (by rfl)).correct
+
+/-- The finite three-root fixture encloses the full minimal real period of 17.a2. -/
+theorem realPeriod17a2 :
+    let f := C17a2.certificate.realPeriod.get (by rfl)
+    |(C17a2.curve.baseChange ℚ).minimalRealPeriod - (f.reported : ℝ)| ≤ (f.error.val : ℝ) :=
+  (C17a2.certificate.realPeriod.get (by rfl)).correct
+
+/-- The finite three-root fixture encloses the full minimal real period of 37.a1. -/
+theorem realPeriod37a1 :
+    let f := C37a1.certificate.realPeriod.get (by rfl)
+    |(C37a1.curve.baseChange ℚ).minimalRealPeriod - (f.reported : ℝ)| ≤ (f.error.val : ℝ) :=
+  (C37a1.certificate.realPeriod.get (by rfl)).correct
 
 private def samples : List Sample :=
   [⟨"ec_curvedata", "ainvs", "179.a1", ``equation179, "Integral equation and nonsingularity.",
@@ -298,6 +358,8 @@ private def samples : List Sample :=
       .unconditional, false⟩,
    ⟨"ec_localdata", "tamagawa_number", "17.a2", ``tamagawa17a2,
       "Intrinsic local I₂ factor at 17.", .unconditional, false⟩,
+   ⟨"ec_mwbsd", "tamagawa_product", "17.a2", ``tamagawaProduct17a2,
+      "Exact product from the complete checked bad-prime roster.", .unconditional, false⟩,
    ⟨"ec_localdata", "tamagawa_number", "49.a4", ``tamagawa49a4,
       "Intrinsic local type III factor at 7.", .unconditional, false⟩,
    ⟨"ec_localdata", "tamagawa_number", "50.a3", ``tamagawa50a3,
@@ -335,8 +397,24 @@ private def samples : List Sample :=
       "Full rational cyclic group with the submitted generator.", .unconditional, false⟩,
    ⟨"ec_mwbsd", "xcoord_integral_points", "112.a2", ``integralFiber112,
       "Complete integral fiber at x = -2.", .unconditional, true⟩,
+   ⟨"ec_galrep", "modell_image", "40.a2", ``modTwo40,
+      "Exact trivial image at two in a basis of the four torsion points.", .unconditional, false⟩,
+   ⟨"ec_galrep", "modell_image", "1040.c2", ``modTwo1040,
+      "Exact order-two image at two in a basis beginning with the fixed nonzero point.",
+      .unconditional, false⟩,
+   ⟨"ec_galrep", "modell_image", "648.a1", ``modTwo648,
+      "Exact order-three image at two from the irreducible cubic with square discriminant.",
+      .unconditional, false⟩,
    ⟨"ec_curvedata", "analytic_rank", "112.a2", ``rank112,
       "Exact order at 1 of the modular realization.", .modularity, false⟩,
+   ⟨"ec_mwbsd", "real_period", "11.a2", ``realPeriod11a2,
+      "Full minimal period with one real root and absolute error 10^-12.",
+      .unconditional, false⟩,
+   ⟨"ec_mwbsd", "real_period", "17.a2", ``realPeriod17a2,
+      "Full minimal period within absolute error 10^-12.", .unconditional, false⟩,
+   ⟨"ec_mwbsd", "real_period", "37.a1", ``realPeriod37a1,
+      "Full minimal period within absolute error 10^-12, with irrational roots.",
+      .unconditional, false⟩,
    ⟨"ec_curvedata", "analytic_rank", "37.a1", ``rank37,
       "Exact order at 1 for an explicitly supplied modular realization.", .conditional, false⟩]
 
@@ -355,6 +433,10 @@ private def auditSample (sample : Sample) : CommandElabM Json := do
     throwError "Unexpected axioms for {sample.proof}: {dependencies}"
   let source := if sample.proof == ``rank37 then "data/witnesses/37a1.json"
     else if sample.proof == ``rank112 then "data/witnesses/112a2.json"
+    else if sample.field == "modell_image" then
+      s!"tests/fixtures/lmfdb/{sample.curve}-mod-two-image.json"
+    else if sample.field == "real_period" then
+      s!"tests/fixtures/lmfdb/{sample.curve}-real-period.json"
     else if sample.curve == "17.a2" then "tests/fixtures/lmfdb/17.a2-tamagawa.json"
     else if sample.curve == "49.a4" then "tests/fixtures/lmfdb/49.a4-tamagawa.json"
     else if sample.curve == "50.a1" || sample.curve == "50.a3" then

@@ -9,7 +9,6 @@ check:
 	uv run --locked ruff check .
 	uv run --locked ruff format --check .
 	uv run --locked ty check --error-on-warning
-	uv run --locked verified-lmfdb reports roadmap
 
 format:
 	uv run --locked ruff check --fix .
@@ -57,12 +56,20 @@ test-certificates: certificates
 test-lean:
 	uv run --locked verified-lmfdb lean check $(CHECK_LEAN_ARGS)
 
-.PHONY: test-lmfdb-ci
-test-lmfdb-ci:
+.PHONY: certificate-reports test-certificate-reports test-lmfdb-ci
+certificate-reports:
+	$(LAKE) -f lakefile.certificates.lean build +consumers.FixtureFieldCoverage
+	$(LOCK) uv run --locked verified-lmfdb reports contracts
+	$(LOCK) uv run --locked verified-lmfdb reports fixture-coverage --write
+	uv run --locked verified-lmfdb reports roadmap --write
+
+test-certificate-reports: certificate-reports
+	uv run --locked pytest -q tests/test_build_lmfdb_dependency_roadmap.py tests/test_report_lmfdb_field_ledger.py tests/test_checkout_root.py
+	node --test tests/test_certificate_roadmap_pages.mjs
+
+test-lmfdb-ci: test-certificate-reports
 	$(LAKE) -f lakefile.certificates.lean build CertifiedCurves.Json VerifiedLmfdbTests.Fixtures.LmfdbCI
 	$(LAKE) -f lakefile.certificates.lean env lean tests/consumers/LmfdbCI.lean
-	$(LOCK) uv run --locked verified-lmfdb reports fixture-coverage
-	$(LOCK) uv run --locked verified-lmfdb reports contracts
 	$(LOCK) uv run --locked verified-lmfdb produce example
 	VERIFIED_LMFDB_PRODUCER_LEAN=1 $(LOCK) uv run --locked python tests/test_produce_ec_witness.py
 	VERIFIED_LMFDB_PRODUCER_LEAN=1 $(LOCK) uv run --locked pytest -q tests/test_witness_store.py

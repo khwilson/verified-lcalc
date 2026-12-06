@@ -27,10 +27,6 @@ NATIVE = ROOT / "tests/fixtures/lmfdb/112.a2-native.json"
 MANIFEST = ROOT / "tests/fixtures/lmfdb/112.a2-native.provenance.json"
 COVERAGE = ROOT / "web/certificates/fixture-field-coverage.json"
 NEXT_STEPS = ROOT / "docs/roadmaps/lmfdb-producer-next-steps.json"
-TABLE_FIELD_KEYS = {
-    (entry["table"], entry["field"])
-    for entry in json.loads(COVERAGE.read_text())["fields"]
-}
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -76,6 +72,7 @@ def ledger(**kwargs: Path) -> dict[str, Any]:
     )
 
 
+@unittest.skipUnless(COVERAGE.is_file(), "run make test-certificate-reports")
 class FieldLedgerContracts(unittest.TestCase):
     def test_catalogue_denominator_and_table_qualified_recommendations(self) -> None:
         report = ledger()
@@ -85,7 +82,10 @@ class FieldLedgerContracts(unittest.TestCase):
         self.assertEqual(report["denominator"]["distinct_names"], 85)
         self.assertEqual(len(keys), 101)
         self.assertEqual(len(set(keys)), 101)
-        self.assertEqual(set(keys), TABLE_FIELD_KEYS)
+        coverage_keys = {
+            (entry["table"], entry["field"]) for entry in read_json(COVERAGE)["fields"]
+        }
+        self.assertEqual(set(keys), coverage_keys)
         recommendations = read_json(NEXT_STEPS)
         self.assertEqual(
             set(recommendations), {f"{table}.{field}" for table, field in keys}

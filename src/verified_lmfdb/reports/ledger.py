@@ -220,6 +220,8 @@ def dispatch_status(table: str, field: str) -> str:
             else "unsupported_local_field"
         )
     if table == "ec_galrep":
+        if field == "modell_image":
+            return "galrep_mod_two_candidate"
         return (
             "galrep_conductor_candidate"
             if field == "conductor"

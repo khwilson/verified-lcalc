@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -15,6 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # The console entry point that `uv sync` installs next to the interpreter.
 COMMAND = Path(sys.executable).parent / "verified-lmfdb"
 ROADMAP = "web/certificates/field-dependency-roadmap.json"
+REPORTS = (
+    "docs/roadmaps/lmfdb-field-contracts.json",
+    "web/certificates/fixture-field-coverage.json",
+    ROADMAP,
+)
 
 
 def run(
@@ -38,6 +44,10 @@ def test_the_console_entry_point_is_installed() -> None:
     assert COMMAND.is_file(), COMMAND
 
 
+@pytest.mark.skipif(
+    not all((ROOT / path).is_file() for path in REPORTS),
+    reason="generate compiled inputs with make test-certificate-reports",
+)
 def test_a_second_checkout_reads_and_writes_its_own_files(tmp_path: Path) -> None:
     archive = subprocess.run(
         ["git", "archive", "HEAD"], cwd=ROOT, check=True, stdout=subprocess.PIPE
@@ -45,6 +55,8 @@ def test_a_second_checkout_reads_and_writes_its_own_files(tmp_path: Path) -> Non
     other = tmp_path / "other"
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(other, filter="data")
+    for path in REPORTS:
+        shutil.copyfile(ROOT / path, other / path)
     here = (ROOT / ROADMAP).read_bytes()
     (other / ROADMAP).write_text("{}\n")
 

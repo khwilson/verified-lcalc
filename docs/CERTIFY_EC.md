@@ -57,15 +57,55 @@ under `input_provenance`. A rejected claim leaves the destination untouched.
 | `abc_quality` | For j distinct from 0 and 1728 the producer factors the associated abc product. Lean bounds the error in the reported decimal by $10^{-12}$. Products above $10^{12}$ require a separately supplied factorization. |
 | `analytic_rank`, `special_value` | Lean checks a central-value or first-derivative enclosure. The rank search uses the equation and conductor independently of the reported rank. The exact analytic rank uses the project's modularity assumption. For the leading coefficient the report gives an absolute error and marks a result partial when it does not establish the last printed place. |
 | `serre_invariants` | For a globally minimal semistable model with good reduction at two, Lean checks the complete exceptional list in the arithmetic Serre recipe. Identification with intrinsic residual invariants requires additional evidence. |
-| `tamagawa_product` | Lean proves the global product is one when the complete discriminant-prime list passes the local factor-one check. This includes 37.a1. On 112.a2 the local factor at seven is one, while the additive place at two leaves the product open. |
-| `num_int_pts` | If the reduction modulo two has no affine solutions, there are no integral points. In other cases, listed points and checked fibers can supply a lower bound. Exact positive counts require an exhaustion proof. |
+| `tamagawa_product` | Lean multiplies the checked intrinsic local factors when their primes cover the checked bad-prime list exactly once. The factor-one route also works directly from the complete discriminant-prime list. The product is 2 on 17.a2. |
+| `num_int_pts` | If the reduction modulo 2, 3 or 4 has no affine solutions, there are no integral points. In other cases, listed points and checked fibers can supply a lower bound. Exact positive counts require an exhaustion proof. |
 
-The Mordell–Weil generator check continues to prove membership of the
-submitted rational points. A proof of a basis, saturation, or exact algebraic
-rank requires separate evidence.
+The Mordell–Weil generator check proves membership of the submitted rational
+points. Supply a Lean `with_proofs` attachment in `mordellWeilSaturation`
+to check a basis modulo torsion. That attachment pairs the checked point
+family with a proved index multiple and observations at every prime that
+divides it. The resulting optional basis is available in the free family
+under `Name.certificate.mwGenerators`. See the
+[Mordell–Weil evidence guide](ALGEBRAIC_RANK.md#saturation-of-a-full-rank-family).
 
 The result can be checked again with `certify_ec MyCurve from_json "witness.json"`
 from a Lean file adjacent to the output.
+
+### Finite real-period evidence
+
+Submit `real_period` as an exact decimal, with `real_period_evidence.error`
+providing a rational absolute radius. The indexed equation needs checked global
+minimality. Supply one finite witness with `steps` and `precision_bits`.
+
+- `real_period_three_roots` takes `root1`, `root2`, and `root3` in descending
+  root order. Each bracket must show a strict sign change and the brackets
+  must be disjoint.
+- `real_period_one_root` takes `root`, a pair of rational endpoints. Lean
+  verifies a strict sign change and proves that the residual quadratic factor
+  is positive on the real line. This establishes the one-real-root case.
+
+Lean replays outward-rounded arithmetic-geometric mean bounds and checks the
+full minimal period against the requested radius. The result is available as
+`Name.certificate.realPeriod`. With inconclusive finite evidence the command
+can still use a matching enclosure supplied through `with_proofs.realPeriod`.
+`produce ec-witness` proposes brackets from the equation for either case.
+
+### Analytic Sha quotient
+
+Supply `sha_an` as the decimal center, `sha_an_evidence.error` as its
+rational radius, and `sha` as a positive integer. With checked leading
+coefficient, torsion order, full real period, regulator and Tamagawa
+product, Lean checks that the computed interval lies inside that decimal
+enclosure. `Name.certificate.analyticSha` gives the enclosure recentered at
+`sha` and retains its proved order and positive denominator.
+
+A Lean attachment can provide an enclosure or add an independent
+`exact_eq` proof to a previously checked one. If the Fact has that
+proof and radius strictly below one, `AnalyticShaFact.card_eq` and
+`quotient_eq` identify the exact cardinality and quotient. With a checked
+`sha_primes` list, `AnalyticShaFact.primes_eq` proves its exact prime support.
+The optional low-rank adapter lives in
+`VerifiedLmfdb.Verification.AnalyticShaLowRank`.
 
 ## Check a large discriminant prime
 
@@ -582,6 +622,14 @@ points or seed-fiber solutions is rejected.
 
 ### Complete integral-point counts
 
+For an empty `xcoord_integral_points` list and a supplied count, the command can
+prove completeness by checking for an affine congruence obstruction. The
+optional JSON key `integral_point_obstruction_modulus` (Lean field
+`integralPointObstructionModulus`) selects 2, 3 or 4. The command defaults to
+modulus 2 when the key is absent. Lean tests every affine residue pair and
+checks that the reported count is zero if it finds an obstruction. The
+[286.f1 fixture](../tests/fixtures/lmfdb/286.f1.json) uses modulus 4.
+
 `ec_curvedata.num_int_pts` supplies the claimed count and
 `ec_mwbsd.xcoord_integral_points` supplies candidate x-values. In JSON, include
 both fields and provide an equation-indexed support proof:
@@ -723,6 +771,29 @@ analytic-rank facts retain the explicit modularity assumption.
 input. Import `CertifiedCurves.Data` to reuse the checked results; see
 `tests/consumers/CertifiedECDataConsumer.lean`.
 
+## Central Mellin derivative enclosures
+
+With checked `conductor`, `global_root_number` and `anlist`, the command can
+certify an enclosure of any natural-order derivative of the scaled Mellin
+transform at 1. Supply `mellin_moment` with integer fields `order`,
+`precision_bits`, `cutoff` and `steps_per_unit`, and an exact rational
+`tail_upper`. The tail bound covers the weighted integral above the cutoff
+before multiplication by the Fricke factor. Lean computes the finite
+quadrature from the checked coefficient prefix and checks the supplied upper
+tail bound. A vanishing Fricke factor gives the exact enclosure `[0, 0]`.
+
+`Name.certificate.mellinMoment` holds the derivative order and the
+`MellinMomentFact` with endpoints `lo`, `hi` and proof `correct`. The proof
+accepts an explicit `Modularity.ArithmeticModularRealization` of the same
+equation. It bounds the real part of the raw derivative with no factorial
+rescaling. The relation to the arithmetic L-function uses the
+[scaled Mellin normalization](../VerifiedLmfdb/Verification/Modularity/FirstDerivative.lean).
+An exact analytic rank also requires exact vanishing at the lower orders and
+nonvanishing at the claimed order.
+
+See the [389.a1 input](../tests/fixtures/lmfdb/389.a1-mellin.json) and the
+[imported consumer](../tests/consumers/MellinMoments.lean).
+
 ## Analytic-rank declarations and trust
 
 For prefix `MyCurve` the command exports:
@@ -820,16 +891,34 @@ primes as a finite set, rejects repetitions and composites, and checks the
 radical by multiplying over the proved support. The results are available
 through `Name.certificate.nonmaxPrimes`.
 
-For `modell_image`, submit the label and its `prime` from the local row.
-Attach `IntegralCurveProofs.modPrimeImage` with an exact image on the full
-geometric prime torsion and a conjugacy proof against the supported Sutherland
-label. The result is available at `Name.certificate.modPrimeImage`.
+For `modell_image`, submit the label and `prime` from the local row.
+An `IntegralCurveProofs.modPrimeImage` attachment supplies the exact geometric
+prime-torsion image and a conjugacy proof for the Sutherland label. Retrieve it
+through `Name.certificate.galoisRepModellImage` and its `row` projection.
+
+At prime two, `mod_two_image` accepts finite JSON evidence. Supply the label
+and one of these case objects. Roots use the command's exact rational format.
+
+| Case | Witness data | Checked label |
+| --- | --- | --- |
+| `split` | `roots` gives three distinct rational roots. | `2Cs` |
+| `linear_quadratic` | `root` gives the rational root of the cubic. Lean checks the complementary quadratic discriminant. | `2B` |
+| `irreducible` | `reduction_prime` gives an odd prime where the cubic has no root. Omit it or use `null` to check all rational root candidates. | `2Cn` for square discriminant, `2G` otherwise. |
+
+The `modTwo` projection of `Name.certificate.galoisRepModellImage` gives the
+typed `ModTwoImageFact` for the action on all four points killed by two over the
+cubic's splitting field. Its `correct` theorem identifies the exact subgroup
+in a suitable basis. Supply `mod_two_image` by itself for a full image when the
+LMFDB exception table omits the prime-two row. A submitted prime-two row must
+agree with the checked label. The single-curve producer tries small odd primes
+and rational root candidates directly from the equation.
+
 For `modell_images`, attach `IntegralCurveProofs.modPrimeImages` with one
 checked image per label in report order. The optional coverage field proves
 that the list accounts for exactly the non-surjective residual primes, given
 geometric non-CM and all-prime image evidence. Use the list's membership
-theorem `ModPrimeImageListFact.exists_of_mem_labels` to retrieve a verified
-entry from `Name.certificate.modPrimeImages`.
+theorem `ModPrimeImageListFact.exists_of_mem_labels` on the `listing` projection
+of `Name.certificate.galoisRepModellImage`.
 
 For `elladic_image`, submit the native label and its `prime` and attach
 `IntegralCurveProofs.padicImage`. The evidence identifies the exact Tate

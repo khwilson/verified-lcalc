@@ -13,7 +13,10 @@ jobs:
     name: Deploy checked fixture evidence and existing catalogs
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: verified-lcalc
     concurrency:
       group: ec-certificate-publishing
       queue: max
@@ -29,11 +32,14 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          path: verified-lcalc
           persist-credentials: false
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version: "0.13.12"
-          python-version: "3.15"
+      - name: Set up Lean and restore cached artifacts
+        uses: ./verified-lcalc/.github/actions/setup-lean
+      - name: Generate certificate reports from the deployment revision
+        env:
+          LEAN_NUM_THREADS: "4"
+        run: make certificate-reports
       - name: Assemble site from existing published catalogs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,7 +64,7 @@ jobs:
           name: ${{ env.PAGES_ARTIFACT }}
           path: ${{ runner.temp }}/ec-site/
       - name: Wait for the uploaded Pages artifact
-        uses: ./.github/actions/wait-for-pages-artifact
+        uses: ./verified-lcalc/.github/actions/wait-for-pages-artifact
         env:
           PAGES_ARTIFACT_ID: ${{ steps.pages-artifact.outputs.artifact_id }}
       - name: Deploy Pages site

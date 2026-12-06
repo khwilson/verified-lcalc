@@ -9,6 +9,10 @@ import pytest
 from typer.testing import CliRunner
 
 from verified_lmfdb.cli import app
+from verified_lmfdb.produce.equation import Equation
+from verified_lmfdb.produce.integral_point_count import (
+    generate_complete_integral_points_from_congruence,
+)
 from verified_lmfdb.produce.knowl import (
     GENERATORS,
     Status,
@@ -18,6 +22,82 @@ from verified_lmfdb.produce.knowl import (
 )
 
 J = "ec.j_invariant"
+INTEGRAL_POINTS = "ec.q.integral_points"
+OBSTRUCTION_CASES = [
+    pytest.param([0, 0, 1, -1, -1], 2, id="179.a1"),
+    pytest.param([0, 0, 0, 2, 2], 3, id="mod-three"),
+    pytest.param([1, 1, 1, 0, -1], 4, id="286.f1"),
+]
+
+
+@pytest.mark.parametrize(("ainvs", "modulus"), OBSTRUCTION_CASES)
+def test_generate_integral_point_obstruction(ainvs: list[int], modulus: int) -> None:
+    assert generate_complete_integral_points_from_congruence(Equation(*ainvs)) == {
+        "integral_point_obstruction_modulus": modulus,
+        "xcoord_integral_points": [],
+        "num_int_pts": 0,
+    }
+
+
+def test_inconclusive_integral_point_search(tmp_path: Path) -> None:
+    ainvs = [0, 0, 1, -1, 0]  # (0, 0) is an affine solution in every residue ring.
+    assert generate_complete_integral_points_from_congruence(Equation(*ainvs)) is None
+    source = tmp_path / "input.json"
+    output = tmp_path / "output.json"
+    source.write_text(json.dumps({"ainvs": ainvs, "num_int_pts": 0}))
+    result = generate(INTEGRAL_POINTS, source, output)
+    assert result.status == Status.NOT_ATTEMPTED
+    assert not output.exists()
+
+
+@pytest.mark.skipif(
+    os.environ.get("VERIFIED_LMFDB_PRODUCER_LEAN") != "1", reason="Lean CI only"
+)
+@pytest.mark.parametrize(("ainvs", "modulus"), OBSTRUCTION_CASES)
+def test_integral_point_obstruction_round_trips(
+    tmp_path: Path, ainvs: list[int], modulus: int
+) -> None:
+    source = tmp_path / "input.json"
+    output = tmp_path / "output.json"
+    source.write_text(json.dumps({"ainvs": ainvs}))
+    result = generate(INTEGRAL_POINTS, source, output)
+    assert result.status == Status.VERIFIED, result.reason
+    assert json.loads(output.read_text()) == {
+        "ainvs": ainvs,
+        "integral_point_obstruction_modulus": modulus,
+        "xcoord_integral_points": [],
+        "num_int_pts": 0,
+    }
+
+
+@pytest.mark.skipif(
+    os.environ.get("VERIFIED_LMFDB_PRODUCER_LEAN") != "1", reason="Lean CI only"
+)
+@pytest.mark.parametrize(
+    ("modulus", "count"), [(2, 0), (4, 1)], ids=["wrong-obstruction", "wrong-count"]
+)
+def test_forged_integral_point_obstruction_is_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, modulus: int, count: int
+) -> None:
+    source = tmp_path / "input.json"
+    output = tmp_path / "output.json"
+    source.write_text(json.dumps({"ainvs": [1, 1, 1, 0, -1]}))
+    output.write_bytes(b"prior witness\n")
+    monkeypatch.setitem(
+        GENERATORS,
+        INTEGRAL_POINTS,
+        replace(
+            GENERATORS[INTEGRAL_POINTS],
+            propose=lambda _: {
+                "integral_point_obstruction_modulus": modulus,
+                "xcoord_integral_points": [],
+                "num_int_pts": count,
+            },
+        ),
+    )
+    result = generate(INTEGRAL_POINTS, source, output)
+    assert result.status == Status.REJECTED_BY_CHECKER, result.reason
+    assert output.read_bytes() == b"prior witness\n"
 
 
 @pytest.mark.parametrize("ainvs", [[0, 1], [0, 1, 0, False, 4], [0, 1, 0, "0", 4]])

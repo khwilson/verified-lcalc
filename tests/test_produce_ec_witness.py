@@ -13,6 +13,8 @@ from unittest.mock import patch
 from verified_lmfdb.produce import ec_witness
 from verified_lmfdb.produce.discriminant import Discriminant
 from verified_lmfdb.produce.ec_witness import build_input, report_fields
+from verified_lmfdb.produce.equation import Equation
+from verified_lmfdb.produce.mod_two_image import propose_mod_two_image
 
 ROOT = Path(__file__).resolve().parents[1]
 JOINED = ROOT / "tests/fixtures/lmfdb/112.a2-joined.json"
@@ -54,7 +56,45 @@ def produce(
     return result, json.loads(result.stdout), output
 
 
+class ModTwoProposalChecks(unittest.TestCase):
+    def test_replays_the_four_finite_witnesses(self) -> None:
+        for label in ("40.a2", "1040.c2", "648.a1", "11.a2"):
+            with self.subTest(curve=label):
+                fixture = ROOT / f"tests/fixtures/lmfdb/{label}-mod-two-image.json"
+                data = json.loads(fixture.read_text())
+                self.assertEqual(
+                    propose_mod_two_image(Equation(*data["ainvs"])),
+                    data["mod_two_image"],
+                )
+
+    def test_preserves_the_native_mod_two_row_when_joining(self) -> None:
+        data = joined()
+        row = next(row for row in rows(data, "ec_galrep") if row["prime"] == 2)
+        row["modell_image"] = "2B"
+        witness, _, sources = build_input(data)
+        self.assertEqual((witness["prime"], witness["modell_image"]), (2, "2B"))
+        self.assertEqual(sources["modell_image"], ["ec_galrep[2].modell_image"])
+
+
 class JoinChecks(unittest.TestCase):
+    def test_real_period_proposals_replay_the_checked_fixtures(self) -> None:
+        for label, route in (
+            ("11.a2", "real_period_one_root"),
+            ("17.a2", "real_period_three_roots"),
+            ("37.a1", "real_period_three_roots"),
+        ):
+            with self.subTest(label=label):
+                fixture = ROOT / f"tests/fixtures/lmfdb/{label}-real-period.json"
+                expected = json.loads(fixture.read_text())
+                claims, _, _ = build_input(
+                    {"ainvs": expected["ainvs"], "real_period": expected["real_period"]}
+                )
+                obligations: list[str] = []
+                ec_witness.propose_native(claims, obligations)
+                self.assertNotIn(f"{route}_inconclusive", obligations)
+                for key in ("real_period", route, "real_period_evidence"):
+                    self.assertEqual(claims[key], expected[key])
+
     def test_out_of_scope_additive_tamagawa_is_reported_unverified(self) -> None:
         # Genuine 98.a5 arithmetic: this p=7 additive row has Kodaira code -5,
         # outside the implemented Tamagawa routes.

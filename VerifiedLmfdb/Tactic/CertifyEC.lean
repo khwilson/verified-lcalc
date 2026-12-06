@@ -122,10 +122,11 @@ arithmetic and numeric checks allow only standard Lean axioms.
 With `with_proofs`, the command also accepts typed enclosures for the full
 minimal real period and analytic BSD quotient and a proof of the intrinsic
 Tamagawa product. Any supplied `real_period`, `tamagawa_product`, and `sha_an`
-reports must match the evidence. A proved quotient checks a submitted positive
-`sha` by strict interval containment in its rounding cell. Any `sha_primes`
-must then give its exact distinct prime support. The quotient evidence refers
-to explicit arithmetic modular realizations and uses a positive denominator.
+reports must agree with the evidence. With the five checked BSD factors, the
+command can verify the decimal interval and recenter it at `sha`. The
+quotient evidence uses explicit arithmetic modular realizations and a
+positive denominator. An exact BSD equality and a radius strictly below one
+identify the exact cardinality and allow verification of any `sha_primes`.
 
 Finite checks use `decide +kernel`, every theorem's dependencies are audited,
 and failures roll back all generated declarations. Compilation stores ordinary
@@ -326,6 +327,7 @@ def certifyFields (name : Name) (input : TSyntax `term)
   certifyPointFields name independence
   certifyLocalData base
   certifyStoredInvariants base (← certifyProofAttachment base proofs)
+  certifyTamagawaProduct base
   certifyIsogenyEdge base isogeny
   certifyIsogenyClass base
   certifyLmfdbCatalogue base

@@ -343,8 +343,11 @@ set. For CM curves it also needs the comparison with the maximal subgroup
 allowed by the geometric endomorphism order. Fix notation for Serre triples
 from the producer; derive group index, associated modular-curve genus and
 each triple under the appropriate subgroup and modular-curve comparison.
-The finite-level fixture proves the trivial image on the full 2-torsion
-of `y² = x³ − x` using the three rational nonzero points. The 338.e1 fixture
+Finite JSON witnesses prove all four residual images at two over the
+splitting field of the two-division polynomial. The checked output includes
+the full image for `11.a2`, whose LMFDB exception table omits the row at two.
+These single-prime certificates coexist with aggregate and geometric image
+routes. The 338.e1 fixture
 has explicit hypotheses giving geometric non-CM and the complete local
 image characterization. A future fixture should prove an adelic entanglement
 example where prime-wise images lose information.
@@ -428,7 +431,7 @@ implementation order below is a separate scheduling plan.
 | --- | --- | --- | --- |
 | 1 · Independent routes | Native table and row keys, the integral equation, and the evidence specified by each selected route. Examples include a discriminant factorization for L1, good-prime reductions for M1, and an explicit modular realization for A1. | BASE, [L1](#local-arithmetic), [M1–M3](#mordellweil-and-integral-points), [I1–I3](#isogenies-twists-and-modular-parametrizations), [A1](#analytic-and-bsd-data), [G1–G3](#galois-representations-torsion-growth-and-p-adic-data), TC-23 and TC-26. These cover equation invariants, local arithmetic, points, ranks, isogenies, images, extension data, p-adic data, catalogue order and finite coefficients. Standalone period and height routes in A2 can also start here. | Replay the exact native input, compare the claimed value and audit an imported typed fact. Record the prerequisites and any assumptions per route, including arithmetic modularity for an actual analytic-rank conclusion. |
 | 2 · Compose local and class data | L2 uses intrinsic local factors and a complete bad-prime roster for the product. A2's class-relative routes use the complete I1 class and the relevant period comparisons. TC-31's intrinsic route uses G1 residual representation evidence. | [L2](#local-arithmetic) local factors and global `ec_mwbsd.tamagawa_product`, class-relative [A2](#analytic-and-bsd-data) fields such as `faltings_index` and `faltings_ratio`, and TC-31 Serre data. The arithmetic Serre recipe has its own supported scope. | Audit each local factor separately, check prime deduplication and good places off the roster, prove class completeness and ties where needed, and keep the arithmetic recipe distinct from intrinsic residual invariants. |
-| 3 · Assemble the analytic BSD quotient | [A3](#analytic-and-bsd-data)’s factor route uses exact analytic order and leading coefficient, full period, intrinsic Tamagawa product, full torsion and an appropriate regulator proof. Rank zero uses the empty basis and regulator one. Positive rank requires certified basis or finite-index evidence and canonical-height pairing enclosures. | `ec_mwbsd.sha_an`, and `ec_curvedata.sha` and `sha_primes` after a proved rounding cell and factorization. | Import the checked quotient and prove positivity of its denominator, a strict rounding cell and exact prime support where claimed. Record the numerical interval and assumptions. |
+| 3 · Assemble the analytic BSD quotient | [A3](#analytic-and-bsd-data)’s factor route uses exact analytic order and leading coefficient, full period, intrinsic Tamagawa product, full torsion and an appropriate regulator proof. Rank zero uses the empty basis and regulator one. Positive rank requires certified basis or finite-index evidence and canonical-height pairing enclosures. | `ec_mwbsd.sha_an`, and `ec_curvedata.sha` and `sha_primes` after an exact BSD equality, radius below one, and factorization. | Import the checked quotient and prove positivity of its denominator, the exact cardinality and prime support when the BSD equality and radius justify them. Record the numerical interval and assumptions. |
 
 The division into typed supplier contracts, examples and dependencies follows
 the pinned [TauCeti integral lattices roadmap](https://github.com/TauCetiProject/TauCetiRoadmap/blob/310573a503cec801586b593f6af269b0618ca9cb/TauCetiRoadmap/IntegralLattices/README.md#how-to-read-the-build).

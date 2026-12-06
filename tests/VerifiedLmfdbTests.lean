@@ -6,12 +6,16 @@ public import VerifiedLmfdbTests.Fixtures.AssumedCurve37
 public import VerifiedLmfdbTests.Fixtures.Cubic
 public import VerifiedLmfdbTests.Fixtures.CanonicalHeight37
 public import VerifiedLmfdbTests.Fixtures.BSDPeriod
+public import VerifiedLmfdbTests.Fixtures.OneRootRealPeriod
+public import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
 public import VerifiedLmfdbTests.Fixtures.BSDTamagawa
 public import VerifiedLmfdbTests.Fixtures.BSDSha
+public import VerifiedLmfdbTests.Fixtures.AnalyticSha
 public import VerifiedLmfdbTests.Fixtures.DegreeTwoIsogeny
 public import VerifiedLmfdbTests.Fixtures.ExtensionData
 public import VerifiedLmfdbTests.Fixtures.IsogenyClass
 public import VerifiedLmfdbTests.Fixtures.IntrinsicTorsionFaltingsIndex
+public import VerifiedLmfdbTests.Fixtures.MellinMoments
 public import VerifiedLmfdbTests.Fixtures.ModularParametrization
 public import VerifiedLmfdbTests.Fixtures.Iwasawa
 public import VerifiedLmfdbTests.Fixtures.LmfdbCatalogue
@@ -20,6 +24,7 @@ public import VerifiedLmfdbTests.Fixtures.CremonaLabels
 public import VerifiedLmfdbTests.Fixtures.PeriodGeometry
 public import VerifiedLmfdbTests.Fixtures.SquarePeriod
 public import VerifiedLmfdbTests.Fixtures.GaloisImage
+public import VerifiedLmfdbTests.Fixtures.ModTwoImage
 public import VerifiedLmfdbTests.Fixtures.SerreInvariants
 public import VerifiedLmfdbTests.Fixtures.Curve11Arithmetic
 public import VerifiedLmfdbTests.Fixtures.Curve11Central
@@ -27,6 +32,7 @@ public import VerifiedLmfdbTests.Fixtures.Curve27a3
 public import VerifiedLmfdbTests.Fixtures.GeneralModularityExamples
 public import VerifiedLmfdbTests.Fixtures.Geometry
 public import VerifiedLmfdbTests.Fixtures.MordellWeilRank
+public import VerifiedLmfdbTests.Fixtures.MordellWeilSaturation
 public import VerifiedLmfdbTests.Fixtures.NegativeSigns
 public import VerifiedLmfdbTests.Fixtures.RationalIndependence
 public import VerifiedLmfdbTests.Fixtures.NumericalQuartic

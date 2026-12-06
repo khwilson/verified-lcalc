@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -8,7 +8,15 @@ import { fileURLToPath } from "node:url";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 
-test("normal Pages assembly publishes the roadmap with its data and source revision", (t) => {
+const generated = [
+  "docs/roadmaps/lmfdb-field-contracts.json",
+  "web/certificates/fixture-field-coverage.json",
+  "web/certificates/field-dependency-roadmap.json",
+];
+const skip = generated.every((path) => existsSync(join(repo, path)))
+  ? false : "run make test-certificate-reports";
+
+test("normal Pages assembly publishes the roadmap with its data and source revision", { skip }, (t) => {
   const scratch = mkdtempSync(join(tmpdir(), "certificate-pages-"));
   t.after(() => rmSync(scratch, { recursive: true, force: true }));
   const bin = join(scratch, "bin");
@@ -43,8 +51,8 @@ test("normal Pages assembly publishes the roadmap with its data and source revis
     assert.equal(read(asset), readFileSync(join(repo, "web", "certificates", asset), "utf8"));
   }
   for (const data of ["fixture-field-coverage.json", "field-dependency-roadmap.json"]) {
-    const committed = JSON.parse(readFileSync(join(repo, "web", "certificates", data), "utf8"));
-    assert.deepEqual(JSON.parse(read(data)), { ...committed, git_revision: revision });
+    const generatedReport = JSON.parse(readFileSync(join(repo, "web", "certificates", data), "utf8"));
+    assert.deepEqual(JSON.parse(read(data)), { ...generatedReport, git_revision: revision });
   }
   const contracts = JSON.parse(readFileSync(
     join(repo, "docs", "roadmaps", "lmfdb-field-contracts.json"), "utf8",

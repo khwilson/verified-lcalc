@@ -93,8 +93,11 @@ def analyticFactsTerm (base : Name) (curve : Ident) :
         else `(($resultId).realDerivativeBounds)
       checked (base ++ `special_value_valid)
         (← `(($claim).Valid $order $bounds = true)) (← `(by decide +kernel))
-      let rankValue ← `(($rank).get (by rfl))
-      let enclosureValue ← `(($enclosure).get (by rfl))
+      let rankValue ← `(($rank : Option (ConditionalAnalyticRank $curve)).get (by rfl))
+      let enclosureValue ← if central then
+        `(($enclosure : Option (CentralCurveEnclosure $curve $resultId)).get (by rfl))
+      else
+        `(($enclosure : Option (DerivativeCurveEnclosure $curve $resultId)).get (by rfl))
       let fact ← if central then
         `(SpecialLValueFacts.ofCentralEnclosure $curve $claim $resultId $rankValue
           (by rfl) $enclosureValue $(rootIdent (base ++ `special_value_valid)))

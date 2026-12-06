@@ -28,7 +28,6 @@ open VerifiedLmfdb Lean Elab Command
 #check RealPeriodFact
 #check TamagawaProductFact
 #check AnalyticShaFact
-#check RoundedAnalyticShaFact
 #check PadicRegulatorClaim
 #check StoredPadicRegulatorEvidence
 #check StoredPadicRegulatorFact.contains
@@ -154,7 +153,9 @@ example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
   { nonsingular := hn
     equationFacts := {}
     mwGenerators := some ⟨none,
-      some ⟨⟨⟨1, fun _ => .mk h⟩, fun _ => (x, y), fun _ => ⟨h, rfl⟩⟩,
+      some ⟨{ family := ⟨1, fun _ => .mk h⟩
+              coordinates := fun _ => (x, y)
+              correct := fun _ => ⟨h, rfl⟩ },
         some (fun _ => ⟨m, exactOrder⟩)⟩, rfl⟩ }
 
 example (curve : WeierstrassCurve ℚ) [curve.IsElliptic] {n : Nat}
@@ -211,7 +212,7 @@ run_cmd do
     `VerifiedLmfdb.Verification.Support.SerreRecipe,
     `VerifiedLmfdb.Verification.Support.Arithmetic,
     `VerifiedLmfdb.Verification.KnowlFacts,
-    `VerifiedLmfdb.Verification.Support.BSDQuotient,
+    `VerifiedLmfdb.Verification.AnalyticSha,
     `VerifiedLmfdb.Verification.Support.CheckedElliptic,
     `VerifiedLmfdb.Verification.Support.EllipticWitness,
     `VerifiedLmfdb.Verification.Support.SerreInvariants,

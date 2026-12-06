@@ -8,6 +8,8 @@
   "minimality": [2, 11, 13],
   "discriminant": -286,
   "xcoord_integral_points": [],
+  "num_int_pts": 0,
+  "integral_point_obstruction_modulus": 4,
   "conductor": 286,
   "global_root_number": 1,
   "local_data": {"at_two": null, "at_three": null}

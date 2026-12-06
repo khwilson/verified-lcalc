@@ -201,6 +201,10 @@ in the nonsplit case. The rational witness adapter still needs to transport its 
 through the residue-field identification and then through the normalized
 terminal model. For specific additive factors, connect finite row evidence
 to the relevant `IsTateTerminal` and residue-polynomial hypotheses.
+For the global product, a reusable transport theorem would identify Tamagawa factors
+under a valued-field isomorphism carrying an integral minimal equation to an integral
+minimal equation. The application here transports between the completions at corresponding
+height-one primes of `𝓞 ℚ` and `ℤ` and compares their subgroups of nonsingular reduction.
 The full family-by-family payload, exact pinned formulas, and implemented
 versus planned boundary are tracked in the
 [L2 evidence-production roadmap](roadmaps/LMFDB_Q_CERTIFICATION.md#l2-exact-evidence-production).
@@ -343,7 +347,11 @@ concern Riemann zeta and Dirichlet L-functions.
 
 The pure log-moment lemma is a candidate for Mathlib’s Mellin transform API.
 The cusp-form adapter and its weight-two normalization belong with TauCeti’s
-modular L-function interfaces.
+modular L-function interfaces. The local
+[`ModularRealization.mellin_moment_upper`](../VerifiedLmfdb/Verification/Modularity/MellinMoments.lean)
+proves the integral over `(1, ∞)` with the factor `1 + (-1)^k * ε` for
+any natural order `k`. The checked interval arithmetic and its certificate
+remain downstream of that identity.
 
 ## TC-14 — forward analytic-to-Mordell--Weil rank implication in ranks zero and one
 
@@ -400,9 +408,14 @@ once the division polynomial's real roots and their order are established.
 For a globally minimal integral model over ℚ, build a computable enclosure
 from rational isolating intervals for the nonsingular division polynomial.
 Both formulas require verified square-root bounds and a positive AGM
-denominator. Repeat the AGM interval updates with rational rounding until
-the target radius is proved. The 17.a2 fixture already uses exact roots and
-a proved AGM enclosure for its supplied decimal.
+denominator. The three-real-root verifier replays outward-rounded dyadic AGM
+steps for both 17.a2 and 37.a1. The one-real-root verifier proves a strictly
+positive quadratic factor and replays the same AGM enclosure for 11.a2.
+
+A reusable upstream transport theorem should identify global minimality over
+two Dedekind domains related by a ring equivalence compatible with their
+embeddings into the same fraction field. The local application identifies the
+adic valuations of `𝓞 ℚ` and `ℤ` to apply TauCeti's full-period theorem.
 
 [Period formulas](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/Analysis/SpecialFunctions/EllipticIntegral/RealPeriod.lean)
 
@@ -475,6 +488,17 @@ canonical-height doubling law. An explicit uniform bound then gives an
 error divided by `4^n` when enclosing the height using the naive height of
 `2^n • P`. Include points at infinity, torsion, and nonminimal equations
 in the specification unless a particular bound explicitly assumes minimality.
+
+A related target is a computable bound on the index of the span of an
+independent full-rank family in the rational points modulo torsion. State
+the bound for a nonsingular integral equation over ℚ, with explicit height
+enclosures for the submitted family and a proved positive lower bound on the
+canonical height of any nontorsion rational point. A complementary target is
+a finite good-reduction quotient map killing the images of rational torsion
+and its `p`-multiples, with exact coordinate evaluation at submitted points.
+The project saturation verifier accepts both the resulting index multiple
+and the proved finite observations as prerequisites.
+[Pinned good reduction](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/IntegralReduction.lean)
 
 ## TC-20 — complex period area and Faltings ratio
 
@@ -563,6 +587,19 @@ classification supplies a geometric premise.
 · [Pinned torsion basis](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/Isogeny/MulByInt/Torsion/Structure.lean)
 · [Pinned inner automorphisms](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Algebra/Group/End.lean)
 · [Candidate open-subgroup API](https://github.com/TauCetiProject/TauCeti/pull/45304)
+
+At prime two, `TwoTorsionRoots.equivRoots` packages Mathlib's affine
+root criterion as an equivalence over an extension of characteristic different
+from two, using the unique ordinate of a nonidentity two-torsion point.
+`TwoTorsionRoots.action_xCoord` identifies the coordinate action, and
+`TwoTorsionRoots.faithful` specializes it to the splitting field of the
+separable two-division polynomial of a nonsingular curve. These are local
+upstream candidates. The residual checker uses TauCeti's order-three and
+order-six cubic Galois classifications and proves the LMFDB matrix comparisons
+separately. The absolute-Galois comparison and extension to other primes remain
+part of TC-22.
+[Pin for the affine root criterion](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Point.lean#L720)
+· [Pin for the cubic classification](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/FieldTheory/GaloisGroups/Cubic.lean)
 
 ## TC-23 — certified conductor rosters and catalogue ordering
 
@@ -908,7 +945,7 @@ equivalence as supplied evidence.
 `WeierstrassCurve.Affine.Equation.map`. Consider upstreaming the optional
 packaging constructor that turns a proof of no affine solutions over a finite
 residue ring into empty abscissa support over `ℤ`. This project uses that
-generic construction for the mod-two obstruction. Finite search and exact
+generic construction for the obstructions modulo 2, 3 and 4. Finite search and exact
 count packaging remain downstream verifier responsibilities.
 
 ### Knowl Fact packaging reuse audit (#175)
@@ -940,3 +977,23 @@ Fact; squarefreeness also consumes the already validated factorization. Consecut
 coefficients reuse `coefficients_of_minimal_witness` and its proved local conditions;
 prime coefficients and potential reduction reuse their existing finite soundness APIs.
 No additional mathematical theorem or compatibility axiom is introduced by this routing.
+
+## TC-34 — full BSD at analytic order zero and one
+
+Replace the opt-in assumption in `Assumptions.LowRankFullBSD` with a theorem
+for a nonsingular Weierstrass curve over `ℚ`. Its input is a continuation of
+the curve's actual coefficient L-series on an open connected domain
+containing 1 and a proof that the order there is at most one. Its output is
+TauCeti's `BirchSwinnertonDyer` predicate and finiteness of Sha, using the
+bundle's finiteness field once the TauCeti pin includes it.
+
+Theorem 1.1 of *Exact Birch–Swinnerton-Dyer Formula from Low Selmer Corank*
+uses the full `q`-power Selmer corank at a prime `q`. Formalize the forward
+Gross–Zagier–Kolyvagin comparison and finiteness of Sha (TC-14), then use the
+Kummer exact sequence to identify that corank with the Mordell–Weil rank.
+Track the full real Néron period, the canonical height pairing with the
+pairing normalized by half of its polarization, the intrinsic Tamagawa
+product, and the normalized Taylor coefficient in
+`WeierstrassCurve.bsdQuotient` and `BirchSwinnertonDyer`.
+[OpenAI preprint](https://github.com/openai/math/blob/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026/exact-bsd-low-selmer-corank.pdf)
+[Pinned TauCeti BSD statement](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/BirchSwinnertonDyer/Statement.lean)

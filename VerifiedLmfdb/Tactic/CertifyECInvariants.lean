@@ -9,6 +9,8 @@ module
 public import VerifiedLmfdb.Verification.Support.SerreRecipe
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Regulator
+public import VerifiedLmfdb.Verification.Conductor
+public import VerifiedLmfdb.Verification.JInvariant
 public import VerifiedLmfdb.Verification.EllipticCurve.TorsionBound
 public import VerifiedLmfdb.Upstream.EllipticCurve.TorsionStructure
 public import VerifiedLmfdb.Verification.EllipticCurve.TwoFactorTorsion
@@ -38,31 +40,33 @@ private def certifyRankZeroRegulator (base : Name) : CommandElabM Unit := do
   unless (← getEnv).contains rankName do
     logInfo m!"Unverified {base} regulator: supply an exact algebraic rank of zero"
     return
-  let rankValue := base ++ `mordell_weil_rank
-  let isZero ← liftTermElabM do
-    let rhs ← whnf (mkConst rankValue)
-    Meta.isDefEq rhs (mkNatLit 0)
+  let rankValue := rootIdent (base ++ `mordell_weil_rank)
+  let isZero ← runTermElabM fun _ => do
+    let rhs ← Term.elabTerm rankValue (some (mkConst ``Nat))
+    Term.synthesizeSyntheticMVarsNoPostponing
+    withTransparency .all <| Meta.isDefEq (← instantiateMVars rhs) (mkNatLit 0)
   unless isZero do
     logInfo m!"Unverified {base} regulator: the checked algebraic rank is nonzero"
     return
   let curve := rootIdent (base ++ `curve)
   let rankZero := rootIdent (base ++ `regulator_rank_zero)
+  let rank := rootIdent rankName
+  -- Mention the attached proof in the type so Lean retains its local hypotheses.
   checked (base ++ `regulator_rank_zero)
-    (← `(Module.finrank ℤ (($curve).baseChange ℚ).toAffine.Point = 0))
-    (← `(by exact $(rootIdent rankName)))
+    (← `(let _ := $rank; Module.finrank ℤ (($curve).baseChange ℚ).toAffine.Point = 0))
+    (← `(by exact $rank))
   let valid := rootIdent (base ++ `regulator_value_valid)
   checked (base ++ `regulator_value_valid)
     (← `(Certification.rankZeroRegulatorValid ($claim).reported ($claim).error = true))
     (← `(by decide +kernel))
   let exact := rootIdent (base ++ `regulator_eq_one)
   checked (base ++ `regulator_eq_one)
-    (← `(WeierstrassCurve.Affine.regulator
-      (WeierstrassCurve.toAffine (($curve).baseChange ℚ)) = 1))
-    (← `(Certification.regulator_eq_one_of_finrank_eq_zero
-      (($curve).baseChange ℚ) $rankZero))
+    (← `(let _ := $rankZero
+      WeierstrassCurve.Affine.regulator (WeierstrassCurve.toAffine (($curve).baseChange ℚ)) = 1))
+    (← `(Certification.regulator_eq_one_of_finrank_eq_zero (($curve).baseChange ℚ) $rankZero))
   checked (base ++ `regulator_within_error)
-    (← `( |WeierstrassCurve.Affine.regulator
-        (WeierstrassCurve.toAffine (($curve).baseChange ℚ)) -
+    (← `(let _ := $exact
+      |WeierstrassCurve.Affine.regulator (WeierstrassCurve.toAffine (($curve).baseChange ℚ)) -
         (($claim).reported : ℝ)| ≤ (Option.getD ($claim).error (0 : Rat) : ℝ)))
     (← `(Certification.regulator_within_error_of_valid (($curve).baseChange ℚ)
       ($claim).reported (Option.getD ($claim).error (0 : Rat)) $exact $valid))
@@ -744,9 +748,12 @@ def certifyStoredInvariants (base : Name)
     let hv := rootIdent (base ++ `j_invariant_value_valid)
     checked (base ++ `j_invariant_value_valid)
       (← `((($curve).c₄ : Rat) ^ 3 / (($curve).Δ : Rat) = $j)) (← `(by decide +kernel))
-    let sound ← catalogueChecker `jInvariant
+    let constructor ← catalogueChecker `jInvariant
+    let fact := rootIdent (← catalogueFactName base `jInvariant)
+    emit (← `(def $fact : JInvariantFact $curve := $constructor $curve $j $hv))
+    auditAxioms fact.getId
     checked (base ++ `j_invariant) (← `((($curve).baseChange ℚ).j = $j))
-      (← `($sound $curve $j $hv))
+      (← `(($fact).correct))
   if let some integral ← bindStored base `jIntegral `j_integral (← `(Bool)) then
     let hv := rootIdent (base ++ `j_integral_value_valid)
     checked (base ++ `j_integral_value_valid)
@@ -837,10 +844,16 @@ def certifyStoredInvariants (base : Name)
     let hv := rootIdent (base ++ `conductor_claim_valid)
     checked (base ++ `conductor_claim_valid) (← `(wildLevelFast $curve $d = $n))
       (← `(by decide +kernel))
-    let sound ← catalogueChecker `conductor
+    let ctor ← catalogueChecker `conductor
+    let minimality := rootIdent (base ++ `global_minimality_fact)
+    let factName := base ++ `conductor_fact
+    let fact := rootIdent factName
+    emit (← `(def $fact : ConductorFact $curve :=
+      $ctor $minimality ⟨$d, $hd⟩ $n $hv))
+    auditAxioms factName
     checked (base ++ `conductor)
       (← `((Modularity.modularWitness $curve $hn).level = $n))
-      (← `($sound $curve $hn $m $hm $d $hd $n $hv)) true
+      (← `(($fact).correct (Modularity.arithmeticModularWitness $curve $hn))) true
   else if conductor.isSome then
     logInfo m!"Unverified {base} conductor: supply minimality and localData evidence"
   certifyConductorValuations base curve hn checkedConductor

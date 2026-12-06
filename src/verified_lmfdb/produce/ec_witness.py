@@ -14,6 +14,11 @@ from verified_lmfdb.lean import lock
 from verified_lmfdb.paths import ROOT, checkout
 from verified_lmfdb.produce.discriminant import Discriminant, MinimalityInconclusive
 from verified_lmfdb.produce.equation import Equation, primes
+from verified_lmfdb.produce.mod_two_image import propose_mod_two_image
+from verified_lmfdb.produce.real_period import (
+    propose_one_root_period,
+    propose_three_root_period,
+)
 from verified_lmfdb.produce.tate import tame_tamagawa, wild_data
 from verified_lmfdb.produce.torsion import point_order, torsion_bound
 
@@ -56,8 +61,10 @@ PROOFS = {
     "abc_quality": "abc_quality",
     "analytic_rank": "catalogue_analytic_rank",
     "special_value": "special_value_valid",
+    "real_period": "real_period_report_matches",
     "num_int_pts": "num_int_pts",
     "serre_invariants": "serre_invariants",
+    "modell_image": "modell_image",
     "tamagawa_product": "tamagawa_product_report_matches",
 }
 LOCAL_PROOFS = {
@@ -80,6 +87,7 @@ TABLE_FIELDS = {
         "torsion_generators",
         "xcoord_integral_points",
         "special_value",
+        "real_period",
         "tamagawa_product",
         "conductor",
     },
@@ -88,9 +96,18 @@ TABLE_FIELDS["ec_curvedata"] = (
     PROOFS.keys()
     - TABLE_FIELDS["ec_classdata"]
     - TABLE_FIELDS["ec_mwbsd"]
-    - {"integral_points"}
+    - {"integral_points", "modell_image"}
 ) | {"conductor"}
-EVIDENCE_PROOFS = {"minimality": "global_minimal", "local_data": "local_data_valid"}
+EVIDENCE_PROOFS = {
+    "minimality": "global_minimal",
+    "local_data": "local_data_valid",
+    "mod_two_image": "mod_two_image_fact",
+}
+EVIDENCE_SOURCES = {
+    "minimality": "Python discriminant factorization",
+    "local_data": "Python wild Tate path",
+    "mod_two_image": "Python two-division cubic proposal",
+}
 GENERATED_EVIDENCE = EVIDENCE_PROOFS.keys() | {
     "ap",
     "abc_quality_evidence",
@@ -98,6 +115,9 @@ GENERATED_EVIDENCE = EVIDENCE_PROOFS.keys() | {
     "torsion_generator_orders",
     "analytic_witness",
     "special_value_evidence",
+    "real_period_evidence",
+    "real_period_three_roots",
+    "real_period_one_root",
 }
 LEAN_EVIDENCE = {"abc_quality_evidence", "analytic_witness", "special_value_evidence"}
 
@@ -193,8 +213,13 @@ def joined_rows(
         if type(prime) is not int or prime < 0 or prime == 1 or prime in galrep_primes:
             raise ValueError("Invalid or repeated ec_galrep row prime")
         galrep_primes.add(prime)
+        galois_row = {}
         if row.get("conductor") is not None:
-            flat.append((f"ec_galrep[{prime}]", {"conductor": row["conductor"]}))
+            galois_row["conductor"] = row["conductor"]
+        if prime == 2 and row.get("modell_image") is not None:
+            galois_row.update(prime=2, modell_image=row["modell_image"])
+        if galois_row:
+            flat.append((f"ec_galrep[{prime}]", galois_row))
     local = selected.get("ec_localdata", ("", []))[1]
     label_conductor = int(class_label.split(".", 1)[0])
     if any(
@@ -223,12 +248,26 @@ def build_input(
                 "Supply only curve claims; the producer computes minimality and local_data"
             )
         candidates = (
-            PROOFS.keys()
+            PROOFS.keys() - {"modell_image"}
             if table == "input"
             else TABLE_FIELDS.get(table, {"conductor"})
         )
+        if (
+            table in {"input", "ec_galrep[2]"}
+            and row.get("prime") == 2
+            and row.get("modell_image") is not None
+        ):
+            if type(row["prime"]) is not int or type(row["modell_image"]) is not str:
+                raise ValueError("Expected a prime-two residual image label")
+            candidates = candidates | {"modell_image"}
+            witness["prime"] = 2
         for field, value in row.items():
-            if field == "local_invariants" or field in JOIN_METADATA or value is None:
+            if (
+                field == "local_invariants"
+                or field in JOIN_METADATA
+                or value is None
+                or (field == "prime" and "modell_image" in candidates)
+            ):
                 continue
             if field in candidates:
                 sources.setdefault(field, []).append(f"{table}.{field}")
@@ -445,6 +484,12 @@ def report_fields(
                 status = checked_status(field, witness[field])
             if field == "special_value" and "special_value_evidence" in evidence:
                 status["radius"] = evidence["special_value_evidence"].get("error")
+            if (
+                field == "real_period"
+                and theorem_checked
+                and "real_period_evidence" in witness
+            ):
+                status["radius"] = witness["real_period_evidence"]["error"]
             if field == "abc_quality" and "abc_quality_evidence" in evidence:
                 status["radius"] = evidence["abc_quality_evidence"].get("error")
             fields[field] = status
@@ -487,12 +532,29 @@ def propose_native(
 ) -> tuple[int, list[tuple[int, Any]]]:
     """Add Python proposals while retaining native assertions for the checker."""
     equation = Equation(*witness["ainvs"])
+    mod_two = propose_mod_two_image(equation)
+    if mod_two is None:
+        if "modell_image" in witness:
+            obligations.append("mod_two_image_inconclusive")
+    else:
+        witness["mod_two_image"] = mod_two
     try:
         minimality = Discriminant.propose(witness["ainvs"].copy()).factors
     except MinimalityInconclusive:
         obligations.append("minimality_inconclusive")
     else:
         witness["minimality"] = [str(factor) for factor in minimality]
+    if "real_period" in witness:
+        if equation.discriminant < 0:
+            key, proposer = "real_period_one_root", propose_one_root_period
+        else:
+            key, proposer = "real_period_three_roots", propose_three_root_period
+        period = proposer(equation) if "minimality" in witness else None
+        if period is None:
+            obligations.append(f"{key}_inconclusive")
+        else:
+            witness[key] = period
+            witness["real_period_evidence"] = {"error": "1/1000000000000"}
     local_data = wild_data(equation)
     if local_data is None:
         obligations.append("wild_reduction_inconclusive")
@@ -671,11 +733,7 @@ def produce(source: Path, output: Path, report: dict[str, Any]) -> None:
                 f"{omitted_ap} supplied prime coefficients lack local minimality evidence",
             )
         for name in EVIDENCE_PROOFS.keys() & witness.keys():
-            fields[name]["sources"] = [
-                "Python discriminant factorization"
-                if name == "minimality"
-                else "Python wild Tate path"
-            ]
+            fields[name]["sources"] = [EVIDENCE_SOURCES[name]]
         for field, origins in sources.items():
             fields[field]["sources"] = list(dict.fromkeys(origins))
         atomic_write(output, data)

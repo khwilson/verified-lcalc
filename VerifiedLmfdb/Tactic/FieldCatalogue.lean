@@ -45,6 +45,8 @@ structure Path where
   scope : String
   /-- Relative name of the checked fact used by certificate assembly, if routed here. -/
   fact : Option Name := none
+  /-- Whether this route supplies a verifier to the primary field lookup. -/
+  primaryChecker : Bool := true
   deriving Repr
 
 /-- One table-qualified column in the EC/Q schema. -/
@@ -62,11 +64,11 @@ structure Column where
 private def checkedPath (json : List String) (claim : List Name) (check : Name)
     (output : List Name) (scope : String) (prerequisites : List Name := [])
     (verify : Name := vl[`CertifyEC.certifyStoredInvariants])
-    (fact : Option Name := none) : Path :=
-  ⟨json, claim, some check, some verify, output, prerequisites, scope, fact⟩
+    (fact : Option Name := none) (primaryChecker : Bool := true) : Path :=
+  ⟨json, claim, some check, some verify, output, prerequisites, scope, fact, primaryChecker⟩
 
 private def reportPath (json : List String) (claim : List Name) (scope : String) : Path :=
-  ⟨json, claim, none, none, [], [], scope, none⟩
+  ⟨json, claim, none, none, [], [], scope, none, false⟩
 
 private def aliases (path : Path) (container : String) : List Path :=
   [path, { path with json := container :: path.json }]
@@ -188,10 +190,10 @@ private def stored : List Route :=
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `cm_fact),
     flat ["curvedata", "classdata", "mwbsd", "localdata", "galrep"] "conductor"
       vl[`EllipticWitness.conductor] `conductor
-      [vl[`EllipticCertificate.conductor]]
+      [vl[`EllipticCertificate.conductor], vl[`ConductorFact.correct]]
       "Level of an arithmetic modular realization. The standalone theorem uses modularity."
       [vl[`EllipticWitness.minimality], vl[`EllipticWitness.localData]]
-      (verify := vl[`Certification.conductor_of_arithmetic_witness]),
+      (verify := vl[`ConductorFact.ofCheckedLevel]),
     flat ["curvedata"] "degree" vl[`EllipticWitness.modularDegree] `modular_degree
       [vl[`EllipticCertificate.modularDegree], vl[`ModularDegreeFact.correct]]
       "Least degree of the rational modular parametrization at the actual conductor."
@@ -240,8 +242,9 @@ private def stored : List Route :=
       [vl[`IntegralCurveProofs.isogenyClass]]
       (verify := vl[`CertifyEC.certifyIsogenyClass]),
     flat ["curvedata"] "jinv" vl[`EllipticWitness.jInvariant] `j_invariant
-      [vl[`EllipticCertificate.jInvariant]]
-      "Exact rational j-invariant." (verify := vl[`Certification.j_invariant_of_exact_formula]),
+      [vl[`EllipticCertificate.jInvariant], vl[`JInvariantFact.correct]]
+      "Exact rational j-invariant." (verify := vl[`JInvariantFact.ofCheckedFormula])
+      (fact := some `j_invariant_fact),
     flat ["curvedata", "classdata"] "lmfdb_iso" vl[`EllipticWitness.lmfdbIso] `lmfdb_iso
       [vl[`EllipticCertificate.lmfdbCatalogue], vl[`LmfdbLabelFact.correct]]
       "Class label from the conductor and the ordered roster."
@@ -313,8 +316,8 @@ private def stored : List Route :=
     flat ["curvedata"] "num_int_pts" vl[`EllipticWitness.numIntegralPoints] `num_int_pts
       [vl[`EllipticCertificate.integralPoints], vl[`IntegralPointsFact.complete],
         vl[`CompleteIntegralPointFacts.integralPoints_card]]
-      "Exact count given exhaustive abscissa support. Otherwise checks a lower bound."
-      [vl[`IntegralCurveProofs.integralXSupport]]
+      "Exact count given exhaustive support or a residue obstruction. Otherwise a lower bound."
+      [vl[`IntegralCurveProofs.integralXSupport], vl[`EllipticWitness.integralPointObstructionModulus]]
       (verify := vl[`CertifyEC.certifyCompleteIntegralPoints]),
     flat ["curvedata"] "optimality" vl[`EllipticWitness.optimality] `optimality
       [vl[`EllipticCertificate.optimal], vl[`OptimalFact.correct]]
@@ -347,18 +350,16 @@ private def stored : List Route :=
         vl[`SerreInvariantsFact.correct], vl[`SemistableSerreRecipeFact.exactRows]]
       "Serre's exact exceptional triples for semistable curves with good reduction at two."
       [vl[`EllipticWitness.minimality]] (fact := some `serre_invariants_fact),
-    flat ["curvedata"] "sha" vl[`EllipticWitness.sha] `sha_rounds
-      [vl[`EllipticCertificate.roundedAnalyticSha],
-        vl[`AnalyticShaOrderFact.correct], vl[`RoundedAnalyticShaFact.rounds]]
-      "Analytic quotient strictly inside the rounding cell of a positive integer."
-      [vl[`IntegralCurveProofs.analyticSha]]
-      (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `rounded_analytic_sha_fact),
-    flat ["curvedata"] "sha_primes" vl[`EllipticWitness.shaPrimes] `sha_prime_report_matches
-      [vl[`EllipticCertificate.roundedAnalyticSha],
-        vl[`AnalyticShaOrderFact.correct], vl[`RoundedAnalyticShaFact.primes]]
-      "Complete distinct prime support of the checked rounded analytic quotient."
-      [vl[`IntegralCurveProofs.analyticSha], vl[`EllipticWitness.sha]]
-      (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `rounded_analytic_sha_fact),
+    flat ["curvedata"] "sha" vl[`EllipticWitness.sha] `sha_exact
+      [vl[`EllipticCertificate.analyticSha], vl[`AnalyticShaFact.card_eq]]
+      "Exact Sha cardinality from the supplied equality and a certified radius below one."
+      [vl[`AnalyticShaFact.exact_eq], vl[`AnalyticShaFact.correct]]
+      (verify := vl[`CertifyEC.certifyAnalyticSha]) (fact := some `analytic_sha_fact),
+    flat ["curvedata"] "sha_primes" vl[`EllipticWitness.shaPrimes] `sha_primes_exact
+      [vl[`EllipticCertificate.analyticSha], vl[`AnalyticShaFact.primes_eq]]
+      "Distinct prime divisors of the exact Sha cardinality."
+      [vl[`AnalyticShaFact.exact_eq], vl[`AnalyticShaFact.primes]]
+      (verify := vl[`CertifyEC.certifyAnalyticSha]) (fact := some `analytic_sha_fact),
     flat ["curvedata"] "signD" vl[`EllipticWitness.discriminantSign] `discriminant_sign
       [vl[`EllipticCertificate.discriminant], vl[`DiscriminantFact.correct]]
       "Sign of the discriminant of the supplied equation.",
@@ -422,11 +423,20 @@ private def stored : List Route :=
       "Enclosure of the Euclidean covolume of the minimal normalized complex period lattice."
       [vl[`IntegralCurveProofs.periodGeometry]]
       (verify := vl[`CertifyEC.certifyGeometryFacts]) (fact := some `period_geometry_fact),
-    flat ["mwbsd"] "gens" vl[`EllipticWitness.generatorCoordinates] `generators.points_on_curve
-      [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
-        vl[`MwGeneratorsFact.correct]]
-      "Ordered rational affine points with curve membership."
-      (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
+    ⟨["mwbsd"], "gens", [
+      checkedPath ["gens"] [vl[`EllipticWitness.generatorCoordinates]]
+        `generators.points_on_curve
+        [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
+          vl[`MwGeneratorsFact.correct]]
+        "Ordered rational affine points with curve membership."
+        (verify := vl[`EllipticWitness.affineCoordinatesValid_sound]),
+      checkedPath ["gens"] [vl[`EllipticWitness.generatorCoordinates]]
+        `mordell_weil_saturation_valid
+        [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.free],
+          vl[`MwGeneratorsFact.basis], vl[`MordellWeilBasisFact.correct]]
+        "The supplied point classes form a basis of the rational points modulo torsion."
+        [vl[`IntegralCurveProofs.mordellWeilSaturation]]
+        (verify := vl[`CertifyEC.certifyMordellWeilBasis]) (primaryChecker := false)]⟩,
     flat ["mwbsd"] "heights" vl[`EllipticWitness.canonicalHeights] `heights_report_matches
       [vl[`EllipticCertificate.canonicalHeight], vl[`CanonicalHeightFact.correct]]
       "Canonical height enclosures for the actual submitted generators in order."
@@ -445,16 +455,32 @@ private def stored : List Route :=
       "Both endpoints bound the Mordell–Weil rank."
       [vl[`IntegralCurveProofs.algebraicRank]]
       (verify := vl[`CertifyEC.certifyProofAttachment]),
-    flat ["mwbsd"] "real_period" vl[`EllipticWitness.realPeriod] `real_period_report_matches
-      [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
-      "Enclosure for the full minimal real period including every real component."
-      [vl[`IntegralCurveProofs.realPeriod]]
-      (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `real_period_fact),
+    ⟨["mwbsd"], "real_period", [
+      checkedPath ["real_period"] [vl[`EllipticWitness.realPeriod]] `real_period_report_matches
+        [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+        "Enclosure for the full minimal real period including every real component."
+        [vl[`IntegralCurveProofs.realPeriod]] vl[`CertifyEC.certifyBSDFacts]
+        (some `real_period_fact),
+      checkedPath ["real_period"] [vl[`EllipticWitness.realPeriod]]
+        `real_period_report_matches
+        [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+        "The finite three-root AGM enclosure lies within the reported error."
+        [vl[`EllipticWitness.realPeriodThreeRoots], vl[`GlobalMinimalityFact.correct]]
+        vl[`CertifyEC.certifyBSDFacts] (some `real_period_fact),
+      checkedPath ["real_period"] [vl[`EllipticWitness.realPeriod]]
+        `real_period_report_matches
+        [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+        "The finite one-root AGM enclosure lies within the reported error."
+        [vl[`EllipticWitness.realPeriodOneRoot], vl[`GlobalMinimalityFact.correct]]
+        vl[`CertifyEC.certifyBSDFacts] (some `real_period_fact)]⟩,
     flat ["mwbsd"] "sha_an" vl[`EllipticWitness.analyticSha] `sha_an_report_matches
       [vl[`EllipticCertificate.analyticSha], vl[`AnalyticShaFact.correct]]
-      "Enclosure of the analytic BSD quotient with exact order and positive denominator."
-      [vl[`IntegralCurveProofs.analyticSha]]
-      (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `analytic_sha_fact),
+      "Natural-centered enclosure of the BSD quotient, with exact order and positive denominator."
+      [vl[`IntegralCurveProofs.analyticSha], vl[`EllipticWitness.sha],
+        vl[`EllipticCertificate.specialValue], vl[`EllipticCertificate.torsionOrder],
+        vl[`EllipticCertificate.realPeriod], vl[`EllipticCertificate.regulator],
+        vl[`EllipticCertificate.tamagawaProduct]]
+      (verify := vl[`CertifyEC.certifyAnalyticSha]) (fact := some `analytic_sha_fact),
     flat ["mwbsd"] "special_value" vl[`EllipticWitness.specialLValue] `special_value_valid
       [vl[`EllipticCertificate.specialValue], vl[`SpecialLValueFacts.correct]]
       "Enclosure of the Taylor leading coefficient at a proved exact order zero or one."
@@ -464,8 +490,9 @@ private def stored : List Route :=
       `tamagawa_product_report_matches
       [vl[`EllipticCertificate.tamagawaProduct], vl[`TamagawaProductFact.correct]]
       "Exact product of intrinsic finite-local Tamagawa factors."
-      [vl[`IntegralCurveProofs.tamagawaProduct]]
-      (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `tamagawa_product_fact),
+      [vl[`IntegralCurveProofs.tamagawaProduct], vl[`EllipticCertificate.badReduction],
+        vl[`EllipticCertificate.tamagawaNumbers]]
+      (verify := vl[`CertifyEC.certifyTamagawaProduct]) (fact := some `tamagawa_product_fact),
     flat ["mwbsd"] "torsion_generators" vl[`EllipticWitness.torsionGeneratorCoordinates]
       `torsion_generators.points_on_curve
       [vl[`EllipticCertificate.mwGenerators], vl[`MordellWeilGeneratorsFact.torsion],
@@ -497,12 +524,18 @@ private def stored : List Route :=
       "Full integral Tate-module image for the supported local subgroup label."
       [vl[`IntegralCurveProofs.padicImage]]
       (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `elladic_image_fact),
-    flat ["galrep"] "modell_image" vl[`EllipticWitness.modPrimeImage] `modell_image
-      [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.row],
-        vl[`ModPrimeImageFact.conjugate]]
-      "Exact residual image up to conjugacy for the supported subgroup label."
-      [vl[`IntegralCurveProofs.modPrimeImage]]
-      (verify := vl[`CertifyEC.certifyGaloisFacts]) (fact := some `modell_image_fact),
+    ⟨["galrep"], "modell_image", [
+      checkedPath ["modell_image"] [vl[`EllipticWitness.modPrimeImage]] `modell_image
+        [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.row],
+          vl[`ModPrimeImageFact.conjugate]]
+        "Exact residual image up to conjugacy for the supported subgroup label."
+        [vl[`IntegralCurveProofs.modPrimeImage]] (verify := vl[`CertifyEC.certifyGaloisFacts])
+        (fact := some `modell_image_fact),
+      checkedPath ["modell_image"] [vl[`EllipticWitness.modPrimeImage]] `modell_image
+        [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.modTwo],
+          vl[`ModTwoImageFact.correct]]
+        "Exact residual image at two over the splitting field of the two-division polynomial."
+        [vl[`EllipticWitness.modTwoImage]] (verify := vl[`CertifyEC.certifyGaloisFacts])]⟩,
     flat ["iwasawa"] "iwdata" vl[`EllipticWitness.iwasawaData] `iwasawa_fact
       [vl[`EllipticCertificate.iwasawa],
         vl[`IwasawaInvariantsFact.correct], vl[`IwasawaFacts.rows], vl[`IwasawaSeriesOrder.correct]]
@@ -648,6 +681,24 @@ def extensions : List Path :=
       [vl[`EllipticCertificate.modularParametrization], vl[`ModularParametrizationFacts.degree_eq]]
       "Independently checked minimum map, differential and period evidence."
       (verify := vl[`CertifyEC.certifyGeometryFacts]),
+    checkedPath ["integral_point_obstruction_modulus"]
+      [vl[`EllipticWitness.integralPointObstructionModulus]] `num_int_pts
+      [vl[`EllipticCertificate.integralPoints], vl[`IntegralPointsFact.complete],
+        vl[`CompleteIntegralPointFacts.integralPoints_card]]
+      "An empty native abscissa list with a checked affine residue obstruction at 2, 3 or 4."
+      [vl[`EllipticWitness.integralFiberRoots], vl[`EllipticWitness.numIntegralPoints]]
+      (verify := vl[`verifyEmptyIntegralPointsFromCongruenceObstruction]),
+    checkedPath ["mod_two_image"] [vl[`EllipticWitness.modTwoImage]] `mod_two_image_fact
+      [vl[`EllipticCertificate.galoisRepModellImage], vl[`GaloisRepModellImageFact.modTwo],
+        vl[`ModTwoImageFact.correct]]
+      "A single exact image at prime two, including full image when the LMFDB row is omitted."
+      (verify := vl[`verifyModTwoImage]) (fact := some `mod_two_image_fact),
+    checkedPath ["mellin_moment"] [vl[`EllipticWitness.mellinMoment]] `mellin_moment_valid
+      [vl[`EllipticCertificate.mellinMoment], vl[`MellinMomentFact.correct]]
+      "Conditional real enclosure of the specified scaled central Mellin derivative."
+      [vl[`EllipticCertificate.conductor], vl[`EllipticCertificate.rootNumber],
+        vl[`EllipticCertificate.dirichletCoefficients]]
+      (verify := vl[`verifyMellinDerivative]) (fact := some `mellin_moment_fact),
     checkedPath ["ap"] [vl[`EllipticWitness.primeCoefficients]] `ap_correct
       [vl[`EllipticCertificate.primeCoefficients], vl[`PrimeCoefficientsFact.correct]]
       "Explicit prime-indexed coefficient pairs."
@@ -711,6 +762,18 @@ def extensions : List Path :=
       [vl[`EllipticCertificate.isogeny], vl[`DegreeTwoIsogenyFact.isLeast_degree]]
       "Minimum isogeny degree two for the specified source and target."
       (verify := vl[`CertifyEC.certifyIsogenyEdge]),
+    checkedPath ["real_period_three_roots"] [vl[`EllipticWitness.realPeriodThreeRoots]]
+      `real_period_three_roots_valid
+      [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+      "Three separated roots and a dyadic AGM enclosure for the full minimal real period."
+      [vl[`EllipticWitness.realPeriod], vl[`GlobalMinimalityFact.correct]]
+      vl[`verifyRealPeriodThreeRoots] (some `real_period_fact),
+    checkedPath ["real_period_one_root"] [vl[`EllipticWitness.realPeriodOneRoot]]
+      `real_period_one_root_valid
+      [vl[`EllipticCertificate.realPeriod], vl[`RealPeriodFact.correct]]
+      "One real root with a strictly positive quadratic factor and a dyadic AGM enclosure."
+      [vl[`EllipticWitness.realPeriod], vl[`GlobalMinimalityFact.correct]]
+      vl[`verifyRealPeriodOneRoot] (some `real_period_fact),
     checkedPath ["minimality"] [vl[`EllipticWitness.minimality]] `global_minimal
       [vl[`EllipticCertificate.minimalWeierstrassEquation], vl[`GlobalMinimalityFact.correct]]
       "Global minimality from the shared validated transcript."
@@ -856,7 +919,9 @@ private def checkers : NameMap Name :=
   allPaths.foldl (fun result path =>
     match path.claim, path.verify with
     | [.str receiver field], some checker =>
-      if receiver == vl[`EllipticWitness] then result.insert (.mkSimple field) checker else result
+      if path.primaryChecker && receiver == vl[`EllipticWitness] then
+        result.insert (.mkSimple field) checker
+      else result
     | _, _ => result) {}
 
 private def outputFacts : NameMap Name :=

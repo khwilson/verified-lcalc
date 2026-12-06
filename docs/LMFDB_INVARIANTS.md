@@ -59,12 +59,10 @@ VERIFIED_LMFDB_FIXTURE_COVERAGE=1 lake -f lakefile.certificates.lean env lean te
 ```
 
 The companion's fixture view includes the Lean statements and their source
-locations. The CI comparison regenerates the [JSON index](../web/certificates/fixture-field-coverage.json)
-from the compiled fixtures and checks the displayed source links. After
-changing a sample, run `uv run --locked verified-lmfdb reports fixture-coverage --write`
-to update the index. The **Refresh certificate companion** workflow deploys the
-fixture view alongside existing released curve catalogs and pins the source
-links to the deployed commit.
+locations. `make certificate-reports` generates its JSON index from the compiled
+fixtures and checks the displayed source links. The **Refresh certificate
+companion** workflow builds the same index before deploying the fixture view
+alongside existing curve catalogs. The source links point at the deployed commit.
 
 Each `sampled` entry links a curve identifier and theorem name to the
 statement verified. The `unconditional` samples use only Lean's standard
@@ -191,7 +189,7 @@ reviewed LMFDB ordering and base-26 encoding.
 | `serre_invariants` | `serreInvariants` | Complete list of exceptional triples from Serre's published formula on a checked globally minimal semistable equation with good reduction at two. The default conductor is the norm of the algorithmic conductor. The intrinsic residual-ramification comparison is an upstream target. |
 | `adelic_gens` | `adelicGenerators` | Complete image on the full geometric torsion of the reported modulus in a supplied basis. Requires an `FiniteGaloisImageFact` through `with_proofs`. |
 | `num_int_pts` | `numIntegralPoints` | Exact cardinality theorem from supplied exhaustive `IntegralXSupport`; available at `certificate.integralPoints.bind IntegralPointsFact.complete` with finite-set completeness and `Finite` evidence. Without support it is unverified, but a count below the number of distinct checked points or seed-fiber solutions is rejected. |
-| `gens`, `torsion_generators` | `generatorCoordinates`, `torsionGeneratorCoordinates` | Exact weighted triples decode to rational points with checked membership. |
+| `gens`, `torsion_generators` | `generatorCoordinates`, `torsionGeneratorCoordinates` | Exact weighted triples decode to rational points with checked membership. A saturation attachment can also certify that the free-generator classes form a basis modulo torsion. |
 | `rank`, `rank_bounds` | `algebraicRank`, `algebraicRankBounds` | Verify supplied endpoints against a typed proof of bounds on the actual Mordell–Weil rank. A singleton proof gives exact rank. |
 | `area` | `area` | Rational enclosure of the Euclidean covolume in ℂ of the globally minimal equation's normalized period lattice. |
 | `faltings_height` | `faltingsHeight` | Rational enclosure of `−log(area)/2` on the globally minimal equation. |
@@ -201,8 +199,8 @@ reviewed LMFDB ordering and base-26 encoding.
 | `faltings_ratio` | `faltingsRatio` | Exact positive integer quotient of the greatest area of a globally minimal representative in the proved complete rational isogeny class by the input area. |
 | `real_period` | `realPeriod` | A supplied `RealPeriodFact` at `certificate.realPeriod` bounds the full minimal real period, including both real components when present. |
 | `tamagawa_product` | `tamagawaProduct` | A supplied `TamagawaProductFact` at `certificate.tamagawaProduct` proves the exact intrinsic product over all rational finite places. |
-| `sha_an` | `analyticSha` | A supplied or composed `AnalyticShaFact` at `certificate.analyticSha` encloses the analytic BSD quotient for an explicit modular realization, with exact analytic order and positive denominator. |
-| `sha`, `sha_primes` | `sha`, `shaPrimes` | `certificate.roundedAnalyticSha` checks that the quotient enclosure is strictly inside the positive integer's rounding cell and that any listed primes are distinct and exactly its prime support. |
+| `sha_an` | `analyticSha` | A supplied or composed `AnalyticShaFact` at `certificate.analyticSha` encloses the analytic BSD quotient around the natural `value` for an explicit modular realization, with exact analytic order and positive denominator. |
+| `sha`, `sha_primes` | `sha`, `shaPrimes` | `certificate.analyticSha` identifies the exact Sha cardinality when the optional BSD equality is proved and the radius is strictly below one. Any supplied primes must be distinct and equal its prime support. |
 | `ngens` | `generatorCount` | Length of the checked `gens` list. A basis or spanning claim needs its own evidence. |
 | `torsion_generator_orders` | `torsionGeneratorOrders` | Project-specific raw order list. The checked torsion family gives the positive exact order at each coordinate index. |
 | `torsion_structure` | `torsionStructure` | An additive equivalence onto the full rational torsion subgroup, for cyclic factors or two factors `[2, n]` with verified independence and a matching divisor. |
@@ -429,17 +427,33 @@ family. The certificate derives the count from that family.
 
 ## Real period, Tamagawa product, and analytic quotient
 
-Submit the Lean proof records using `with_proofs`. JSON decimal reports are
-parsed exactly and any explicit `real_period_evidence.error` or
-`sha_an_evidence.error` must match the radius proved in the attachment.
-If the raw radius is omitted, the certificate retains the attached radius.
-An attached quotient also checks any submitted `analytic_rank` against its
-proved order. Missing attachments leave the corresponding catalogue rows
-unverified. `AnalyticShaFact.ofFactors` composes a proved leading coefficient
-and exact torsion cardinality with period, regulator, and Tamagawa evidence
-using rational interval arithmetic and a strictly positive denominator lower
-endpoint. Rounding rejects intervals touching a half-integer boundary. The
-checked integer and prime support concern the analytic quotient.
+Submit proved records using `with_proofs`. JSON decimal reports are parsed exactly.
+An explicit period radius must match the attached Fact. With exact Sha
+identification, the submitted decimal interval must contain the exact value.
+Otherwise it must contain the attached natural-centered enclosure. If a radius
+is omitted with an attachment, the certificate uses the attached radius for
+the report comparison. A submitted `analytic_rank`
+is compared with the proved order.
+
+Without a Sha attachment, `verifyAnalyticSha` uses the checked Taylor leading
+coefficient, full torsion order, real period, regulator and intrinsic Tamagawa
+product. The lower endpoint of the product in the denominator must be positive.
+The verifier checks containment in the submitted decimal interval first, then
+moves the center to the natural `sha` and adds the absolute displacement to the
+radius. A raw report without the prerequisite Facts stays unverified.
+
+An independent equality with `Nat.card E.sha` can be supplied in the Fact's
+`exact_eq` field. Together with radius below one, it identifies both the exact
+analytic value and the algebraic cardinality. Positive exact cardinality gives
+finiteness. Prime support is checked against the exact cardinality in this
+case. Wider enclosures retain their certified bounds and any supplied equality.
+
+The separate `VerifiedLmfdb.Verification.AnalyticShaLowRank` module can supply
+the equality from the opt-in full BSD axiom at analytic order zero or one, for
+an explicit arithmetic modular realization. A parameterized `with_proofs`
+attachment can take this equality as a premise and an opted-in consumer can
+specialize the imported certificate with the axiom. The default command keeps
+its ordinary axiom audit.
 
 ### Modular parametrization data
 

@@ -1,4 +1,4 @@
-"""Verify the companion's Lean field contract locations against the compiler."""
+"""Export Lean field contracts and check the readable field table."""
 
 import json
 import subprocess
@@ -47,10 +47,10 @@ def field_table(columns: list[dict]) -> str:
 
 def main(
     write: Annotated[
-        bool, typer.Option("--write", help="Regenerate the snapshot")
+        bool, typer.Option("--write", help="Update the documented field table")
     ] = False,
 ) -> None:
-    """Verify the companion's Lean field contract locations against the compiler."""
+    """Export Lean field contracts and check the readable field table."""
     checkout()
     compiled = lock.run(
         ["lake", "-f", "lakefile.certificates.lean", "env", "lean", str(EXPORTER)],
@@ -64,10 +64,11 @@ def main(
     routes = json.loads(compiled.stdout)
     rows = (json.dumps(row, ensure_ascii=False, sort_keys=True) for row in routes)
     rendered = "[\n" + ",\n".join("  " + row for row in rows) + "\n]\n"
-    for path, content in [(SNAPSHOT, rendered), (TABLE, field_table(routes))]:
-        if write:
-            path.write_text(content, encoding="utf-8")
-        elif not path.is_file() or path.read_text(encoding="utf-8") != content:
-            raise SystemExit(
-                f"{path}: regenerate with verified-lmfdb reports contracts --write"
-            )
+    table = field_table(routes)
+    if write:
+        TABLE.write_text(table, encoding="utf-8")
+    elif not TABLE.is_file() or TABLE.read_text(encoding="utf-8") != table:
+        raise SystemExit(
+            f"{TABLE}: regenerate with verified-lmfdb reports contracts --write"
+        )
+    SNAPSHOT.write_text(rendered, encoding="utf-8")

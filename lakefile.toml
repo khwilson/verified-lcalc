@@ -83,6 +83,26 @@ name = "torsionFixture120b4"
 path = "tests/fixtures/torsion/120.b4.json"
 text = true
 
+[[input_file]]
+name = "witness_analytic_sha_17_a4"
+path = "tests/fixtures/lmfdb/17.a4-analytic-sha.json"
+text = true
+
+[[input_file]]
+name = "witness_real_period_11_a2"
+path = "tests/fixtures/lmfdb/11.a2-real-period.json"
+text = true
+
+[[input_file]]
+name = "witnessMellin389a1"
+path = "tests/fixtures/lmfdb/389.a1-mellin.json"
+text = true
+
+[[input_file]]
+name = "witnessMellin37a1"
+path = "tests/fixtures/lmfdb/37.a1-mellin.json"
+text = true
+
 [[lean_lib]]
 name = "VerifiedLmfdbTests"
 srcDir = "tests"
@@ -100,4 +120,8 @@ needs = [
   "@/witness_tests_fixtures_lmfdb_107200_dh1_tamagawa",
   "@/witness_tests_fixtures_lmfdb_37_a1_trace_hash",
   "@/torsionFixture120b4",
+  "@/witness_analytic_sha_17_a4",
+  "@/witness_real_period_11_a2",
+  "@/witnessMellin389a1",
+  "@/witnessMellin37a1",
 ]

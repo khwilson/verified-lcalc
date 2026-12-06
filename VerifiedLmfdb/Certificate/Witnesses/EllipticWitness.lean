@@ -20,6 +20,61 @@ namespace VerifiedLmfdb
 
 open EllipticCurve
 
+/-- Finite evidence for the factorization type of the two-division cubic. -/
+inductive ModTwoCubicWitness where
+  /-- Three proposed distinct rational roots. -/
+  | split (r s t : ℚ)
+  /-- A rational root whose complementary factor should be irreducible. -/
+  | linearQuadratic (r : ℚ)
+  /-- An odd prime for the no-root test, or a request to check all rational root candidates. -/
+  | irreducible (reductionPrime : Option ℕ)
+  deriving Repr, DecidableEq
+
+/-- Finite cubic evidence and the proposed Sutherland label for the image at two. -/
+structure ModTwoImageWitness where
+  /-- The proposed way to check the factorization type. -/
+  cubic : ModTwoCubicWitness
+  /-- The label to compare with the image determined by the cubic. -/
+  label : String
+  deriving Repr, DecidableEq
+
+/-- Replay settings and a proposed upper bound for a central Mellin moment's tail. -/
+structure MellinMomentWitness where
+  /-- Binary precision for the outward-rounded numerical bounds. -/
+  policy : PrecisionPolicy
+  /-- Right endpoint of the integration interval starting at one. -/
+  cutoff : ℕ
+  /-- Number of equal quadrature cells per unit interval. -/
+  stepsPerUnit : ℕ
+  /-- Absolute tail bound before applying the Fricke factor. -/
+  tailUpper : ℚ
+  deriving Repr, DecidableEq
+
+/-- Rational brackets and dyadic precision for the full real period when the
+2-division cubic has three distinct real roots. -/
+structure ThreeRootRealPeriodWitness where
+  /-- Strict bracket for the largest real root. -/
+  root₁ : ℚ × ℚ
+  /-- Strict bracket for the middle real root. -/
+  root₂ : ℚ × ℚ
+  /-- Strict bracket for the smallest real root. -/
+  root₃ : ℚ × ℚ
+  /-- Number of arithmetic-geometric mean iterations. -/
+  steps : ℕ
+  /-- Number of fractional bits for outward dyadic rounding. -/
+  precisionBits : ℕ
+  deriving Repr, DecidableEq
+
+/-- A rational bracket, AGM iteration count, and dyadic precision for a one-root period. -/
+structure OneRootRealPeriodWitness where
+  /-- A strict sign-changing bracket for the real two-division root. -/
+  root : ℚ × ℚ
+  /-- Number of arithmetic-geometric mean iterations. -/
+  steps : ℕ
+  /-- Number of fractional bits for outward dyadic rounding. -/
+  precisionBits : ℕ
+  deriving Repr, DecidableEq
+
 /-- The single input record for elliptic-curve certification. `none` means that
 no data of that kind was supplied; `some []` is an explicitly supplied empty
 list, not a claim of completeness. Numerical results are rank candidates;
@@ -74,6 +129,8 @@ structure EllipticWitness where
   adelicImage : Option (Nat × String) := none
   /-- A reported residual image at its source row's prime. -/
   modPrimeImage : Option (Nat × String) := none
+  /-- Finite two-division cubic evidence for a single image at prime two. -/
+  modTwoImage : Option ModTwoImageWitness := none
   /-- The reported curve-level residual image labels. -/
   modPrimeImages : Option (List String) := none
   /-- A source prime and its prime-adic image label. -/
@@ -134,15 +191,21 @@ structure EllipticWitness where
   padicRegulator : Option PadicRegulatorClaim := none
   /-- The class label carried by a native stored p-adic regulator row. -/
   padicRegulatorClassLabel : Option String := none
+  /-- Derivative order and numerical settings for the scaled central Mellin transform. -/
+  mellinMoment : Option (ℕ × MellinMomentWitness) := none
   /-- Reported full real period and optional absolute error radius. -/
   realPeriod : Option DecimalEnclosureClaim := none
+  /-- Finite real-period evidence for a cubic with three distinct real roots. -/
+  realPeriodThreeRoots : Option ThreeRootRealPeriodWitness := none
+  /-- Finite period evidence when the two-division cubic has one real root. -/
+  realPeriodOneRoot : Option OneRootRealPeriodWitness := none
   /-- Reported product of finite-place Tamagawa numbers. -/
   tamagawaProduct : Option Nat := none
   /-- Reported analytic BSD quotient and optional absolute error radius. -/
   analyticSha : Option DecimalEnclosureClaim := none
-  /-- Reported rounded analytic BSD quotient. -/
+  /-- Reported natural Sha value, used as the center of the checked analytic enclosure. -/
   sha : Option Nat := none
-  /-- Reported distinct prime divisors of the rounded analytic BSD quotient. -/
+  /-- Reported distinct primes, interpreted as Sha prime support after exact identification. -/
   shaPrimes : Option (List Nat) := none
   /-- Whether the rational j-invariant belongs to the image of ℤ. -/
   jIntegral : Option Bool := none
@@ -182,6 +245,8 @@ structure EllipticWitness where
   integralFiberRoots : Option (List (Int × Int)) := none
   /-- Claimed number of distinct affine integral points on this equation. -/
   numIntegralPoints : Option Nat := none
+  /-- Suggested modulus (2, 3 or 4) with no affine solutions, for a claimed empty list. -/
+  integralPointObstructionModulus : Option Nat := none
   /-- Rational affine coordinates for the LMFDB generator list, checked for membership. -/
   generatorCoordinates : Option (List (Rat × Rat)) := none
   /-- Claimed length of the supplied generator coordinate list. -/

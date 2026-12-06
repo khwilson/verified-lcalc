@@ -9,7 +9,11 @@ public import VerifiedLmfdb.Certificate.Witnesses.FinitePrimes
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 public import VerifiedLmfdb.Certificate.Tate.PotentialGoodReductionSpec
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Semistable
+public import TauCeti.AlgebraicGeometry.EllipticCurve.GaloisCohomology.Selmer.NumberField
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import Mathlib.Analysis.MellinTransform
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import VerifiedLmfdb.Certificate.ModTwoImageSpec
 
 /-! # Knowl-keyed checked facts
 
@@ -526,8 +530,8 @@ structure AnalyticShaFact (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
   /-- Order of the leading Taylor coefficient at the central point. -/
   order : ℕ
-  /-- Exact rational representation of the reported analytic quotient. -/
-  reported : ℚ
+  /-- Natural value at the center of the certified enclosure. -/
+  value : ℕ
   /-- Nonnegative rational enclosure radius. -/
   error : { ε : ℚ // 0 ≤ ε }
   /-- The analytic order is identified for each explicit realization of this equation. -/
@@ -536,26 +540,22 @@ structure AnalyticShaFact (curve : WeierstrassCurve ℤ)
   denominator_pos :
     let E := curve.baseChange ℚ
     0 < E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)
-  /-- The true analytic quotient lies within the reported error for each realization. -/
+  /-- The true analytic quotient lies within the certified radius of the natural center. -/
   correct : ∀ m : ArithmeticModularRealization curve,
     let E := curve.baseChange ℚ
     |(iteratedDeriv order m.formL 1).re / (order.factorial : ℝ) *
       (Nat.card (AddCommGroup.torsion E.toAffine.Point) : ℝ) ^ 2 /
       (E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)) -
-      (reported : ℝ)| ≤ (error.val : ℝ)
-
-/-- The analytic quotient's enclosure lies strictly in a single integer rounding cell. -/
-structure RoundedAnalyticShaFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The analytic quotient and its checked enclosure. -/
-  analytic : AnalyticShaFact curve
-  /-- Unique nearest integer to the analytic quotient. -/
-  value : ℕ
-  /-- The reported positive integer has a finite prime factorization. -/
-  value_pos : 0 < value
-  /-- The entire closed error interval lies strictly within half of the integer. -/
-  rounds : |analytic.reported - (value : ℚ)| + analytic.error.val < 1 / 2
-  /-- Optional exact prime support of the rounded integer. -/
+      (value : ℝ)| ≤ (error.val : ℝ)
+  /-- Optional equality of the actual analytic quotient with the algebraic Sha cardinality. -/
+  exact_eq : Option (PLift (∀ m : ArithmeticModularRealization curve,
+    let E := curve.baseChange ℚ
+    (iteratedDeriv order m.formL 1).re / (order.factorial : ℝ) *
+      (Nat.card (AddCommGroup.torsion E.toAffine.Point) : ℝ) ^ 2 /
+      (E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)) =
+      (Nat.card E.sha : ℝ))) := none
+  /-- Optional prime support of the checked natural value. Its interpretation as Sha support
+  also requires identification of the value with the exact cardinality. -/
   primes : Option { ps : Finset ℕ // ps = value.primeFactors } := none
 
 /-- A normalized p-adic ball containing the empty ordinary height determinant of the
@@ -768,6 +768,18 @@ structure ConductorFact (curve : WeierstrassCurve ℤ) where
   /-- The mathematical specification of the checked value. -/
   correct : ∀ M : Modularity.ArithmeticModularRealization curve, M.level = n
 
+/-- A real enclosure of the raw derivative of the scaled Mellin transform at one. -/
+structure MellinMomentFact (curve : WeierstrassCurve ℤ) (order : ℕ) where
+  /-- Checked lower endpoint. -/
+  lo : ℚ
+  /-- Checked upper endpoint. -/
+  hi : ℚ
+  /-- Every explicit arithmetic realization has its central derivative in the interval. -/
+  correct : ∀ m : Modularity.ArithmeticModularRealization curve,
+    let value := (iteratedDeriv order
+      (mellin m.toModularRealization.imaginaryFunction) 1).re
+    (lo : ℝ) ≤ value ∧ value ≤ (hi : ℝ)
+
 /-- The root number for each explicit arithmetic realization. -/
 structure RootNumberFact (curve : WeierstrassCurve ℤ) where
   /-- The checked value. -/
@@ -820,6 +832,14 @@ structure FaltingsHeightFact (curve : WeierstrassCurve ℤ) [(curve.baseChange �
   /-- Both enclosures refer to the globally minimal equation. -/
   correct : IsGlobalMinimal ℤ (curve.baseChange ℚ)
 
+/-- A basis of the rational points modulo torsion, indexed by the supplied points. -/
+structure MordellWeilBasisFact {W : WeierstrassCurve ℚ} [W.IsElliptic]
+    {n : ℕ} (points : Fin n → W.toAffine.Point) where
+  /-- A ℤ-basis of the full quotient by torsion. -/
+  basis : Module.Basis (Fin n) ℤ W.toAffine.PointModTorsion
+  /-- The basis vector at each index is the class of that supplied point. -/
+  correct : ∀ i, Submodule.Quotient.mk (points i) = basis i
+
 /-- Checked membership for the submitted Mordell–Weil generator coordinates. -/
 structure MwGeneratorsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
   /-- The indexed points of the rational Weierstrass curve, in source order. -/
@@ -829,6 +849,9 @@ structure MwGeneratorsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ
   /-- Each checked point is the affine point with the submitted coordinates at its index. -/
   correct : ∀ i, ∃ h : (curve.baseChange ℚ).toAffine.Equation
     (coordinates i).1 (coordinates i).2, family.2 i = .mk h
+
+  /-- Exact spanning and independence modulo torsion when separately proved. -/
+  basis : Option (MordellWeilBasisFact family.2) := none
 
 /-- The submitted torsion family, with exact orders when separately checked. -/
 structure TorsionGeneratorFamilyFact (curve : WeierstrassCurve ℤ)
@@ -860,15 +883,28 @@ structure IntegralPointsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange �
   /-- At least one route provides evidence. The member types state their exact scope. -/
   correct : (points.isSome || fibers.isSome || complete.isSome) = true
 
-/-- The submitted single row and the separately verified curve-level residual image list. -/
+/-- Exact residual image at two, acting over the splitting field of the two-division cubic. -/
+structure ModTwoImageFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
+  /-- The checked Sutherland label of the single row at prime two. -/
+  label : String
+  /-- The full image is the reference group for the checked label in some basis. -/
+  correct : ModTwoImageSpec curve label
+
+/-- Independently checked single residual image rows and the curve-level residual image list. -/
 structure GaloisRepModellImageFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] [DecidableEq (AlgebraicClosure ℚ)] where
+    [(curve.baseChange ℚ).IsElliptic] where
   /-- A checked single exact image at the submitted rational prime. -/
-  row : Option (ModPrimeImageFact curve)
+  row :
+    letI := Classical.decEq (AlgebraicClosure ℚ)
+    Option (ModPrimeImageFact curve)
   /-- The checked exact image list, with exhaustiveness only when proved. -/
-  listing : Option (ModPrimeImageListFact curve)
+  listing :
+    letI := Classical.decEq (AlgebraicClosure ℚ)
+    Option (ModPrimeImageListFact curve)
+  /-- A finite polynomial proof of the single exact image at prime two. -/
+  modTwo : Option (ModTwoImageFact curve)
   /-- At least one exact image route has been checked. -/
-  correct : (row.isSome || listing.isSome) = true
+  correct : (row.isSome || listing.isSome || modTwo.isSome) = true
 
 /-- The submitted single row and the separately verified curve-level prime-adic image list. -/
 structure GaloisRepElladicImageFact (curve : WeierstrassCurve ℤ)
@@ -975,14 +1011,6 @@ structure SzpiroRatioFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ)
   correct : 1 < conductor ∧ 0 ≤ error ∧
     |Real.log (max (curve.c₄.natAbs ^ 3) (curve.c₆.natAbs ^ 2) : ℕ) /
       Real.log conductor - (reported : ℝ)| ≤ (error : ℝ)
-
-/-- The unique positive integer in whose rounding cell the analytic enclosure lies. -/
-structure AnalyticShaOrderFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic]
-    extends RoundedAnalyticShaFact curve where
-  /-- The exact checked conclusion of the native field. -/
-  correct : 0 < value ∧ |analytic.reported - (value : ℚ)| + analytic.error.val < 1 / 2 ∧
-    ∀ ps ∈ primes, ps.val = value.primeFactors
 
 /-- A globally minimal representative of a least-conductor quadratic twist. -/
 structure MinimalTwistFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]

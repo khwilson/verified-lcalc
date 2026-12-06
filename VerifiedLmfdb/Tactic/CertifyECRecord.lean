@@ -6,10 +6,13 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.Support.CheckedElliptic
+public import VerifiedLmfdb.Verification.MellinDerivative
 public import VerifiedLmfdb.Verification.TorsionBoundFacts
+public import VerifiedLmfdb.Verification.MordellWeilSaturation
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 public import VerifiedLmfdb.Tactic.CertifyECArithmeticFacts
 public import VerifiedLmfdb.Tactic.CertifyECAnalyticFacts
+public import VerifiedLmfdb.Tactic.CertifyECBSD
 public meta import VerifiedLmfdb.Tactic.FieldCatalogue
 public meta import Lean
 
@@ -28,14 +31,13 @@ private def invariantValue (base label : Name) : CommandElabM (TSyntax `term) :=
 
 private def rationalFactsTerm (base : Name) :
     CommandElabM (Array (Name × TSyntax `term)) := do
-  let j ← invariantValue base `j_invariant
   let integral ← invariantValue base `j_integral
   let abcQuality ← if (← getEnv).contains (base ++ `abc_quality) then
     `(some (Certification.abcQualityFactsOfCheck _
       $(rootIdent (base ++ `claimed_abc_quality))
       $(rootIdent (base ++ `abc_quality_valid))).facts)
   else `(none)
-  pure #[(`jInvariant, j), (`jIntegral, integral), (`abcQuality, abcQuality)]
+  pure #[(`jIntegral, integral), (`abcQuality, abcQuality)]
 
 private def integralPointsTerm (base : Name) : CommandElabM (TSyntax `term) := do
   let witnessName := base ++ `witness
@@ -49,8 +51,10 @@ private def generatorFamilyTerm (base : Name) : CommandElabM (TSyntax `term) := 
   let coords := rootIdent (base ++ `coordinates)
   let point := rootIdent (base ++ `point)
   let sound := rootIdent (base ++ `points_on_curve)
-  `(⟨⟨($coords).length, $point⟩, fun i => ($coords)[i], fun i =>
-    ⟨$sound (($coords)[i]).1 (($coords)[i]).2 (List.getElem_mem i.isLt), rfl⟩⟩)
+  `({ family := ⟨($coords).length, $point⟩
+      coordinates := fun i => ($coords)[i]
+      correct := fun i =>
+        ⟨$sound (($coords)[i]).1 (($coords)[i]).2 (List.getElem_mem i.isLt), rfl⟩ })
 
 private def infiniteOrderFactsTerm (base : Name) : CommandElabM (TSyntax `term) := do
   let ixName := base ++ `infinite_order_indices
@@ -141,6 +145,37 @@ private def optionalFactTerm (base field : Name) : CommandElabM (TSyntax `term) 
   else
     `(none)
 
+/-- Compose the finite saturation check with membership on the identical point family. -/
+def certifyMordellWeilBasis (base : Name) (free : Option (TSyntax `term)) :
+    CommandElabM (TSyntax `term) := do
+  let attachment := base ++ `integral_proofs
+  let proofs := if (← getEnv).contains attachment then some (rootIdent attachment) else none
+  let some source ← attachedFact proofs `mordellWeilSaturation | do
+    if let some generators := free then return ← `(some $generators)
+    if (← optionalInput (base ++ `witness) `generatorCount).isSome then
+      logInfo m!"Unverified {base} ngens: supply the generator coordinate list"
+    `(none)
+  let valid := base ++ `mordell_weil_saturation_valid
+  checked valid (← `(($source).2.valid = true)) (← `(by decide +kernel))
+  let curve := rootIdent (base ++ `curve)
+  let basis ← `(($source).2.toFact $(rootIdent valid))
+  let fact ← if let some submitted := free then do
+    let checkedFamily ← `(($submitted : MwGeneratorsFact $curve))
+    let matchesName := base ++ `mordell_weil_basis_coordinates_match
+    checked matchesName
+      (← `(List.ofFn ($checkedFamily).coordinates = List.ofFn ($source).1.coordinates))
+      (← `(by first | rfl | decide +kernel))
+    `(($checkedFamily).withBasis ($source).1 $(rootIdent matchesName) $basis)
+  else do
+    if let some count ← optionalInput (base ++ `witness) `generatorCount then
+      checked (base ++ `generators.count_valid)
+        (← `(($source).1.family.1 = $count)) (← `(by first | rfl | decide +kernel))
+    `({ ($source).1 with basis := some $basis })
+  let name := rootIdent (base ++ `mordell_weil_basis_fact)
+  emit (← `(noncomputable def $name : MwGeneratorsFact $curve := $fact))
+  auditAxioms name.getId
+  `(some $name)
+
 private def algebraicFactsTerm (base : Name) :
     CommandElabM (Array (Name × TSyntax `term)) := do
   let integral ← integralPointsTerm base
@@ -149,9 +184,9 @@ private def algebraicFactsTerm (base : Name) :
   let integral ← `(IntegralPointsFact.ofChecked $integral $fibers $completeIntegralPoints)
   let freeBase := base ++ `generators
   let free ← if (← getEnv).contains (freeBase ++ `point) then
-    let family ← generatorFamilyTerm freeBase
-    `(some $family)
-  else `(none)
+    some <$> generatorFamilyTerm freeBase
+  else pure none
+  let free ← certifyMordellWeilBasis base free
   let torsionBase := base ++ `torsion_generators
   let torsion ← if (← getEnv).contains (torsionBase ++ `point) then
     let family ← generatorFamilyTerm torsionBase
@@ -236,8 +271,6 @@ private def galoisFactsTerm (base : Name) :
   for (slot, constructor, first, second) in
       #[(`galoisRepAdelicImage, ``GaloisRepAdelicImageFact.ofChecked,
           `adelicGenerators, `adelicImage),
-        (`galoisRepModellImage, ``GaloisRepModellImageFact.ofChecked,
-          `modPrimeImage, `modPrimeImages),
         (`galoisRepElladicImage, ``GaloisRepElladicImageFact.ofChecked,
           `padicImage, `padicImages)] do
     let left ← optionalFactTerm base first
@@ -251,6 +284,18 @@ private def galoisFactsTerm (base : Name) :
       noncomputableFact := true
     else
       fields := fields.push (slot, ← `(none))
+  let row ← optionalFactTerm base `modPrimeImage
+  let listing ← optionalFactTerm base `modPrimeImages
+  let modTwo ← optionalFactTerm base `modTwoImage
+  let rowDecl ← catalogueFactName base `modPrimeImage
+  let listDecl ← catalogueFactName base `modPrimeImages
+  let modTwoDecl ← catalogueFactName base `modTwoImage
+  if env.contains rowDecl || env.contains listDecl || env.contains modTwoDecl then
+    fields := fields.push (`galoisRepModellImage, ← `(GaloisRepModellImageFact.ofChecked
+      $row $listing $modTwo))
+    noncomputableFact := noncomputableFact || env.contains rowDecl || env.contains listDecl
+  else
+    fields := fields.push (`galoisRepModellImage, ← `(none))
   pure (fields, noncomputableFact)
 
 private def nativeConstructor (slot : Name) : Option Name :=
@@ -259,7 +304,6 @@ private def nativeConstructor (slot : Name) : Option Name :=
     (`cremonaCatalogue, ``CremonaLabelFact.ofEvidence),
     (`serreInvariants, ``SerreInvariantsFact.ofEvidence),
     (`modifiedSzpiroRatio, ``SzpiroRatioFact.ofEvidence),
-    (`roundedAnalyticSha, ``AnalyticShaOrderFact.ofEvidence),
     (`minimumQuadraticTwist, ``MinimalTwistFact.ofEvidence),
     (`modulusImages, ``ModulusImagesFact.ofEvidence),
     (`iwasawa, ``IwasawaInvariantsFact.ofEvidence),
@@ -285,6 +329,34 @@ private def directFacts (specialized : Array Name) :
           slots := slots.push (slot, fact)
   return slots
 
+private def certifyMellinMoment (base : Name) (curve : Ident)
+    (facts : Array (Name × TSyntax `term)) : CommandElabM Unit := do
+  let some input ← optionalInput (base ++ `witness) `mellinMoment | return
+  let lookup (field : Name) := (facts.find? (fun pair => pair.1 == field)).map Prod.snd
+  let some conductor := lookup `conductor | return
+  let some rootNumber := lookup `rootNumber | return
+  let some coefficients := lookup `dirichletCoefficients | return
+  let prerequisites ← `(do
+    let conductor ← ($conductor : Option (ConductorFact $curve))
+    let rootNumber ← ($rootNumber : Option (RootNumberFact $curve))
+    let coefficients ← ($coefficients : Option (DirichletCoefficientsFact $curve))
+    pure (conductor, rootNumber, coefficients))
+  unless ← hasOptionalProof prerequisites `mellin_moment do
+    logInfo m!"Unverified {base} Mellin moment: supply checked level, sign, and coefficients"
+    return
+  let candidate := rootIdent (base ++ `mellin_moment_candidate)
+  emit (← `(def $candidate : Option (Σ order : ℕ, MellinMomentFact $curve order) := do
+    let (conductor, rootNumber, coefficients) ← ($prerequisites)
+    let data : ℕ × MellinMomentWitness := $input
+    let (order, witness) := data
+    let fact ← (verifyMellinDerivative order conductor rootNumber coefficients witness).toOption
+    pure ⟨order, fact⟩))
+  let valid := base ++ `mellin_moment_valid
+  checked valid (← `(($candidate).isSome = true)) (← `(by decide +kernel))
+  let name := rootIdent (← catalogueFactName base `mellinMoment)
+  emit (← `(def $name := ($candidate).get $(rootIdent valid)))
+  auditAxioms name.getId
+
 /-- Emit the indexed public certificate with a standard-axiom dependency audit. -/
 def certifyRecord (base : Name) : CommandElabM Unit := do
   let curve := rootIdent (base ++ `curve)
@@ -296,8 +368,13 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   let rational ← rationalFactsTerm base
   let algebraic ← algebraicFactsTerm base
   let arithmetic ← arithmeticFactsTerm base curve
+  certifyMellinMoment base curve arithmetic
   let analytic ← analyticFactsTerm base curve
   let torsion ← torsionFactsTerm base curve
+  let period ← optionalFactTerm base `realPeriod
+  let tamagawa ← optionalFactTerm base `tamagawaProduct
+  certifyAnalyticSha base curve (analytic ++ torsion ++ algebraic ++
+    #[(`realPeriod, period), (`tamagawaProduct, tamagawa)])
   let geometry ← geometryFactsTerm base
   let (galois, noncomputableGalois) ← galoisFactsTerm base
   let name := base ++ `certificate
@@ -357,7 +434,7 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   let growthFieldDecl ← catalogueFactName base `torsionGrowthField
   let growthGroupDecl ← catalogueFactName base `torsionGrowthFactors
   let mut needsNoncomputable := noncomputableGalois || env.contains edgeName ||
-    env.contains className ||
+    env.contains className || env.contains (base ++ `mordell_weil_basis_fact) ||
     (env.contains growthFieldDecl && isNoncomputable env growthFieldDecl) ||
     (env.contains growthGroupDecl && isNoncomputable env growthGroupDecl) ||
     (env.contains degreeDecl && isNoncomputable env degreeDecl) ||

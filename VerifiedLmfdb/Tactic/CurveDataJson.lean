@@ -165,6 +165,24 @@ def rationalValue (j : Json) : Except String Rat := do
     if value.contains '/' then rational j else return (← integer j : Int)
   | _ => return (← integer j : Int)
 
+/-- Decode the submitted case and its exact rational roots or optional reduction prime. -/
+def modTwoImageWitness (j : Json) : Except String ModTwoImageWitness := do
+  let label ← j.getObjValAs? String "label"
+  let cubic ← match ← j.getObjValAs? String "case" with
+    | "split" => do
+      let roots ← array (← j.getObjVal? "roots") 3
+      unless roots.size == 3 do throw "Expected three rational roots"
+      pure (.split (← rationalValue roots[0]!) (← rationalValue roots[1]!)
+        (← rationalValue roots[2]!))
+    | "linear_quadratic" => pure (.linearQuadratic (← rationalValue (← j.getObjVal? "root")))
+    | "irreducible" => do
+      let prime ← match optionalData j "reduction_prime" with
+        | none => pure none
+        | some value => some <$> nonnegativeInteger value
+      pure (.irreducible prime)
+    | _ => throw "Unknown mod-two cubic case"
+  return ⟨cubic, label⟩
+
 /-- A complete native p-adic row pasted beside the curve coefficients. -/
 def hasFlatStoredPadicRegulator (j : Json) : Bool :=
   ["lmfdb_iso", "p", "prec", "val", "unit"].all fun key => (optionalData j key).isSome
@@ -443,6 +461,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     let some prime ← optionalValue j "prime" nonnegativeInteger
       | throw "modell_image requires the prime of the residual row"
     return (prime, ← value.getStr?)
+  let modTwoImage ← optionalClaim j `modTwoImage modTwoImageWitness
   let modPrimeImages ← optionalClaim j `modPrimeImages fun value => do
     (← array value 256).toList.mapM Json.getStr?
   let padicImage ← optionalClaim j `padicImage fun value => do
@@ -492,6 +511,8 @@ def decode (j : Json) : Except String EllipticWitness := do
     integralCoordinates := (integralCoordinates.push (x, y)).push (x, -y - b)
   unless integralCoordinates.size ≤ 8192 do throw "Too many integral coordinates"
   let numIntegralPoints ← optionalClaim j `numIntegralPoints nonnegativeInteger
+  let integralPointObstructionModulus ←
+    optionalValue j "integral_point_obstruction_modulus" nonnegativeInteger
   let generatorCoordinates ← optionalClaim j `generatorCoordinates weightedCoordinates
   let generatorCount ← optionalClaim j `generatorCount nonnegativeInteger
   let algebraicRank ← algebraicRankClaim j
@@ -576,7 +597,30 @@ def decode (j : Json) : Except String EllipticWitness := do
       unit := ← integer (← report.getObjVal? "unit") }
   let padicRegulatorClassLabel ← row.mapM fun report =>
     optionalValue report "lmfdb_iso" Json.getStr?
+  let mellinMoment ← optionalClaim j `mellinMoment fun data => do
+    let order ← nonnegativeInteger (← data.getObjVal? "order")
+    let bits ← nonnegativeInteger (← data.getObjVal? "precision_bits")
+    let cutoff ← nonnegativeInteger (← data.getObjVal? "cutoff")
+    let stepsPerUnit ← nonnegativeInteger (← data.getObjVal? "steps_per_unit")
+    let tailUpper ← rationalValue (← data.getObjVal? "tail_upper")
+    return (order, { policy := ⟨bits⟩, cutoff, stepsPerUnit, tailUpper })
   let realPeriod ← decimalEnclosureClaim j (← nativeKey `realPeriod)
+  let bracket (data : Json) (key : String) : Except String (ℚ × ℚ) := do
+    let endpoints ← array (← data.getObjVal? key) 2
+    unless endpoints.size == 2 do throw "Expected two rational root endpoints"
+    return (← rationalValue endpoints[0]!, ← rationalValue endpoints[1]!)
+  let realPeriodThreeRoots ← optionalClaim j `realPeriodThreeRoots fun data => do
+    return {
+      root₁ := ← bracket data "root1"
+      root₂ := ← bracket data "root2"
+      root₃ := ← bracket data "root3"
+      steps := ← nonnegativeInteger (← data.getObjVal? "steps")
+      precisionBits := ← nonnegativeInteger (← data.getObjVal? "precision_bits") }
+  let realPeriodOneRoot ← optionalClaim j `realPeriodOneRoot fun data => do
+    return {
+      root := ← bracket data "root"
+      steps := ← nonnegativeInteger (← data.getObjVal? "steps")
+      precisionBits := ← nonnegativeInteger (← data.getObjVal? "precision_bits") }
   let tamagawaProduct ← optionalClaim j `tamagawaProduct nonnegativeInteger
   let analyticSha ← decimalEnclosureClaim j (← nativeKey `analyticSha)
   let sha ← optionalClaim j `sha nonnegativeInteger
@@ -636,6 +680,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     adelicGenus
     adelicImage
     modPrimeImage
+    modTwoImage
     modPrimeImages
     padicImage
     padicImages
@@ -666,7 +711,10 @@ def decode (j : Json) : Except String EllipticWitness := do
     iwasawaThreshold
     padicRegulator
     padicRegulatorClassLabel := padicRegulatorClassLabel.join
+    mellinMoment
     realPeriod
+    realPeriodThreeRoots
+    realPeriodOneRoot
     tamagawaProduct
     analyticSha
     sha
@@ -690,6 +738,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     integralCoordinates := pointData
     integralFiberRoots
     numIntegralPoints
+    integralPointObstructionModulus
     generatorCoordinates
     generatorCount
     algebraicRank
