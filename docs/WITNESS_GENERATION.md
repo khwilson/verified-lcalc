@@ -254,7 +254,9 @@ error radius.
   the Bézout identities and exact ordered doubles for `canonical_height_doubling`.
   The public checker uses the submitted `heights` and radii to check containment.
   The caller provides the exact equation, rational points, doubling counts and
-  binary precision. This route only requires point membership on the submitted curve.
+  binary precision. The generator omits a proposal if the coordinates or traces
+  exceed the JSON reader's limits. This route only requires point membership on the
+  submitted curve.
   The analytic BSD quotient needs `IntegralCurveProofs.analyticSha` together
   with the corresponding period, leading coefficient, regulator and other BSD
   inputs. The regulator JSON route needs an independently checked algebraic

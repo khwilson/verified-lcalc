@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from verified_lmfdb.produce import canonical_height
 from verified_lmfdb.produce.canonical_height import generate_canonical_height
 from verified_lmfdb.produce.ec_witness import invoke
 from verified_lmfdb.produce.equation import Equation
@@ -30,6 +31,38 @@ def test_height_proposal_handles_affine_doubles_and_infinity() -> None:
     )
     assert torsion is not None
     assert torsion["points"][0]["doubles"] == [None, None]
+
+
+def test_height_omits_trace_exceeding_rational_size_limits() -> None:
+    curve = Equation(0, 1, 1, 0, 0)
+    assert generate_canonical_height(curve, [POINT], [8], precision_bits=16) is not None
+    assert generate_canonical_height(curve, [POINT], [9], precision_bits=16) is None
+
+
+def test_height_omits_witness_exceeding_array_limits() -> None:
+    curve = Equation(0, 0, 0, -1, 0)
+    assert (
+        generate_canonical_height(curve, [POINT], [256], precision_bits=16) is not None
+    )
+    assert generate_canonical_height(curve, [POINT], [257], precision_bits=16) is None
+    assert (
+        generate_canonical_height(curve, [POINT] * 257, [0] * 257, precision_bits=16)
+        is None
+    )
+
+
+def test_height_omits_proposal_exceeding_json_size(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    curve = Equation(0, 0, 0, -1, 0)
+    one_row = generate_canonical_height(curve, [POINT], [1], precision_bits=16)
+    assert one_row is not None
+    monkeypatch.setattr(canonical_height, "MAX_JSON_BYTES", len(json.dumps(one_row)))
+    assert generate_canonical_height(curve, [POINT], [1], precision_bits=16) == one_row
+    assert (
+        generate_canonical_height(curve, [POINT, POINT], [1, 1], precision_bits=16)
+        is None
+    )
 
 
 def replay(tmp_path: Path, witness: dict[str, object]) -> None:
