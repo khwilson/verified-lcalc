@@ -246,6 +246,7 @@ lean_lib RegressionTests where
     .one `consumers.ModularParametrization,
     .one `consumers.ModTwoImage,
     .one `consumers.MordellWeilRank,
+    .one `consumers.MordellWeilSaturation,
     .one `consumers.NumericalPrimitives,
     .one `consumers.PeriodGeometry,
     .one `consumers.OneRootRealPeriod,

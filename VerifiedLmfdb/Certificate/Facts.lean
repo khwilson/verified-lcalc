@@ -832,6 +832,14 @@ structure FaltingsHeightFact (curve : WeierstrassCurve ℤ) [(curve.baseChange �
   /-- Both enclosures refer to the globally minimal equation. -/
   correct : IsGlobalMinimal ℤ (curve.baseChange ℚ)
 
+/-- A basis of the rational points modulo torsion, indexed by the supplied points. -/
+structure MordellWeilBasisFact {W : WeierstrassCurve ℚ} [W.IsElliptic]
+    {n : ℕ} (points : Fin n → W.toAffine.Point) where
+  /-- A ℤ-basis of the full quotient by torsion. -/
+  basis : Module.Basis (Fin n) ℤ W.toAffine.PointModTorsion
+  /-- The basis vector at each index is the class of that supplied point. -/
+  correct : ∀ i, Submodule.Quotient.mk (points i) = basis i
+
 /-- Checked membership for the submitted Mordell–Weil generator coordinates. -/
 structure MwGeneratorsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic] where
   /-- The indexed points of the rational Weierstrass curve, in source order. -/
@@ -841,6 +849,9 @@ structure MwGeneratorsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ
   /-- Each checked point is the affine point with the submitted coordinates at its index. -/
   correct : ∀ i, ∃ h : (curve.baseChange ℚ).toAffine.Equation
     (coordinates i).1 (coordinates i).2, family.2 i = .mk h
+
+  /-- Exact spanning and independence modulo torsion when separately proved. -/
+  basis : Option (MordellWeilBasisFact family.2) := none
 
 /-- The submitted torsion family, with exact orders when separately checked. -/
 structure TorsionGeneratorFamilyFact (curve : WeierstrassCurve ℤ)

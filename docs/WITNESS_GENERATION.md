@@ -75,6 +75,11 @@ uv run --locked verified-lmfdb produce knowl ec.discriminant \
   tests/fixtures/lmfdb/112.a2.json --output /tmp/112.a2-discriminant.json
 ```
 
+`produce knowl ec.q.integral_points` can generate an empty integral-point witness
+from the equation alone. It searches for a congruence obstruction modulo 2, 3 or 4
+and saves the witness after Lean publishes `certificate.integralPoints.complete`.
+The generator records `not_attempted` if all three rings admit an affine solution.
+
 ## Generate and verify a class 1 batch
 
 ```bash

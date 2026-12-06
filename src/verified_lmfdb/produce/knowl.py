@@ -26,6 +26,10 @@ from verified_lmfdb.produce.ec_witness import (
     object_value,
     unique_object,
 )
+from verified_lmfdb.produce.equation import Equation
+from verified_lmfdb.produce.integral_point_count import (
+    generate_complete_integral_points_from_congruence,
+)
 from verified_lmfdb.produce.pari import CYPARI_VERSION, PARI_VERSION, session
 
 
@@ -65,13 +69,27 @@ def propose_discriminant(ainvs: list[int]) -> WitnessFields:
     return dict(Discriminant.propose(ainvs).witness())
 
 
+def propose_integral_point_obstruction(ainvs: list[int]) -> WitnessFields | None:
+    """Propose an empty integral-point set from the equation alone."""
+    witness = generate_complete_integral_points_from_congruence(Equation(*ainvs))
+    if witness is None:
+        return None
+    return {
+        "integral_point_obstruction_modulus": witness[
+            "integral_point_obstruction_modulus"
+        ],
+        "xcoord_integral_points": witness["xcoord_integral_points"],
+        "num_int_pts": witness["num_int_pts"],
+    }
+
+
 @dataclass(frozen=True)
 class Generator:
     """An untrusted JSON proposer and the typed Lean fact its witness must emit."""
 
     fields: frozenset[str]
     projection: str
-    propose: Callable[[list[int]], WitnessFields]
+    propose: Callable[[list[int]], WitnessFields | None]
     provenance: dict[str, str]
     reference_fields: tuple[str, ...]
     components: tuple[str, ...] = ()
@@ -97,6 +115,20 @@ GENERATORS = {
         {"kind": "computed", "function": "discriminant trial division"},
         ("absD", "signD"),
         ("absolute", "sign"),
+    ),
+    "ec.q.integral_points": Generator(
+        frozenset(
+            {
+                "integral_point_obstruction_modulus",
+                "xcoord_integral_points",
+                "num_int_pts",
+            }
+        ),
+        "integralPoints",
+        propose_integral_point_obstruction,
+        {"kind": "computed", "function": "affine congruence obstruction"},
+        ("num_int_pts",),
+        ("complete",),
     ),
 }
 
@@ -224,6 +256,8 @@ def generate(knowl: str, source: Path, output: Path, *, pratt: bool = False) -> 
             raise ValueError("Expected exactly five integral a-invariants")
         # The submitted subject stays separate from the untrusted proposer.
         candidate = entry.propose(ainvs.copy())
+        if candidate is None:
+            return Report(Status.NOT_ATTEMPTED, "No witness found by the generator")
         if candidate.keys() != entry.fields:
             raise ValueError(
                 "The proposer did not supply exactly its registered fields"
