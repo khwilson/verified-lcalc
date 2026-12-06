@@ -83,6 +83,14 @@ run_cmd do
     unless column.paths.any (fun path => path.output.head? == some expected) &&
         column.paths.all (fun path => path.output.isEmpty || path.output.head? == some expected) do
       throwError "Generator column {field} must route to the shared generator Fact"
+  let membership := ``VerifiedLmfdb.EllipticWitness.affineCoordinatesValid_sound
+  unless checker `generatorCoordinates == some membership &&
+      checker `torsionGeneratorCoordinates == some membership do
+    throwError "The primary generator-coordinate checkers must verify curve membership"
+  unless columns.any (fun column => column.table == "ec_mwbsd" && column.field == "gens" &&
+      column.paths.any (fun path => path.check == some `mordell_weil_saturation_valid &&
+        path.verify == some ``VerifiedLmfdb.CertifyEC.certifyMordellWeilBasis)) do
+    throwError "The full generator catalogue must include the saturation route"
   let env ← getEnv
   let resolve (location : String) (path : Path) : CommandElabM Unit := do
     if path.scope.isEmpty then throwError "{location} has no documented scope"

@@ -153,7 +153,9 @@ example (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]
   { nonsingular := hn
     equationFacts := {}
     mwGenerators := some ⟨none,
-      some ⟨⟨⟨1, fun _ => .mk h⟩, fun _ => (x, y), fun _ => ⟨h, rfl⟩⟩,
+      some ⟨{ family := ⟨1, fun _ => .mk h⟩
+              coordinates := fun _ => (x, y)
+              correct := fun _ => ⟨h, rfl⟩ },
         some (fun _ => ⟨m, exactOrder⟩)⟩, rfl⟩ }
 
 example (curve : WeierstrassCurve ℚ) [curve.IsElliptic] {n : Nat}

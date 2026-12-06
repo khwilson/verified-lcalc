@@ -489,6 +489,17 @@ error divided by `4^n` when enclosing the height using the naive height of
 `2^n • P`. Include points at infinity, torsion, and nonminimal equations
 in the specification unless a particular bound explicitly assumes minimality.
 
+A related target is a computable bound on the index of the span of an
+independent full-rank family in the rational points modulo torsion. State
+the bound for a nonsingular integral equation over ℚ, with explicit height
+enclosures for the submitted family and a proved positive lower bound on the
+canonical height of any nontorsion rational point. A complementary target is
+a finite good-reduction quotient map killing the images of rational torsion
+and its `p`-multiples, with exact coordinate evaluation at submitted points.
+The project saturation verifier accepts both the resulting index multiple
+and the proved finite observations as prerequisites.
+[Pinned good reduction](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/IntegralReduction.lean)
+
 ## TC-20 — complex period area and Faltings ratio
 
 The certificate uses TauCeti's `WeierstrassCurve.periodLattice` and Mathlib's
