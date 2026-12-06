@@ -9,6 +9,7 @@ public import VerifiedLmfdb.Certificate.Witnesses.FinitePrimes
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 public import VerifiedLmfdb.Certificate.Tate.PotentialGoodReductionSpec
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Semistable
+public import TauCeti.AlgebraicGeometry.EllipticCurve.GaloisCohomology.Selmer.NumberField
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.Analysis.MellinTransform
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
@@ -529,8 +530,8 @@ structure AnalyticShaFact (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
   /-- Order of the leading Taylor coefficient at the central point. -/
   order : ℕ
-  /-- Exact rational representation of the reported analytic quotient. -/
-  reported : ℚ
+  /-- Natural value at the center of the certified enclosure. -/
+  value : ℕ
   /-- Nonnegative rational enclosure radius. -/
   error : { ε : ℚ // 0 ≤ ε }
   /-- The analytic order is identified for each explicit realization of this equation. -/
@@ -539,26 +540,22 @@ structure AnalyticShaFact (curve : WeierstrassCurve ℤ)
   denominator_pos :
     let E := curve.baseChange ℚ
     0 < E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)
-  /-- The true analytic quotient lies within the reported error for each realization. -/
+  /-- The true analytic quotient lies within the certified radius of the natural center. -/
   correct : ∀ m : ArithmeticModularRealization curve,
     let E := curve.baseChange ℚ
     |(iteratedDeriv order m.formL 1).re / (order.factorial : ℝ) *
       (Nat.card (AddCommGroup.torsion E.toAffine.Point) : ℝ) ^ 2 /
       (E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)) -
-      (reported : ℝ)| ≤ (error.val : ℝ)
-
-/-- The analytic quotient's enclosure lies strictly in a single integer rounding cell. -/
-structure RoundedAnalyticShaFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic] where
-  /-- The analytic quotient and its checked enclosure. -/
-  analytic : AnalyticShaFact curve
-  /-- Unique nearest integer to the analytic quotient. -/
-  value : ℕ
-  /-- The reported positive integer has a finite prime factorization. -/
-  value_pos : 0 < value
-  /-- The entire closed error interval lies strictly within half of the integer. -/
-  rounds : |analytic.reported - (value : ℚ)| + analytic.error.val < 1 / 2
-  /-- Optional exact prime support of the rounded integer. -/
+      (value : ℝ)| ≤ (error.val : ℝ)
+  /-- Optional equality of the actual analytic quotient with the algebraic Sha cardinality. -/
+  exact_eq : Option (PLift (∀ m : ArithmeticModularRealization curve,
+    let E := curve.baseChange ℚ
+    (iteratedDeriv order m.formL 1).re / (order.factorial : ℝ) *
+      (Nat.card (AddCommGroup.torsion E.toAffine.Point) : ℝ) ^ 2 /
+      (E.minimalRealPeriod * E.toAffine.regulator * E.tamagawaProduct (R := ℤ)) =
+      (Nat.card E.sha : ℝ))) := none
+  /-- Optional prime support of the checked natural value. Its interpretation as Sha support
+  also requires identification of the value with the exact cardinality. -/
   primes : Option { ps : Finset ℕ // ps = value.primeFactors } := none
 
 /-- A normalized p-adic ball containing the empty ordinary height determinant of the
@@ -1003,14 +1000,6 @@ structure SzpiroRatioFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ)
   correct : 1 < conductor ∧ 0 ≤ error ∧
     |Real.log (max (curve.c₄.natAbs ^ 3) (curve.c₆.natAbs ^ 2) : ℕ) /
       Real.log conductor - (reported : ℝ)| ≤ (error : ℝ)
-
-/-- The unique positive integer in whose rounding cell the analytic enclosure lies. -/
-structure AnalyticShaOrderFact (curve : WeierstrassCurve ℤ)
-    [(curve.baseChange ℚ).IsElliptic]
-    extends RoundedAnalyticShaFact curve where
-  /-- The exact checked conclusion of the native field. -/
-  correct : 0 < value ∧ |analytic.reported - (value : ℚ)| + analytic.error.val < 1 / 2 ∧
-    ∀ ps ∈ primes, ps.val = value.primeFactors
 
 /-- A globally minimal representative of a least-conductor quadratic twist. -/
 structure MinimalTwistFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).IsElliptic]

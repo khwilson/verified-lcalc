@@ -59,8 +59,8 @@ Columns with no dedicated knowl use their table-qualified native names.
 | ec_curvedata | `regulator` | [`ec.regulator`](https://www.lmfdb.org/knowledge/show/ec.regulator) | `E.certificate.regulator` |
 | ec_curvedata | `semistable` | [`ec.semistable`](https://www.lmfdb.org/knowledge/show/ec.semistable) | `E.certificate.semistable` |
 | ec_curvedata | `serre_invariants` | [`ec.q.serre_invariants`](https://www.lmfdb.org/knowledge/show/ec.q.serre_invariants) | `E.certificate.serreInvariants` |
-| ec_curvedata | `sha` | [`ec.analytic_sha_order`](https://www.lmfdb.org/knowledge/show/ec.analytic_sha_order) | `E.certificate.roundedAnalyticSha` |
-| ec_curvedata | `sha_primes` | [`ec.analytic_sha_order`](https://www.lmfdb.org/knowledge/show/ec.analytic_sha_order) | `E.certificate.roundedAnalyticSha` |
+| ec_curvedata | `sha` | [`ec.analytic_sha_order`](https://www.lmfdb.org/knowledge/show/ec.analytic_sha_order) | `E.certificate.analyticSha` |
+| ec_curvedata | `sha_primes` | [`ec.analytic_sha_order`](https://www.lmfdb.org/knowledge/show/ec.analytic_sha_order) | `E.certificate.analyticSha` |
 | ec_curvedata | `signD` | [`ec.discriminant`](https://www.lmfdb.org/knowledge/show/ec.discriminant) | `E.certificate.discriminant` |
 | ec_curvedata | `squarefree_disc` | — | `E.certificate.squarefreeDiscriminant` |
 | ec_curvedata | `stable_faltings_height` | [`ec.q.faltings_height`](https://www.lmfdb.org/knowledge/show/ec.q.faltings_height) | `E.certificate.faltingsHeight` |

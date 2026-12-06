@@ -112,7 +112,7 @@ grouping is mine, from reading those sentences, and I have not audited each colu
 | Class | Evidence needed | LMFDB keeps | LMFDB discards | Example knowls |
 | --- | --- | --- | --- | --- |
 | 1. Recomputable from the equation | Exact arithmetic transcripts | The claim (Kodaira symbol, `c_p`, `ord_p(Δ)`, `a_p`, torsion) | The Tate substitution and chain, the minimality witness, the point orders | discriminant, minimal model, bad primes, Kodaira, Tamagawa, local root number, `a_p` / `a_n`, torsion |
-| 2. Recomputable with a numerical recipe | Interval enclosures at chosen precision | A decimal to some digits | Truncation, quadrature and precision parameters, and the enclosure | real period, special value, analytic rank, Faltings height, abc quality, Szpiro ratio, regulator given a basis, the analytic BSD quotient `sha_an` with its rounded value and prime support |
+| 2. Recomputable with a numerical recipe | Interval enclosures at chosen precision | A decimal to some digits | Truncation, quadrature and precision parameters, and the enclosure | real period, special value, analytic rank, Faltings height, abc quality, Szpiro ratio, regulator given a basis, the analytic BSD quotient enclosure `sha_an` |
 | 3. Claim and data stored, proof discarded | Exhaustion, independence, transport | The generators, the points, the class matrix, image labels | Saturation, abscissa exhaustion, explicit isogenies, image generators in `GL₂(ℤ/m)`, exhaustion theorems | `gens`, `integral_points`, `isogeny_matrix`, `class_size`, Galois images, modular degree |
 | 4. Needs a search with no stored hint | A bound proved by an independent algorithm | The value only | Everything | exact rank upper bound (descent), minimal twist optimality, CM exclusion, the order of the Tate–Shafarevich group |
 
@@ -316,12 +316,13 @@ The data is there and the proof is not. Some of it is regenerable:
 ### Class 4: independent search
 
 Descent, twist minimality, CM exclusion and the order of the Tate–Shafarevich group have
-no stored hint. The analytic BSD quotient is different: existing certificates cover
-`sha_an`, its rounded value and its prime support when the inputs justify them (a proved
-basis, period and regulator enclosures, and exact analytic order), so those are class 2.
-Only the claim that the group order equals that rounded value is class 4. These are not
-generation problems until the corresponding theory exists. They stay `claim_only`.
-Their data is still useful as a comparison after the fact.
+no stored hint. The analytic BSD quotient belongs to class 2. Its enclosure
+uses the checked Taylor leading coefficient, full torsion order, period,
+regulator and Tamagawa product. The exact group order and its prime support
+need an independent BSD equality and a natural-centered radius below one.
+The optional full BSD assumption supplies the equality at analytic order zero
+or one. In the ordinary witness producer the exact cardinality remains a claim
+that requires separate proof.
 
 ## Hints and trust
 

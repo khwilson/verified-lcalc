@@ -196,9 +196,10 @@ run_cmd do
   unless sourceKey `primeCoefficients == some "aplist" &&
       sourceKey `algebraicRank == some "rank" do
     throwError "Project aliases must not replace the native source keys"
-  unless outputFact `sha == some `rounded_analytic_sha_fact &&
+  unless outputFact `sha == some `analytic_sha_fact &&
+      outputFact `analyticSha == outputFact `sha &&
       outputFact `shaPrimes == outputFact `sha do
-    throwError "The rounded analytic quotient and its prime support share a checked output"
+    throwError "The analytic quotient, exact order and prime support share a checked output"
 
 -- These slots construct indexed records from several checked declarations.
 -- Every other aggregate slot needs a direct catalogue route to a checked fact.

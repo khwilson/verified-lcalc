@@ -40,31 +40,33 @@ private def certifyRankZeroRegulator (base : Name) : CommandElabM Unit := do
   unless (← getEnv).contains rankName do
     logInfo m!"Unverified {base} regulator: supply an exact algebraic rank of zero"
     return
-  let rankValue := base ++ `mordell_weil_rank
-  let isZero ← liftTermElabM do
-    let rhs ← whnf (mkConst rankValue)
-    Meta.isDefEq rhs (mkNatLit 0)
+  let rankValue := rootIdent (base ++ `mordell_weil_rank)
+  let isZero ← runTermElabM fun _ => do
+    let rhs ← Term.elabTerm rankValue (some (mkConst ``Nat))
+    Term.synthesizeSyntheticMVarsNoPostponing
+    withTransparency .all <| Meta.isDefEq (← instantiateMVars rhs) (mkNatLit 0)
   unless isZero do
     logInfo m!"Unverified {base} regulator: the checked algebraic rank is nonzero"
     return
   let curve := rootIdent (base ++ `curve)
   let rankZero := rootIdent (base ++ `regulator_rank_zero)
+  let rank := rootIdent rankName
+  -- Mention the attached proof in the type so Lean retains its local hypotheses.
   checked (base ++ `regulator_rank_zero)
-    (← `(Module.finrank ℤ (($curve).baseChange ℚ).toAffine.Point = 0))
-    (← `(by exact $(rootIdent rankName)))
+    (← `(let _ := $rank; Module.finrank ℤ (($curve).baseChange ℚ).toAffine.Point = 0))
+    (← `(by exact $rank))
   let valid := rootIdent (base ++ `regulator_value_valid)
   checked (base ++ `regulator_value_valid)
     (← `(Certification.rankZeroRegulatorValid ($claim).reported ($claim).error = true))
     (← `(by decide +kernel))
   let exact := rootIdent (base ++ `regulator_eq_one)
   checked (base ++ `regulator_eq_one)
-    (← `(WeierstrassCurve.Affine.regulator
-      (WeierstrassCurve.toAffine (($curve).baseChange ℚ)) = 1))
-    (← `(Certification.regulator_eq_one_of_finrank_eq_zero
-      (($curve).baseChange ℚ) $rankZero))
+    (← `(let _ := $rankZero
+      WeierstrassCurve.Affine.regulator (WeierstrassCurve.toAffine (($curve).baseChange ℚ)) = 1))
+    (← `(Certification.regulator_eq_one_of_finrank_eq_zero (($curve).baseChange ℚ) $rankZero))
   checked (base ++ `regulator_within_error)
-    (← `( |WeierstrassCurve.Affine.regulator
-        (WeierstrassCurve.toAffine (($curve).baseChange ℚ)) -
+    (← `(let _ := $exact
+      |WeierstrassCurve.Affine.regulator (WeierstrassCurve.toAffine (($curve).baseChange ℚ)) -
         (($claim).reported : ℝ)| ≤ (Option.getD ($claim).error (0 : Rat) : ℝ)))
     (← `(Certification.regulator_within_error_of_valid (($curve).baseChange ℚ)
       ($claim).reported (Option.getD ($claim).error (0 : Rat)) $exact $valid))

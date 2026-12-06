@@ -348,18 +348,16 @@ private def stored : List Route :=
         vl[`SerreInvariantsFact.correct], vl[`SemistableSerreRecipeFact.exactRows]]
       "Serre's exact exceptional triples for semistable curves with good reduction at two."
       [vl[`EllipticWitness.minimality]] (fact := some `serre_invariants_fact),
-    flat ["curvedata"] "sha" vl[`EllipticWitness.sha] `sha_rounds
-      [vl[`EllipticCertificate.roundedAnalyticSha],
-        vl[`AnalyticShaOrderFact.correct], vl[`RoundedAnalyticShaFact.rounds]]
-      "Analytic quotient strictly inside the rounding cell of a positive integer."
-      [vl[`IntegralCurveProofs.analyticSha]]
-      (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `rounded_analytic_sha_fact),
-    flat ["curvedata"] "sha_primes" vl[`EllipticWitness.shaPrimes] `sha_prime_report_matches
-      [vl[`EllipticCertificate.roundedAnalyticSha],
-        vl[`AnalyticShaOrderFact.correct], vl[`RoundedAnalyticShaFact.primes]]
-      "Complete distinct prime support of the checked rounded analytic quotient."
-      [vl[`IntegralCurveProofs.analyticSha], vl[`EllipticWitness.sha]]
-      (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `rounded_analytic_sha_fact),
+    flat ["curvedata"] "sha" vl[`EllipticWitness.sha] `sha_exact
+      [vl[`EllipticCertificate.analyticSha], vl[`AnalyticShaFact.card_eq]]
+      "Exact Sha cardinality from the supplied equality and a certified radius below one."
+      [vl[`AnalyticShaFact.exact_eq], vl[`AnalyticShaFact.correct]]
+      (verify := vl[`CertifyEC.certifyAnalyticSha]) (fact := some `analytic_sha_fact),
+    flat ["curvedata"] "sha_primes" vl[`EllipticWitness.shaPrimes] `sha_primes_exact
+      [vl[`EllipticCertificate.analyticSha], vl[`AnalyticShaFact.primes_eq]]
+      "Distinct prime divisors of the exact Sha cardinality."
+      [vl[`AnalyticShaFact.exact_eq], vl[`AnalyticShaFact.primes]]
+      (verify := vl[`CertifyEC.certifyAnalyticSha]) (fact := some `analytic_sha_fact),
     flat ["curvedata"] "signD" vl[`EllipticWitness.discriminantSign] `discriminant_sign
       [vl[`EllipticCertificate.discriminant], vl[`DiscriminantFact.correct]]
       "Sign of the discriminant of the supplied equation.",
@@ -466,9 +464,12 @@ private def stored : List Route :=
         vl[`CertifyEC.certifyBSDFacts] (some `real_period_fact)]⟩,
     flat ["mwbsd"] "sha_an" vl[`EllipticWitness.analyticSha] `sha_an_report_matches
       [vl[`EllipticCertificate.analyticSha], vl[`AnalyticShaFact.correct]]
-      "Enclosure of the analytic BSD quotient with exact order and positive denominator."
-      [vl[`IntegralCurveProofs.analyticSha]]
-      (verify := vl[`CertifyEC.certifyBSDFacts]) (fact := some `analytic_sha_fact),
+      "Natural-centered enclosure of the BSD quotient, with exact order and positive denominator."
+      [vl[`IntegralCurveProofs.analyticSha], vl[`EllipticWitness.sha],
+        vl[`EllipticCertificate.specialValue], vl[`EllipticCertificate.torsionOrder],
+        vl[`EllipticCertificate.realPeriod], vl[`EllipticCertificate.regulator],
+        vl[`EllipticCertificate.tamagawaProduct]]
+      (verify := vl[`CertifyEC.certifyAnalyticSha]) (fact := some `analytic_sha_fact),
     flat ["mwbsd"] "special_value" vl[`EllipticWitness.specialLValue] `special_value_valid
       [vl[`EllipticCertificate.specialValue], vl[`SpecialLValueFacts.correct]]
       "Enclosure of the Taylor leading coefficient at a proved exact order zero or one."

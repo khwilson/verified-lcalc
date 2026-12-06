@@ -11,6 +11,7 @@ public import VerifiedLmfdb.Verification.TorsionBoundFacts
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 public import VerifiedLmfdb.Tactic.CertifyECArithmeticFacts
 public import VerifiedLmfdb.Tactic.CertifyECAnalyticFacts
+public import VerifiedLmfdb.Tactic.CertifyECBSD
 public meta import VerifiedLmfdb.Tactic.FieldCatalogue
 public meta import Lean
 
@@ -269,7 +270,6 @@ private def nativeConstructor (slot : Name) : Option Name :=
     (`cremonaCatalogue, ``CremonaLabelFact.ofEvidence),
     (`serreInvariants, ``SerreInvariantsFact.ofEvidence),
     (`modifiedSzpiroRatio, ``SzpiroRatioFact.ofEvidence),
-    (`roundedAnalyticSha, ``AnalyticShaOrderFact.ofEvidence),
     (`minimumQuadraticTwist, ``MinimalTwistFact.ofEvidence),
     (`modulusImages, ``ModulusImagesFact.ofEvidence),
     (`iwasawa, ``IwasawaInvariantsFact.ofEvidence),
@@ -337,6 +337,10 @@ def certifyRecord (base : Name) : CommandElabM Unit := do
   certifyMellinMoment base curve arithmetic
   let analytic ← analyticFactsTerm base curve
   let torsion ← torsionFactsTerm base curve
+  let period ← optionalFactTerm base `realPeriod
+  let tamagawa ← optionalFactTerm base `tamagawaProduct
+  certifyAnalyticSha base curve (analytic ++ torsion ++ algebraic ++
+    #[(`realPeriod, period), (`tamagawaProduct, tamagawa)])
   let geometry ← geometryFactsTerm base
   let (galois, noncomputableGalois) ← galoisFactsTerm base
   let name := base ++ `certificate

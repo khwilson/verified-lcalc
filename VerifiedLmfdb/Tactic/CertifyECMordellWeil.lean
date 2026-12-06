@@ -77,16 +77,18 @@ private def certifyRankClaims (base : Name) (curve : Ident) (attachment : Option
   checked (base ++ `algebraic_rank_bounds)
     (← `((($value).1 : Nat) ≤ $finrank ∧ $finrank ≤ (($value).2 : Nat)))
     (← `(by
-      let bounds := ($fact).weaken ($value).1 ($value).2 (by decide +kernel) (by decide +kernel)
+      let bounds := ($fact).weaken ($value).1 ($value).2
+        (by first | exact le_rfl | decide +kernel) (by first | exact le_rfl | decide +kernel)
       exact ⟨bounds.lower_le_finrank, bounds.finrank_le_upper⟩))
   let hbounds := rootIdent (base ++ `algebraic_rank_bounds)
   let witness := rootIdent (base ++ `algebraic_rank_witness)
   emit (← `(def $witness : AlgebraicRankBounds (($curve).baseChange ℚ) :=
     ⟨($value).1, ($value).2, ($hbounds).1, ($hbounds).2⟩))
-  let singleton ← liftTermElabM do
-    let lower ← Lean.Elab.Term.elabTerm (← `(($fact).lower)) (some (mkConst ``Nat))
-    let upper ← Lean.Elab.Term.elabTerm (← `(($fact).upper)) (some (mkConst ``Nat))
-    Meta.isDefEq lower upper
+  let singleton ← runTermElabM fun _ => do
+    let lower ← Term.elabTerm (← `(($fact).lower)) (some (mkConst ``Nat))
+    let upper ← Term.elabTerm (← `(($fact).upper)) (some (mkConst ``Nat))
+    Term.synthesizeSyntheticMVarsNoPostponing
+    withTransparency .all <| Meta.isDefEq (← instantiateMVars lower) (← instantiateMVars upper)
   if let some n := claim then
     checked (base ++ `algebraic_rank_claim_consistent)
       (← `(($fact).lower ≤ $n ∧ $n ≤ ($fact).upper)) (← `(by decide +kernel))
@@ -99,8 +101,8 @@ private def certifyRankClaims (base : Name) (curve : Ident) (attachment : Option
   emit (← `(def $n : Nat := $given))
   checked (base ++ `algebraic_rank) (← `($finrank = $n))
     (← `(by
-      have h : ($fact).lower = $n := by decide +kernel
-      exact (($fact).rank_eq_of_equal (by decide +kernel)).trans h))
+      have h : ($fact).lower = $n := by first | rfl | decide +kernel
+      exact (($fact).rank_eq_of_equal (by first | rfl | decide +kernel)).trans h))
 
 /-- Elaborate and check the shared proof attachment, then pass the equation proofs on. -/
 def certifyProofAttachment (base : Name) (input : Option (TSyntax `term)) :

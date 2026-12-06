@@ -261,7 +261,7 @@ knowl on the curve page or an uncertain match and are settled case by case durin
 | `periodGeometry` | `faltingsHeight` (`ec.q.faltings_height`), area (`?`) |
 | `realPeriod` | `realPeriod` (`ec.q.real_period`) |
 | `tamagawaProduct` | `tamagawaNumber` (`ec.tamagawa_number`) |
-| `analyticSha`, `roundedAnalyticSha` | `analyticShaOrder` (`ec.analytic_sha_order`), `analyticShaValue` (`ec.q.analytic_sha_value`) |
+| `analyticSha` | `analyticShaOrder` (`ec.analytic_sha_order`), `analyticShaValue` (`ec.q.analytic_sha_value`) |
 | `adelicImage`, `adelicGenerators` | `galoisRepAdelicImage` (`ec.galois_rep_adelic_image`) |
 | `padicImage`, `padicImages` | `galoisRepElladicImage` (`ec.galois_rep_elladic_image`) |
 | `modPrimeImage`, `modPrimeImages`, `modulusImages` | `galoisRepModellImage` (`ec.galois_rep_modell_image`) |

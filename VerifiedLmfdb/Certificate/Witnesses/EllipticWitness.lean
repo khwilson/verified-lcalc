@@ -203,9 +203,9 @@ structure EllipticWitness where
   tamagawaProduct : Option Nat := none
   /-- Reported analytic BSD quotient and optional absolute error radius. -/
   analyticSha : Option DecimalEnclosureClaim := none
-  /-- Reported rounded analytic BSD quotient. -/
+  /-- Reported natural Sha value, used as the center of the checked analytic enclosure. -/
   sha : Option Nat := none
-  /-- Reported distinct prime divisors of the rounded analytic BSD quotient. -/
+  /-- Reported distinct primes, interpreted as Sha prime support after exact identification. -/
   shaPrimes : Option (List Nat) := none
   /-- Whether the rational j-invariant belongs to the image of ℤ. -/
   jIntegral : Option Bool := none
