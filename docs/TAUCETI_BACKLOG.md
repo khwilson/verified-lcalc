@@ -507,6 +507,19 @@ The project saturation verifier accepts both the resulting index multiple
 and the proved finite observations as prerequisites.
 [Pinned good reduction](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/IntegralReduction.lean)
 
+The regulator verifier combines the pinned
+`regulator_eq_abs_det_neronTateGramMatrix` theorem with Mathlib's
+`Matrix.det_apply'` and exact rational interval arithmetic. It uses
+`neronTateGramMatrix_apply` and `neronTatePairingModTorsion_mk` to move from
+the supplied representatives to the checked quotient basis. A complementary
+upstream target is a reusable real matrix enclosure API with exact rational
+entry bounds, ideally with a verified approach that scales beyond Leibniz
+enumeration. The applicability condition is entrywise containment. A reusable
+algorithm for positive-rank elliptic curves can then supply those entries
+using canonical heights at each basis point and each pairwise sum.
+[Pinned TauCeti regulator](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/MordellWeil/Regulator/Basic.lean)
+· [Pinned Mathlib determinant](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean)
+
 ## TC-20 — complex period area and Faltings ratio
 
 The certificate uses TauCeti's `WeierstrassCurve.periodLattice` and Mathlib's
