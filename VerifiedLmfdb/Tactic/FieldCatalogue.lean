@@ -334,11 +334,16 @@ private def stored : List Route :=
       "Exact algebraic rank from a singleton proved interval."
       [vl[`IntegralCurveProofs.algebraicRank]]
       (verify := vl[`CertifyEC.certifyProofAttachment]),
-    flat ["curvedata"] "regulator" vl[`EllipticWitness.regulator] `regulator_facts
-      [vl[`EllipticCertificate.regulator], vl[`RegulatorFact.correct]]
-      "Enclosure of the actual regulator when algebraic rank is proved zero."
-      [vl[`IntegralCurveProofs.algebraicRank]]
-      (verify := vl[`Certification.rankZeroRegulatorValid]),
+    ⟨["curvedata"], "regulator", [
+      checkedPath ["regulator"] [vl[`EllipticWitness.regulator]] `regulator_facts
+        [vl[`EllipticCertificate.regulator], vl[`RegulatorFact.correct]]
+        "Enclosure of the intrinsic regulator from exact algebraic rank zero."
+        [vl[`IntegralCurveProofs.algebraicRank]] vl[`Certification.rankZeroRegulatorValid],
+      checkedPath ["regulator"] [vl[`EllipticWitness.regulator]] `regulator_checked_enclosure
+        [vl[`EllipticCertificate.regulator], vl[`RegulatorFact.correct]]
+        "An attached regulator enclosure from a Mordell–Weil basis and proved Gram entries."
+        [vl[`IntegralCurveProofs.regulator]]
+        (verify := vl[`Certification.verifyRegulator]) (primaryChecker := false)]⟩,
     flat ["curvedata"] "semistable" vl[`EllipticWitness.semistable] `semistable
       [vl[`EllipticCertificate.semistable], vl[`SemistableFact.correct]]
       "Boolean equivalence with semistable reduction."
@@ -659,7 +664,7 @@ private def enclosureEvidence : List Path :=
     (vl[`EllipticWitness.abcQuality], "error", vl[`AbcQualityClaim.error]),
     (vl[`EllipticWitness.abcQuality], "factors", vl[`AbcQualityClaim.factors]),
     (vl[`EllipticWitness.canonicalHeights], "errors", vl[`CanonicalHeightsClaim.errors]),
-    (vl[`EllipticWitness.regulator], "error", vl[`RegulatorClaim.error]),
+    (vl[`EllipticWitness.regulator], "error", vl[`DecimalEnclosureClaim.error]),
     (vl[`EllipticWitness.specialLValue], "error", vl[`SpecialLValueClaim.error])]
   let decimalClaims := [vl[`EllipticWitness.area], vl[`EllipticWitness.faltingsHeight],
     vl[`EllipticWitness.stableFaltingsHeight], vl[`EllipticWitness.modifiedSzpiroRatio],

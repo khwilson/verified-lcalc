@@ -41,5 +41,5 @@ example : Repr EllipticCurve.DerivativeResult := inferInstance
 example : DecidableEq EllipticCurve.MinimalityWitness := inferInstance
 example : Repr EllipticCurve.TateWitness := inferInstance
 example : DecidableEq EllipticCurve.WildData := inferInstance
-example : Repr RegulatorClaim := inferInstance
+example : Repr DecimalEnclosureClaim := inferInstance
 example : DecidableEq SpecialLValueClaim := inferInstance

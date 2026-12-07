@@ -31,11 +31,33 @@ public meta section
 namespace VerifiedLmfdb.CertifyEC
 open Lean Elab Command Meta EllipticCurve NumberField
 
-/-- Certify the stored regulator only when the checked algebraic rank is exactly zero. -/
-private def certifyRankZeroRegulator (base : Name) : CommandElabM Unit := do
-  let some claim ← bindStored base `regulator `regulator (← `(RegulatorClaim)) | return
-  checked (base ++ `regulator_error_nonneg)
-    (← `(0 ≤ ($claim).error.getD 0)) (← `(by decide +kernel))
+/-- Check a stored real regulator by an attached enclosure or an exact rank of zero. -/
+private def certifyRegulator (base : Name) (curve : Ident) : CommandElabM Unit := do
+  let claim ← bindStored base `regulator `regulator (← `(DecimalEnclosureClaim))
+  let attachment := base ++ `integral_proofs
+  let proofs := if (← getEnv).contains attachment then some (rootIdent attachment) else none
+  let fact := rootIdent (base ++ `regulator_facts)
+  if let some attached ← attachedFact proofs `regulator then
+    let evidence := rootIdent (base ++ `regulator_checked_enclosure)
+    emit (← `(def $evidence : RegulatorFact (($curve).baseChange ℚ) := $attached))
+    if let some claim := claim then
+      let reportMatch := base ++ `regulator_report_matches
+      checked reportMatch
+        (← `(($claim).reported = ($evidence).reported ∧
+          ($claim).error.getD 0 = ($evidence).error))
+        (← `(by constructor <;> first | rfl | decide +kernel))
+      checked (base ++ `regulator_within_error)
+        (← `(|(($curve).baseChange ℚ).toAffine.regulator - (($claim).reported : ℝ)| ≤
+          ((Option.getD ($claim).error (0 : Rat) : Rat) : ℝ)))
+        (← `(by
+          rw [$(rootIdent reportMatch).1, $(rootIdent reportMatch).2]
+          exact ($evidence).correct.2))
+    emit (← `(def $fact : RegulatorFacts (($curve).baseChange ℚ) := ($evidence).toRegulatorFacts))
+    auditAxioms fact.getId
+    return
+  let some claim := claim | return
+  let error ← `(Option.getD ($claim).error (0 : Rat))
+  checked (base ++ `regulator_error_nonneg) (← `(0 ≤ $error)) (← `(by decide +kernel))
   let rankName := base ++ `algebraic_rank
   unless (← getEnv).contains rankName do
     logInfo m!"Unverified {base} regulator: supply an exact algebraic rank of zero"
@@ -48,7 +70,6 @@ private def certifyRankZeroRegulator (base : Name) : CommandElabM Unit := do
   unless isZero do
     logInfo m!"Unverified {base} regulator: the checked algebraic rank is nonzero"
     return
-  let curve := rootIdent (base ++ `curve)
   let rankZero := rootIdent (base ++ `regulator_rank_zero)
   let rank := rootIdent rankName
   -- Mention the attached proof in the type so Lean retains its local hypotheses.
@@ -57,7 +78,7 @@ private def certifyRankZeroRegulator (base : Name) : CommandElabM Unit := do
     (← `(by exact $rank))
   let valid := rootIdent (base ++ `regulator_value_valid)
   checked (base ++ `regulator_value_valid)
-    (← `(Certification.rankZeroRegulatorValid ($claim).reported ($claim).error = true))
+    (← `(Certification.rankZeroRegulatorValid ($claim).reported $error = true))
     (← `(by decide +kernel))
   let exact := rootIdent (base ++ `regulator_eq_one)
   checked (base ++ `regulator_eq_one)
@@ -67,12 +88,12 @@ private def certifyRankZeroRegulator (base : Name) : CommandElabM Unit := do
   checked (base ++ `regulator_within_error)
     (← `(let _ := $exact
       |WeierstrassCurve.Affine.regulator (WeierstrassCurve.toAffine (($curve).baseChange ℚ)) -
-        (($claim).reported : ℝ)| ≤ (Option.getD ($claim).error (0 : Rat) : ℝ)))
+        (($claim).reported : ℝ)| ≤ (($error : Rat) : ℝ)))
     (← `(Certification.regulator_within_error_of_valid (($curve).baseChange ℚ)
-      ($claim).reported (Option.getD ($claim).error (0 : Rat)) $exact $valid))
-  let fact := rootIdent (base ++ `regulator_facts)
+      ($claim).reported $error $exact $valid))
   emit (← `(def $fact : RegulatorFacts (($curve).baseChange ℚ) :=
-    Certification.rankZeroRegulatorFacts (($curve).baseChange ℚ) $claim $rankZero $valid))
+    Certification.rankZeroRegulatorFacts (($curve).baseChange ℚ) ($claim).reported $error
+      $rankZero $valid))
 
 /-- Reduce a numeric projection before the kernel comparison. Its proof still checks
 definitional equality with the corresponding field of the full evidence record. -/
@@ -744,7 +765,7 @@ def certifyStoredInvariants (base : Name)
   certifyTorsionPrimes base
   certifyIntrinsicTorsion base curve
   certifyProofFacts base curve proofs
-  certifyRankZeroRegulator base
+  certifyRegulator base curve
   certifyPadicRegulator base curve
   if let some s ← bindStored base `discriminantSign `discriminant_sign (← `(Int)) then
     checked (base ++ `discriminant_sign) (← `(($curve).Δ.sign = $s)) (← `(by decide +kernel))

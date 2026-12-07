@@ -348,13 +348,22 @@ later proof attachment over the same equation.
 The `regulator` field accepts an exact JSON decimal, canonical decimal string,
 or Sage real literal; its `prec` value is metadata and does not supply an error
 bound. Optional `regulator_evidence.error` gives a nonnegative exact absolute
-error as a decimal or rational value. With an
-exact algebraic rank proof of zero, the checker uses TauCeti's rank-zero
-regulator theorem to certify the enclosure in
-`Name.certificate.regulator`. An omitted error is accepted only when
-the report is exactly one. A bad error or an enclosure disjoint from one rejects
-the whole command. Without an exact zero-rank proof, the field remains
-unverified; positive-rank regulators need a separate mathematical evaluator.
+error as a decimal or rational value. Omission means radius zero.
+
+For a checked algebraic rank of zero the intrinsic regulator is exactly one.
+The command checks whether the report encloses one and retains the exact value
+in `Name.certificate.regulator`.
+
+To verify from a Mordell–Weil basis, call `Certification.verifyRegulator` with
+the checked `MordellWeilBasisFact`, a proved rational enclosure of each
+Néron–Tate pairing entry for the same indexed points, and the rational center
+and radius. The verifier checks the signed determinant and rejects a negative
+radius or a report that fails to contain the computed absolute determinant
+enclosure. Put the resulting `RegulatorFact` in the `regulator` field of the
+`with_proofs` attachment. A supplied report must have exactly the same center
+and radius as the attachment. The checked result is available through
+`Name.certificate.regulator` and its `correct` field. A report without either
+proof route remains unverified.
 
 ## Check an ordinary p-adic regulator ball at rank zero
 
