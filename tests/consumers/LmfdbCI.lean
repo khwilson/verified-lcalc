@@ -505,19 +505,25 @@ run_cmd do
     unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
       throwError "Unexpected aggregate axiom: {axiomName}"
 
-private def checkedAbcQuality :=
+private def checkedAbcQuality : AbcQualityFact LMFDB.C112a2.curve :=
   LMFDB.C112a2.certificate.abcQuality.get (by decide +kernel)
 
 /-- The compiled aggregate bounds the actual abc quality. -/
 theorem imported_abc_quality_bound :
-    |(LMFDB.C112a2.curve.baseChange ℚ).abcQuality checkedAbcQuality.correct.choose -
-      (checkedAbcQuality.claim.reported : ℝ)| ≤ (checkedAbcQuality.claim.error : ℝ) :=
-  checkedAbcQuality.correct.choose_spec.2.2
+    |(LMFDB.C112a2.curve.baseChange ℚ).abcQuality checkedAbcQuality.defined -
+      (checkedAbcQuality.reported : ℝ)| ≤ (checkedAbcQuality.error : ℝ) :=
+  checkedAbcQuality.within_error
+
+example : checkedAbcQuality.reported = 10348177494302118 / 10000000000000000 ∧
+    checkedAbcQuality.error = 1 / 1000000000000000 ∧
+    checkedAbcQuality.factors = [2, 2, 2, 2, 3, 3, 3, 5, 5, 7, 11, 11] := by
+  decide +kernel
 
 run_cmd do
-  for axiomName in ← liftTermElabM (Lean.collectAxioms ``imported_abc_quality_bound) do
-    unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
-      throwError "Unexpected aggregate axiom: {axiomName}"
+  for name in [``imported_abc_quality_bound, ``Certification.verifyAbcQuality] do
+    for axiomName in ← liftTermElabM (Lean.collectAxioms name) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
+        throwError "Unexpected abc-quality axiom in {name}: {axiomName}"
 
 /-- The flat potential-good-reduction Fact exports the checked intrinsic equivalence. -/
 theorem imported_112a2_potential_good_reduction :
