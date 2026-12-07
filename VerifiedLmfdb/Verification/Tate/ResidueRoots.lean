@@ -271,13 +271,13 @@ theorem checkQuadraticRoot_correct {p : ℕ} [Fact p.Prime] {tail : List (ZMod p
   rcases evidence with _ | (x | ⟨_ | ⟨root, roots⟩, left, right⟩)
   · simp [checkQuadraticRoot] at h
   · by_cases hx : checkRoot p tail x
-    · simp only [checkQuadraticRoot, if_pos hx, Option.some.injEq] at h
+    · simp only [checkQuadraticRoot, ite_eq_left hx, Option.some.injEq] at h
       subst split
       simp only [iff_true]
       exact ⟨x, checkRoot_correct hx⟩
     · simp [checkQuadraticRoot, hx] at h
   · by_cases hx : checkAllRoots p tail [] left right
-    · simp only [checkQuadraticRoot, if_pos hx, Option.some.injEq] at h
+    · simp only [checkQuadraticRoot, ite_eq_left hx, Option.some.injEq] at h
       subst split
       simp only [Bool.false_eq_true, iff_false, not_exists]
       intro x he
