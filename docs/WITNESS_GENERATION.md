@@ -367,9 +367,9 @@ complete cubic lists it carries Bézout coefficients against the remainder of
 
 Pass the rows and the original flat minimality/roster witness to
 `complete_tamagawa_replay` in `verified_lmfdb.produce.tate.tamagawa_product`.
-It adds `terminal_tamagawa` and the product claim when the rows cover exactly
-the projected roster. It also accepts previously saved rows for the same
-equation. Replay the bundle with `certify_ec` to obtain both
+It matches the saved equation and bad-prime list to the projected roster and
+adds `terminal_tamagawa` and the product claim when the rows cover that roster
+exactly. It also accepts previously saved rows for the same equation. Replay the bundle with `certify_ec` to obtain both
 `Name.certificate.tamagawaNumbers` and `Name.certificate.tamagawaProduct`.
 For partial coverage, replay the available `terminal_tamagawa` rows without a
 `bad_primes` or `tamagawa_product` claim. The individual equalities are then

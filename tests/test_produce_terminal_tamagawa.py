@@ -92,6 +92,30 @@ def test_requires_the_full_roster_and_keeps_rows_after_a_search_omission(
     assert replay is not None and replay["tamagawa_product"] == 8
 
 
+def test_complete_replay_binds_the_exact_equation_and_bad_primes() -> None:
+    original = C24.saved_witness
+    rows = C24.rows()
+    translated = {
+        **original,
+        "ainvs": [0, 143, 0, 6812, 108100],  # The same curve after translating by r=48.
+    }
+    assert complete_tamagawa_replay(translated, C24.roster, rows) is None
+    for bad_primes in (None, [2], [2, 2, 3], [2, 5], [2.0, 3]):
+        assert (
+            complete_tamagawa_replay(
+                {**original, "bad_primes": bad_primes}, C24.roster, rows
+            )
+            is None
+        )
+    canonical_strings = {
+        **original,
+        "ainvs": list(map(str, C24.ainvs)),
+        "bad_primes": ["3", "2"],
+    }
+    replay = complete_tamagawa_replay(canonical_strings, C24.roster, rows)
+    assert replay is not None and replay["tamagawa_product"] == 8
+
+
 @pytest.mark.skipif(
     os.environ.get("VERIFIED_LMFDB_PRODUCER_LEAN") != "1", reason="Lean CI only"
 )
