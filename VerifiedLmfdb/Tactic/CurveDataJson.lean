@@ -411,18 +411,6 @@ def canonicalHeightsClaim (j : Json) : Except String (Option CanonicalHeightsCla
     (← array (← value.getObjVal? "errors") 4096).toList.mapM regulatorErrorValue
   return some ⟨reported, errors⟩
 
-/-- Decode a stored regulator report and optional explicit error evidence. -/
-def regulatorClaim (j : Json) : Except String (Option RegulatorClaim) := do
-  let key ← nativeKey `regulator
-  let evidence := optionalData j (key ++ "_evidence")
-  let some raw := optionalData j key | do
-    if evidence.isSome then throw "regulator_evidence requires regulator"
-    return none
-  let reported ← exactReportedDecimal raw
-  let error ← evidence.mapM fun value => do
-    regulatorErrorValue (← value.getObjVal? "error")
-  return some { reported, error }
-
 /-- Decode a decimal report and its optional explicitly specified radius. -/
 def decimalEnclosureClaim (j : Json) (field : String) :
     Except String (Option DecimalEnclosureClaim) := do
@@ -642,7 +630,7 @@ def decode (j : Json) : Except String EllipticWitness := do
   let canonicalHeights ← canonicalHeightsClaim j
   let canonicalHeightDoubling ←
     optionalValue j "canonical_height_doubling" canonicalHeightDoublingWitness
-  let regulator ← regulatorClaim j
+  let regulator ← decimalEnclosureClaim j (← nativeKey `regulator)
   let modularDegree ← optionalClaim j `modularDegree nonnegativeInteger
   let maninConstant ← optionalClaim j `maninConstant nonnegativeInteger
   let optimality ← optionalClaim j `optimality nonnegativeInteger

@@ -253,6 +253,7 @@ lean_lib RegressionTests where
     .one `consumers.OneRootRealPeriod,
     .one `consumers.ThreeRootRealPeriod,
     .one `consumers.RawCertificateData,
+    .one `consumers.Regulator,
     .one `consumers.RawWitnessImports,
     .one `consumers.SecondMellinDerivative,
     .one `consumers.SerreInvariants,

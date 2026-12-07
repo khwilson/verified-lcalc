@@ -43,7 +43,6 @@ deriving instance ToExpr for TypeIVTamagawaResidue
 deriving instance ToExpr for TamagawaTypeIVEvidence
 deriving instance ToExpr for LocalReductionClaim
 deriving instance ToExpr for AbcQualityClaim
-deriving instance ToExpr for RegulatorClaim
 deriving instance ToExpr for PadicRegulatorClaim
 deriving instance ToExpr for DecimalEnclosureClaim
 deriving instance ToExpr for ThreeRootRealPeriodWitness

@@ -12,7 +12,7 @@ public import VerifiedLmfdb.Certificate.Facts
 
 * `IntegralCurveProofs` extends the equation invariant proofs with optional Mordell–Weil rank
   bounds over ℚ, exhaustive integral abscissa support, complete isogeny class evidence, and
-  proofs of the real period, Tamagawa product, and analytic BSD quotient for the given equation.
+  proofs of the real regulator, real period, Tamagawa product, and analytic BSD quotient.
 * `EllipticCertificate` is the checked result indexed by the supplied integral equation and
   exported as `Name.certificate`. It carries nonsingularity, equation and rational invariants,
   algebraic, arithmetic, analytic, torsion and isogeny facts.
@@ -31,6 +31,8 @@ structure IntegralCurveProofs (curve : WeierstrassCurve ℤ)
   globalMinimality : Option (GlobalMinimalityFact curve) := none
   /-- Proved endpoints of a Mordell–Weil rank interval on the rational curve. -/
   algebraicRank : Option (AlgebraicRankBounds (curve.baseChange ℚ)) := none
+  /-- A proved real regulator enclosure for this equation. -/
+  regulator : Option (RegulatorFact (curve.baseChange ℚ)) := none
   /-- Checked curve membership with independent evidence for saturation of that same family. -/
   mordellWeilSaturation : Option
     (Σ generators : MwGeneratorsFact curve, MordellWeilSaturationWitness generators.family.2) :=
@@ -156,7 +158,7 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
     Option (IndependentPointFacts source.2) := none
   /-- Exact and partial evidence about the rational Mordell–Weil rank. -/
   rank : Option (RankFact curve) := none
-  /-- A stored regulator enclosure checked from an exact algebraic rank of zero. -/
+  /-- A checked enclosure of the intrinsic real regulator. -/
   regulator : Option (RegulatorFact (curve.baseChange ℚ)) := none
   /-- The checked factorization and the resulting global minimality theorem. -/
   minimalityTranscript : Option (MinimalityTranscriptFact curve) := none

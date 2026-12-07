@@ -913,7 +913,6 @@ run_cmd do
   cover ``TamagawaTypeIIIShift #[`r, `s, `t]
   cover ``TamagawaTypeIVEvidence #[`r, `s, `t, `residue]
   cover ``AbcQualityClaim #[`reported, `error, `factors]
-  cover ``RegulatorClaim #[`reported, `error]
   cover ``PadicRegulatorClaim #[`p, `prec, `val, `unit]
   cover ``DecimalEnclosureClaim #[`reported, `error]
   cover ``TorsionBoundWitness #[`firstPrime, `secondPrime, `bound]
