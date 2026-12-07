@@ -6,6 +6,10 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 
+/-! # Exponentially decaying Mellin tails
+
+Integrate individual exponential terms and polynomially bounded series on the upper range. -/
+
 @[expose] public section
 namespace VerifiedLmfdb.Numerics
 open Set MeasureTheory
@@ -50,7 +54,7 @@ theorem hasSum_integral_exponential_series (a : ℝ) (ha : 0 < a) (b : ℕ → �
     rw [hnorm]
     have hm := mul_le_mul_of_nonneg_right (hbound j) (Real.exp_pos (-a * (j + 1 : ℕ))).le
     convert hm using 1; simp only [Function.comp_apply]
-    rw [show -a * (j + 1 : ℕ) = (j + 1 : ℕ) * (-a) by ring, Real.exp_nat_mul]
+    rw [show -a * (j + 1 : ℕ) = (j + 1 : ℕ) * (-a) by ring, Real.exp_natCast_mul]
     ring
   have h := hasSum_integral_of_summable_integral_norm hi hsum
   convert h using 1

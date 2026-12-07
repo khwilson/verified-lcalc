@@ -104,6 +104,7 @@ def expBinarySplit (num exponent : Nat) : Nat → Nat → Nat → Nat × Nat
       let (rd, rs) := expBinarySplit num exponent fuel (start + len) (n - len)
       (ld * rd, ((ls * rd) <<< (exponent * (n - len))) + num ^ len * rs)
 
+/-- Evaluate the reduced exponential series on the working dyadic grid, with its error. -/
 def expSeries (num exponent prec reduction : Nat) : Nat × Nat :=
   let n := expTerms prec reduction - 1
   let scale := 1 <<< prec
@@ -120,6 +121,7 @@ def expSeries (num exponent prec reduction : Nat) : Nat × Nat :=
     let powers := expPowers num exponent blockSize scale [scale]
     (expRectangular powers prec blockSize (n / blockSize + 1) n scale, 21)
 
+/-- Undo range reduction by repeated squaring, propagating truncation and input error. -/
 def expSquare (prec : Nat) : Nat → Nat × Nat → Nat × Nat
   | 0, result => result
   | n + 1, (value, error) =>
@@ -158,11 +160,13 @@ def expNatBounds (num : Nat) (exponent : Int) (negative : Bool) (prec : Nat) : N
       let ub := ((value + error - 1) >>> shift) + 1
       (value >>> shift, if negative then min ub scale else ub)
 
+/-- Convert a nonnegative grid numerator to a dyadic, removing factors of two. -/
 def expOfNatWithPrec (num prec : Nat) : Dyadic :=
   if num &&& 1 = 1 then Dyadic.ofIntWithPrec num prec else
     let zeros := expBitLength (num - (num &&& (num - 1))) - 1
     Dyadic.ofIntWithPrec (num >>> zeros) ((prec : Int) - zeros)
 
+/-- Compute dyadic lower and upper bounds for the exponential at the requested precision. -/
 def expBounds (x : Dyadic) (prec : Nat) : Dyadic × Dyadic :=
   match x with
   | .zero => (1, 1)

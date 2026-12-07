@@ -1,17 +1,17 @@
 import VerifiedLmfdb.Tactic.CertifyEC
 import Lean
 
+/-! # Exact witness serialization and replay -/
+
 open Lean Elab Command Meta VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 100000000
-
--- Certificate serialization must ignore user-interface display limits.
-set_option pp.deepTerms false
-set_option pp.deepTerms.threshold 1
-set_option pp.maxSteps 1
-
-run_cmd do
+set_option maxHeartbeats 100000000 in
+-- Round-trip the maximum-length term and replay a generated derivative witness.
+-- The deliberately small display limits must not change the serialized data.
+run_cmd withScope (fun scope => { scope with
+    opts := scope.opts.setBool `pp.deepTerms false
+      |>.set `pp.deepTerms.threshold (1 : Nat) |>.set `pp.maxSteps (1 : Nat) }) do
   let e : WeierstrassCurve ℤ := ⟨0, 0, 1, -7, 12⟩
   let some r := evaluateDerivative e 245 64 2 16
     | throwError "Could not construct the 245.a1 regression input"

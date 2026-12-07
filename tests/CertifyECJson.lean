@@ -1,3 +1,4 @@
+import Lean.Elab.Command
 import VerifiedLmfdb.Tactic.Json
 import VerifiedLmfdb.Tactic.CurveDataJson
 
@@ -8,7 +9,7 @@ proofs, including rejection of malformed rank, conductor and schema fields.
 -/
 
 -- Schema checks are data validation, independent of the mathematical certificates.
-#eval do
+run_cmd Lean.Elab.Command.liftIO do
   let text ← IO.FS.readFile "data/witnesses/11a1.json"
   let bad := [
     text.replace "\"rank\": \"0\"" "\"rank\": \"4\"",
@@ -24,7 +25,7 @@ proofs, including rejection of malformed rank, conductor and schema fields.
 
 -- The supported 128-term, 106-bit profile has exact fractions far larger than
 -- ordinary curve coefficients. Parse them exactly without relaxing integer caps.
-#eval show IO Unit from do
+run_cmd Lean.Elab.Command.liftIO do
   let n : Int := 2 ^ 2048 + 1
   let d : Nat := 2 ^ 4096
   let expected : Rat := (n : Rat) / d
@@ -43,7 +44,7 @@ proofs, including rejection of malformed rank, conductor and schema fields.
 
 -- Catalogue real literals preserve their decimal payload exactly. Their `prec`
 -- field is representation metadata, not an implicit error certificate.
-#eval show IO Unit from do
+run_cmd Lean.Elab.Command.liftIO do
   let parse := fun text => match Lean.Json.parse text with
     | .ok value => value
     | .error reason => panic! reason
