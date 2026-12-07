@@ -30,6 +30,7 @@ theorem tamagawa24a4 :
   decide +kernel
 
 set_option maxHeartbeats 1200000 in
+-- Unfold the imported certificate's checked terminal row and the prime instance it carries.
 open VerifiedLmfdbTests.TamagawaTerminal in
 /-- The complete 24.a4 roster identifies the canonical wild symbol at two. -/
 theorem kodaira24a4 :

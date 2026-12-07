@@ -10,13 +10,13 @@ import VerifiedLmfdbTests.Fixtures.TamagawaTerminal
 open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 open VerifiedLmfdbTests.TamagawaTerminal IsDedekindDomain
 
-set_option maxHeartbeats 1200000
-
 private def complete24 : TamagawaNumberFact Roster24.curve :=
   Roster24.certificate.tamagawaNumbers.get (by rfl)
 
 private def row2 : LocalTamagawaNumberFact Roster24.curve := complete24.rows[0]'(by decide +kernel)
 
+set_option maxHeartbeats 1200000 in
+-- Unfold the imported terminal row to identify its dependent local-prime instance.
 /-- The checked 2-adic Tamagawa factor and exact starred Kodaira symbol on 24.a4. -/
 theorem imported_tamagawa24 :
     (Roster24.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 2) = 4 ∧
@@ -40,6 +40,8 @@ example : (Partial24.certificate.checkedTamagawaRows.map (·.value)) = [4] := by
 private def checkedPartial : LocalTamagawaNumberFact Partial24.curve :=
   (Partial24.certificate.localTamagawaRows.get (by decide +kernel)).terminal[0]'(by decide +kernel)
 
+set_option maxHeartbeats 1200000 in
+-- The partial route also hides its resolved local-prime instance inside the imported certificate.
 /-- The checked symbol and factor remain available on a partial roster. -/
 theorem imported_tamagawaPartial :
     (Partial24.curve.baseChange ℚ).reductionSymbol (RationalLocalRing 2) = .IStar 1 ∧
@@ -66,6 +68,8 @@ private meta def rejected (name : Name) (check : String) (command : Syntax) :
     throwError "Expected {check} to reject {name}, received {diagnostics}"
   if leaked then throwError "Rejected command leaked {name}.witness"
 
+set_option maxHeartbeats 1200000 in
+-- Audit three imports and elaborate all nine independent malformed inputs in one command.
 run_cmd do
   for name in [``imported_tamagawa24, ``imported_tamagawaCoverage, ``imported_tamagawaPartial] do
     CertifyEC.auditAxioms name
