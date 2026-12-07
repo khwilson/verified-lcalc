@@ -20,7 +20,8 @@ namespace VerifiedLmfdbTests.TamagawaTerminal
 
 certify_ec Roster24 from_json_string
   r#"{
-    "ainvs": [0,-1,0,-4,4], "minimality": [2,2,2,2,2,2,2,2,3,3], "bad_primes": [2,3], "tamagawa_product": 8,
+    "ainvs": [0,-1,0,-4,4], "minimality": [2,2,2,2,2,2,2,2,3,3],
+    "bad_primes": [2,3], "tamagawa_product": 8,
     "terminal_tamagawa": [
       {"prime": 2, "tamagawa_number": 4, "kodaira_symbol": -5,
        "u": 1, "r": 0, "s": 1, "t": 2,
