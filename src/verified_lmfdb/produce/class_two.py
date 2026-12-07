@@ -16,25 +16,41 @@ from verified_lmfdb.produce.class_one import check_destinations, load_reference
 from verified_lmfdb.produce.discriminant import (
     Discriminant,
     MinimalityInconclusive,
+    PrattMinimality,
     prime_factors,
+    require_minimality,
 )
 from verified_lmfdb.produce.ec_witness import atomic_write, invoke
 from verified_lmfdb.produce.equation import Equation
 from verified_lmfdb.produce.knowl import Status, reference_rational
 from verified_lmfdb.produce.numeric_recipe import choose_rank_recipe, encode_rat
 from verified_lmfdb.produce.pari import CYPARI_VERSION, PARI_VERSION, session
+from verified_lmfdb.produce.real_period_one_root import propose_one_root_enclosure
+from verified_lmfdb.produce.real_period_three_roots import propose_three_root_enclosure
 from verified_lmfdb.produce.tate import wild_data
 
 RANK, SPECIAL, ABC = "ec.q.analytic_rank", "ec.special_value", "ec.q.abc_quality"
-SLOTS = {RANK: "analyticRank", SPECIAL: "specialValue", ABC: "abcQuality"}
-CLAIM_FIELDS = {RANK: "analytic_rank", SPECIAL: "special_value", ABC: "abc_quality"}
+REAL_PERIOD = "ec.q.real_period"
+SLOTS = {
+    RANK: "analyticRank",
+    SPECIAL: "specialValue",
+    ABC: "abcQuality",
+    REAL_PERIOD: "realPeriod",
+}
+CLAIM_FIELDS = {
+    RANK: "analytic_rank",
+    SPECIAL: "special_value",
+    ABC: "abc_quality",
+    REAL_PERIOD: "real_period",
+}
 PROPOSAL_FIELDS = {
     RANK: {"analytic_rank", "analytic_witness", "ap", "local_data", "minimality"},
     SPECIAL: {"special_value", "special_value_evidence"},
     ABC: {"abc_quality", "abc_quality_evidence"},
+    REAL_PERIOD: {"real_period", "real_period_evidence", "minimality"},
 }
+PERIOD_BRACKETS = {"real_period_one_root", "real_period_three_roots"}
 ATTACHMENTS = {
-    "ec.q.real_period": "needs_lean_proof_attachment: IntegralCurveProofs.realPeriod",
     "ec.q.faltings_height": "needs_lean_proof_attachment: IntegralCurveProofs.periodGeometry",
     "ec.regulator": "needs_checked_algebraic_rank_zero_or_certified_basis_and_regulator",
     "ec.q.analytic_sha_value": "needs_lean_proof_attachment: IntegralCurveProofs.analyticSha",
@@ -116,6 +132,47 @@ def propose_abc(e: Equation) -> dict[str, Any]:
     }
 
 
+def propose_real_period(
+    equation: Equation, staged_minimality: list[int] | PrattMinimality | None = None
+) -> dict[str, Any]:
+    """Propose the root bracket and period, reusing compatible minimality input."""
+    discriminant = equation.discriminant
+    if discriminant == 0:
+        raise NotAttempted("singular_equation")
+    if staged_minimality is None:
+        if abs(discriminant) > FACTOR_LIMIT:
+            raise NotAttempted("minimality_factorization_budget")
+        factors = prime_factors(abs(discriminant))
+    else:
+        factors = (
+            staged_minimality
+            if isinstance(staged_minimality, list)
+            else staged_minimality["primes"]
+        )
+        if any(p < 2 for p in factors) or prod(factors) != abs(discriminant):
+            raise NotAttempted("incompatible_staged_minimality")
+    try:
+        require_minimality(equation, factors)
+    except MinimalityInconclusive as error:
+        raise NotAttempted(str(error)) from error
+    if discriminant < 0:
+        key, proposal = "real_period_one_root", propose_one_root_enclosure(equation)
+    else:
+        key, proposal = (
+            "real_period_three_roots",
+            propose_three_root_enclosure(equation),
+        )
+    if proposal is None:
+        raise NotAttempted(f"{key}_inconclusive")
+    bracket, report = proposal
+    return {
+        "minimality": factors if staged_minimality is None else staged_minimality,
+        key: bracket,
+        "real_period": report.reported,
+        "real_period_evidence": {"error": encode_rat(report.error)},
+    }
+
+
 def witness(
     ainvs: tuple[int, ...], fields: dict[str, dict[str, Any]]
 ) -> dict[str, Any]:
@@ -172,7 +229,10 @@ def exact_decimal(value: object) -> Fraction:
 def comparison_claim(knowl: str, fields: dict[str, Any]) -> tuple[Fraction, Fraction]:
     """Decode a route's claim before replay, independently of the other fragments."""
     required = PROPOSAL_FIELDS[knowl]
-    if not isinstance(fields, dict) or fields.keys() != required:
+    if not isinstance(fields, dict):
+        raise ValueError(f"Expected an object of {knowl} proposal fields")
+    routes = fields.keys() & PERIOD_BRACKETS if knowl == REAL_PERIOD else set()
+    if fields.keys() != required | routes or len(routes) != int(knowl == REAL_PERIOD):
         raise ValueError(f"Expected exactly the {knowl} proposal fields")
     key = CLAIM_FIELDS[knowl]
     if knowl == RANK:
@@ -211,6 +271,8 @@ def report_reference(
 
 def propose_curve(
     ainvs: tuple[int, ...],
+    *,
+    staged_minimality: list[int] | PrattMinimality | None = None,
 ) -> tuple[
     dict[str, dict[str, Any]],
     dict[str, dict[str, Any]],
@@ -230,6 +292,7 @@ def propose_curve(
     for knowls, propose in (
         ((RANK, SPECIAL), lambda: propose_analytic(list(ainvs))),
         ((ABC,), lambda: (propose_abc(e),)),
+        ((REAL_PERIOD,), lambda: (propose_real_period(e, staged_minimality),)),
     ):
         try:
             fragments = propose()
