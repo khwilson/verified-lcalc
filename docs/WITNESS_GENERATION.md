@@ -245,6 +245,16 @@ error radius.
   An inconclusive search leaves analytic order absent. Orders two and above
   need higher derivative evaluators, a strict gap and a subsequent nonvanishing
   proof.
+- **Higher Mellin moments.** `produce.mellin_derivative.generate_mellin_moment`
+  proposes a dyadic grid and tail bound from checked conductor, root number
+  and consecutive Dirichlet coefficients on the same equation. It checks
+  the finite-prefix ratio at the first cell and chooses a cutoff from the
+  lower bound on `2π/√N` within the supplied budget. A vanishing Fricke
+  factor uses a minimal grid and a zero tail. Replay `dataclasses.asdict` of
+  the returned schedule under `mellin_moment` alongside the original
+  arithmetic evidence. Lean checks the real part of the scaled central
+  Mellin derivative for that one order conditional on an explicit
+  arithmetic modular realization. Rank upgrades require their own evidence.
 - **Special value.** The witness gives an exact decimal center and a rational
   error radius covering the checked enclosure of the leading Taylor coefficient.
   The derivative recipe can yield a wide interval. The radius determines the
