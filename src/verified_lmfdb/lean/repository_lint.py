@@ -160,13 +160,39 @@ def scan(root: Path, files: list[str]) -> list[Diagnostic]:
     return diagnostics
 
 
+def unused_variable_warnings(entries: list[Diagnostic], staging: Path) -> list[str]:
+    """Adapt Lean's binder warnings to the pinned fixer's input format."""
+    result = []
+    # The upstream fixer preserves encounter order for equal line numbers.
+    # Apply rightmost binders first so that earlier columns still point to the names.
+    for entry in sorted(entries, key=lambda d: (d.path, d.line, -d.column)):
+        message = entry.message
+        modern = re.match(
+            r"Variable name `([^`]+)` is not explicitly referenced\.", message
+        )
+        legacy = re.match(r"unused variable `([^`]+)`", message)
+        match = modern or legacy
+        if match is None:
+            continue
+        name = match[1]
+        lines = (staging / entry.path).read_text().splitlines()
+        if 0 < entry.line <= len(lines) and lines[entry.line - 1].startswith(
+            name, entry.column
+        ):
+            result.append(
+                f"warning: {entry.path}:{entry.line}:{entry.column + 1}: unused variable `{name}`"
+            )
+    return result
+
+
 def upstream_fixes(root: Path, staging: Path, diagnostics: list[Diagnostic]) -> None:
     """Run the pinned Mathlib fixers on the filtered warning locations."""
     scripts = root / ".lake" / "packages" / "mathlib" / "scripts"
     warnings = [entry for entry in diagnostics if entry.severity == "warning"]
-    deprecated = [
-        entry.render() for entry in warnings if "has been deprecated" in entry.message
+    deprecations = [
+        entry for entry in warnings if "has been deprecated" in entry.message
     ]
+    deprecated = [entry.render() for entry in deprecations]
     if deprecated:
         with TemporaryDirectory(prefix="verified-lmfdb-lean-warnings-") as directory:
             log = Path(directory) / "warnings.log"
@@ -182,15 +208,28 @@ def upstream_fixes(root: Path, staging: Path, diagnostics: list[Diagnostic]) -> 
                 cwd=staging,
                 check=True,
             )
-    for script, prefix in (
-        ("fix_unused.py", "unused variable `"),
-        ("fix_unused_simp_args.py", "This simp argument is unused:"),
+    # Edits from different fixers on the same line can invalidate their original columns.
+    changed_lines = {(entry.path, entry.line) for entry in deprecations}
+    remaining = [
+        entry for entry in warnings if (entry.path, entry.line) not in changed_lines
+    ]
+    variables = [
+        entry
+        for entry in remaining
+        if entry.kind == "linter.unusedVariables"
+        or entry.message.startswith("unused variable `")
+    ]
+    changed_lines.update((entry.path, entry.line) for entry in variables)
+    simp = [
+        entry.render(column_offset=1)
+        for entry in remaining
+        if (entry.path, entry.line) not in changed_lines
+        and entry.message.startswith("This simp argument is unused:")
+    ]
+    for script, matches in (
+        ("fix_unused.py", unused_variable_warnings(variables, staging)),
+        ("fix_unused_simp_args.py", simp),
     ):
-        matches = [
-            entry.render(column_offset=1)
-            for entry in warnings
-            if entry.message.startswith(prefix)
-        ]
         if matches:
             subprocess.run(
                 [sys.executable, str(scripts / script)],
@@ -250,6 +289,7 @@ def staged_fixes(
             check=False,
         )
         if fix and result.returncode == 0:
+            changes = []
             for file, data in before.items():
                 after = (staging / aliases[file]).read_bytes()
                 if data == after:
@@ -262,11 +302,15 @@ def staged_fixes(
                     raise ValueError(
                         f"Upstream fixer changed the attribution header of {file}"
                     )
+                source = root / file
+                if apply and (
+                    source.resolve() != source or source.read_bytes() != data
+                ):
+                    raise ValueError(f"Source changed during linting: {file}")
+                changes.append((file, data, after))
+            for file, data, after in changes:
                 if apply:
-                    source = root / file
-                    if source.resolve() != source or source.read_bytes() != data:
-                        raise ValueError(f"Source changed during linting: {file}")
-                    source.write_bytes(after)
+                    (root / file).write_bytes(after)
                     typer.echo(f"Updated {file}")
                 else:
                     typer.echo(
@@ -317,9 +361,11 @@ def main(
                 keys.add(key)
         docs_ok = style.check_documentation(root, files, build=False, check=False)
         text_ok = staged_fixes(root, files, diagnostics, fix=plan or apply, apply=apply)
+        if not text_ok:
+            raise typer.Exit(1)
         if apply:
             typer.echo(
                 "Review the diff, fix remaining diagnostics, then run lean lint-repository."
             )
-        elif not plan and (diagnostics or not docs_ok or not text_ok):
+        elif not plan and (diagnostics or not docs_ok):
             raise typer.Exit(1)
