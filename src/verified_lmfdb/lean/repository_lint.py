@@ -58,7 +58,13 @@ def build_diagnostics(root: Path, files: list[str]) -> list[Diagnostic]:
     owned = set(files)
     for args in (
         ["lake", "build"],
-        [*style.CERTIFICATE_LAKE, "build", "RegressionTests"],
+        [
+            *style.CERTIFICATE_LAKE,
+            "build",
+            "RegressionTests",
+            # This exhaustive fixture is omitted from the normal regression build.
+            "VerifiedLmfdbTests.Fixtures.TraceHash",
+        ],
     ):
         result = lock.run(args, root=root, cwd=root, text=True, capture_output=True)
         output = result.stdout + result.stderr

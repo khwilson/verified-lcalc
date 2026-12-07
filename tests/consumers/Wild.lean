@@ -1,4 +1,7 @@
 import VerifiedLmfdbTests.Fixtures.NegativeSigns
+
+/-! # Imported analytic rank bound at a wild prime -/
+
 open VerifiedLmfdb VerifiedLmfdb.EllipticCurve VerifiedLmfdb.Modularity
 
 -- This separate subtype carries only a lower-bound proof, never an exact rank.
