@@ -119,7 +119,8 @@ def badReductionFactsTerm (base : Name) : CommandElabM (TSyntax `term) := do
   else `(none)
 
 /-- Collect the intrinsic local factors from the specialized witnesses. -/
-private def specializedTamagawaRowsTerm (base : Name) (curve : Ident) : CommandElabM (TSyntax `term) := do
+private def specializedTamagawaRowsTerm (base : Name) (curve : Ident) :
+    CommandElabM (TSyntax `term) := do
   let env ← getEnv
   if env.contains (base ++ `tamagawa_numbers) then
     `(checkedTamagawaFacts $curve $(rootIdent (base ++ `claimed_local_invariants))
@@ -160,7 +161,8 @@ def tamagawaRowsTerm (base : Name) (curve : Ident) : CommandElabM (TSyntax `term
     return ← `(($fact).rows.map LocalTamagawaNumberFact.toLocalTamagawaFact)
   let specialized ← specializedTamagawaRowsTerm base curve
   if env.contains (base ++ `terminal_tamagawa_rows) then
-    `(Certification.mergeLocalTamagawaRows $(rootIdent (base ++ `terminal_tamagawa_rows)) $specialized)
+    let terminal := rootIdent (base ++ `terminal_tamagawa_rows)
+    `(Certification.mergeLocalTamagawaRows $terminal $specialized)
   else pure specialized
 
 /-- Package verified values and their proofs without retaining unchecked local fields. -/

@@ -27,7 +27,8 @@ noncomputable abbrev completedModel (p : ℕ) [Fact p.Prime]
 noncomputable abbrev CompletionIntegers (p : ℕ) [Fact p.Prime] :=
   (rationalPlace p).adicCompletionIntegers ℚ
 
-private theorem completedUniformizer (p : ℕ) [Fact p.Prime] : Irreducible (p : CompletionIntegers p) := by
+private theorem completedUniformizer (p : ℕ) [Fact p.Prime] :
+    Irreducible (p : CompletionIntegers p) := by
   simpa only [map_natCast] using
     ((rationalPlace p).irreducible_localizationToCompletionIntegers_iff (K := ℚ)).mpr
       (rationalLocalRing_irreducible_natCast p)
@@ -121,7 +122,8 @@ theorem abscissaRoot_iff (p m : ℕ) [Fact p.Prime]
   rw [pow_one] at hb₂ hr₂
   have hb₂_neq : e (IsLocalRing.residue (CompletionIntegers p) b₂) ≠ 0 := by
     intro hz
-    have hz' : IsLocalRing.residue (CompletionIntegers p) b₂ = 0 := e.injective (by simpa only [map_zero] using hz)
+    have hz' : IsLocalRing.residue (CompletionIntegers p) b₂ = 0 :=
+      e.injective (by simpa only [map_zero] using hz)
     have hmem := (IsLocalRing.residue_eq_zero_iff b₂).mp hz'
     rw [completedMaximalIdeal p, Ideal.mem_span_singleton] at hmem
     obtain ⟨c, hc⟩ := hmem
@@ -134,7 +136,8 @@ theorem abscissaRoot_iff (p m : ℕ) [Fact p.Prime]
   let lead := e (IsLocalRing.residue (CompletionIntegers p) b₂)
   have heq : ∀ t : IsLocalRing.ResidueField (CompletionIntegers p),
       e (IsLocalRing.residue (CompletionIntegers p) b₂ * t ^ 2 +
-        IsLocalRing.residue (CompletionIntegers p) b₄ * t + IsLocalRing.residue (CompletionIntegers p) b₆) =
+        IsLocalRing.residue (CompletionIntegers p) b₄ * t +
+        IsLocalRing.residue (CompletionIntegers p) b₆) =
         lead * (monicPolynomial (abscissaTail p m (model.baseChange ℚ))).eval (e t) := by
     intro t
     dsimp only [e, lead]

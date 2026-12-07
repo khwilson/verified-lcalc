@@ -34,7 +34,8 @@ open VerifiedLmfdbTests.TamagawaTerminal in
 /-- The complete 24.a4 roster identifies the canonical wild symbol at two. -/
 theorem kodaira24a4 :
     (Roster24.curve.baseChange ℚ).reductionSymbol (RationalLocalRing 2) = .IStar 1 := by
-  with_unfolding_all exact ((Roster24.certificate.tamagawaNumbers.get (by rfl)).rows[0]'(by decide +kernel)).kodaira_eq
+  let fact := Roster24.certificate.tamagawaNumbers.get (by rfl)
+  with_unfolding_all exact (fact.rows[0]'(by decide +kernel)).kodaira_eq
 
 /-- The imported 179.a1 fixture has the listed integral equation and is nonsingular. -/
 theorem equation179 :

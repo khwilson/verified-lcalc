@@ -53,7 +53,8 @@ private theorem constantTateIndex_eq {evidence : Option TamagawaResidueWitness} 
 
 private theorem quadraticTateIndex_eq {p : ℕ} [Fact p.Prime] {tail : List (ZMod p)}
     {evidence : Option TamagawaResidueWitness} {value index yes no : ℕ} {Root : Prop}
-    (h : (checkQuadraticRoot p tail evidence).map (fun split => if split then yes else no) = some value)
+    (h : (checkQuadraticRoot p tail evidence).map (fun split => if split then yes else no) =
+      some value)
     (hRoot : Root ↔ ∃ x : ZMod p, (monicPolynomial tail).eval x = 0)
     (hy : Root → index = yes) (hn : ¬ Root → index = no) : index = value := by
   obtain ⟨split, hcheck, hvalue⟩ := Option.map_eq_some_iff.mp h

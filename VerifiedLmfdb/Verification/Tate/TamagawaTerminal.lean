@@ -90,7 +90,8 @@ theorem rationalLocalRing_pow_dvd_num_iff (p : ℕ) [Fact p.Prime] (n : ℕ)
     (p : ℤ) ^ n ∣ (algebraMap (RationalLocalRing p) ℚ x).num ↔
       (p : RationalLocalRing p) ^ n ∣ x := by
   let q := algebraMap (RationalLocalRing p) ℚ x
-  have hunit := rationalLocalRing_isUnit_natCast_of_not_dvd p q.den (rationalLocalRing_not_dvd_den p x)
+  have hunit := rationalLocalRing_isUnit_natCast_of_not_dvd p q.den
+    (rationalLocalRing_not_dvd_den p x)
   rw [← rationalLocalRing_natCast_pow_dvd_intCast_iff p,
     ← local_mul_den p x, hunit.dvd_mul_right]
 

@@ -100,7 +100,8 @@ private def terminalTamagawaPaths (field : String) (claim proof : Name) : List P
   [checkedPath ["terminal_tamagawa", field] [vl[`EllipticWitness.terminalTamagawa], claim]
     `terminal_tamagawa_complete
     [vl[`EllipticCertificate.tamagawaNumbers], vl[`TamagawaNumberFact.correct], proof]
-    "Canonical symbol and intrinsic Tamagawa number from a rational terminal model at every bad prime."
+    ("Canonical symbol and intrinsic Tamagawa number from a rational terminal model " ++
+      "at every bad prime.")
     [vl[`EllipticCertificate.badReduction]] vl[`Certification.verifyLocalTamagawaNumbers]
     (some `tamagawa_number_fact) (primaryChecker := false),
    checkedPath ["terminal_tamagawa", field] [vl[`EllipticWitness.terminalTamagawa], claim]
@@ -592,7 +593,8 @@ private def stored : List Route :=
     ⟨["localdata"], "kodaira_symbol", (localRow "kodaira_symbol"
         vl[`LocalReductionClaim.kodairaSymbol] `kodaira_symbols
         [vl[`EllipticCertificate.kodairaSymbols], vl[`LocalKodairaFact.correct]]
-        "Exact good and multiplicative codes. Additive codes exclude all multiplicative symbols only."
+        ("Exact good and multiplicative codes. " ++
+          "Additive codes exclude all multiplicative symbols only.")
         [vl[`EllipticWitness.minimality]] vl[`LocalReductionClaim.kodaira_correct]).paths ++
       terminalTamagawaPaths "kodaira_symbol" vl[`LocalTamagawaWitness.symbol]
         vl[`LocalTamagawaNumberFact.kodaira_eq]⟩,

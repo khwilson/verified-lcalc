@@ -48,9 +48,11 @@ theorem imported_tamagawaPartial :
 
 example : (Roster32.certificate.checkedTamagawaRows.map (·.value)) = [1] := by decide +kernel
 example : (CubicRoots5.certificate.checkedTamagawaRows.map (·.value)) = [4] := by decide +kernel
-example : (EvenAndNonsplit.certificate.checkedTamagawaRows.map (·.value)) = [2, 2] := by decide +kernel
+example : (EvenAndNonsplit.certificate.checkedTamagawaRows.map (·.value)) = [2, 2] := by
+  decide +kernel
 
-private meta def rejected (name : Name) (check : String) (command : Syntax) : CommandElabM Unit := do
+private meta def rejected (name : Name) (check : String) (command : Syntax) :
+    CommandElabM Unit := do
   let saved ← get
   let diagnostics ← try
     elabCommand command
@@ -69,28 +71,97 @@ run_cmd do
     CertifyEC.auditAxioms name
   rejected `Duplicate24 "terminal_tamagawa_valid"
     (← `(certify_ec Duplicate24 from_json_string
-      r#"{"ainvs":[0,-1,0,-4,4],"minimality":[2,2,2,2,2,2,2,2,3,3],"bad_primes":[2,3],"terminal_tamagawa":[{"prime":2,"tamagawa_number":4,"kodaira_symbol":-5,"u":1,"r":0,"s":1,"t":2,"residue":{"root":0}},{"prime":2,"tamagawa_number":4,"kodaira_symbol":-5,"u":1,"r":0,"s":1,"t":2,"residue":{"root":0}}]}"#))
+      r#"{
+        "ainvs": [0,-1,0,-4,4], "minimality": [2,2,2,2,2,2,2,2,3,3], "bad_primes": [2,3],
+        "terminal_tamagawa": [
+          {"prime": 2, "tamagawa_number": 4, "kodaira_symbol": -5,
+           "u": 1, "r": 0, "s": 1, "t": 2,
+           "residue": {"root":0}},
+          {"prime": 2, "tamagawa_number": 4, "kodaira_symbol": -5,
+           "u": 1, "r": 0, "s": 1, "t": 2,
+           "residue": {"root":0}}
+        ]
+      }"#))
   rejected `Missing24 "terminal_tamagawa_complete"
     (← `(certify_ec Missing24 from_json_string
-      r#"{"ainvs":[0,-1,0,-4,4],"minimality":[2,2,2,2,2,2,2,2,3,3],"bad_primes":[2,3],"terminal_tamagawa":[{"prime":2,"tamagawa_number":4,"kodaira_symbol":-5,"u":1,"r":0,"s":1,"t":2,"residue":{"root":0}}]}"#))
+      r#"{
+        "ainvs": [0,-1,0,-4,4], "minimality": [2,2,2,2,2,2,2,2,3,3], "bad_primes": [2,3],
+        "terminal_tamagawa": [
+          {"prime": 2, "tamagawa_number": 4, "kodaira_symbol": -5,
+           "u": 1, "r": 0, "s": 1, "t": 2,
+           "residue": {"root":0}}
+        ]
+      }"#))
   rejected `Extra24 "terminal_tamagawa_complete"
     (← `(certify_ec Extra24 from_json_string
-      r#"{"ainvs":[0,-1,0,-4,4],"minimality":[2,2,2,2,2,2,2,2,3,3],"bad_primes":[2,3],"terminal_tamagawa":[{"prime":2,"tamagawa_number":4,"kodaira_symbol":-5,"u":1,"r":0,"s":1,"t":2,"residue":{"root":0}},{"prime":3,"tamagawa_number":2,"kodaira_symbol":6,"u":1,"r":1,"s":0,"t":0},{"prime":5,"tamagawa_number":1,"kodaira_symbol":1,"u":1,"r":0,"s":0,"t":0}]}"#))
+      r#"{
+        "ainvs": [0,-1,0,-4,4], "minimality": [2,2,2,2,2,2,2,2,3,3], "bad_primes": [2,3],
+        "terminal_tamagawa": [
+          {"prime": 2, "tamagawa_number": 4, "kodaira_symbol": -5,
+           "u": 1, "r": 0, "s": 1, "t": 2,
+           "residue": {"root":0}},
+          {"prime": 3, "tamagawa_number": 2, "kodaira_symbol": 6,
+           "u": 1, "r": 1, "s": 0, "t": 0},
+          {"prime": 5, "tamagawa_number": 1, "kodaira_symbol": 1,
+           "u": 1, "r": 0, "s": 0, "t": 0}
+        ]
+      }"#))
   rejected `WrongSymbol "terminal_tamagawa_valid"
     (← `(certify_ec WrongSymbol from_json_string
-      r#"{"ainvs":[0,-1,0,-4,4],"terminal_tamagawa":[{"prime":2,"tamagawa_number":4,"kodaira_symbol":-2,"u":1,"r":0,"s":1,"t":2,"residue":{"root":0}}]}"#))
+      r#"{
+        "ainvs": [0,-1,0,-4,4],
+        "terminal_tamagawa": [
+          {"prime": 2, "tamagawa_number": 4, "kodaira_symbol": -2,
+           "u": 1, "r": 0, "s": 1, "t": 2,
+           "residue": {"root":0}}
+        ]
+      }"#))
   rejected `WrongRoot "terminal_tamagawa_valid"
     (← `(certify_ec WrongRoot from_json_string
-      r#"{"ainvs":[0,-1,1,-10,-20],"terminal_tamagawa":[{"prime":11,"tamagawa_number":5,"kodaira_symbol":9,"u":1,"r":5,"s":0,"t":5,"residue":{"root":0}}]}"#))
+      r#"{
+        "ainvs": [0,-1,1,-10,-20],
+        "terminal_tamagawa": [
+          {"prime": 11, "tamagawa_number": 5, "kodaira_symbol": 9,
+           "u": 1, "r": 5, "s": 0, "t": 5,
+           "residue": {"root":0}}
+        ]
+      }"#))
   rejected `WrongFactor "terminal_tamagawa_valid"
     (← `(certify_ec WrongFactor from_json_string
-      r#"{"ainvs":[0,-1,0,-4,4],"terminal_tamagawa":[{"prime":2,"tamagawa_number":3,"kodaira_symbol":-5,"u":1,"r":0,"s":1,"t":2,"residue":{"root":0}}]}"#))
+      r#"{
+        "ainvs": [0,-1,0,-4,4],
+        "terminal_tamagawa": [
+          {"prime": 2, "tamagawa_number": 3, "kodaira_symbol": -5,
+           "u": 1, "r": 0, "s": 1, "t": 2,
+           "residue": {"root":0}}
+        ]
+      }"#))
   rejected `IncompleteRoots "terminal_tamagawa_valid"
     (← `(certify_ec IncompleteRoots from_json_string
-      r#"{"ainvs":[0,0,0,-25,0],"terminal_tamagawa":[{"prime":5,"tamagawa_number":4,"kodaira_symbol":-1,"u":1,"r":0,"s":0,"t":0,"residue":{"roots":[0,1],"bezout_left":[1],"bezout_right":[]}}]}"#))
+      r#"{
+        "ainvs": [0,0,0,-25,0],
+        "terminal_tamagawa": [
+          {"prime": 5, "tamagawa_number": 4, "kodaira_symbol": -1,
+           "u": 1, "r": 0, "s": 0, "t": 0,
+           "residue": {"roots":[0,1],"bezout_left":[1],"bezout_right":[]}}
+        ]
+      }"#))
   rejected `BadBezout "terminal_tamagawa_valid"
     (← `(certify_ec BadBezout from_json_string
-      r#"{"ainvs":[0,0,0,-11,-14],"terminal_tamagawa":[{"prime":2,"tamagawa_number":1,"kodaira_symbol":-1,"u":1,"r":1,"s":1,"t":0,"residue":{"roots":[],"bezout_left":[1],"bezout_right":[0]}}]}"#))
+      r#"{
+        "ainvs": [0,0,0,-11,-14],
+        "terminal_tamagawa": [
+          {"prime": 2, "tamagawa_number": 1, "kodaira_symbol": -1,
+           "u": 1, "r": 1, "s": 1, "t": 0,
+           "residue": {"roots":[],"bezout_left":[1],"bezout_right":[0]}}
+        ]
+      }"#))
   rejected `NotIntegral "terminal_tamagawa_valid"
     (← `(certify_ec NotIntegral from_json_string
-      r#"{"ainvs":[1,0,1,-11,12],"terminal_tamagawa":[{"prime":7,"tamagawa_number":2,"kodaira_symbol":6,"u":7,"r":0,"s":0,"t":3}]}"#))
+      r#"{
+        "ainvs": [1,0,1,-11,12],
+        "terminal_tamagawa": [
+          {"prime": 7, "tamagawa_number": 2, "kodaira_symbol": 6,
+           "u": 7, "r": 0, "s": 0, "t": 3}
+        ]
+      }"#))

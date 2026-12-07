@@ -32,7 +32,8 @@ open TauCeti.Polynomial (divModByMonicList modByMonicList mulCoeffList
 variable {R : Type*} [CommRing R]
 
 /-- Interpret the descending tail of a monic polynomial, omitting its leading one. -/
-noncomputable def monicPolynomial (tail : List R) : R[X] := X ^ tail.length + ofCoeffList tail.reverse
+noncomputable def monicPolynomial (tail : List R) : R[X] :=
+  X ^ tail.length + ofCoeffList tail.reverse
 
 theorem monicPolynomial_eq (tail : List R) :
     monicPolynomial tail = ofCoeffList (1 :: tail).reverse := by
@@ -215,7 +216,8 @@ def checkAllRoots (p : ℕ) (tail : List (ZMod p)) (roots left right : List ℕ)
 /-- The checked list gives all and only the residue roots. -/
 theorem checkAllRoots_correct {p : ℕ} [Fact p.Prime] {tail : List (ZMod p)}
     {roots left right : List ℕ} (h : checkAllRoots p tail roots left right)
-    (x : ZMod p) : (monicPolynomial tail).eval x = 0 ↔ x ∈ roots.map (fun n : ℕ => (n : ZMod p)) := by
+    (x : ZMod p) :
+    (monicPolynomial tail).eval x = 0 ↔ x ∈ roots.map (fun n : ℕ => (n : ZMod p)) := by
   simp only [checkAllRoots, Bool.and_eq_true] at h
   rcases h with ⟨_, h⟩
   cases hs : stripRoots tail (roots.map (fun n : ℕ => (n : ZMod p))) with
@@ -257,7 +259,8 @@ theorem checkAllRoots_card {p : ℕ} [Fact p.Prime] {tail : List (ZMod p)}
 /-- A single checked root gives `some true`, and a checked empty root list gives `some false`. -/
 def checkQuadraticRoot (p : ℕ) (tail : List (ZMod p)) : Option TamagawaResidueWitness → Option Bool
   | some (.root x) => if checkRoot p tail x then some true else none
-  | some (.allRoots [] left right) => if checkAllRoots p tail [] left right then some false else none
+  | some (.allRoots [] left right) =>
+      if checkAllRoots p tail [] left right then some false else none
   | _ => none
 
 /-- An accepted quadratic check decides precisely whether a residue root exists. -/

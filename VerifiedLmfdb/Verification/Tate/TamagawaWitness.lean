@@ -33,7 +33,8 @@ theorem localTamagawaChecks_sound (curve : WeierstrassCurve ℚ) [curve.IsEllipt
     (rationalTateTerminal_baseChange_iff p model symbol).mp (hchange ▸ terminal)
   exact ⟨reductionSymbol_eq_of_isTateTerminal D hchange
       (rationalLocalRing_irreducible_natCast p) hterminal,
-    (tamagawaNumberAt_eq_tateLocalIndex_of_local_terminal curve p D model hchange symbol hterminal).trans
+    (tamagawaNumberAt_eq_tateLocalIndex_of_local_terminal curve p D model hchange
+      symbol hterminal).trans
       (checkTateLocalIndex_correct p model hterminal (hchange ▸ hindex))⟩
 
 /-- Verify the supplied terminal model, reduction symbol, and intrinsic Tamagawa factor. -/
@@ -63,7 +64,8 @@ def verifyLocalTamagawaNumber {curve : WeierstrassCurve ℤ} [(curve.baseChange 
 
 /-- Verify individual rows without requiring global minimality, and reject duplicate primes. -/
 def verifyLocalTamagawaRows {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
-    (witnesses : List LocalTamagawaWitness) : Except String (List (LocalTamagawaNumberFact curve)) :=
+    (witnesses : List LocalTamagawaWitness) :
+    Except String (List (LocalTamagawaNumberFact curve)) :=
   if (witnesses.map LocalTamagawaWitness.prime).Nodup then
     witnesses.mapM verifyLocalTamagawaNumber
   else .error "Duplicate Tamagawa prime"
@@ -100,14 +102,15 @@ def _root_.VerifiedLmfdb.LocalTamagawaNumberFact.toLocalTamagawaFact
 def _root_.VerifiedLmfdb.LocalTamagawaRows.ofRows {curve : WeierstrassCurve ℤ}
     [(curve.baseChange ℚ).IsElliptic]
     (terminal : List (LocalTamagawaNumberFact curve))
-    (specialized : Option (PrimeRowsFact curve (LocalTamagawaFact curve) (fun row => row.prime.val))) :
+    (specialized : Option (PrimeRowsFact curve (LocalTamagawaFact curve) (·.prime.val))) :
     Option (LocalTamagawaRows curve) :=
   if terminal.isEmpty && specialized.isNone then none
   else some ⟨terminal, specialized, fun row _ => row.correct, fun rows _ => rows.correct⟩
 
 /-- Combine canonical and specialized rows at distinct primes, preferring canonical evidence. -/
 def mergeLocalTamagawaRows {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
-    (terminal : List (LocalTamagawaNumberFact curve)) (specialized : List (LocalTamagawaFact curve)) :
+    (terminal : List (LocalTamagawaNumberFact curve))
+    (specialized : List (LocalTamagawaFact curve)) :
     List (LocalTamagawaFact curve) :=
   terminal.map LocalTamagawaNumberFact.toLocalTamagawaFact ++
     specialized.filter (fun row => !terminal.any (fun t => t.prime.val == row.prime.val))
