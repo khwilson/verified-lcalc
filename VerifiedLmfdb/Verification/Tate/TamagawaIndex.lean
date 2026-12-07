@@ -74,6 +74,41 @@ private theorem checkCubicIndex_eq {p : ℕ} [Fact p.Prime] {tail : List (ZMod p
       simpa [checkCubicIndex, hc] using h
     · simp [checkCubicIndex, hc] at h
 
+private theorem checkTateLocalIndex_IStar_succ_correct (p : ℕ) [Fact p.Prime]
+    (model : WeierstrassCurve (RationalLocalRing p)) (n : ℕ)
+    (terminal : model.IsTateTerminal (p : RationalLocalRing p) (.IStar (n + 1)))
+    {evidence : Option TamagawaResidueWitness} {value : ℕ}
+    (h : checkTateLocalIndex p (model.baseChange ℚ) (.IStar (n + 1)) evidence = some value) :
+    (completedModel p model).tateLocalIndex (p : (rationalPlace p).adicCompletionIntegers ℚ)
+      (.IStar (n + 1)) = value := by
+  classical
+  let k := n / 2
+  by_cases parity : n % 2 = 0
+  · have hn : n + 1 = 2 * k + 1 := by dsimp [k]; omega
+    rw [hn] at terminal ⊢
+    obtain ⟨_, _, _, h₃, _, h₆⟩ := isTateOddStage_iff.mp
+      terminal.isTateOddStage_of_IStar_two_mul_add_one.1
+    have hr := ordinateRoot_iff p (k + 2) model h₃
+      (by simpa only [show 2 * (k + 2) = 2 * k + 4 by omega] using h₆)
+    have hcheck : (checkQuadraticRoot p (ordinateTail p (k + 2) (model.baseChange ℚ)) evidence).map
+        (fun split => if split then 4 else 2) = some value := by
+      simpa only [checkTateLocalIndex, parity, ↓reduceIte, k] using h
+    exact quadraticTateIndex_eq hcheck hr
+      (fun ht => by rw [tateLocalIndex_IStar_odd k, ite_eq_left ht])
+      (fun ht => by rw [tateLocalIndex_IStar_odd k, ite_eq_right ht])
+  · have hn : n + 1 = 2 * k + 2 := by dsimp [k]; omega
+    rw [hn] at terminal ⊢
+    obtain ⟨_, h₂, h₂unit, _, h₄, h₆⟩ := isTateEvenStage_iff.mp
+      terminal.isTateEvenStage_of_IStar_two_mul_add_two.1
+    have hr := abscissaRoot_iff p (k + 2) model h₂ h₂unit h₄
+      (by simpa only [show 2 * (k + 2) + 1 = 2 * k + 5 by omega] using h₆)
+    have hcheck : (checkQuadraticRoot p (abscissaTail p (k + 2) (model.baseChange ℚ)) evidence).map
+        (fun split => if split then 4 else 2) = some value := by
+      simpa only [checkTateLocalIndex, parity, ↓reduceIte, k] using h
+    exact quadraticTateIndex_eq hcheck hr
+      (fun ht => by rw [tateLocalIndex_IStar_even k, ite_eq_left ht])
+      (fun ht => by rw [tateLocalIndex_IStar_even k, ite_eq_right ht])
+
 /-- Each accepted index agrees with TauCeti's local index on the terminal equation in the
 completion. The polynomial used for the residue test is determined by this equation. -/
 theorem checkTateLocalIndex_correct (p : ℕ) [Fact p.Prime]
@@ -103,32 +138,7 @@ theorem checkTateLocalIndex_correct (p : ℕ) [Fact p.Prime]
   · obtain ⟨_, h₂, _, h₄, h₆, _⟩ := isTateTerminal_IStar_zero.mp terminal
     rw [tateLocalIndex_IStar_zero, cubicRoot_card p model h₂ h₄ h₆]
     exact checkCubicIndex_eq h
-  · let k := n / 2
-    by_cases parity : n % 2 = 0
-    · have hn : n + 1 = 2 * k + 1 := by dsimp [k]; omega
-      rw [hn] at terminal ⊢
-      obtain ⟨_, _, _, h₃, _, h₆⟩ := isTateOddStage_iff.mp
-        terminal.isTateOddStage_of_IStar_two_mul_add_one.1
-      have hr := ordinateRoot_iff p (k + 2) model h₃
-        (by simpa only [show 2 * (k + 2) = 2 * k + 4 by omega] using h₆)
-      have hcheck : (checkQuadraticRoot p (ordinateTail p (k + 2) (model.baseChange ℚ)) evidence).map
-          (fun split => if split then 4 else 2) = some value := by
-        simpa only [checkTateLocalIndex, parity, ↓reduceIte, k] using h
-      exact quadraticTateIndex_eq hcheck hr
-        (fun ht => by rw [tateLocalIndex_IStar_odd k, ite_eq_left ht])
-        (fun ht => by rw [tateLocalIndex_IStar_odd k, ite_eq_right ht])
-    · have hn : n + 1 = 2 * k + 2 := by dsimp [k]; omega
-      rw [hn] at terminal ⊢
-      obtain ⟨_, h₂, h₂unit, _, h₄, h₆⟩ := isTateEvenStage_iff.mp
-        terminal.isTateEvenStage_of_IStar_two_mul_add_two.1
-      have hr := abscissaRoot_iff p (k + 2) model h₂ h₂unit h₄
-        (by simpa only [show 2 * (k + 2) + 1 = 2 * k + 5 by omega] using h₆)
-      have hcheck : (checkQuadraticRoot p (abscissaTail p (k + 2) (model.baseChange ℚ)) evidence).map
-          (fun split => if split then 4 else 2) = some value := by
-        simpa only [checkTateLocalIndex, parity, ↓reduceIte, k] using h
-      exact quadraticTateIndex_eq hcheck hr
-        (fun ht => by rw [tateLocalIndex_IStar_even k, ite_eq_left ht])
-        (fun ht => by rw [tateLocalIndex_IStar_even k, ite_eq_right ht])
+  · exact checkTateLocalIndex_IStar_succ_correct p model n terminal h
   · obtain ⟨_, _, h₃, _, h₆, _⟩ := isTateTerminal_IVStar.mp terminal
     exact quadraticTateIndex_eq h (ordinateRoot_iff p 2 model h₃ h₆)
       tateLocalIndex_IVStar_of_hasTateYRoot tateLocalIndex_IVStar_of_not_hasTateYRoot
