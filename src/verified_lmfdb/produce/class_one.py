@@ -70,7 +70,7 @@ LOCAL_SLOTS = {
     "kodaira_symbol": "kodairaSymbols",
     "conductor_valuation": "conductorValuation",
     "root_number": "localRootNumbers",
-    "tamagawa_number": "tamagawaNumbers",
+    "tamagawa_number": "checkedTamagawaRows",
 }
 LOCAL_PROJECTIONS = {
     knowl: (column, LOCAL_SLOTS[column]) for column, knowl in LOCAL_KNOWLS.items()
@@ -497,6 +497,8 @@ def projection_check(proposal: Proposal) -> str:
             )
         ):
             raise ValueError(f"Unexpected local witness fields for {knowl}")
+        if column == "tamagawa_number":
+            return f"c.{slot}.length == {len(proposal.rows)}"
         return f"(c.{slot}.map (fun fact => fact.rows.length)) == some {len(proposal.rows)}"
 
     raise ValueError(f"Unknown class 1 knowl {knowl}")
