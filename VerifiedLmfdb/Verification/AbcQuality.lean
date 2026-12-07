@@ -74,8 +74,10 @@ theorem ratioErrorValid_sound {num den : RealInterval} {n d : ℝ}
 /-- Check the factorization and error bound with integer and rational arithmetic. -/
 def abcQualityValid (e : WeierstrassCurve ℤ) (claim : AbcQualityClaim) : Bool :=
   let j := abcJ e
+  let q := j / 1728
+  let c : ℤ := q.den
   let radical := claim.factors.toFinset.prod id
-  decide (j ≠ 0 ∧ j ≠ 1728 ∧ claim.factors.prod = abcProduct j ∧
+  decide (j ≠ 0 ∧ j ≠ 1728 ∧ claim.factors.prod = (q.num * (c - q.num) * c).natAbs ∧
     claim.factors.all isPrime = true ∧
     ratioErrorValid (logNatBounds (abcMaximum j)) (logNatBounds radical)
       claim.reported claim.error = true)
@@ -96,7 +98,9 @@ theorem abc_quality_of_check (e : WeierstrassCurve ℤ) [(e.baseChange ℚ).IsEl
   simp only [abcQualityValid, decide_eq_true_eq] at h
   have hperm := Nat.primeFactorsList_unique h.2.2.1 fun p hp =>
     (isPrime_correct p).mp (List.all_eq_true.mp h.2.2.2.1 p hp)
-  have hrad : claim.factors.toFinset.prod id = radical (abcProduct (abcJ e)) := by
+  let q := abcJ e / 1728
+  let c : ℤ := q.den
+  have hrad : claim.factors.toFinset.prod id = radical (q.num * (c - q.num) * c).natAbs := by
     rw [Nat.radical_eq_prod_primeFactors]
     congr 1
     ext p
@@ -105,23 +109,17 @@ theorem abc_quality_of_check (e : WeierstrassCurve ℤ) [(e.baseChange ℚ).IsEl
     (logNatBounds_sound (claim.factors.toFinset.prod id)) h.2.2.2.2
   rw [hrad] at hb
   rw [(e.baseChange ℚ).abcQuality_def hdefined, j_invariant_of_exact_formula e (abcJ e) rfl]
-  simpa only [abcMaximum, abcProduct, Nat.cast_max] using hb
+  simpa only [abcMaximum, q, c, Nat.cast_max] using hb
 
-/-- A successful backend check retains its Boolean audit and projects to the
-mathematical rational-invariant contract. -/
-structure CheckedAbcQualityFacts (e : WeierstrassCurve ℤ)
-    [(e.baseChange ℚ).IsElliptic] where
-  /-- The corresponding mathematical statement about TauCeti's quality. -/
-  facts : AbcQualityFacts e
-  /-- The checker result remains available to compatibility consumers. -/
-  valid : abcQualityValid e facts.claim = true
-
-/-- Convert checked transcript evidence into the public mathematical contract. -/
-def abcQualityFactsOfCheck (e : WeierstrassCurve ℤ) [(e.baseChange ℚ).IsElliptic]
+/-- Convert a kernel-checked Boolean equality into the typed abc-quality fact. -/
+def abcQualityFactOfCheck (e : WeierstrassCurve ℤ) [(e.baseChange ℚ).IsElliptic]
     (claim : AbcQualityClaim) (h : abcQualityValid e claim = true) :
-    CheckedAbcQualityFacts e := by
+    AbcQualityFact e := by
   have hdefined := abc_quality_defined_of_check e claim h
-  have hfactor : claim.factors.prod = abcProduct (e.baseChange ℚ).j := by
+  have hfactor :
+      let q := (e.baseChange ℚ).j / 1728
+      let c : ℤ := q.den
+      claim.factors.prod = (q.num * (c - q.num) * c).natAbs := by
     simp only [abcQualityValid, decide_eq_true_eq] at h
     rw [j_invariant_of_exact_formula e (abcJ e) rfl]
     exact h.2.2.1
@@ -129,6 +127,13 @@ def abcQualityFactsOfCheck (e : WeierstrassCurve ℤ) [(e.baseChange ℚ).IsElli
     simp only [abcQualityValid, decide_eq_true_eq] at h
     exact fun p hp => (isPrime_correct p).mp (List.all_eq_true.mp h.2.2.2.1 p hp)
   have herr := abc_quality_of_check e claim h hdefined
-  exact ⟨⟨claim, ⟨hdefined, hfactor, hprime, herr⟩⟩, h⟩
+  exact ⟨claim.reported, claim.error, claim.factors, hdefined, hfactor, hprime, herr,
+    hdefined, hfactor, hprime, herr⟩
+
+/-- Check the full factorization and absolute radius around the reported abc quality. -/
+def verifyAbcQuality {curve : WeierstrassCurve ℤ} [(curve.baseChange ℚ).IsElliptic]
+    (claim : AbcQualityClaim) : Except String (AbcQualityFact curve) :=
+  if h : abcQualityValid curve claim = true then .ok (abcQualityFactOfCheck curve claim h)
+  else .error "Invalid abc-quality factorization, report, or error radius"
 
 end VerifiedLmfdb.Certification

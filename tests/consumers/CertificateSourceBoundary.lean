@@ -36,7 +36,6 @@ private def specifications : List D1Specification := [
   ⟨`PeriodGeometrySpecs, `VerifiedLmfdb.complexPeriodArea, "ℝ"⟩,
   ⟨`PeriodGeometrySpecs, `VerifiedLmfdb.catalogueFaltingsHeight, "ℝ"⟩,
   ⟨`PeriodGeometrySpecs, `VerifiedLmfdb.catalogueStableFaltingsHeight, "ℝ"⟩,
-  ⟨`InvariantSpecs, `VerifiedLmfdb.Certification.abcProduct, "ℕ"⟩,
   ⟨`InvariantSpecs, `VerifiedLmfdb.Certification.modifiedSzpiroNumerator, "ℕ"⟩,
   ⟨`Artifacts.Primitives, `VerifiedLmfdb.Artifacts.Subject.center, "Subject → Rat"⟩,
   ⟨`Support.TorsionGrowthField, `VerifiedLmfdb.TorsionGrowthFieldClaim.polynomial, "Polynomial ℚ"⟩,

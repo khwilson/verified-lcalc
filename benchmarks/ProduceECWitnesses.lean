@@ -37,7 +37,9 @@ private def proposeAbcQuality (e : WeierstrassCurve ℤ) (j : Json) :
   if invariant = 0 || invariant = 1728 then
     return ([], ["abc_quality_undefined"])
   let _ ← CurveDataJson.exactReportedDecimal claim
-  let product := Certification.abcProduct invariant
+  let q := invariant / 1728
+  let c : ℤ := q.den
+  let product := (q.num * (c - q.num) * c).natAbs
   -- Mathlib uses trial division. Leave larger products for supplied evidence.
   if product > 10 ^ 12 then
     return ([], ["abc_quality_factorization_inconclusive"])

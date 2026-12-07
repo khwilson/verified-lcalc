@@ -308,8 +308,10 @@ two generators describe all eight elements. The empty factor family represents
 trivial torsion. `torsionDivisor`, `torsionOrder` and `torsionPrimes` distinguish
 a checked positive multiple, exact cardinality and complete prime support.
 
-The `abcQuality` projection holds the exact reported value and error,
-the validated factorization, and the certified bound on the actual quality.
+The `abcQuality` projection is an `AbcQualityFact` with the exact
+`reported` value, `error`, and `factors`. Its `within_error` proof bounds the
+actual quality. The aggregate `correct` also confirms definedness, completeness
+of the factorization, and primality of each supplied factor.
 
 For example, the following reads an invariant from a compiled certificate
 using its exact proof. The default handles a missing value using the equation.
