@@ -15,6 +15,7 @@ from verified_lmfdb.produce.canonical_height import (
 from verified_lmfdb.produce.ec_witness import invoke
 from verified_lmfdb.produce.equation import Equation
 from verified_lmfdb.produce.knowl import Report, Status
+from verified_lmfdb.produce.mordell_weil_saturation import MwGeneratorsFact
 from verified_lmfdb.produce.regulator import (
     CanonicalHeightFact,
     MordellWeilSaturationWitness,
@@ -25,7 +26,9 @@ from verified_lmfdb.produce.regulator import (
 
 CURVE = Equation(0, 1, 1, 0, 0)
 POINT = Fraction(0), Fraction(0)
-BASIS = MordellWeilSaturationWitness(CURVE, (POINT,), "basisProof")
+BASIS = MordellWeilSaturationWitness(
+    MwGeneratorsFact(CURVE, (POINT,), "points43"), "saturation43"
+)
 HEIGHT = CanonicalHeightFact(
     CURVE, POINT, Fraction("0.062816507087487649265708791467"), Fraction(1, 40), "trace"
 )
@@ -39,7 +42,12 @@ def test_regulator_proposes_an_outward_enclosure_for_the_same_point() -> None:
     assert upper == HEIGHT.reported + HEIGHT.error
     assert center - radius <= lower <= upper <= center + radius
     assert generate_regulator_rank_one(BASIS, replace(HEIGHT, point=(1, 0))) is None
-    assert generate_regulator_rank_one(replace(BASIS, points=()), HEIGHT) is None
+    assert (
+        generate_regulator_rank_one(
+            replace(BASIS, family=replace(BASIS.family, points=())), HEIGHT
+        )
+        is None
+    )
     assert (
         generate_regulator_rank_one(BASIS, replace(HEIGHT, reported=Fraction(10**500)))
         is None
@@ -203,7 +211,7 @@ private def saturation43 : MordellWeilSaturationWitness points43 where
     exact False.elim (by simpa using h)
 
 private def basisProof : Except String (RegulatorFact (Curve43.curve.baseChange ℚ)) :=
-  Certification.verifyRankOneRegulatorFromWitnesses saturation43 trace
+  Certification.verifyRankOneRegulatorFromWitnesses {replay.basis.reference} {replay.height.reference}
     ({HEIGHT.reported.numerator} / {HEIGHT.reported.denominator})
     ({HEIGHT.error.numerator} / {HEIGHT.error.denominator})
     ({replay.reported.numerator} / {replay.reported.denominator})

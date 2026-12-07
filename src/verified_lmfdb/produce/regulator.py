@@ -11,6 +11,7 @@ from verified_lmfdb.produce.canonical_height import (
 )
 from verified_lmfdb.produce.equation import Equation
 from verified_lmfdb.produce.knowl import Report, Status
+from verified_lmfdb.produce.mordell_weil_saturation import MwGeneratorsFact
 from verified_lmfdb.produce.numeric_recipe import Interval
 from verified_lmfdb.produce.torsion import Point
 
@@ -21,14 +22,16 @@ REPORT_PLACES = 15
 class MordellWeilSaturationWitness:
     """The exact ordered point family and reference to its saved Lean saturation witness."""
 
-    equation: Equation
-    points: tuple[Point, ...]
+    family: MwGeneratorsFact
     reference: str
 
     def matches(self, equation: Equation) -> bool:
         """The rank-one route requires a stored witness for exactly one point."""
         return (
-            self.equation == equation and len(self.points) == 1 and bool(self.reference)
+            self.family.equation == equation
+            and len(self.family.points) == 1
+            and bool(self.family.proof)
+            and bool(self.reference)
         )
 
 
@@ -45,8 +48,8 @@ class CanonicalHeightFact:
     def matches(self, basis: MordellWeilSaturationWitness) -> bool:
         """Match the full affine point and equation before reusing its height."""
         return (
-            self.equation == basis.equation
-            and basis.points == (self.point,)
+            self.equation == basis.family.equation
+            and basis.family.points == (self.point,)
             and self.error >= 0
             and bool(self.reference)
         )
