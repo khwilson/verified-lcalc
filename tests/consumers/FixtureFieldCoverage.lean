@@ -458,6 +458,7 @@ private def auditSample (sample : Sample) : CommandElabM Json := do
     else if sample.field == "real_period" then
       s!"tests/fixtures/lmfdb/{sample.curve}-real-period.json"
     else if sample.curve == "17.a2" then "tests/fixtures/lmfdb/17.a2-tamagawa.json"
+    else if sample.curve == "24.a4" then "tests/VerifiedLmfdbTests/Fixtures/TamagawaTerminal.lean"
     else if sample.curve == "49.a4" then "tests/fixtures/lmfdb/49.a4-tamagawa.json"
     else if sample.curve == "50.a1" || sample.curve == "50.a3" then
       s!"tests/fixtures/lmfdb/{sample.curve}-tamagawa.json"
