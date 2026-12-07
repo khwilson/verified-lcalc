@@ -14,12 +14,6 @@ public import Mathlib.Data.Rat.Defs
 
 namespace VerifiedLmfdb.Certification
 
-/-- The absolute product of the reduced abc triple of `j/1728`. -/
-def abcProduct (j : ℚ) : ℕ :=
-  let t := j / 1728
-  let c : ℤ := t.den
-  (t.num * (c - t.num) * c).natAbs
-
 /-- The integer whose logarithm is the numerator of the modified Szpiro ratio. -/
 abbrev modifiedSzpiroNumerator (curve : WeierstrassCurve ℤ) : ℕ :=
   max (curve.c₄.natAbs ^ 3) (curve.c₆.natAbs ^ 2)

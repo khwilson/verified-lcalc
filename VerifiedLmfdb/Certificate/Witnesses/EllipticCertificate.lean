@@ -133,7 +133,7 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
   /-- The truth value for integrality of the rational j-invariant. -/
   jIntegral : Option (JIntegralFact curve) := none
   /-- The checked abc-quality enclosure. -/
-  abcQuality : Option (AbcQualityFacts curve) := none
+  abcQuality : Option (AbcQualityFact curve) := none
   /-- The checked integral points at the available proof strength. -/
   integralPoints : Option (IntegralPointsFact curve) := none
   /-- Checked free and torsion generator families, when supplied. -/

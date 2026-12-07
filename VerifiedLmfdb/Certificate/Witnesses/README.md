@@ -80,7 +80,7 @@ module can import `VerifiedLmfdb.Verification.StoredInvariants`.
 | `Ciso` | `curvedata` | Checked | [`CremonaSingletonFacts.isoLabel`](../Facts.lean). The conductor and suffix `a` with a complete singleton conductor roster. |
 | `Clabel` | `curvedata` | Checked | [`CremonaSingletonFacts.curveLabel`](../Facts.lean). The conductor and suffix `a1` with both complete singleton orderings. |
 | `Cnumber` | `curvedata` | Checked | [`CremonaSingletonFacts.number`](../Facts.lean). One with a complete singleton rational isogeny class. |
-| `abc_quality` | `curvedata` | Checked | [`AbcQualityFacts.within_error`](../Facts.lean). The reported rational and its error enclose the curve’s abc quality, using a checked factorization with j distinct from 0 and 1728. |
+| `abc_quality` | `curvedata` | Checked | [`AbcQualityFact.within_error`](../Facts.lean). The reported rational and its error enclose the curve’s abc quality, using a checked factorization with j distinct from 0 and 1728. |
 | `absD` | `curvedata` | Checked | [`DiscriminantFact.correct`](../Facts.lean). Absolute discriminant of a model proved globally minimal. |
 | `adelic_genus` | `curvedata` | Checked with evidence | [`EllipticWitness.adelicGenus`](EllipticWitness.lean) and [`AdelicGenusFact`](FinitePrimes.lean). Genus of the compactified effective modular quotient. |
 | `adelic_index` | `curvedata` | Checked with evidence | [`EllipticWitness.adelicIndex`](EllipticWitness.lean) and [`AdelicImageFact`](FinitePrimes.lean). Index in the full integral adelic general linear group. |

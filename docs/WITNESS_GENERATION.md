@@ -430,6 +430,17 @@ witness for the same point. Basis generation is opt-in. Select the basis route a
 well when the run should generate that witness. The same rule applies when
 requesting several knowls in bulk.
 
+`regulator.rank_one` uses `select_rank_one_regulator` to reuse a stored saturation
+witness and an enclosure for its exact affine generator. The caller supplies
+separate generation callbacks only for eligible prerequisite routes. If either
+witness is unavailable, this route reports `not_attempted` and identifies the
+missing prerequisite. The Python proposal supplies `regulator` and
+`regulator_evidence.error`. In Lean, `verifyRankOneRegulatorFromWitnesses` replays
+the saturation and height doubling evidence on the same `Fin 1` point family,
+then applies `neronTatePairing_self` and the determinant checker. Use the resulting
+Fact as `IntegralCurveProofs.regulator` with `certify_ec`. Compare catalogue values
+against the checked enclosure after replay.
+
 ### Python layout
 
 Mirror Lean's `Verification/` module layout in
@@ -609,7 +620,10 @@ curves per Lean process.
 
 `timings.csv` records generation, Lean command time and allocated Lean wall
 time per curve. Command time covers `certify_ec` and the typed projection
-checks. Each curve receives an equal share of its batch's overhead, measured
+checks. When `certify_ec` rejects a witness, each projection guard records a
+skip without elaborating the check. The benchmark and SQLite report preserve
+the original curve error and record its requested knowls as rejected. Each
+curve receives an equal share of its batch's overhead, measured
 as the batch wall time minus the sum of its command times. This allocates
 startup, imports and other time outside the timed commands, including in a
 short final batch. The allocated times add up to measured validation wall time.

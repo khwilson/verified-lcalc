@@ -45,7 +45,7 @@ private def certifyRegulator (base : Name) (curve : Ident) : CommandElabM Unit :
       checked reportMatch
         (← `(($claim).reported = ($evidence).reported ∧
           ($claim).error.getD 0 = ($evidence).error))
-        (← `(by constructor <;> first | rfl | decide +kernel))
+        (← `(by constructor <;> first | rfl | with_unfolding_all rfl | decide +kernel))
       checked (base ++ `regulator_within_error)
         (← `(|(($curve).baseChange ℚ).toAffine.regulator - (($claim).reported : ℝ)| ≤
           ((Option.getD ($claim).error (0 : Rat) : Rat) : ℝ)))
@@ -341,14 +341,18 @@ private def certifyAbcQuality (base : Name) (curve : Ident) : CommandElabM Unit 
   let valid := rootIdent (base ++ `abc_quality_valid)
   checked (base ++ `abc_quality_valid)
     (← `(Certification.abcQualityValid $curve $claim = true)) (← `(by decide +kernel))
+  let fact := rootIdent (← catalogueFactName base `abcQuality)
+  emit (← `(def $fact : AbcQualityFact $curve :=
+    Certification.abcQualityFactOfCheck $curve $claim $valid))
+  auditAxioms fact.getId
   let defined := rootIdent (base ++ `abc_quality_defined)
   checked (base ++ `abc_quality_defined)
     (← `((($curve).baseChange ℚ).j ≠ 0 ∧ (($curve).baseChange ℚ).j ≠ 1728))
-    (← `(Certification.abc_quality_defined_of_check $curve $claim $valid))
+    (← `(($fact).defined))
   checked (base ++ `abc_quality)
     (← `(|(($curve).baseChange ℚ).abcQuality $defined - (($claim).reported : ℝ)| ≤
       (($claim).error : ℝ)))
-    (← `(Certification.abc_quality_of_check $curve $claim $valid $defined))
+    (← `(($fact).within_error))
 
 private def certifyTorsionInvariants (base : Name) (curve : Ident) : CommandElabM Unit := do
   let evidence ← bindStored base `torsionBound `torsion_bound (← `(TorsionBoundWitness))

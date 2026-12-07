@@ -33,16 +33,30 @@ open scoped Matrix
 
 /-! ## Checked outputs reused by the certificate -/
 
-/-- A factorization transcript and enclosure for the actual abc quality. -/
-structure AbcQualityFacts (curve : WeierstrassCurve ℤ)
+/-- A checked factorization and error bound for the curve's abc quality. -/
+structure AbcQualityFact (curve : WeierstrassCurve ℤ)
     [(curve.baseChange ℚ).IsElliptic] where
-  /-- The submitted rational report and factor list. -/
-  claim : AbcQualityClaim
-  /-- A defined quality, checked factorization and enclosure for the submitted value. -/
-  correct : ∃ defined : (curve.baseChange ℚ).j ≠ 0 ∧ (curve.baseChange ℚ).j ≠ 1728,
-    claim.factors.prod = Certification.abcProduct (curve.baseChange ℚ).j ∧
-    (∀ p ∈ claim.factors, p.Prime) ∧
-    |(curve.baseChange ℚ).abcQuality defined - (claim.reported : ℝ)| ≤ (claim.error : ℝ)
+  /-- Exact rational value reported for the abc quality. -/
+  reported : ℚ
+  /-- Verified absolute error radius around the reported value. -/
+  error : ℚ
+  /-- All prime factors of the abc product, with multiplicity. -/
+  factors : List ℕ
+  /-- The abc quality is defined at this j-invariant. -/
+  defined : (curve.baseChange ℚ).j ≠ 0 ∧ (curve.baseChange ℚ).j ≠ 1728
+  /-- The factors multiply to the complete abc product. -/
+  factorization_eq :
+    let q := (curve.baseChange ℚ).j / 1728
+    let c : ℤ := q.den
+    factors.prod = (q.num * (c - q.num) * c).natAbs
+  /-- Every supplied factor is prime. -/
+  factors_prime : ∀ p ∈ factors, p.Prime
+  /-- The intrinsic abc quality is within the reported error. -/
+  within_error :
+    |(curve.baseChange ℚ).abcQuality defined - (reported : ℝ)| ≤ (error : ℝ)
+  /-- The combined guarantees about the reported abc quality. -/
+  correct : (type_of% defined) ∧ (type_of% factorization_eq) ∧
+    (type_of% factors_prime) ∧ (type_of% within_error)
 
 /-- An enclosure for the LMFDB modified Szpiro ratio. The numerator uses the minimal
 equation's c-invariants and the denominator uses the algorithmic conductor. -/

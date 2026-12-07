@@ -950,6 +950,24 @@ example : TrivialCyclicStructure.certificate.torsionSubgroup.map
 
 example : RawAbcMetadata.certificate.abcQuality.isNone = true := rfl
 
+example : (Certification.verifyAbcQuality (curve := DirectAbcQuality.curve)
+    DirectAbcQuality.claimed_abc_quality).toOption.isSome = true := by decide +kernel
+
+example : (Certification.verifyAbcQuality (curve := DirectAbcQuality.curve)
+    { DirectAbcQuality.claimed_abc_quality with
+      factors := [2, 2, 2, 2, 3, 3, 3, 5, 5, 7, 121] }).toOption.isNone = true := by
+  decide +kernel
+
+example : (Certification.verifyAbcQuality (curve := DirectAbcQuality.curve)
+    { DirectAbcQuality.claimed_abc_quality with error := 0 }).toOption.isNone = true := by
+  decide +kernel
+
+example : (Certification.verifyAbcQuality (curve := JZero.curve)
+    DirectAbcQuality.claimed_abc_quality).toOption.isNone = true := by decide +kernel
+
+example : (Certification.verifyAbcQuality (curve := J1728.curve)
+    DirectAbcQuality.claimed_abc_quality).toOption.isNone = true := by decide +kernel
+
 certify_ec UncheckedLocalTamagawaProduct from_json_string
   r#"{"ainvs":[1,-1,1,-6,-4],"minimality":[17,17],"bad_primes":[17],"tamagawa_product":2,
       "local_invariants":[{"prime":17,"discriminant_valuation":2}]}"#

@@ -149,9 +149,9 @@ private def stored : List Route :=
       (verify := vl[`CertifyEC.certifyCremona]),
     flat ["curvedata"] "abc_quality" vl[`EllipticWitness.abcQuality] `abc_quality
       [vl[`EllipticCertificate.abcQuality],
-        vl[`AbcQualityFacts.correct]]
+        vl[`AbcQualityFact.correct]]
       "Explicit radius and complete factorization, with j distinct from 0 and 1728."
-      (verify := vl[`Certification.abcQualityValid]),
+      (verify := vl[`Certification.verifyAbcQuality]) (fact := some `abc_quality_fact),
     flat ["curvedata"] "absD" vl[`EllipticWitness.minimalDiscriminantAbs] `minimal_discriminant_abs
       [vl[`EllipticCertificate.discriminant], vl[`DiscriminantFact.correct]]
       "Absolute discriminant of the checked globally minimal equation."

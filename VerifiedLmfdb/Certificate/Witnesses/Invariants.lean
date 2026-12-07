@@ -19,7 +19,7 @@ public import TauCeti.AlgebraicGeometry.EllipticCurve.TateAlgorithm.Reduction.Co
   `EllipticProofs` provides optional proofs of discriminant, b-invariants and c-invariants for
   an indexed equation over a commutative ring.
 * `RationalInvariantFacts` records discriminant sign, rational j-invariant and its
-  integrality, and abc quality. `AbcQualityFacts` supplies a factorization and quality
+  integrality, and abc quality. `AbcQualityFact` supplies a factorization and quality
   enclosure for j distinct from 0 and 1728.
 * `ModifiedSzpiroRatioFacts` bounds the error in the reported modified Szpiro ratio of a
   globally minimal equation, using the norm of TauCeti's algorithmic conductor.
