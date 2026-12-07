@@ -45,7 +45,7 @@ private def certifyRegulator (base : Name) (curve : Ident) : CommandElabM Unit :
       checked reportMatch
         (← `(($claim).reported = ($evidence).reported ∧
           ($claim).error.getD 0 = ($evidence).error))
-        (← `(by constructor <;> first | rfl | decide +kernel))
+        (← `(by constructor <;> first | rfl | with_unfolding_all rfl | decide +kernel))
       checked (base ++ `regulator_within_error)
         (← `(|(($curve).baseChange ℚ).toAffine.regulator - (($claim).reported : ℝ)| ≤
           ((Option.getD ($claim).error (0 : Rat) : Rat) : ℝ)))

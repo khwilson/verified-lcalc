@@ -27,6 +27,9 @@ from verified_lmfdb.produce.pari import CYPARI_VERSION, PARI_VERSION, session
 
 DATASET = ROOT / "data" / "lmfdb" / "sql-10000" / "inputs.json"
 TIMING = re.compile(r"time: (\d+)ms")
+SKIPPED_PROJECTION = (
+    "Skipped projection because certify_ec did not publish the certificate"
+)
 
 
 @dataclass(frozen=True)
@@ -137,7 +140,15 @@ def replay_source(
     batch: list[Candidate],
 ) -> tuple[str, dict[int, tuple[Candidate, str | None]]]:
     """Map each timed Lean command to the curve and typed projection it checks."""
-    lines = ["import VerifiedLmfdb.Tactic.CertifyEC", "set_option Elab.async false"]
+    lines = [
+        "import VerifiedLmfdb.Tactic.CertifyEC",
+        "set_option Elab.async false",
+        'elab "check_projection " cert:ident " in " check:command : command => do',
+        "  if (← Lean.getEnv).contains cert.getId then",
+        "    Lean.Elab.Command.elabCommand check",
+        "  else",
+        f"    Lean.logInfoAt cert {json.dumps(SKIPPED_PROJECTION)}",
+    ]
     if any(class_two.REAL_PERIOD in candidate.checks for candidate in batch):
         lines.append("set_option maxRecDepth 6000")
     commands = {}
@@ -148,7 +159,8 @@ def replay_source(
         for knowl, projection in candidate.checks.items():
             proof = "by decide +kernel" if knowl == class_two.REAL_PERIOD else "rfl"
             lines.append(
-                f"#time example : (let c := {name}.certificate; {projection}) = true := {proof}"
+                f"#time check_projection {name}.certificate in "
+                f"example : (let c := {name}.certificate; {projection}) = true := {proof}"
             )
             commands[len(lines)] = (candidate, knowl)
     return "\n".join(lines) + "\n", commands
@@ -160,6 +172,7 @@ def read_replay(
     """Attribute Lean JSON diagnostics and elapsed milliseconds to their source command."""
     times: dict[int, float] = {}
     errors: dict[int, str] = {}
+    skipped: set[int] = set()
     for line in stdout.splitlines():
         message = json.loads(line)
         number = message["pos"]["line"]
@@ -170,6 +183,14 @@ def read_replay(
                     f"Lean replay failed outside a benchmark command: {data}"
                 )
             errors.setdefault(number, data)
+        elif data == SKIPPED_PROJECTION:
+            if (
+                number not in commands
+                or commands[number][1] is None
+                or number in skipped
+            ):
+                raise ValueError(f"Unexpected projection skip on line {number}")
+            skipped.add(number)
         elif match := TIMING.fullmatch(data):
             times[number] = int(match[1]) / 1000
     if set(times) != commands.keys() or (returncode != 0 and not errors):
@@ -180,7 +201,12 @@ def read_replay(
         error = errors.get(number)
         if knowl is None:
             candidate.command_error = error
-        elif error or candidate.command_error:
+            continue
+        if (number in skipped) != (candidate.command_error is not None) or (
+            number in skipped and error is not None
+        ):
+            raise ValueError(f"Unexpected projection outcome on line {number}")
+        if error or number in skipped:
             candidate.outcomes[knowl] = {
                 "status": Status.REJECTED_BY_CHECKER,
                 "reason": "Curve check failed" if candidate.command_error else error,
