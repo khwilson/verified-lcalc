@@ -4,10 +4,13 @@ from dataclasses import dataclass
 from fractions import Fraction
 from math import ceil, isqrt
 
+from verified_lmfdb.produce.canonical_height import (
+    MAX_INTEGER_LENGTH,
+    rational_coordinate,
+)
 from verified_lmfdb.produce.equation import Equation
 from verified_lmfdb.produce.numeric_recipe import (
     PI_LO,
-    encode_rat,
     exp_bounds,
     series_tail,
 )
@@ -66,6 +69,8 @@ def generate_mellin_moment(
         return None
     if conductor.value <= 0 or root_number.value not in (-1, 1) or order < 0:
         return None
+    if order >= 10**MAX_INTEGER_LENGTH:
+        return None
     if max_cutoff < 2 or max_steps_per_unit < 1 or max_precision_bits < 1:
         return None
 
@@ -94,5 +99,7 @@ def generate_mellin_moment(
         tail_upper = (
             2 * Fraction(cutoff) ** order / alpha_lower * q_tail / (1 - 8 * q_tail)
         )
-        return MellinMomentPayload(order, bits, cutoff, 1, encode_rat(tail_upper))
+        tail = rational_coordinate(tail_upper)
+        if tail is not None:
+            return MellinMomentPayload(order, bits, cutoff, 1, tail)
     return None

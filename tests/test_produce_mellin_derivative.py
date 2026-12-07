@@ -89,6 +89,22 @@ def test_mellin_budget_and_curve_identity() -> None:
     )
 
 
+def test_mellin_omits_an_oversized_tail() -> None:
+    _, conductor, sign, prefix = inputs("389.a1")
+    assert (
+        generate_mellin_moment(
+            2300,
+            conductor,
+            sign,
+            prefix,
+            max_cutoff=16000,
+            max_steps_per_unit=1,
+            max_precision_bits=24,
+        )
+        is None
+    )
+
+
 def test_mellin_parity_uses_the_minimum_valid_schedule() -> None:
     _, conductor, sign, prefix = inputs("37.a1")
     assert generate_mellin_moment(
