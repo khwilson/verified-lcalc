@@ -107,7 +107,8 @@ Kodaira route can verify exact multiplicative indices. Additive exact codes and 
 Tamagawa factors appear as omitted primes. Exact rational torsion uses a checked good-reduction
 bound and verified point orders or a checked two-generator presentation. If that bound is
 larger than the proposed order, the bound and any checked point orders remain available.
-The JSON Tamagawa-product route applies when every bad prime is of type I₁.
+The JSON Tamagawa-product verifier can use either the all-I₁ route or a complete
+roster of checked local factors.
 
 ## What LMFDB keeps and discards
 
@@ -170,7 +171,7 @@ catalogue, and checked fixture library.
 | --- | --- | --- |
 | Equation and discriminant | `ainvs`, `minimality`, `absD`, `signD` | The sign is for the submitted equation. Absolute minimal discriminant requires verified global minimality. The Python proposer now factors the absolute discriminant of the supplied equation, without reading the LMFDB discriminant or its reported bad primes. |
 | Bad primes and squarefreeness | `bad_primes`, `num_bad_primes`, `squarefree_disc` with `minimality` | The shared repeated prime list must pass primality, full-product, and local minimality checks. |
-| Tate, local reduction and Tamagawa | `local_data` with `at_two` and `at_three`, plus `local_invariants` | Per-prime facts depend on the supported local route. The exact additive Kodaira and Tamagawa cases require the corresponding evidence. Partial rows can omit unsupported fields. |
+| Tate, local reduction and Tamagawa | `local_data` with `at_two` and `at_three`, `local_invariants`, or `terminal_tamagawa` | Terminal rows carry a variable change, exact Kodaira symbol and residue evidence. A checked `bad_primes` roster gives the complete typed rows and can support a `tamagawa_product` report. |
 | Conductor and root numbers | `conductor`, `global_root_number`, and local rows with `minimality` and applicable `local_data` | Uses the current arithmetic verification routes and the documented modularity assumption where required. |
 | Euler coefficients | `ap` or `aplist`, and `anlist` | Prime coefficients require checked local minimality at the supplied indices. The full Dirichlet prefix uses the relevant coefficient and local-factor prerequisites. The native `trace_hash` is a separate proof-attachment route. |
 | Torsion and point orders | `torsion_bound`, `torsion_generators`, `torsion_generator_orders`, `torsion`, and `torsion_structure` | Membership, exact point order and divisibility bounds are separate conclusions. An exact group result requires a matching checked bound and sufficient generating evidence. |
@@ -353,6 +354,26 @@ need an independent BSD equality and a natural-centered radius below one.
 The optional full BSD assumption supplies the equality at analytic order zero
 or one. In the ordinary witness producer the exact cardinality remains a claim
 that requires separate proof.
+
+### Terminal Tate and Tamagawa witnesses
+
+`generate_tamagawa_numbers` takes an equation and the projected complete
+bad-prime roster that Lean verified for that equation. It proposes integral
+translations of scale one through the Tate stages. The residue search is
+bounded and any unresolved prime is omitted. A row carries the final change,
+proposed Kodaira symbol and proposed factor. For nonsplit quadratics and
+complete cubic lists it carries Bézout coefficients against the remainder of
+`X^p - X` on the factor left after the supplied roots.
+
+Pass the rows and the original flat minimality/roster witness to
+`complete_tamagawa_replay` in `verified_lmfdb.produce.tate.tamagawa_product`.
+It adds `terminal_tamagawa` and the product claim when the rows cover exactly
+the projected roster. It also accepts previously saved rows for the same
+equation. Replay the bundle with `certify_ec` to obtain both
+`Name.certificate.tamagawaNumbers` and `Name.certificate.tamagawaProduct`.
+For partial coverage, replay the available `terminal_tamagawa` rows without a
+`bad_primes` or `tamagawa_product` claim. The individual equalities are then
+available through `Name.certificate.localTamagawaRows`.
 
 ## Hints and trust
 
