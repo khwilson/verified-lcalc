@@ -44,8 +44,9 @@ def multiply(left: Interval, right: Interval) -> Interval:
     return min(endpoints), max(endpoints)
 
 
-def exp_grid(value: Fraction) -> Interval:
+def exp_grid(value: Fraction, bits: int = BITS) -> Interval:
     """Mirror the checked exponential kernel for a nonpositive dyadic argument."""
+    grid = 1 << bits
     if not value:
         return Fraction(1), Fraction(1)
     if value > 0 or value.denominator & (value.denominator - 1):
@@ -55,12 +56,12 @@ def exp_grid(value: Fraction) -> Interval:
     num >>= zeros
     exponent = value.denominator.bit_length() - 1 - zeros
     magnitude = num.bit_length() - exponent
-    if magnitude <= -(BITS + 1):
-        return Fraction(GRID - 1, GRID), Fraction(1)
-    if magnitude > (BITS + 1).bit_length() or -value >= BITS + 1:
-        return Fraction(0), Fraction(1, GRID)
+    if magnitude <= -(bits + 1):
+        return Fraction(grid - 1, grid), Fraction(1)
+    if magnitude > (bits + 1).bit_length() or -value >= bits + 1:
+        return Fraction(0), Fraction(1, grid)
 
-    target = BITS + 16
+    target = bits + 16
     reduction = max(2, isqrt(target) // 2)
     squarings = max(0, magnitude + reduction)
     working = target + squarings
@@ -84,15 +85,17 @@ def exp_grid(value: Fraction) -> Interval:
             (lower * lower) >> working,
             ((2 * lower * error + error * error) >> working) + 2,
         )
-    shift = working - BITS
-    upper = min(((lower + error - 1) >> shift) + 1, GRID)
-    return Fraction(lower >> shift, GRID), Fraction(upper, GRID)
+    shift = working - bits
+    upper = min(((lower + error - 1) >> shift) + 1, grid)
+    return Fraction(lower >> shift, grid), Fraction(upper, grid)
 
 
-def exp_bounds(lo: Fraction, hi: Fraction) -> Interval:
+def exp_bounds(lo: Fraction, hi: Fraction, bits: int = BITS) -> Interval:
     """Round the arguments before running Lean's dyadic exponential recipe."""
-    left, right = round_interval(lo, hi)
-    return exp_grid(left)[0], exp_grid(right)[1]
+    grid = 1 << bits
+    left = Fraction(lo * grid // 1, grid)
+    right = Fraction(ceil(hi * grid), grid)
+    return exp_grid(left, bits)[0], exp_grid(right, bits)[1]
 
 
 def series_tail(q: Fraction, terms: int, power: int) -> Fraction | None:

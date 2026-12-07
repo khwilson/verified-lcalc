@@ -21,7 +21,8 @@ from verified_lmfdb.lean import cpu, lock
 from verified_lmfdb.paths import ROOT, checkout, find_checkout
 from verified_lmfdb.produce import class_one, class_two
 from verified_lmfdb.produce.ec_witness import LAKE
-from verified_lmfdb.produce.knowl import Status
+from verified_lmfdb.produce.knowl import Status, reference_rational
+from verified_lmfdb.produce.numeric_recipe import encode_rat
 from verified_lmfdb.produce.pari import CYPARI_VERSION, PARI_VERSION, session
 
 DATASET = ROOT / "data" / "lmfdb" / "sql-10000" / "inputs.json"
@@ -95,7 +96,9 @@ def generate(
         outcomes.update(finite.results)
         omitted_primes = finite.omitted_primes
 
-    numerical, omitted, _ = class_two.propose_curve(curve.ainvs)
+    numerical, omitted, _ = class_two.propose_curve(
+        curve.ainvs, staged_minimality=witness.get("minimality")
+    )
     outcomes.update(omitted)
     for knowl, fragment in numerical.items():
         if knowl == class_two.SPECIAL and class_two.RANK not in checks:
@@ -112,6 +115,13 @@ def generate(
         else:
             witness = merged
             checks[knowl] = f"c.{class_two.SLOTS[knowl]}.isSome"
+    if class_two.REAL_PERIOD in checks:
+        center = class_two.exact_decimal(witness["real_period"])
+        radius = reference_rational(witness["real_period_evidence"]["error"])
+        checks[class_two.REAL_PERIOD] = (
+            "((c.realPeriod.map fun fact => (fact.reported, fact.error.val)) == "
+            f"some (({encode_rat(center)} : ℚ), ({encode_rat(radius)} : ℚ)))"
+        )
     output.write_text(json.dumps(witness) + "\n", encoding="utf-8")
     return Candidate(
         curve.label,
@@ -128,14 +138,17 @@ def replay_source(
 ) -> tuple[str, dict[int, tuple[Candidate, str | None]]]:
     """Map each timed Lean command to the curve and typed projection it checks."""
     lines = ["import VerifiedLmfdb.Tactic.CertifyEC", "set_option Elab.async false"]
+    if any(class_two.REAL_PERIOD in candidate.checks for candidate in batch):
+        lines.append("set_option maxRecDepth 6000")
     commands = {}
     for index, candidate in enumerate(batch):
         name = f"Curve{index}"
         lines.append(f'#time certify_ec {name} from_json "{candidate.path.name}"')
         commands[len(lines)] = (candidate, None)
         for knowl, projection in candidate.checks.items():
+            proof = "by decide +kernel" if knowl == class_two.REAL_PERIOD else "rfl"
             lines.append(
-                f"#time example : (let c := {name}.certificate; {projection}) = true := rfl"
+                f"#time example : (let c := {name}.certificate; {projection}) = true := {proof}"
             )
             commands[len(lines)] = (candidate, knowl)
     return "\n".join(lines) + "\n", commands
@@ -174,6 +187,12 @@ def read_replay(
             }
         else:
             candidate.outcomes[knowl] = {"status": Status.VERIFIED}
+            if knowl == class_two.REAL_PERIOD:
+                witness = json.loads(candidate.path.read_bytes())
+                candidate.outcomes[knowl]["enclosure"] = {
+                    "reported": witness["real_period"],
+                    "error": witness["real_period_evidence"]["error"],
+                }
 
 
 def allocate_batch_wall(batch: list[Candidate], wall: float) -> float:
