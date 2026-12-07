@@ -246,18 +246,30 @@ def upstream_fixes(root: Path, staging: Path, diagnostics: list[Diagnostic]) -> 
             )
 
 
+def require_unchanged_sources(root: Path, before: dict[str, bytes]) -> None:
+    """Decline stale diagnostics or a fix plan for source that changed during linting."""
+    for file, data in before.items():
+        source = root / file
+        if (
+            source.resolve() != source
+            or not source.is_file()
+            or source.read_bytes() != data
+        ):
+            typer.echo(f"Source changed during linting: {file}", err=True)
+            raise typer.Exit(1)
+
+
 def staged_fixes(
     root: Path,
-    files: list[str],
+    before: dict[str, bytes],
     diagnostics: list[Diagnostic],
     *,
     fix: bool,
     apply: bool,
 ) -> bool:
-    """Run text linting and preview or copy back edits to tracked source files only."""
-    owned = set(files)
-    local = [entry for entry in diagnostics if entry.path in owned]
-    before = {file: (root / file).read_bytes() for file in files}
+    """Lint a snapshot taken before scanning and preview or copy back edits."""
+    require_unchanged_sources(root, before)
+    local = [entry for entry in diagnostics if entry.path in before]
     # Mathlib's module-name driver quotes dotted components. Lake's dotted DSL
     # filenames are ordinary text inputs under an alias in this temporary copy.
     aliases = {
@@ -266,9 +278,9 @@ def staged_fixes(
         + ".lean"
         if file.startswith("lakefile.")
         else file
-        for file in files
+        for file in before
     }
-    if len(set(aliases.values())) != len(files):
+    if len(set(aliases.values())) != len(before):
         raise ValueError("Lint staging filenames collide")
     with TemporaryDirectory(prefix="verified-lmfdb-lean-lint-") as directory:
         staging = Path(directory)
@@ -308,12 +320,8 @@ def staged_fixes(
                     raise ValueError(
                         f"Upstream fixer changed the attribution header of {file}"
                     )
-                source = root / file
-                if apply and (
-                    source.resolve() != source or source.read_bytes() != data
-                ):
-                    raise ValueError(f"Source changed during linting: {file}")
                 changes.append((file, data, after))
+            require_unchanged_sources(root, before)
             for file, data, after in changes:
                 if apply:
                     (root / file).write_bytes(after)
@@ -349,6 +357,7 @@ def main(
     root = checkout().resolve()
     with lock.held_or_exit(root, wait=not no_wait, timeout=timeout):
         files = tracked_sources(root)
+        before = {file: (root / file).read_bytes() for file in files}
         retained = build_diagnostics(root, files)
         diagnostics = scan(root, files)
         keys = {
@@ -366,7 +375,9 @@ def main(
                 diagnostics.append(diagnostic)
                 keys.add(key)
         docs_ok = style.check_documentation(root, files, build=False, check=False)
-        text_ok = staged_fixes(root, files, diagnostics, fix=plan or apply, apply=apply)
+        text_ok = staged_fixes(
+            root, before, diagnostics, fix=plan or apply, apply=apply
+        )
         if not text_ok:
             raise typer.Exit(1)
         if apply:

@@ -37,7 +37,7 @@ def test_preview_filters_warnings_and_does_not_edit_sources(
         lambda *args, **kwargs: subprocess.CompletedProcess([], 0),
     )
     assert repository_lint.staged_fixes(
-        root, ["Tracked.lean"], [path, outside], fix=True, apply=False
+        root, {source.name: source.read_bytes()}, [path, outside], fix=True, apply=False
     )
     assert "+def after := 1" in capsys.readouterr().out
     assert source.read_text() == "def before := 1\n"
@@ -69,7 +69,11 @@ def test_apply_rejects_an_edit_to_an_attribution_header(
     )
     with pytest.raises(ValueError, match="changed the attribution header"):
         repository_lint.staged_fixes(
-            root, ["Other.lean", "Wild.lean"], [], fix=True, apply=True
+            root,
+            {file.name: file.read_bytes() for file in (other, source)},
+            [],
+            fix=True,
+            apply=True,
         )
     assert source.read_text() == original
     assert other.read_text() == "def before := 1\n"
@@ -93,6 +97,58 @@ def test_text_driver_failure_is_fatal_in_every_mode(
     result = CliRunner().invoke(app, ["lean", "lint-repository", *flags])
     assert result.exit_code == 1
     assert "Review the diff" not in result.stdout
+
+
+@pytest.mark.parametrize("flag", ["--plan", "--apply"])
+@pytest.mark.parametrize("edit_phase", ["scan", "staging"])
+def test_declines_fixes_when_source_changes_during_linting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, flag: str, edit_phase: str
+) -> None:
+    root = tmp_path.resolve()
+    source = root / "Tracked.lean"
+    source.write_text("def exampleValue (argument : Nat) : Nat := 0\n")
+    edited = "def exampleValue (argument : Nat) : Nat := argument\n"
+
+    def scan(_root: Path, _files: list[str]) -> list[Diagnostic]:
+        if edit_phase == "scan":
+            source.write_text(edited)
+        return [
+            Diagnostic(
+                source.name,
+                1,
+                18,
+                "warning",
+                "linter.unusedVariables",
+                "Variable name `argument` is not explicitly referenced.",
+            )
+        ]
+
+    def fix(_root: Path, staging: Path, _diagnostics: list[Diagnostic]) -> None:
+        assert edit_phase == "staging"
+        source.write_text(edited)
+        (staging / source.name).write_text("def exampleValue (_ : Nat) : Nat := 0\n")
+
+    monkeypatch.setattr(repository_lint, "checkout", lambda: root)
+    monkeypatch.setattr(
+        repository_lint.lock, "held_or_exit", lambda *a, **kw: nullcontext()
+    )
+    monkeypatch.setattr(repository_lint, "tracked_sources", lambda _root: [source.name])
+    monkeypatch.setattr(repository_lint, "build_diagnostics", lambda _root, _files: [])
+    monkeypatch.setattr(repository_lint, "scan", scan)
+    monkeypatch.setattr(
+        repository_lint.style, "check_documentation", lambda *a, **kw: True
+    )
+    monkeypatch.setattr(repository_lint, "upstream_fixes", fix)
+    monkeypatch.setattr(
+        repository_lint.lock,
+        "run",
+        lambda *a, **kw: subprocess.CompletedProcess([], 0),
+    )
+    result = CliRunner().invoke(app, ["lean", "lint-repository", flag])
+    assert result.exit_code == 1
+    assert f"Source changed during linting: {source.name}" in result.stderr
+    assert result.stdout == ""
+    assert source.read_text() == edited
 
 
 @pytest.mark.skipif(
