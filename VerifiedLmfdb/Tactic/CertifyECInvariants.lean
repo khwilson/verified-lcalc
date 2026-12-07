@@ -218,17 +218,26 @@ private def certifySerreInvariants (base : Name) (curve : Ident)
     logInfo m!"Unverified {base} serre_invariants: requires semistability and good reduction at 2"
     return
   let global := rootIdent (base ++ `global_minimal)
+  let factors := rootIdent (base ++ `minimality)
+  let valid := rootIdent (base ++ `minimality_valid)
   let outputName ← catalogueFactName base `serreInvariants
   let fact := rootIdent outputName
+  let exactName := base ++ `serre_invariants_rows_valid
+  -- Use the sort equations when its definitions are opaque in the caller.
+  checked exactName
+    (← `($report = semistableSerreInvariantsFromFactors ($factors).primes))
+    (← `(by
+      cbv <;> simp (disch := decide) only [List.insertionSort_nil, List.insertionSort_cons,
+        List.orderedInsert_nil, List.orderedInsert_cons, ite_eq_left, ite_eq_right] <;> cbv))
+  let exactRows := rootIdent exactName
   emit (← `(def $fact : SemistableSerreRecipeFact $curve where
     minimal := $global
     semistable := (semistable_iff_coprime_of_isGlobalMinimal $curve $global).2 (by decide +kernel)
     goodAtTwo := by decide +kernel
     rows := $report
-    exactRows := by
-      cbv <;> first
-      | simp <;> cbv <;> simp <;> done
-      | simp [List.orderedInsert_cons] <;> cbv <;> simp <;> done))
+    exactRows := ($exactRows).trans (semistableSerreInvariantsFromFactors_eq
+      ($factors).primes ($valid).2 (fun p hp =>
+        ((Certification.minimal_prime_mem_iff $curve $factors $valid p).mp hp).1))))
   auditAxioms outputName
   checked (base ++ `serre_invariants)
     (← `(∀ p k n : ℕ, (p, k, n) ∈ $report ↔
