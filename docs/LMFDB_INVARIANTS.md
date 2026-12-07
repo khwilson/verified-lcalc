@@ -149,7 +149,7 @@ reviewed LMFDB ordering and base-26 encoding.
 | `min_quad_twist_ainvs` | `minimumTwistEquation` | Globally minimal integral equation of a quadratic twist with the minimum algorithmic conductor. |
 | `min_quad_twist_disc` | `minimumTwistDiscriminant` | Fundamental discriminant identifying the same twist, with 1 for the trivial twist. |
 | `szpiro_ratio` with `szpiro_ratio_evidence` | `modifiedSzpiroRatio` | Directed-log enclosure using the checked minimal equation and TauCeti’s algorithmic conductor norm. |
-| `regulator` with optional `regulator_evidence.error` | `regulator` | With a proved algebraic rank of zero, checks the exact rank-zero regulator value `1` against the reported decimal and explicit error. A report without an error is treated as exact; other ranks remain unverified. |
+| `regulator` with optional `regulator_evidence.error` | `regulator` | Uses the exact rank-zero value `1` or a proof attachment from the checked basis and Néron–Tate Gram matrix. A report without an error is treated as exact. |
 | `special_value` with `special_value_evidence.error` | `specialLValue` | Checks the reported arithmetic Taylor leading coefficient against the actual central-value enclosure at order zero or first-derivative enclosure at order one, with explicit nonnegative rational error. Higher orders remain unverified. |
 | `jinv` | `jInvariant` | Equality with Mathlib's actual rational-curve `j`. Accepts an exact numerator/positive-denominator pair, fraction string, or integer. |
 | `j_integral` | `jIntegral` | Exact JSON boolean. The exported `j_integral` theorem equates `IsLocalization.IsInteger ℤ` of Mathlib's j-invariant with the supplied flag being true. |
@@ -292,12 +292,14 @@ encoding. The real literal's `data` string is interpreted exactly and its
 `prec` field is representation metadata only. An optional
 `regulator_evidence.error` supplies a nonnegative exact absolute error as a
 JSON decimal, decimal string, fraction string, or numerator/denominator pair; a
-binary float or precision tag never creates an error bound. An exact algebraic
-rank proof is required before the command exports
-`certificate.regulator`. At rank zero TauCeti proves the regulator is
-exactly one, which is checked against the submitted enclosure. A disjoint
-enclosure or negative error rejects the certificate. Missing or partial rank
-proofs leave the regulator unverified.
+binary float or precision tag never creates an error bound. Radius zero
+is used when the error is omitted. A proof of algebraic rank zero gives the
+exact value one. A `RegulatorFact` proof attachment can also supply the
+enclosure. `verifyRegulator` constructs such a fact from a checked basis and
+proved enclosures for the Néron–Tate pairing entries. In each case
+`certificate.regulator.correct` proves the intrinsic regulator is within the
+checked radius. A negative error or inconsistent report rejects the
+certificate. A report by itself leaves the result unverified.
 The rank-zero convention reuses TauCeti's
 [`regulator_eq_one_of_finrank_eq_zero`](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/MordellWeil/Regulator/Basic.lean#L109).
 
