@@ -339,9 +339,10 @@ private def stored : List Route :=
         [vl[`EllipticCertificate.regulator], vl[`RegulatorFact.correct]]
         "Enclosure of the intrinsic regulator from exact algebraic rank zero."
         [vl[`IntegralCurveProofs.algebraicRank]] vl[`Certification.rankZeroRegulatorValid],
-      checkedPath [] [vl[`IntegralCurveProofs.regulator]] `regulator_checked_enclosure
+      checkedPath ["regulator"] [vl[`EllipticWitness.regulator]] `regulator_checked_enclosure
         [vl[`EllipticCertificate.regulator], vl[`RegulatorFact.correct]]
         "An attached regulator enclosure from a Mordell–Weil basis and proved Gram entries."
+        [vl[`IntegralCurveProofs.regulator]]
         (verify := vl[`Certification.verifyRegulator]) (primaryChecker := false)]⟩,
     flat ["curvedata"] "semistable" vl[`EllipticWitness.semistable] `semistable
       [vl[`EllipticCertificate.semistable], vl[`SemistableFact.correct]]
