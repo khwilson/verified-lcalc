@@ -451,6 +451,29 @@ Test each route by generating a sample witness and replaying it through the Lean
 reader and checker. The outer producer invokes Lean and records the verification
 result. The generation functions return the evidence for that replay.
 
+### Analytic Sha from checked BSD factors
+
+`produce.analytic_sha` takes numerical projections of the checked Taylor
+leading coefficient, full rational torsion order, real period, regulator and
+Tamagawa product for one equation. The proposer encloses the quotient by
+rational endpoint arithmetic with a strictly positive denominator lower
+bound. It chooses a positive integer candidate and a finite decimal midpoint
+report, with an exact radius rounded outward from that report center.
+
+Replay the returned `sha`, `sha_an` and `sha_an_evidence` with the original
+factor witnesses and proof attachments. Lean checks the quotient enclosure
+and increases the radius by the displacement from the decimal center to the
+natural candidate. This produces an enclosure conditional on an explicit
+arithmetic modular realization.
+
+The separately selected exact route takes the checked enclosure and a
+reference to the exact equality attachment in `IntegralCurveProofs.analyticSha`.
+It proposes `sha_primes` only if the radius **after recentering** is strictly
+below one. Lean checks the prime list and exports exact-order and exact-support
+theorems only with that equality and radius. A wider valid attachment can
+still export the enclosure. The [17.a4 replay regression](../tests/test_produce_analytic_sha.py)
+exercises both cases.
+
 ### Finite Mordell–Weil saturation
 
 `produce.mordell_weil_saturation` is an opt-in proposal API. Supply the
