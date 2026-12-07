@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from verified_lmfdb.bench.witness_pipeline import (
+    SKIPPED_PROJECTION,
     Candidate,
     allocate_batch_wall,
     producer_provenance,
@@ -119,8 +120,15 @@ def test_replay_reports_each_projection_and_curve_failure(tmp_path: Path) -> Non
     source, commands = replay_source([first, second])
     assert 'from_json "curve-0.json"' in source
     messages = [message(number, "time: 10ms") for number in commands]
+    first_abc = next(n for n, item in commands.items() if item == (first, "abc"))
+    second_curve = next(n for n, item in commands.items() if item == (second, None))
+    second_abc = next(n for n, item in commands.items() if item == (second, "abc"))
     messages.extend(
-        [message(5, "missing abc", "error"), message(6, "bad JSON", "error")]
+        [
+            message(first_abc, "missing abc", "error"),
+            message(second_curve, "bad JSON", "error"),
+            message(second_abc, SKIPPED_PROJECTION),
+        ]
     )
     read_replay("\n".join(messages), 1, commands)
     assert first.outcomes["rank"]["status"] == Status.VERIFIED
@@ -128,6 +136,22 @@ def test_replay_reports_each_projection_and_curve_failure(tmp_path: Path) -> Non
     assert first.validation_seconds == pytest.approx(0.03)
     assert second.command_error == "bad JSON"
     assert second.outcomes["abc"]["reason"] == "Curve check failed"
+
+
+@pytest.mark.parametrize("skipped", [True, False])
+def test_replay_rejects_skip_inconsistent_with_certificate_error(
+    tmp_path: Path, skipped: bool
+) -> None:
+    candidate = Candidate("11.a1", tmp_path / "curve-0.json", 0, {"j": "true"}, {}, {})
+    _, commands = replay_source([candidate])
+    curve, projection = commands
+    messages = [message(number, "time: 1ms") for number in commands]
+    if skipped:
+        messages.append(message(projection, SKIPPED_PROJECTION))
+    else:
+        messages.append(message(curve, "bad JSON", "error"))
+    with pytest.raises(ValueError, match="Unexpected projection outcome"):
+        read_replay("\n".join(messages), int(not skipped), commands)
 
 
 def test_replay_does_not_count_missing_timings_as_verified(tmp_path: Path) -> None:

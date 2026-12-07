@@ -620,7 +620,10 @@ curves per Lean process.
 
 `timings.csv` records generation, Lean command time and allocated Lean wall
 time per curve. Command time covers `certify_ec` and the typed projection
-checks. Each curve receives an equal share of its batch's overhead, measured
+checks. When `certify_ec` rejects a witness, each projection guard records a
+skip without elaborating the check. The benchmark and SQLite report preserve
+the original curve error and record its requested knowls as rejected. Each
+curve receives an equal share of its batch's overhead, measured
 as the batch wall time minus the sum of its command times. This allocates
 startup, imports and other time outside the timed commands, including in a
 short final batch. The allocated times add up to measured validation wall time.
