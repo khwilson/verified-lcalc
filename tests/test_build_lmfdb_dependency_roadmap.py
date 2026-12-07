@@ -160,7 +160,8 @@ def test_stages_describe_routes_independently_of_native_sample_presence() -> Non
     regulator = nodes["ec_curvedata.regulator"]["stages"]
     assert regulator["roadmap"]["status"] == "specified"
     assert regulator["lean"]["status"] == "scoped_checker"
-    assert "rank is proved zero" in regulator["lean"]["scope"]
+    assert "exact algebraic rank zero" in regulator["lean"]["scope"]
+    assert "Mordell–Weil basis and proved Gram entries" in regulator["lean"]["scope"]
     assert regulator["lean"]["accepts_external_evidence"]
     assert regulator["lean"]["report_only_alternatives"]
     assert regulator["generator"]["status"] == "missing"
