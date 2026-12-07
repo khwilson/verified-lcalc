@@ -9,7 +9,13 @@ from typing import Any
 import pytest
 
 from verified_lmfdb.produce import class_two
-from verified_lmfdb.produce.class_two import ABC, ATTACHMENTS, RANK, SPECIAL
+from verified_lmfdb.produce.class_two import (
+    ABC,
+    ATTACHMENTS,
+    RANK,
+    REAL_PERIOD,
+    SPECIAL,
+)
 from verified_lmfdb.produce.equation import primes
 from verified_lmfdb.produce.knowl import Status
 from verified_lmfdb.produce.numeric_recipe import choose_rank_recipe, rank_recipe
@@ -100,7 +106,7 @@ def test_keeps_independent_abc_when_analytic_route_rejects(
     def verify(candidate: dict[str, Any], knowls: list[str]) -> str:
         if RANK in knowls:
             raise ValueError("bad payload")
-        assert knowls == [ABC]
+        assert knowls in ([ABC], [ABC, REAL_PERIOD])
         assert candidate["ainvs"] == CURVES["112a2"]
         return ""
 
@@ -172,11 +178,9 @@ def test_missing_rank_claim_keeps_independent_abc(
     assert result["knowls"][RANK]["status"] == Status.GENERATION_FAILED
     assert result["knowls"][SPECIAL]["status"] == Status.NOT_ATTEMPTED
     assert result["knowls"][ABC]["status"] == Status.VERIFIED
-    assert set(json.loads(output.read_text())) == {
-        "ainvs",
-        "abc_quality",
-        "abc_quality_evidence",
-    }
+    saved = json.loads(output.read_text())
+    assert {"ainvs", "abc_quality", "abc_quality_evidence"} <= saved.keys()
+    assert "analytic_rank" not in saved and "special_value" not in saved
 
 
 @LEAN_REQUIRED

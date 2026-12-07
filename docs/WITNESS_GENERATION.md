@@ -263,8 +263,15 @@ error radius.
   to `10^12`, estimates the ratio of logarithms, and proposes error `10^-12`.
   Lean checks the complete factorization and certifies the absolute error
   using its dyadic logarithm bounds. For `j = 0` or `1728` the value is undefined.
-- **Proof attachments.** Real period needs `IntegralCurveProofs.realPeriod`.
-  Stable and unstable Faltings heights need `IntegralCurveProofs.periodGeometry`.
+- **Real period.** The bulk proposer chooses the one-root or three-root
+  bracket from the equation's discriminant sign. It submits a minimality
+  transcript and a decimal center with an exact error that covers the
+  outward-rounded AGM interval. Lean checks the bracket and interval through
+  `RealPeriodFact`. Benchmark replay also checks the exact center and radius
+  on that Fact before recording them in the SQLite knowl result. An
+  inconclusive bracket, AGM schedule, or minimality proposal omits this route
+  and allows independent routes to proceed.
+- **Proof attachments.** Stable and unstable Faltings heights need `IntegralCurveProofs.periodGeometry`.
   For canonical heights, `produce.canonical_height.generate_canonical_height` proposes
   the Bézout identities and exact ordered doubles for `canonical_height_doubling`.
   The public checker uses the submitted `heights` and radii to check containment.
@@ -276,7 +283,7 @@ error radius.
   with the corresponding period, leading coefficient, regulator and other BSD
   inputs. The regulator JSON route needs an independently checked algebraic
   rank of zero. A positive-rank regulator additionally needs a certified basis
-  and determinant evidence. The producer reports these four routes as
+  and determinant evidence. The producer reports the attachment-only routes as
   `not_attempted`.
 
 #### Checker costs
