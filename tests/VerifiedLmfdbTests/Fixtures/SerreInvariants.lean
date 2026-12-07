@@ -29,4 +29,12 @@ certify_ec Serre11 from
   { equation := ⟨0, -1, 1, -10, -20⟩, minimality := some ⟨[11, 11, 11, 11, 11]⟩,
     serreInvariants := some [(5, 2, 1), (11, 12, 1)] }
 
+-- The 645.f1 factors are deliberately unsorted to exercise multiplicities independently of order.
+certify_ec Serre645 from_json_string
+  r#"{
+    "ainvs":[0,-1,1,-16780,855303],
+    "minimality":[43,5,3,3,3,3,3,3,3,3,3,3,3,3,3,3,43,43,5],
+    "serre_invariants":[[2,2,43],[3,4,5],[5,6,129],[7,2,215],[43,44,15]]
+  }"#
+
 end VerifiedLmfdbTests.SerreInvariants

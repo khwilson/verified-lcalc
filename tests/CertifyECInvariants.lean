@@ -142,10 +142,19 @@ certify_ec Missing37 from_json_string
 certify_ec Wrong37 from_json_string
   r#"{"ainvs":[0,0,1,-1,0],"minimality":[37],"serre_invariants":[[37,2,1]]}"#
 
+#guard_msgs (drop error) in
+certify_ec Extra37 from_json_string
+  r#"{"ainvs":[0,0,1,-1,0],"minimality":[37],"serre_invariants":[[2,2,37],[37,38,1]]}"#
+
+#guard_msgs (drop error) in
+certify_ec Duplicate37 from_json_string
+  r#"{"ainvs":[0,0,1,-1,0],"minimality":[37],"serre_invariants":[[37,38,1],[37,38,1]]}"#
+
 run_cmd do
-  for name in [`Missing37, `Wrong37] do
-    let env ← getEnv
-    for field in [`witness, `curve, `serre_invariants, `certificate] do
+  let env ← getEnv
+  let fields := [`witness, `curve, `serre_invariants_rows_valid, `serre_invariants, `certificate]
+  for name in [`Missing37, `Wrong37, `Extra37, `Duplicate37] do
+    for field in fields do
       if env.contains (name ++ field) then throwError "Rejected Serre input left {name ++ field}"
 
 certify_ec BadAtTwo from_json_string
