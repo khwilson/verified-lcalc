@@ -204,7 +204,7 @@ certify_ec TypeIII49a4 from_json "fixtures/lmfdb/49.a4-tamagawa.json"
 example :
     letI : Fact (Nat.Prime 7) := ⟨by decide +kernel⟩
     (TypeIII49a4.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 7) = 2 := by
-  let fact := TypeIII49a4.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
+  let fact := TypeIII49a4.certificate.checkedTamagawaRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨7, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 2 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -219,27 +219,27 @@ certify_ec TypeIIIAlternative from
       prime := 7, tamagawaNumber := some 2
       tamagawaTypeIIIShift := some ⟨9, 0, 6⟩ }] }
 
-example : (TypeIIIAlternative.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [2] :=
+example : (TypeIIIAlternative.certificate.checkedTamagawaRows.map (·.value)) = [2] :=
   by
   decide +kernel
 
 certify_ec TypeIIIAbsent from_json_string
   r#"{"ainvs":[1,-1,0,-2,-1],"prime":7,"tamagawa_number":2}"#
 
-example : TypeIIIAbsent.certificate.tamagawaNumbers.checkedPrimeRows.isEmpty = true :=
+example : TypeIIIAbsent.certificate.checkedTamagawaRows.isEmpty = true :=
   by decide +kernel
 
 certify_ec TypeIVSplit50a3 from_json_string
   r#"{"ainvs":[1,0,1,-1,-2],"prime":5,"tamagawa_number":3,
       "tamagawa_type_iv":{"r":2,"s":0,"t":1,"residue_root":0}}"#
 
-example : (TypeIVSplit50a3.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [3] := by
+example : (TypeIVSplit50a3.certificate.checkedTamagawaRows.map (·.value)) = [3] := by
   decide +kernel
 
 example :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (TypeIVSplit50a3.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 3 := by
-  let fact := TypeIVSplit50a3.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
+  let fact := TypeIVSplit50a3.certificate.checkedTamagawaRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 3 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -252,14 +252,14 @@ certify_ec TypeIVNonsplit50a1 from_json_string
   r#"{"ainvs":[1,0,1,-126,-552],"prime":5,"tamagawa_number":1,
       "tamagawa_type_iv":{"r":2,"s":0,"t":1,"nonsplit_euler_power":4}}"#
 
-example : (TypeIVNonsplit50a1.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [1] :=
+example : (TypeIVNonsplit50a1.certificate.checkedTamagawaRows.map (·.value)) = [1] :=
   by
   decide +kernel
 
 example :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (TypeIVNonsplit50a1.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 1 := by
-  let fact := TypeIVNonsplit50a1.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
+  let fact := TypeIVNonsplit50a1.certificate.checkedTamagawaRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 1 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -271,14 +271,14 @@ example :
 certify_ec TypeIVAbsent from_json_string
   r#"{"ainvs":[1,0,1,-1,-2],"prime":5,"tamagawa_number":3}"#
 
-example : TypeIVAbsent.certificate.tamagawaNumbers.checkedPrimeRows.isEmpty = true :=
+example : TypeIVAbsent.certificate.checkedTamagawaRows.isEmpty = true :=
   by decide +kernel
 
 /- Type II fixture: exact coefficients and local rows are projected from the
 pinned John Cremona ecdata source record for 107200.dh1. -/
 certify_ec TypeII107200 from_json "fixtures/lmfdb/107200.dh1-tamagawa.json"
 
-example : (TypeII107200.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [1] := by
+example : (TypeII107200.certificate.checkedTamagawaRows.map (·.value)) = [1] := by
   decide +kernel
 
 certify_ec TypeIIAlternative from
@@ -287,13 +287,13 @@ certify_ec TypeIIAlternative from
       prime := 5, tamagawaNumber := some 1
       tamagawaTypeIIShift := some ⟨7, 0, 0⟩ }] }
 
-example : (TypeIIAlternative.certificate.tamagawaNumbers.checkedPrimeRows.map (·.value)) = [1] := by
+example : (TypeIIAlternative.certificate.checkedTamagawaRows.map (·.value)) = [1] := by
   decide +kernel
 
 certify_ec TypeIIAbsent from_json_string
   r#"{"ainvs":[0,-1,0,-53,-133],"prime":5,"tamagawa_number":1}"#
 
-example : TypeIIAbsent.certificate.tamagawaNumbers.checkedPrimeRows.isEmpty = true :=
+example : TypeIIAbsent.certificate.checkedTamagawaRows.isEmpty = true :=
   by decide +kernel
 
 certify_ec OtherAdditive98a5 from_json_string
@@ -302,7 +302,7 @@ certify_ec OtherAdditive98a5 from_json_string
       "j_denominator_valuation":1,"reduction_type":0,"kodaira_symbol":-5,
       "tamagawa_number":2}"#
 
-example : OtherAdditive98a5.certificate.tamagawaNumbers.checkedPrimeRows.isEmpty = true := by
+example : OtherAdditive98a5.certificate.checkedTamagawaRows.isEmpty = true := by
   decide +kernel
 
 /--
@@ -934,11 +934,11 @@ example : BoundedTorsion.certificate.torsionOrder.isNone = true := rfl
 example : TrivialTorsion.certificate.torsionOrder.map TorsionOrderFact.n = some 1 := rfl
 
 
-example : GoodTamagawa.certificate.tamagawaNumbers.checkedPrimeRows.map LocalTamagawaFact.value =
+example : GoodTamagawa.certificate.checkedTamagawaRows.map LocalTamagawaFact.value =
     [1] :=
   by decide +kernel
 
-example : TamagawaOutsideScope.certificate.tamagawaNumbers.checkedPrimeRows.length = 0 :=
+example : TamagawaOutsideScope.certificate.checkedTamagawaRows.length = 0 :=
   by decide +kernel
 
 example : (KodairaAdditive.certificate.kodairaSymbols.checkedPrimeRows.map LocalKodairaFact.index) =

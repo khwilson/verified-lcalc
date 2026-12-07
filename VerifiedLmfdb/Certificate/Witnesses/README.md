@@ -44,7 +44,11 @@ build. The row goes in `EllipticWitness.localInvariants`.
 [`LocalReductionClaim.checkTamagawa` and `tamagawa_correct`](../../Verification/StoredInvariants.lean)
 check it and prove the supported equality. [`checkedTamagawaFacts`](../../Verification/Support/Arithmetic.lean)
 keeps the checked rows as
-`Name.certificate.tamagawaNumbers` with individually checked rows.
+`Name.certificate.localTamagawaRows` with individually checked rows. The terminal Tate
+route additionally verifies a rational change, prime-integral coefficients, and the residue
+polynomial evidence for every supplied Kodaira family. With a checked bad-prime roster,
+`Name.certificate.tamagawaNumbers` exposes the complete canonical Kodaira and Tamagawa claims.
+Use `Name.certificate.checkedTamagawaRows` for the intrinsic factors from either route.
 Each [`LocalTamagawaFact.correct`](../Facts.lean) proves equality
 with TauCeti's `tamagawaNumberAt` at that row's prime. The tame type III
 route also takes the optional `LocalReductionClaim.tamagawaTypeIIIShift`.

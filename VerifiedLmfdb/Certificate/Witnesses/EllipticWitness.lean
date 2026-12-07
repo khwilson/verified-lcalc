@@ -6,6 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Certificate.Witnesses.InputData
+public import VerifiedLmfdb.Certificate.Witnesses.Tamagawa
 
 /-! # The input record for certify_ec
 
@@ -233,6 +234,8 @@ structure EllipticWitness where
   squarefreeDiscriminant : Option Bool := none
   /-- Local reduction claims at the supplied primes. -/
   localInvariants : Option (List LocalReductionClaim) := none
+  /-- Proposed terminal equations for canonical Kodaira and Tamagawa numbers. -/
+  terminalTamagawa : Option (List LocalTamagawaWitness) := none
   /-- Reduction evidence bounding the order of the full rational torsion subgroup. -/
   torsionBound : Option TorsionBoundWitness := none
   /-- Reported order of the radical of the rational torsion pairing. -/

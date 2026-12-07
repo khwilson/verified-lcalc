@@ -327,6 +327,7 @@ def certifyFields (name : Name) (input : TSyntax `term)
   certifyPointFields name independence
   certifyLocalData base
   certifyStoredInvariants base (← certifyProofAttachment base proofs)
+  certifyTerminalTamagawa base
   certifyTamagawaProduct base
   certifyIsogenyEdge base isogeny
   certifyIsogenyClass base

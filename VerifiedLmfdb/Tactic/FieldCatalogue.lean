@@ -96,6 +96,19 @@ private def localRow (field : String) (claim check : Name)
     (checkedPath [field] [vl[`EllipticWitness.localInvariants], claim] check
       output scope prerequisites verify) "local_invariants"⟩
 
+private def terminalTamagawaPaths (field : String) (claim proof : Name) : List Path :=
+  [checkedPath ["terminal_tamagawa", field] [vl[`EllipticWitness.terminalTamagawa], claim]
+    `terminal_tamagawa_complete
+    [vl[`EllipticCertificate.tamagawaNumbers], vl[`TamagawaNumberFact.correct], proof]
+    "Canonical symbol and intrinsic Tamagawa number from a rational terminal model at every bad prime."
+    [vl[`EllipticCertificate.badReduction]] vl[`Certification.verifyLocalTamagawaNumbers]
+    (some `tamagawa_number_fact) (primaryChecker := false),
+   checkedPath ["terminal_tamagawa", field] [vl[`EllipticWitness.terminalTamagawa], claim]
+    `terminal_tamagawa_valid
+    [vl[`EllipticCertificate.localTamagawaRows], vl[`LocalTamagawaRows.terminal], proof]
+    "Individually checked terminal model and local equalities without a complete bad-prime roster."
+    [] vl[`Certification.verifyLocalTamagawaNumber] (primaryChecker := false)]
+
 private def padicRow (field : String) (claim : List Name) (output : List Name)
     (scope : String) : Route :=
   ⟨["padic"], field, aliases
@@ -491,7 +504,7 @@ private def stored : List Route :=
       [vl[`EllipticCertificate.tamagawaProduct], vl[`TamagawaProductFact.correct]]
       "Exact product of intrinsic finite-local Tamagawa factors."
       [vl[`IntegralCurveProofs.tamagawaProduct], vl[`EllipticCertificate.badReduction],
-        vl[`EllipticCertificate.tamagawaNumbers]]
+        vl[`EllipticCertificate.tamagawaNumbers], vl[`EllipticCertificate.localTamagawaRows]]
       (verify := vl[`CertifyEC.certifyTamagawaProduct]) (fact := some `tamagawa_product_fact),
     flat ["mwbsd"] "torsion_generators" vl[`EllipticWitness.torsionGeneratorCoordinates]
       `torsion_generators.points_on_curve
@@ -571,22 +584,28 @@ private def stored : List Route :=
       "Prime exponent in the checked arithmetic realization's level."
       [vl[`EllipticWitness.minimality], vl[`EllipticWitness.localData],
       vl[`EllipticWitness.conductor]] vl[`Certification.factorization_of_prime_exponent_check],
-    localRow "kodaira_symbol" vl[`LocalReductionClaim.kodairaSymbol] `kodaira_symbols
-      [vl[`EllipticCertificate.kodairaSymbols], vl[`LocalKodairaFact.correct]]
-      "Exact good and multiplicative codes. Additive codes exclude all multiplicative symbols only."
-      [vl[`EllipticWitness.minimality]] vl[`LocalReductionClaim.kodaira_correct],
+    ⟨["localdata"], "kodaira_symbol", (localRow "kodaira_symbol"
+        vl[`LocalReductionClaim.kodairaSymbol] `kodaira_symbols
+        [vl[`EllipticCertificate.kodairaSymbols], vl[`LocalKodairaFact.correct]]
+        "Exact good and multiplicative codes. Additive codes exclude all multiplicative symbols only."
+        [vl[`EllipticWitness.minimality]] vl[`LocalReductionClaim.kodaira_correct]).paths ++
+      terminalTamagawaPaths "kodaira_symbol" vl[`LocalTamagawaWitness.symbol]
+        vl[`LocalTamagawaNumberFact.kodaira_eq]⟩,
     ⟨["localdata"], "tamagawa_number", aliases
       (checkedPath ["tamagawa_number"]
         [vl[`EllipticWitness.localInvariants], vl[`LocalReductionClaim.tamagawaNumber],
           vl[`LocalReductionClaim.tamagawaTypeIIShift],
           vl[`LocalReductionClaim.tamagawaTypeIIIShift],
           vl[`LocalReductionClaim.tamagawaTypeIVEvidence]]
-        `tamagawa_numbers [vl[`EllipticCertificate.tamagawaNumbers], vl[`LocalTamagawaFact.correct]]
+        `tamagawa_numbers [vl[`EllipticCertificate.localTamagawaRows],
+          vl[`LocalTamagawaRows.factors], vl[`LocalTamagawaFact.correct]]
         ("Exact intrinsic factor at good, I₁, I₂, and submitted tame II, III, or IV " ++
           "terminal models. Type II/III/IV evidence supplies an exact unit-scale change; " ++
           "type IV also supplies a residue root or nonsplit Euler value. The verifier does " ++
           "no normalization or residue search.") []
-        vl[`LocalReductionClaim.tamagawa_correct]) "local_invariants"⟩,
+        vl[`LocalReductionClaim.tamagawa_correct]) "local_invariants" ++
+      terminalTamagawaPaths "tamagawa_number" vl[`LocalTamagawaWitness.value]
+        vl[`LocalTamagawaNumberFact.tamagawa_eq]⟩,
     localRow "root_number" vl[`LocalReductionClaim.rootNumber] `local_root_numbers
       [vl[`EllipticCertificate.localRootNumbers],
         vl[`LocalRootNumberFact.correct]]

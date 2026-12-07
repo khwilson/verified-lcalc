@@ -247,6 +247,7 @@ lean_lib RegressionTests where
     .one `consumers.ModTwoImage,
     .one `consumers.MordellWeilRank,
     .one `consumers.MordellWeilSaturation,
+    .one `consumers.TamagawaTerminal,
     .one `consumers.NumericalPrimitives,
     .one `consumers.PeriodGeometry,
     .one `consumers.OneRootRealPeriod,

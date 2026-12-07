@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicGeometry.EllipticCurve.TateAlgorithm.Reduction.Cu
 import TauCeti.AlgebraicGeometry.EllipticCurve.TateAlgorithm.LocalIndex
 import TauCeti.NumberTheory.LocalField.Henselian
 import TauCeti.RingTheory.DedekindDomain.AdicCompletionExtension
-import TauCeti.RingTheory.DedekindDomain.AdicValuation.Localization
+public import TauCeti.RingTheory.DedekindDomain.AdicValuation.Localization
 import TauCeti.Data.Nat.Prime.IntCast
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.Data.ZMod.Basic
@@ -67,14 +67,17 @@ private theorem rationalLocalRing_maximalIdeal (p : ℕ) [Fact p.Prime] :
       congrArg (Ideal.map f) (rationalPlace_asIdeal_span p)
     _ = _ := by rw [Ideal.map_span, Set.image_singleton, map_natCast]
 
+/-- The rational prime is a uniformizer of its rational local ring. -/
+theorem rationalLocalRing_irreducible_natCast (p : ℕ) [Fact p.Prime] :
+    Irreducible (p : RationalLocalRing p) :=
+  (IsDiscreteValuationRing.irreducible_iff_uniformizer _).mpr (rationalLocalRing_maximalIdeal p)
+
 private theorem rationalCompletion_irreducible_natCast (p : ℕ) [Fact p.Prime] :
     Irreducible (p : (rationalPlace p).adicCompletionIntegers ℚ) := by
   let v := rationalPlace p
-  have hloc : Irreducible (p : RationalLocalRing p) :=
-    (IsDiscreteValuationRing.irreducible_iff_uniformizer _).mpr
-      (rationalLocalRing_maximalIdeal p)
   simpa only [map_natCast] using
-    (v.irreducible_localizationToCompletionIntegers_iff (K := ℚ)).mpr hloc
+    (v.irreducible_localizationToCompletionIntegers_iff (K := ℚ)).mpr
+      (rationalLocalRing_irreducible_natCast p)
 
 /-- At a rational prime, an integer prime to the residue characteristic
 has normalized valuation one in the completion. -/
@@ -199,24 +202,37 @@ theorem tamagawaNumberAt_eq_one_of_valuation_I_one (e : WeierstrassCurve ℤ)
 
 end Place
 
-/-- A supplied integral change whose image in the completed local integers is
-a Tate terminal equation computes its local index on the original curve.
-This is the shared model-to-completion transport used by the additive cases. -/
-private theorem tamagawaNumberAt_eq_tateLocalIndex_of_terminal
-    (e : WeierstrassCurve ℤ) (p : ℕ) [Fact p.Prime]
-    [(e.baseChange ℚ).IsElliptic] (D : WeierstrassCurve.VariableChange ℤ)
-    (symbol : TauCeti.ReductionSymbol)
-    (hterminal : (D • e).IsTateTerminal (p : ℤ) symbol) :
-    (e.baseChange ℚ).tamagawaNumberAt (rationalPlace p) =
-      ((D • e).map
-        (algebraMap ℤ ((rationalPlace p).adicCompletionIntegers ℚ))).tateLocalIndex
-          (p : (rationalPlace p).adicCompletionIntegers ℚ) symbol := by
+/-- The rational-local completion map reflects the stopping conditions of Tate's algorithm. -/
+theorem isTateTerminal_map_completion_iff (p : ℕ) [Fact p.Prime]
+    (model : WeierstrassCurve (RationalLocalRing p)) (symbol : TauCeti.ReductionSymbol) :
+    (model.map ((rationalPlace p).localizationToCompletionIntegers (K := ℚ))).IsTateTerminal
+        (p : (rationalPlace p).adicCompletionIntegers ℚ) symbol ↔
+      model.IsTateTerminal (p : RationalLocalRing p) symbol := by
+  let v := rationalPlace p
+  let f := v.localizationToCompletionIntegers (K := ℚ)
+  have hdvd (n : ℕ) (x : RationalLocalRing p) :
+      f (p : RationalLocalRing p) ^ n ∣ f x ↔ (p : RationalLocalRing p) ^ n ∣ x := by
+    rw [← map_pow]
+    exact v.localizationToCompletionIntegers_dvd_iff (K := ℚ)
+  simpa only [map_natCast] using (isTateTerminal_map_iff f hdvd (W := model) (s := symbol))
+
+/-- A rational change to a terminal equation over the rational local ring computes the
+intrinsic Tamagawa number after mapping the equation to the completed local integers. -/
+theorem tamagawaNumberAt_eq_tateLocalIndex_of_local_terminal
+    (e : WeierstrassCurve ℚ) [e.IsElliptic] (p : ℕ) [Fact p.Prime]
+    (D : WeierstrassCurve.VariableChange ℚ) (model : WeierstrassCurve (RationalLocalRing p))
+    (hchange : D • e = model.baseChange ℚ) (symbol : TauCeti.ReductionSymbol)
+    (hterminal : model.IsTateTerminal (p : RationalLocalRing p) symbol) :
+    e.tamagawaNumberAt (rationalPlace p) =
+      (model.map ((rationalPlace p).localizationToCompletionIntegers (K := ℚ))).tateLocalIndex
+        (p : (rationalPlace p).adicCompletionIntegers ℚ) symbol := by
   let v := rationalPlace p
   let F := v.adicCompletion ℚ
   let V : Valuation F (WithZero (Multiplicative ℤ)) := Valued.v
   let S := V.valuationSubring
-  let C := (D • e).map (algebraMap ℤ S)
-  let W := (e.baseChange ℚ).baseChange F
+  let f : RationalLocalRing p →+* S := v.localizationToCompletionIntegers (K := ℚ)
+  let C : WeierstrassCurve S := model.map f
+  let W := e.baseChange F
   let : IsAdicComplete (IsLocalRing.maximalIdeal S) S :=
     (v.isAdic_maximalIdeal_adicCompletionIntegers (K := ℚ)).isAdicComplete_iff.mpr
       ⟨inferInstance, inferInstance⟩
@@ -230,33 +246,61 @@ private theorem tamagawaNumberAt_eq_tateLocalIndex_of_terminal
   have hϖ : Irreducible (p : S) := rationalCompletion_irreducible_natCast p
   have hspan : IsLocalRing.maximalIdeal S = Ideal.span {(p : S)} :=
     (IsDiscreteValuationRing.irreducible_iff_uniformizer (p : S)).mp hϖ
-  have hterminalC : C.IsTateTerminal (p : S) symbol := by
-    let f := Int.castRingHom S
-    have hdvd := (Fact.out : p.Prime).pow_dvd_intCast_iff
-      (.of_ne_zero hϖ.ne_zero) hϖ.not_isUnit
-    change ((D • e).map f).IsTateTerminal (p : S) symbol
-    rw [← map_natCast f p,
-      isTateTerminal_map_iff _ fun n x => by simpa [f] using hdvd n x]
-    exact hterminal
+  have hterminalC : C.IsTateTerminal (p : S) symbol :=
+    (isTateTerminal_map_completion_iff p model symbol).mpr hterminal
   have hD : (D.baseChange F) • W = C.baseChange F := by
-    have hw : W = e.baseChange F := by
-      change e.map ((algebraMap ℚ F).comp (algebraMap ℤ ℚ)) = e.map (algebraMap ℤ F)
-      exact congrArg e.map (IsScalarTower.algebraMap_eq ℤ ℚ F).symm
-    calc
-      (D.baseChange F) • W = (D.baseChange F) • e.baseChange F := by rw [hw]
-      _ = (D • e).baseChange F := baseChange_smul_baseChange F D e
-      _ = C.baseChange F := by
-        change (D • e).map (algebraMap ℤ F) =
-          ((D • e).map (algebraMap ℤ S)).map (algebraMap S F)
-        rw [WeierstrassCurve.map_map]
-        exact congrArg (D • e).map (IsScalarTower.algebraMap_eq ℤ S F)
-  let : (C.baseChange F).IsElliptic := hD ▸ inferInstanceAs ((D.baseChange F) • W).IsElliptic
+    rw [baseChange_smul_baseChange F, hchange]
+    change (model.map (algebraMap (RationalLocalRing p) ℚ)).map (algebraMap ℚ F) =
+      (model.map f).map (algebraMap S F)
+    rw [WeierstrassCurve.map_map, WeierstrassCurve.map_map]
+    have hmap := (v.algebraMap_comp_localizationToCompletionIntegers (K := ℚ)).symm
+    refine congrArg model.map (Eq.trans ?_ hmap)
+    exact congrArg (fun g : ℚ →+* F => g.comp (algebraMap (RationalLocalRing p) ℚ))
+      (Subsingleton.elim _ _)
+  let : (C.baseChange F).IsElliptic :=
+    hD ▸ inferInstanceAs ((D.baseChange F) • W).IsElliptic
   have hlocal := (C.baseChange F).tamagawaNumber_eq_tateLocalIndex V hspan
     (by simpa only [integralModel_baseChange_self] using hterminalC)
   rw [tamagawaNumberAt_adicValued]
   change W.tamagawaNumber V = C.tateLocalIndex (p : S) symbol
   rw [← W.tamagawaNumber_smul V (D.baseChange F), hD, hlocal,
     integralModel_baseChange_self]
+
+/-- A supplied integer terminal equation suffices for the shared rational-local transport. -/
+private theorem tamagawaNumberAt_eq_tateLocalIndex_of_terminal
+    (e : WeierstrassCurve ℤ) (p : ℕ) [Fact p.Prime]
+    [(e.baseChange ℚ).IsElliptic] (D : WeierstrassCurve.VariableChange ℤ)
+    (symbol : TauCeti.ReductionSymbol)
+    (hterminal : (D • e).IsTateTerminal (p : ℤ) symbol) :
+    (e.baseChange ℚ).tamagawaNumberAt (rationalPlace p) =
+      ((D • e).map
+        (algebraMap ℤ ((rationalPlace p).adicCompletionIntegers ℚ))).tateLocalIndex
+          (p : (rationalPlace p).adicCompletionIntegers ℚ) symbol := by
+  let v := rationalPlace p
+  let A := RationalLocalRing p
+  let f := v.localizationToCompletionIntegers (K := ℚ)
+  let C := (D • e).baseChange A
+  have hD : (D.baseChange ℚ) • (e.baseChange ℚ) = C.baseChange ℚ := by
+    rw [baseChange_smul_baseChange ℚ]
+    change (D • e).map (algebraMap ℤ ℚ) =
+      ((D • e).map (algebraMap ℤ A)).map (algebraMap A ℚ)
+    rw [WeierstrassCurve.map_map]
+    exact congrArg (D • e).map (Subsingleton.elim _ _)
+  have hterminalC : C.IsTateTerminal (p : A) symbol := by
+    let g := Int.castRingHom A
+    have hϖ := rationalLocalRing_irreducible_natCast p
+    have hdvd := (Fact.out : p.Prime).pow_dvd_intCast_iff
+      (.of_ne_zero hϖ.ne_zero) hϖ.not_isUnit
+    have hc : C = (D • e).map g := congrArg (D • e).map (Subsingleton.elim _ _)
+    rw [hc, ← map_natCast g p, isTateTerminal_map_iff g
+      (fun n x => by simpa [g] using hdvd n x)]
+    exact hterminal
+  have hcomp : C.map f = (D • e).map (algebraMap ℤ (v.adicCompletionIntegers ℚ)) := by
+    rw [show C = (D • e).map (algebraMap ℤ A) from rfl, WeierstrassCurve.map_map]
+    congr 1
+    exact Subsingleton.elim _ _
+  rw [← hcomp]
+  exact tamagawaNumberAt_eq_tateLocalIndex_of_local_terminal _ p _ C hD symbol hterminalC
 
 /-- A supplied tame type II terminal change gives the intrinsic factor one.
 The displayed scale-one change is checked exactly; this theorem discovers no

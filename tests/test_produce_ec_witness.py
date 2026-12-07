@@ -710,7 +710,7 @@ example :
   convert Produced.abc_quality using 1 <;> norm_num [Produced.claimed_abc_quality]
 example : (Produced.curve.baseChange ℚ).toAffine.Equation 0 2 :=
   Produced.generators.points_on_curve 0 2 (by decide +kernel)
-example : (Produced.certificate.tamagawaNumbers.checkedPrimeRows.map fun f => ((f.prime : ℕ), f.value)) =
+example : (Produced.certificate.checkedTamagawaRows.map fun f => ((f.prime : ℕ), f.value)) =
     [(7, 1)] := by decide +kernel
 example : (Produced.certificate.analyticRank.map (·.val)) = some 1 := rfl
 example : (Produced.certificate.rank.bind RankFact.exactRank).isNone = true := rfl
