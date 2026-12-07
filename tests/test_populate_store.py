@@ -1,6 +1,7 @@
 """Staging and resumption use the committed verifier identity."""
 
 import json
+import os
 import sqlite3
 import subprocess
 from collections.abc import Generator
@@ -9,12 +10,79 @@ from pathlib import Path
 
 import pytest
 
-from verified_lmfdb.bench.witness_pipeline import Candidate, Curve
+from verified_lmfdb.bench.witness_pipeline import SKIPPED_PROJECTION, Candidate, Curve
 from verified_lmfdb.produce import populate_store
 from verified_lmfdb.produce.knowl import Status
 from verified_lmfdb.produce.store import digest
 
 ROW = (0, "11.a1", 11, "[0,-1,1,-10,-20]", 0, '{"analytic_rank":0}')
+
+
+@pytest.mark.skipif(
+    os.environ.get("VERIFIED_LMFDB_PRODUCER_LEAN") != "1", reason="Lean CI only"
+)
+def test_mixed_lean_replay_keeps_the_original_failure_and_continues(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rejected, accepted = "bad", "good"
+    equation = [0, 1, 0, 0, 4]
+    payloads = {
+        label: json.dumps({"ainvs": equation, "jinv": j})
+        for label, j in ((rejected, [1, 1]), (accepted, [-4, 7]))
+    }
+    rows = [
+        (ordinal, label, 112, json.dumps(equation), None, "{}")
+        for ordinal, label in enumerate(payloads)
+    ]
+
+    def generate(curve: Curve, path: Path, *_args: object) -> Candidate:
+        path.write_text(payloads[curve.label], encoding="utf-8")
+        checks = {"ec.j_invariant": "c.jInvariant.isSome"}
+        if curve.label == rejected:
+            checks["missing"] = "projectionBodyMustNotElaborate"
+        else:
+            checks["ec.regulator"] = "c.regulator.isSome"
+        return Candidate(curve.label, path, 0, checks, {}, {})
+
+    monkeypatch.setattr(populate_store, "generate", generate)
+    verifier = {
+        "verifier_revision": populate_store.revision(populate_store.ROOT),
+        "dependencies": populate_store.pinned_dependencies(populate_store.ROOT),
+    }
+    with closing(sqlite3.connect(":memory:")) as db:
+        populate_store.seed(db, {"verifier": verifier}, rows)
+        with db:
+            db.executemany(
+                """UPDATE lmfdb_curves_v1 SET status = 'generated', witness_json = ?,
+                witness_sha256 = ? WHERE label = ?""",
+                [
+                    (data, digest(data.encode()), label)
+                    for label, data in payloads.items()
+                ],
+            )
+        populate_store.replay(db, rows, tmp_path, None, ValueError, 2, verifier)
+        states = db.execute(
+            "SELECT label, status, command_error FROM lmfdb_curves_v1 ORDER BY ordinal"
+        ).fetchall()
+        assert states[0][:2] == (rejected, "rejected")
+        assert "j_invariant" in states[0][2]
+        assert states[1] == (accepted, "partial", None)
+        outcomes = dict(
+            ((label, knowl), status)
+            for label, knowl, status in db.execute(
+                "SELECT label, knowl, status FROM lmfdb_knowl_results_v1"
+            )
+        )
+        assert outcomes == {
+            (rejected, "ec.j_invariant"): Status.REJECTED_BY_CHECKER,
+            (rejected, "missing"): Status.REJECTED_BY_CHECKER,
+            (accepted, "ec.j_invariant"): Status.VERIFIED,
+            (accepted, "ec.regulator"): Status.REJECTED_BY_CHECKER,
+        }
+
+    log = (tmp_path / "batch-0.log").read_text(encoding="utf-8")
+    assert log.count(SKIPPED_PROJECTION) == 2
+    assert "projectionBodyMustNotElaborate" not in log
 
 
 def test_staging_and_resume_do_not_require_hydration(
