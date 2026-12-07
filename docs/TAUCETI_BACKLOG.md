@@ -504,7 +504,11 @@ canonical height of any nontorsion rational point. A complementary target is
 a finite good-reduction quotient map killing the images of rational torsion
 and its `p`-multiples, with exact coordinate evaluation at submitted points.
 The project saturation verifier accepts both the resulting index multiple
-and the proved finite observations as prerequisites.
+and the proved finite observations as prerequisites. The finite proposal
+adapter only supplies matrices for existing observation proofs. The
+good-reduction bridge still needs a homomorphism on the rational torsion
+quotient, with a target killed by the obstruction prime and computable
+coordinates on the submitted points.
 [Pinned good reduction](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/IntegralReduction.lean)
 
 ## TC-20 — complex period area and Faltings ratio
