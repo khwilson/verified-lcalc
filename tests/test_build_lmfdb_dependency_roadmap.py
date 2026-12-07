@@ -65,6 +65,11 @@ def test_route_alternatives_and_layered_factor_chain_are_explicit() -> None:
     )
     assert "accepts a positive-rank regulator report" in positive_scope
     assert "emits no checked regulator fact" in positive_scope
+    assert any(
+        example["kind"] == "checked_basis_regulator"
+        and example["status"] == "checked_fixture_example"
+        for example in nodes["ec_curvedata.regulator"]["examples"]
+    )
     assert nodes["ec_curvedata.regulator"]["consumer"]["status"] in {
         "not_sampled",
         "partial",
@@ -91,7 +96,9 @@ def test_route_alternatives_and_layered_factor_chain_are_explicit() -> None:
         for edge in edges
     )
     zero_id = "ec_curvedata.regulator#route:rank-zero-exact"
-    positive_id = "ec_curvedata.regulator#route:positive-rank-report"
+    unchecked_id = "ec_curvedata.regulator#route:positive-rank-report"
+    positive_id = "ec_curvedata.regulator#route:positive-rank-checked"
+    assert not any(edge["to"] == unchecked_id for edge in edges)
     assert not any(edge["to"] == zero_id for edge in edges)
     assert sum(edge["to"] == positive_id for edge in edges) == 2
     assert any(
