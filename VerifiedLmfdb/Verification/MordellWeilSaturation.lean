@@ -94,6 +94,29 @@ theorem MordellWeilPrimeWitness.saturated {p : ℕ} (w : MordellWeilPrimeWitness
     rw [← Matrix.one_mulVec v, ← valid, ← Matrix.mulVec_mulVec, hzero, Matrix.mulVec_zero]
   exact fun i => (ZMod.intCast_zmod_eq_zero_iff_dvd (c i) p).mp (congrFun hv i)
 
+/-- Attach proposed matrices to the existing observation proofs and index prerequisites.
+The inputs prove coverage of every obstruction prime and equality with the proved
+observations. The proposed left inverses are still checked by the saturation verifier. -/
+def MordellWeilSaturationWitness.withFiniteMatrices
+    (source : MordellWeilSaturationWitness points)
+    (proposals : (p : (source.indexMultiple : ℕ).primeFactors) →
+      Option (Matrix (Fin (source.prime p).dimension) (Fin n) (ZMod p.val) ×
+        Matrix (Fin n) (Fin (source.prime p).dimension) (ZMod p.val)))
+    (covers : ∀ p, (proposals p).isSome)
+    (matchesImages : ∀ p, ((proposals p).get (covers p)).1 = (source.prime p).images) :
+    MordellWeilSaturationWitness points where
+  indexMultiple := source.indexMultiple
+  annihilates := source.annihilates
+  independent := source.independent
+  prime p :=
+    let row := (proposals p).get (covers p)
+    { source.prime p with
+      images := row.1
+      images_correct := fun i j => by
+        rw [matchesImages p]
+        exact (source.prime p).images_correct i j
+      leftInverse := row.2 }
+
 /-- Check the finite left inverses at all primes that can divide the index. -/
 def MordellWeilSaturationWitness.valid (w : MordellWeilSaturationWitness points) : Bool :=
   w.indexMultiple.val.primeFactorsList.attach.all fun p =>
