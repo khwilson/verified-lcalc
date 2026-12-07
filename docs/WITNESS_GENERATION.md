@@ -430,6 +430,17 @@ witness for the same point. Basis generation is opt-in. Select the basis route a
 well when the run should generate that witness. The same rule applies when
 requesting several knowls in bulk.
 
+`regulator.rank_one` uses `select_rank_one_regulator` to reuse a stored saturation
+witness and an enclosure for its exact affine generator. The caller supplies
+separate generation callbacks only for eligible prerequisite routes. If either
+witness is unavailable, this route reports `not_attempted` and identifies the
+missing prerequisite. The Python proposal supplies `regulator` and
+`regulator_evidence.error`. In Lean, `verifyRankOneRegulatorFromWitnesses` replays
+the saturation and height doubling evidence on the same `Fin 1` point family,
+then applies `neronTatePairing_self` and the determinant checker. Use the resulting
+Fact as `IntegralCurveProofs.regulator` with `certify_ec`. Compare catalogue values
+against the checked enclosure after replay.
+
 ### Python layout
 
 Mirror Lean's `Verification/` module layout in

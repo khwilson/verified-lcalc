@@ -8,6 +8,9 @@ module
 public import VerifiedLmfdb.Certificate.Facts
 -- The public checker reduces to this exact arithmetic during kernel replay.
 public import VerifiedLmfdb.Numerics.IntervalDeterminant
+-- The rank-one witness composition reduces both replay checkers in the kernel.
+public import VerifiedLmfdb.Verification.CanonicalHeight
+public import VerifiedLmfdb.Verification.MordellWeilSaturation
 import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
 
 /-! # Regulator verification from checked bases or rank zero -/
@@ -46,6 +49,34 @@ def verifyRegulator {W : WeierstrassCurve ℚ} [W.IsElliptic] {n : ℕ}
     exact .ok ⟨⟨reported, error, h.1, within, none⟩, h.1, within⟩
   else
     exact .error "Regulator report has a negative radius or does not contain the checked enclosure"
+
+/-- Check the rank-one regulator using the canonical-height enclosure of its exact basis point. -/
+def verifyRankOneRegulator {W : WeierstrassCurve ℚ} [W.IsElliptic]
+    {points : Fin 1 → W.toAffine.Point} (basis : MordellWeilBasisFact points)
+    (height : CanonicalHeightFact points) (reported error : ℚ) :
+    Except String (RegulatorFact W) := by
+  let lower := height.reported 0 - height.error 0
+  let upper := height.reported 0 + height.error 0
+  refine verifyRegulator basis (fun i j => ⟨(lower, upper), ?_⟩) reported error
+  have hi : i = 0 := Subsingleton.elim _ _
+  have hj : j = 0 := Subsingleton.elim _ _
+  rw [hi, hj, neronTatePairing_self]
+  obtain ⟨hlo, hhi⟩ := abs_le.mp (height.within_error 0)
+  change (lower : ℝ) ≤ (points 0).canonicalHeight ∧ (points 0).canonicalHeight ≤ (upper : ℝ)
+  simp only [lower, upper, Rat.cast_sub, Rat.cast_add]
+  exact ⟨by linarith, by linarith⟩
+
+/-- Replay a saved saturation witness and a height doubling trace on the same indexed generator,
+then check the rank-one regulator report. The returned Fact is suitable for `with_proofs`. -/
+noncomputable def verifyRankOneRegulatorFromWitnesses {curve : WeierstrassCurve ℤ}
+    [(curve.baseChange ℚ).IsElliptic] {points : Fin 1 → (curve.baseChange ℚ).toAffine.Point}
+    (saturation : MordellWeilSaturationWitness points) (trace : CanonicalHeightDoublingWitness)
+    (heightReported heightError reported error : ℚ) :
+    Except String (RegulatorFact (curve.baseChange ℚ)) := do
+  let basis ← verifyMordellWeilSaturation saturation
+  let height ← verifyCanonicalHeightDoubling points trace (fun _ => heightReported)
+    (fun _ => heightError)
+  verifyRankOneRegulator basis height reported error
 
 /-- Check that a regulator report with a nonnegative radius encloses one. -/
 def rankZeroRegulatorValid (reported error : ℚ) : Bool :=
