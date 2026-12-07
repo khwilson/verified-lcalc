@@ -58,27 +58,27 @@ proofs, including rejection of malformed rank, conductor and schema fields.
   | .error _ => pure ()
   | .ok _ => throw (IO.userError "Malformed decimal string was accepted")
   let exact := parse "{\"regulator\":{\"__RealLiteral__\":0,\"data\":\"1.0\",\"prec\":97}}"
-  match VerifiedLmfdb.CurveDataJson.regulatorClaim exact with
+  match VerifiedLmfdb.CurveDataJson.decimalEnclosureClaim exact "regulator" with
   | .ok (some claim) =>
     unless claim.reported == 1 && claim.error.isNone do
       throw (IO.userError "Exact rank-zero regulator claim was changed")
   | .ok none => throw (IO.userError "Regulator claim was dropped")
   | .error reason => throw (IO.userError reason)
   let bounded := parse "{\"regulator\":0.999,\"regulator_evidence\":{\"error\":0.001}}"
-  match VerifiedLmfdb.CurveDataJson.regulatorClaim bounded with
+  match VerifiedLmfdb.CurveDataJson.decimalEnclosureClaim bounded "regulator" with
   | .ok (some claim) =>
     unless claim.reported == 999 / 1000 && claim.error == some (1 / 1000) do
       throw (IO.userError "Decimal regulator enclosure changed value")
   | .ok none => throw (IO.userError "Bounded regulator claim was dropped")
   | .error reason => throw (IO.userError reason)
   let fractionBound := parse "{\"regulator\":1,\"regulator_evidence\":{\"error\":\"1/1000\"}}"
-  match VerifiedLmfdb.CurveDataJson.regulatorClaim fractionBound with
+  match VerifiedLmfdb.CurveDataJson.decimalEnclosureClaim fractionBound "regulator" with
   | .ok (some claim) =>
     unless claim.error == some (1 / 1000) do
       throw (IO.userError "Rational regulator error changed value")
   | .ok none => throw (IO.userError "Rational-error regulator claim was dropped")
   | .error reason => throw (IO.userError reason)
   let bad := parse "{\"regulator\":1,\"regulator_evidence\":{\"error\":-0.1}}"
-  match VerifiedLmfdb.CurveDataJson.regulatorClaim bad with
+  match VerifiedLmfdb.CurveDataJson.decimalEnclosureClaim bad "regulator" with
   | .error _ => pure ()
   | _ => throw (IO.userError "Negative regulator error was accepted")

@@ -168,7 +168,7 @@ structure EllipticWitness where
   /-- Exact doubling and height-gap evidence for the submitted canonical heights. -/
   canonicalHeightDoubling : Option CanonicalHeightDoublingWitness := none
   /-- Stored regulator value and any explicit error evidence. -/
-  regulator : Option RegulatorClaim := none
+  regulator : Option DecimalEnclosureClaim := none
   /-- Reported minimum degree of the modular parametrization. -/
   modularDegree : Option Nat := none
   /-- Reported positive factor of the Néron differential. -/

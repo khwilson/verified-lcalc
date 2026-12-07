@@ -13,7 +13,7 @@ public import VerifiedLmfdb.Upstream.WeierstrassInstances
 
 * `CatalogueMetadata` holds optional LMFDB and Cremona identifiers and the trace fingerprint
   supplied for an equation.
-* `AbcQualityClaim`, `IsogenyEdgeClaim`, and `RegulatorClaim` describe submitted abc
+* `AbcQualityClaim`, `IsogenyEdgeClaim`, and `DecimalEnclosureClaim` describe submitted abc
   approximations, directed isogeny degrees, and regulator values. `IntegralXSupport` proves
   coverage of all integral abscissae. `TorsionBoundWitness` proposes two good primes
   and a point-count gcd.
@@ -136,14 +136,6 @@ structure CanonicalHeightDoublingWitness where
   gap : CanonicalHeightGapWitness
   /-- One trace per submitted generator, in the original order. -/
   points : List CanonicalHeightDoublingRow
-  deriving Repr, DecidableEq
-
-/-- A stored regulator decimal and optional explicit absolute-error evidence. -/
-structure RegulatorClaim where
-  /-- Exact rational interpretation of the stored decimal. -/
-  reported : Rat
-  /-- Explicit absolute error bound; absence means an exact-value claim. -/
-  error : Option Rat := none
   deriving Repr, DecidableEq
 
 /-- One submitted p-adic ball for the regulator of the input equation. -/
