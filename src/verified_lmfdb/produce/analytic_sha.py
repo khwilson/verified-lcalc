@@ -4,13 +4,18 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import TypedDict
 
+from verified_lmfdb.produce.canonical_height import (
+    MAX_INTEGER_LENGTH,
+    rational_coordinate,
+)
 from verified_lmfdb.produce.discriminant import prime_factors
 from verified_lmfdb.produce.equation import Equation
 from verified_lmfdb.produce.numeric_recipe import (
     Interval,
-    encode_rat,
     multiply,
 )
+
+REPORT_PLACES = 15
 
 
 @dataclass(frozen=True)
@@ -88,10 +93,13 @@ class AnalyticShaWitness:
 
     def json_fields(self) -> AnalyticShaJSON:
         """Return just the report fields to replay with the original factor evidence."""
+        error = rational_coordinate(self.error)
+        if error is None:
+            raise ValueError("Analytic Sha radius exceeds the Lean rational limit")
         return {
             "sha": self.sha,
             "sha_an": self.sha_an,
-            "sha_an_evidence": {"error": encode_rat(self.error)},
+            "sha_an_evidence": {"error": error},
         }
 
 
@@ -156,14 +164,22 @@ def generate_analytic_sha_from_factors(
         (1 / den_hi, 1 / den_lo),
     )
     midpoint = (lo + hi) / 2
-    report = f"{midpoint:.15f}"
+    # Avoid rendering unbounded integers and check any sign or carry after rounding.
+    if abs(midpoint) >= 10 ** (MAX_INTEGER_LENGTH - REPORT_PLACES - 1):
+        return None
+    report = f"{midpoint:.{REPORT_PLACES}f}"
+    if len(report) > MAX_INTEGER_LENGTH:
+        return None
     center = Fraction(report)
+    error = max(center - lo, hi - center)
+    if rational_coordinate(error) is None:
+        return None
     return AnalyticShaWitness(
         leading.equation,
         leading.order,
         max(1, round(midpoint)),
         report if center else "0",
-        max(center - lo, hi - center),
+        error,
     )
 
 

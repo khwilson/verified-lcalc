@@ -63,6 +63,32 @@ def test_analytic_sha_proposes_outward_radius_from_checked_factors() -> None:
     )
 
 
+@pytest.mark.parametrize("digits", [505, 5000])
+def test_analytic_sha_omits_oversized_report_for_positive_denominator(
+    digits: int,
+) -> None:
+    period = replace(PERIOD, error=PERIOD.reported - Fraction(1, 10**digits))
+    assert period.bounds()[0] > 0
+    assert (
+        generate_analytic_sha_from_factors(
+            LEADING, TORSION, period, REGULATOR, TAMAGAWA
+        )
+        is None
+    )
+
+
+def test_analytic_sha_omits_oversized_exact_radius() -> None:
+    # The two independent denominators fit separately. Their quotient does not.
+    leading = replace(LEADING, error=Fraction(1, 10**4200))
+    period = replace(PERIOD, error=Fraction(1, 10**4200 + 1))
+    assert (
+        generate_analytic_sha_from_factors(
+            leading, TORSION, period, REGULATOR, TAMAGAWA
+        )
+        is None
+    )
+
+
 def test_exact_replay_matches_the_attachment_and_uses_recentered_radius() -> None:
     witness = generate_analytic_sha_from_factors(
         replace(LEADING, reported=9 * PERIOD.reported / TORSION.value**2),
