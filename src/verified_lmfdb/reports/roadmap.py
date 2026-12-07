@@ -508,6 +508,14 @@ def field_node(
                 "declarations": ["MordellWeilRank.RankOneRegulator"],
                 "scope": "The command accepts a positive-rank regulator report, but emits no checked regulator fact because this route lacks a saturated basis and canonical-height pairing enclosure.",
             },
+            {
+                "id": "ec_curvedata.regulator#positive-rank-checked",
+                "kind": "checked_basis_regulator",
+                "status": "checked_fixture_example",
+                "source": {"path": "tests/consumers/Regulator.lean", "line": 26},
+                "declarations": ["importedRegulatorEnclosure"],
+                "scope": "The rank-one fixture uses the checked saturated basis and proved Gram enclosure to certify the intrinsic regulator.",
+            },
         ]
         routes.extend(examples)
     actual_lean: list[dict[str, Any]] = []
@@ -778,23 +786,30 @@ def build_graph() -> dict[str, Any]:
                 "kind": "positive_rank_regulator",
                 "label": "Positive-rank report-only route",
             },
+            {
+                "id": "ec_curvedata.regulator#route:positive-rank-checked",
+                "node_type": "route_example",
+                "field_id": "ec_curvedata.regulator",
+                "kind": "checked_basis_regulator",
+                "label": "Regulator from checked basis and Gram enclosure",
+            },
         ]
     )
     nodes.extend(
         [
             {
                 "id": "component:mordell-weil-basis-saturation",
-                "node_type": "missing_component",
+                "node_type": "proof_component",
                 "field_id": "ec_curvedata.regulator",
                 "label": "Saturated Mordell–Weil basis",
-                "status": "missing_checked_component",
+                "status": "typed_proof_prerequisite",
             },
             {
                 "id": "component:canonical-height-pairing-enclosure",
-                "node_type": "missing_component",
+                "node_type": "proof_component",
                 "field_id": "ec_curvedata.regulator",
                 "label": "Canonical height and pairing enclosure",
-                "status": "missing_checked_component",
+                "status": "typed_proof_prerequisite",
             },
         ]
     )
@@ -808,7 +823,7 @@ def build_graph() -> dict[str, Any]:
             },
             {
                 "from": "component:mordell-weil-basis-saturation",
-                "to": "ec_curvedata.regulator#route:positive-rank-report",
+                "to": "ec_curvedata.regulator#route:positive-rank-checked",
                 "kind": "positive_rank_regulator_prerequisite",
                 "reason": "A positive-rank regulator requires a saturated Mordell–Weil basis.",
             },
@@ -820,7 +835,7 @@ def build_graph() -> dict[str, Any]:
             },
             {
                 "from": "component:canonical-height-pairing-enclosure",
-                "to": "ec_curvedata.regulator#route:positive-rank-report",
+                "to": "ec_curvedata.regulator#route:positive-rank-checked",
                 "kind": "positive_rank_regulator_prerequisite",
                 "reason": "A positive-rank regulator requires a certified canonical-height pairing determinant.",
             },

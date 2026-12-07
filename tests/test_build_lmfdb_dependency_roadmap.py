@@ -65,6 +65,11 @@ def test_route_alternatives_and_layered_factor_chain_are_explicit() -> None:
     )
     assert "accepts a positive-rank regulator report" in positive_scope
     assert "emits no checked regulator fact" in positive_scope
+    assert any(
+        example["kind"] == "checked_basis_regulator"
+        and example["status"] == "checked_fixture_example"
+        for example in nodes["ec_curvedata.regulator"]["examples"]
+    )
     assert nodes["ec_curvedata.regulator"]["consumer"]["status"] in {
         "not_sampled",
         "partial",
@@ -91,7 +96,9 @@ def test_route_alternatives_and_layered_factor_chain_are_explicit() -> None:
         for edge in edges
     )
     zero_id = "ec_curvedata.regulator#route:rank-zero-exact"
-    positive_id = "ec_curvedata.regulator#route:positive-rank-report"
+    unchecked_id = "ec_curvedata.regulator#route:positive-rank-report"
+    positive_id = "ec_curvedata.regulator#route:positive-rank-checked"
+    assert not any(edge["to"] == unchecked_id for edge in edges)
     assert not any(edge["to"] == zero_id for edge in edges)
     assert sum(edge["to"] == positive_id for edge in edges) == 2
     assert any(
@@ -153,7 +160,8 @@ def test_stages_describe_routes_independently_of_native_sample_presence() -> Non
     regulator = nodes["ec_curvedata.regulator"]["stages"]
     assert regulator["roadmap"]["status"] == "specified"
     assert regulator["lean"]["status"] == "scoped_checker"
-    assert "rank is proved zero" in regulator["lean"]["scope"]
+    assert "exact algebraic rank zero" in regulator["lean"]["scope"]
+    assert "Mordell–Weil basis and proved Gram entries" in regulator["lean"]["scope"]
     assert regulator["lean"]["accepts_external_evidence"]
     assert regulator["lean"]["report_only_alternatives"]
     assert regulator["generator"]["status"] == "missing"
