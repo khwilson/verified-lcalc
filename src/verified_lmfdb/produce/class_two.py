@@ -16,6 +16,7 @@ from verified_lmfdb.produce.class_one import check_destinations, load_reference
 from verified_lmfdb.produce.discriminant import (
     Discriminant,
     MinimalityInconclusive,
+    PrattMinimality,
     prime_factors,
     require_minimality,
 )
@@ -131,18 +132,30 @@ def propose_abc(e: Equation) -> dict[str, Any]:
     }
 
 
-def propose_real_period(equation: Equation) -> dict[str, Any]:
-    """Propose the root bracket, period report and minimality proof input from the equation."""
-    if equation.discriminant == 0:
+def propose_real_period(
+    equation: Equation, staged_minimality: list[int] | PrattMinimality | None = None
+) -> dict[str, Any]:
+    """Propose the root bracket and period, reusing compatible minimality input."""
+    discriminant = equation.discriminant
+    if discriminant == 0:
         raise NotAttempted("singular_equation")
-    if abs(equation.discriminant) > FACTOR_LIMIT:
-        raise NotAttempted("minimality_factorization_budget")
-    factors = prime_factors(abs(equation.discriminant))
+    if staged_minimality is None:
+        if abs(discriminant) > FACTOR_LIMIT:
+            raise NotAttempted("minimality_factorization_budget")
+        factors = prime_factors(abs(discriminant))
+    else:
+        factors = (
+            staged_minimality
+            if isinstance(staged_minimality, list)
+            else staged_minimality["primes"]
+        )
+        if any(p < 2 for p in factors) or prod(factors) != abs(discriminant):
+            raise NotAttempted("incompatible_staged_minimality")
     try:
         require_minimality(equation, factors)
     except MinimalityInconclusive as error:
         raise NotAttempted(str(error)) from error
-    if equation.discriminant < 0:
+    if discriminant < 0:
         key, proposal = "real_period_one_root", propose_one_root_enclosure(equation)
     else:
         key, proposal = (
@@ -153,7 +166,7 @@ def propose_real_period(equation: Equation) -> dict[str, Any]:
         raise NotAttempted(f"{key}_inconclusive")
     bracket, report = proposal
     return {
-        "minimality": factors,
+        "minimality": factors if staged_minimality is None else staged_minimality,
         key: bracket,
         "real_period": report.reported,
         "real_period_evidence": {"error": encode_rat(report.error)},
@@ -258,6 +271,8 @@ def report_reference(
 
 def propose_curve(
     ainvs: tuple[int, ...],
+    *,
+    staged_minimality: list[int] | PrattMinimality | None = None,
 ) -> tuple[
     dict[str, dict[str, Any]],
     dict[str, dict[str, Any]],
@@ -277,7 +292,7 @@ def propose_curve(
     for knowls, propose in (
         ((RANK, SPECIAL), lambda: propose_analytic(list(ainvs))),
         ((ABC,), lambda: (propose_abc(e),)),
-        ((REAL_PERIOD,), lambda: (propose_real_period(e),)),
+        ((REAL_PERIOD,), lambda: (propose_real_period(e, staged_minimality),)),
     ):
         try:
             fragments = propose()

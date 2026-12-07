@@ -96,7 +96,9 @@ def generate(
         outcomes.update(finite.results)
         omitted_primes = finite.omitted_primes
 
-    numerical, omitted, _ = class_two.propose_curve(curve.ainvs)
+    numerical, omitted, _ = class_two.propose_curve(
+        curve.ainvs, staged_minimality=witness.get("minimality")
+    )
     outcomes.update(omitted)
     for knowl, fragment in numerical.items():
         if knowl == class_two.SPECIAL and class_two.RANK not in checks:
@@ -105,9 +107,6 @@ def generate(
                 "reason": "No compatible analytic rank proposal",
             }
             continue
-        if knowl == class_two.REAL_PERIOD and "minimality" in witness:
-            # Replay the existing same-curve minimality input before the period.
-            fragment = {**fragment, "minimality": witness["minimality"]}
         merged = witness.copy()
         try:
             class_one.merge_fields(merged, fragment)

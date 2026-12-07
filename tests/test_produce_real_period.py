@@ -11,6 +11,7 @@ import pytest
 
 from verified_lmfdb.bench import witness_pipeline
 from verified_lmfdb.produce import class_one, class_two, populate_store
+from verified_lmfdb.produce.discriminant import Discriminant
 from verified_lmfdb.produce.equation import Equation
 from verified_lmfdb.produce.knowl import Status
 from verified_lmfdb.produce.real_period import GlobalMinimalityFact
@@ -129,3 +130,33 @@ def test_equation_only_periods_replay_and_store_checked_enclosures(
             },
             [PERIOD],
         )
+
+
+def test_bulk_period_reuses_staged_minimality_above_factorization_budget(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ainvs = (0, 0, 0, 0, 1616615)
+    disc = Discriminant.propose(list(ainvs))
+    assert abs(disc.value) > class_two.FACTOR_LIMIT
+    with pytest.raises(class_two.NotAttempted, match="minimality_factorization_budget"):
+        class_two.propose_real_period(Equation(*ainvs))
+    with pytest.raises(class_two.NotAttempted, match="incompatible_staged_minimality"):
+        class_two.propose_real_period(Equation(*ainvs), disc.factors[1:])
+
+    finite = class_one.CurveRun()
+    finite.propose(class_one.MINIMAL, fields={"minimality": disc.factors})
+    monkeypatch.setattr(class_one, "propose", lambda *_args: finite)
+    candidate = witness_pipeline.generate(
+        witness_pipeline.Curve("large-discriminant", ainvs),
+        tmp_path / "witness.json",
+        None,
+        ValueError,
+    )
+    witness = json.loads(candidate.path.read_bytes())
+    assert candidate.checks.get(PERIOD)
+    assert witness["minimality"] == disc.factors
+    assert "real_period_one_root" in witness
+    if os.environ.get("VERIFIED_LMFDB_PRODUCER_LEAN") == "1":
+        witness_pipeline.validate([candidate], 0, tmp_path)
+        assert candidate.command_error is None
+        assert candidate.outcomes[PERIOD]["status"] == Status.VERIFIED
