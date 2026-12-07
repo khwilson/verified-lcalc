@@ -457,6 +457,32 @@ theorems only with that equality and radius. A wider valid attachment can
 still export the enclosure. The [17.a4 replay regression](../tests/test_produce_analytic_sha.py)
 exercises both cases.
 
+### Finite Mordell–Weil saturation
+
+`produce.mordell_weil_saturation` is an opt-in proposal API. Supply the
+ordered points and their checked `MwGeneratorsFact` reference, the positive
+index multiple and proofs of annihilation and independence, and the
+observation matrix at each prime divisor of that multiple. The generator
+returns rows of the form `(prime, images, left_inverse)`. Images have one
+column for each submitted point in order. A candidate's cache key includes
+the equation, exact ordered family, index multiple, prime, and identity of
+the proved observation. An observation reference must identify the same
+matrix across repeated calls.
+
+`propose_mordell_weil_saturation` retains candidate rows when a prime has a
+missing observation or insufficient rank. The complete generator returns
+`None` in either case. An index multiple of one needs no rows. Lean's
+`MordellWeilSaturationWitness.withFiniteMatrices` assembles the proposed
+matrices with the supplied prerequisites. The source witness can use zero
+placeholder inverses. Replay replaces them with the proposals and requires
+coverage at every obstruction prime and equality of the images with the
+proved observations.
+`certify_ec` checks the proposed inverses and the exact submitted point
+family before exporting the basis through `Name.certificate.mwGenerators`.
+A later consumer can import that typed fact directly when generation is
+disabled. The [rank-one replay test](../tests/test_produce_mordell_weil_saturation.py)
+shows how the numeric matrices reach the proof attachment.
+
 ### Planned CLI access
 
 Keep `verified-lmfdb produce knowl KNOWL INPUT --output PATH` for a single
