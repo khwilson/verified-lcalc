@@ -61,7 +61,8 @@ run_cmd do
       r#"{"ainvs":[0,0,0,-1,1],"regulator":"5"}"# with_proofs attachment))
     pure (← get).messages.hasErrors
   catch error =>
-    pure (((← error.toMessageData.toString).splitOn "WrongRadius.regulator_report_matches").length > 1)
+    let diagnostic ← error.toMessageData.toString
+    pure ((diagnostic.splitOn "WrongRadius.regulator_report_matches").length > 1)
   set { (← get) with messages }
   unless failed do throwError "An omitted radius must match zero"
   for suffix in [`curve, `certificate, `regulator_facts, `regulator_checked_enclosure] do
