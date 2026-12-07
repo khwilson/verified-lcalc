@@ -7,6 +7,7 @@ module
 
 public import VerifiedLmfdb.Verification.KnowlFacts
 public import VerifiedLmfdb.Verification.Support.Arithmetic
+public import VerifiedLmfdb.Verification.Tate.TamagawaWitness
 public import VerifiedLmfdb.Tactic.CertifyECCommon
 
 /-! # Assemble checked arithmetic fields
@@ -117,13 +118,52 @@ def badReductionFactsTerm (base : Name) : CommandElabM (TSyntax `term) := do
     `(BadReductionFact.ofChecked $minimality $badPrimes $numBadPrimes)
   else `(none)
 
-/-- Collect the intrinsic local factors that were individually checked. -/
-def tamagawaRowsTerm (base : Name) (curve : Ident) : CommandElabM (TSyntax `term) := do
+/-- Collect the intrinsic local factors from the specialized witnesses. -/
+private def specializedTamagawaRowsTerm (base : Name) (curve : Ident) :
+    CommandElabM (TSyntax `term) := do
   let env ← getEnv
   if env.contains (base ++ `tamagawa_numbers) then
     `(checkedTamagawaFacts $curve $(rootIdent (base ++ `claimed_local_invariants))
       $(rootIdent (base ++ `tamagawa_numbers)))
   else `([])
+
+/-- Verify the submitted terminal rows, and check a complete roster when the bad primes were
+supplied and proved. With no such roster the local equalities are still available. -/
+def certifyTerminalTamagawa (base : Name) : CommandElabM Unit := do
+  let some witness ← bindStored base `terminalTamagawa `terminal_tamagawa
+    (← `(List LocalTamagawaWitness)) | return
+  let curve := rootIdent (base ++ `curve)
+  let result := rootIdent (base ++ `terminal_tamagawa_result)
+  let valid := base ++ `terminal_tamagawa_valid
+  emit (← `(def $result : Except String (List (LocalTamagawaNumberFact $curve)) :=
+    Certification.verifyLocalTamagawaRows $witness))
+  checked valid (← `(($result).toOption.isSome = true)) (← `(by decide +kernel))
+  let rows := rootIdent (base ++ `terminal_tamagawa_rows)
+  emit (← `(def $rows : List (LocalTamagawaNumberFact $curve) :=
+    ($result).toOption.get $(rootIdent valid)))
+  auditAxioms rows.getId
+  if (← getEnv).contains (base ++ `bad_reduction_primes) then
+    let bad ← badReductionFactsTerm base
+    let result := rootIdent (base ++ `terminal_tamagawa_complete_result)
+    let valid := base ++ `terminal_tamagawa_complete
+    emit (← `(def $result : Except String (TamagawaNumberFact $curve) :=
+      Certification.completeLocalTamagawaRows (($bad).get (by decide +kernel)) $rows))
+    checked valid (← `(($result).toOption.isSome = true)) (← `(by decide +kernel))
+    let fact := rootIdent (base ++ `tamagawa_number_fact)
+    emit (← `(def $fact : TamagawaNumberFact $curve := ($result).toOption.get $(rootIdent valid)))
+    auditAxioms fact.getId
+
+/-- The available intrinsic local factors for the product checker. -/
+def tamagawaRowsTerm (base : Name) (curve : Ident) : CommandElabM (TSyntax `term) := do
+  let env ← getEnv
+  if env.contains (base ++ `tamagawa_number_fact) then
+    let fact := rootIdent (base ++ `tamagawa_number_fact)
+    return ← `(($fact).rows.map LocalTamagawaNumberFact.toLocalTamagawaFact)
+  let specialized ← specializedTamagawaRowsTerm base curve
+  if env.contains (base ++ `terminal_tamagawa_rows) then
+    let terminal := rootIdent (base ++ `terminal_tamagawa_rows)
+    `(Certification.mergeLocalTamagawaRows $terminal $specialized)
+  else pure specialized
 
 /-- Package verified values and their proofs without retaining unchecked local fields. -/
 def arithmeticFactsTerm (base : Name) (curve : Ident) :
@@ -132,7 +172,7 @@ def arithmeticFactsTerm (base : Name) (curve : Ident) :
   let env ← getEnv
   let badReduction ← badReductionFactsTerm base
   let minimalModel ← minimalModelFactsTerm base curve badReduction
-  let tamagawa ← tamagawaRowsTerm base curve
+  let tamagawa ← specializedTamagawaRowsTerm base curve
   let localData ← simpleArithmeticFact base `localData `local_data_valid
   let pgr ← if env.contains (base ++ `potential_good_reduction) then
     `(some (PotentialGoodReductionFact.ofDenominator (curve := $curve)
@@ -156,10 +196,18 @@ def arithmeticFactsTerm (base : Name) (curve : Ident) :
       $(rootIdent (base ++ `dirichlet_coefficients_value_valid))))
   else `(none)
   let modular ← modularFactsTerm base curve badReduction
-  let tamagawaFacts ←
-    `(PrimeRowsFact.ofRows (fun (row : LocalTamagawaFact $curve) => row.prime.val)
-      $tamagawa $badReduction)
-  pure <| #[(`tamagawaNumbers, tamagawaFacts), (`localTranscripts, localData),
+  let specialized ← `(PrimeRowsFact.ofRows (fun (row : LocalTamagawaFact $curve) => row.prime.val)
+    $tamagawa $badReduction)
+  let tamagawaFacts ← if env.contains (base ++ `tamagawa_number_fact) then
+    `(some $(rootIdent (base ++ `tamagawa_number_fact)))
+  else `(none)
+  let partialRows ← if env.contains (base ++ `terminal_tamagawa_rows) &&
+      !env.contains (base ++ `tamagawa_number_fact) then
+    `($(rootIdent (base ++ `terminal_tamagawa_rows)))
+  else `([])
+  let localTamagawa ← `(LocalTamagawaRows.ofRows (curve := $curve) $partialRows $specialized)
+  pure <| #[(`tamagawaNumbers, tamagawaFacts), (`localTamagawaRows, localTamagawa),
+    (`localTranscripts, localData),
     (`badReduction, badReduction),
     (`potentialGoodReduction, pgr), (`primeCoefficients, ap),
     (`dirichletCoefficients, an)] ++ minimalModel ++ modular

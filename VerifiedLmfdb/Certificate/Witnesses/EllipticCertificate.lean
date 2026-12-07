@@ -180,9 +180,10 @@ structure EllipticCertificate (curve : WeierstrassCurve ℤ)
   /-- Checked canonical Kodaira facts at the supplied primes. -/
   kodairaSymbols : Option (PrimeRowsFact curve (LocalKodairaFact curve)
     (fun row => row.prime.val)) := none
-  /-- Supplied and checked intrinsic local factors, independent of global minimality. -/
-  tamagawaNumbers : Option (PrimeRowsFact curve (LocalTamagawaFact curve)
-    (fun row => row.prime.val)) := none
+  /-- The complete checked Tamagawa and Kodaira rows over the proved bad-prime roster. -/
+  tamagawaNumbers : Option (TamagawaNumberFact curve) := none
+  /-- Independently checked local Tamagawa rows available without the complete canonical roster. -/
+  localTamagawaRows : Option (LocalTamagawaRows curve) := none
   /-- Validity of the supplied finite arithmetic transcripts. -/
   localTranscripts : Option (LocalTranscriptsFact curve) := none
   /-- Checked arithmetic local signs using the same shared finite transcript. -/

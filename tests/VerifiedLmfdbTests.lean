@@ -35,6 +35,7 @@ public import VerifiedLmfdbTests.Fixtures.Geometry
 public import VerifiedLmfdbTests.Fixtures.MordellWeilRank
 public import VerifiedLmfdbTests.Fixtures.MordellWeilSaturation
 public import VerifiedLmfdbTests.Fixtures.Regulator
+public import VerifiedLmfdbTests.Fixtures.TamagawaTerminal
 public import VerifiedLmfdbTests.Fixtures.NegativeSigns
 public import VerifiedLmfdbTests.Fixtures.RationalIndependence
 public import VerifiedLmfdbTests.Fixtures.NumericalQuartic

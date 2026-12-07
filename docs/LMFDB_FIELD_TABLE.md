@@ -94,8 +94,8 @@ Columns with no dedicated knowl use their table-qualified native names.
 | ec_localdata | `j_denominator_valuation` | [`ec.j_invariant_denominator_valuation`](https://www.lmfdb.org/knowledge/show/ec.j_invariant_denominator_valuation) | `E.certificate.jInvariantDenominatorValuation` |
 | ec_localdata | `reduction_type` | [`ec.q.reduction_type`](https://www.lmfdb.org/knowledge/show/ec.q.reduction_type) | `E.certificate.reductionType` |
 | ec_localdata | `conductor_valuation` | [`ec.conductor_valuation`](https://www.lmfdb.org/knowledge/show/ec.conductor_valuation) | `E.certificate.conductorValuation` |
-| ec_localdata | `kodaira_symbol` | [`ec.q.kodaira_symbol`](https://www.lmfdb.org/knowledge/show/ec.q.kodaira_symbol) | `E.certificate.kodairaSymbols` |
-| ec_localdata | `tamagawa_number` | [`ec.q.tamagawa_numbers`](https://www.lmfdb.org/knowledge/show/ec.q.tamagawa_numbers) | `E.certificate.tamagawaNumbers` |
+| ec_localdata | `kodaira_symbol` | [`ec.q.kodaira_symbol`](https://www.lmfdb.org/knowledge/show/ec.q.kodaira_symbol) | `E.certificate.kodairaSymbols`, `E.certificate.tamagawaNumbers`, `E.certificate.localTamagawaRows` |
+| ec_localdata | `tamagawa_number` | [`ec.q.tamagawa_numbers`](https://www.lmfdb.org/knowledge/show/ec.q.tamagawa_numbers) | `E.certificate.localTamagawaRows`, `E.certificate.tamagawaNumbers` |
 | ec_localdata | `root_number` | [`ec.local_root_number`](https://www.lmfdb.org/knowledge/show/ec.local_root_number) | `E.certificate.localRootNumbers` |
 | ec_padic | `lmfdb_iso` | [`ec.q.lmfdb_label`](https://www.lmfdb.org/knowledge/show/ec.q.lmfdb_label) | `E.certificate.storedPadicRegulator` |
 | ec_padic | `p` | — | `E.certificate.storedPadicRegulator` |

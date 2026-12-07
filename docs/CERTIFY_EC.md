@@ -90,6 +90,26 @@ full minimal period against the requested radius. The result is available as
 can still use a matching enclosure supplied through `with_proofs.realPeriod`.
 `produce ec-witness` proposes brackets from the equation for either case.
 
+### Terminal Tate evidence for local Tamagawa factors
+
+Supply `terminal_tamagawa` as a list of rows with `prime`, `tamagawa_number`,
+`kodaira_symbol` in PARI’s integer encoding, and the exact rational change of
+variables `u`, `r`, `s`, `t`. Lean checks that the changed model is integral
+at the given prime and satisfies the terminal conditions for that symbol.
+
+When the terminal formula requires residue evidence, supply `residue` with
+`root` for one root, or `roots`, `bezout_left`, and `bezout_right` for a complete
+list. The coefficients are in increasing degree order. In the latter case Lean
+divides out the distinct listed roots and checks a Bézout identity for the
+remaining factor and the remainder of `X^p - X` modulo that factor. An empty
+`roots` list supplies a no-root check. Constant-index types omit `residue`.
+
+With a proved `bad_primes` roster, `Name.certificate.tamagawaNumbers` gives
+unconditional duplicate-free coverage and both exact local equalities at
+all bad primes. Without this roster, `Name.certificate.localTamagawaRows`
+retains individually checked terminal rows. `Name.certificate.checkedTamagawaRows`
+provides the checked values and intrinsic factor equalities from either route.
+
 ### Analytic Sha quotient
 
 Supply `sha_an` as the decimal center, `sha_an_evidence.error` as its

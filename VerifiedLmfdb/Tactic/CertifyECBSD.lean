@@ -101,7 +101,11 @@ private def tamagawaFromRows (base : Name) (curve : Ident) :
     let bad ← ($bad : Option (BadReductionFact $curve))
     let rows : List (LocalTamagawaFact $curve) := $rows
     (verifyTamagawaProduct bad rows (rows.map LocalTamagawaFact.value).prod).toOption)
-  if ← hasOptionalProof candidate `tamagawaProduct then
+  if (← getEnv).contains (base ++ `tamagawa_number_fact) then
+    let valid := base ++ `tamagawa_product_terminal_valid
+    checked valid (← `(($candidate).isSome = true)) (← `(by decide +kernel))
+    some <$> `(($candidate).get $(rootIdent valid))
+  else if ← hasOptionalProof candidate `tamagawaProduct then
     some <$> `(($candidate).get (by rfl))
   else return none
 

@@ -9,6 +9,7 @@ import VerifiedLmfdbTests.Fixtures.LmfdbCI
 import VerifiedLmfdbTests.Fixtures.ModTwoImage
 import VerifiedLmfdbTests.Fixtures.ThreeRootRealPeriod
 import VerifiedLmfdbTests.Fixtures.OneRootRealPeriod
+import VerifiedLmfdbTests.Fixtures.TamagawaTerminal
 import Lean
 
 /-! # Table-qualified evidence from imported LMFDB fixtures
@@ -20,6 +21,22 @@ proved. The report joins these examples to the production field catalogue.
 open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 namespace FixtureFieldCoverage
+
+open VerifiedLmfdbTests.TamagawaTerminal in
+/-- The complete 24.a4 roster gives the total pair of intrinsic local factors. -/
+theorem tamagawa24a4 :
+    (Roster24.certificate.checkedTamagawaRows.map fun row => (row.prime.val, row.value)) =
+      [(2, 4), (3, 2)] := by
+  decide +kernel
+
+set_option maxHeartbeats 1200000 in
+-- Unfold the imported certificate's checked terminal row and the prime instance it carries.
+open VerifiedLmfdbTests.TamagawaTerminal in
+/-- The complete 24.a4 roster identifies the canonical wild symbol at two. -/
+theorem kodaira24a4 :
+    (Roster24.curve.baseChange ℚ).reductionSymbol (RationalLocalRing 2) = .IStar 1 := by
+  let fact := Roster24.certificate.tamagawaNumbers.get (by rfl)
+  with_unfolding_all exact (fact.rows[0]'(by decide +kernel)).kodaira_eq
 
 /-- The imported 179.a1 fixture has the listed integral equation and is nonsingular. -/
 theorem equation179 :
@@ -93,7 +110,7 @@ theorem jDenominatorValuation179 :
 theorem tamagawa179 :
     letI : Fact (Nat.Prime 179) := ⟨localPrime179⟩
     (LMFDB.C179a1.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 179) = 1 := by
-  let facts := LMFDB.C179a1.certificate.tamagawaNumbers.checkedPrimeRows
+  let facts := LMFDB.C179a1.certificate.checkedTamagawaRows
   let first := facts[0]'(by decide +kernel)
   exact first.correct
 
@@ -101,7 +118,7 @@ theorem tamagawa179 :
 theorem tamagawa17a2 :
     letI : Fact (Nat.Prime 17) := ⟨by decide +kernel⟩
     (LMFDB.C17a2.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 17) = 2 := by
-  exact (LMFDB.C17a2.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)).correct
+  exact (LMFDB.C17a2.certificate.checkedTamagawaRows[0]'(by decide +kernel)).correct
 
 /-- The imported 17.a2 certificate proves the product over all integer finite places. -/
 theorem tamagawaProduct17a2 :
@@ -114,14 +131,14 @@ example : (let c := LMFDB.C17a2.certificate
 
 example : (let c := LMFDB.C17a2.certificate
     let bad := c.badReduction.get (by decide +kernel)
-    let rows := c.tamagawaNumbers.checkedPrimeRows
+    let rows := c.checkedTamagawaRows
     (verifyTamagawaProduct bad (rows ++ rows) 4).toOption) = none := rfl
 
 /-- The imported 49.a4 fixture certifies its type III Tamagawa factor at 7. -/
 theorem tamagawa49a4 :
     letI : Fact (Nat.Prime 7) := ⟨by decide +kernel⟩
     (LMFDB.C49a4.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 7) = 2 := by
-  let fact := LMFDB.C49a4.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
+  let fact := LMFDB.C49a4.certificate.checkedTamagawaRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨7, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 2 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -134,7 +151,7 @@ theorem tamagawa49a4 :
 theorem tamagawa50a3 :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (LMFDB.C50a3.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 3 := by
-  let fact := LMFDB.C50a3.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
+  let fact := LMFDB.C50a3.certificate.checkedTamagawaRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 3 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -147,7 +164,7 @@ theorem tamagawa50a3 :
 theorem tamagawa50a1 :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (LMFDB.C50a1.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 1 := by
-  let fact := LMFDB.C50a1.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
+  let fact := LMFDB.C50a1.certificate.checkedTamagawaRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 1 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -160,7 +177,7 @@ theorem tamagawa50a1 :
 theorem tamagawa107200dh1 :
     letI : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
     (LMFDB.C107200dh1.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 5) = 1 := by
-  let fact := LMFDB.C107200dh1.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
+  let fact := LMFDB.C107200dh1.certificate.checkedTamagawaRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨5, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 1 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -370,6 +387,11 @@ private def samples : List Sample :=
       "Intrinsic local type II factor at 5.", .unconditional, false⟩,
    ⟨"ec_localdata", "kodaira_symbol", "179.a1", ``kodaira179, "Exact I₁ symbol at 179.",
       .unconditional, false⟩,
+   ⟨"ec_localdata", "tamagawa_number", "24.a4", ``tamagawa24a4,
+      "Complete intrinsic factors at 2 and 3 from rational-local terminal models.",
+      .unconditional, false⟩,
+   ⟨"ec_localdata", "kodaira_symbol", "24.a4", ``kodaira24a4,
+      "Canonical I₁* at 2 from the checked terminal equation.", .unconditional, false⟩,
    ⟨"ec_localdata", "root_number", "179.a1", ``rootNumber179,
       "Exact local arithmetic formula at 179.",
       .unconditional, true⟩,
@@ -438,6 +460,7 @@ private def auditSample (sample : Sample) : CommandElabM Json := do
     else if sample.field == "real_period" then
       s!"tests/fixtures/lmfdb/{sample.curve}-real-period.json"
     else if sample.curve == "17.a2" then "tests/fixtures/lmfdb/17.a2-tamagawa.json"
+    else if sample.curve == "24.a4" then "tests/VerifiedLmfdbTests/Fixtures/TamagawaTerminal.lean"
     else if sample.curve == "49.a4" then "tests/fixtures/lmfdb/49.a4-tamagawa.json"
     else if sample.curve == "50.a1" || sample.curve == "50.a3" then
       s!"tests/fixtures/lmfdb/{sample.curve}-tamagawa.json"

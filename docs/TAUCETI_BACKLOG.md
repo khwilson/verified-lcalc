@@ -218,9 +218,14 @@ completion and proves the factor is two.
 It reuses the installed
 [`isTateTerminal_III`](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/TateAlgorithm/Terminal.lean#L147-L151)
 and [`tateLocalIndex_III`](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/TateAlgorithm/LocalIndex.lean#L199-L200).
-The remaining additive cases need certified terminal normalization and,
-where the index depends on splitting, a root-count certificate over the
-residue field. TauCeti [#43196](https://github.com/TauCetiProject/TauCeti/pull/43196)
+The general rational witness route checks a change to a Tate terminal equation over
+`RationalLocalRing p`. A reusable upstream lemma would relate the terminal local index
+across a DVR map that reflects uniformizer-power divisibility and induces an isomorphism
+of residue fields. The comparison uses the same uniformizer under the map and covers
+both the existential quadratic-root tests and the exact cubic-root cardinality. The
+rational application maps the local ring to the integers of its completion and uses
+TauCeti’s checked coefficient-list multiplication and synthetic division for the
+finite Bézout test. TauCeti [#43196](https://github.com/TauCetiProject/TauCeti/pull/43196)
 addresses local and global isogeny formulas.
 
 At tame type II the producer supplies the exact scale-one change and

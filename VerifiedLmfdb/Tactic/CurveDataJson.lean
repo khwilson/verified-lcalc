@@ -165,6 +165,46 @@ def rationalValue (j : Json) : Except String Rat := do
     if value.contains '/' then rational j else return (← integer j : Int)
   | _ => return (← integer j : Int)
 
+/-- Decode an exact PARI Kodaira symbol. -/
+def terminalKodairaSymbol (code : ℤ) : Except String TauCeti.ReductionSymbol := do
+  if let some n := kodairaIIndex code then return .I n
+  match code with
+  | 2 => return .II
+  | 3 => return .III
+  | 4 => return .IV
+  | -1 => return .IStar 0
+  | -2 => return .IIStar
+  | -3 => return .IIIStar
+  | -4 => return .IVStar
+  | code =>
+    if code < -4 then return .IStar (code.natAbs - 4)
+    else throw "Invalid terminal Kodaira symbol"
+
+/-- Decode a residue root or the complete root list with its Bézout coefficients. -/
+def tamagawaResidueWitness (j : Json) : Except String TamagawaResidueWitness := do
+  if let some root := optionalData j "root" then
+    keys j ["root"]
+    return .root (← nonnegativeInteger root)
+  keys j ["roots", "bezout_left", "bezout_right"]
+  let coefficients (key : String) (limit : ℕ) := do
+    (← array (← field j key) limit).toList.mapM nonnegativeInteger
+  return .allRoots (← coefficients "roots" 3)
+    (← coefficients "bezout_left" 256) (← coefficients "bezout_right" 256)
+
+/-- Decode one rational change to a proposed Tate terminal equation at a rational prime. -/
+def localTamagawaWitness (j : Json) : Except String LocalTamagawaWitness := do
+  let required := ["prime", "tamagawa_number", "kodaira_symbol", "u", "r", "s", "t"]
+  keys j (if (optional j "residue").isSome then required ++ ["residue"] else required)
+  let prime ← nonnegativeInteger (← field j "prime")
+  let value ← nonnegativeInteger (← field j "tamagawa_number")
+  let symbol ← terminalKodairaSymbol (← integer (← field j "kodaira_symbol"))
+  let u ← rationalValue (← field j "u")
+  let r ← rationalValue (← field j "r")
+  let s ← rationalValue (← field j "s")
+  let t ← rationalValue (← field j "t")
+  let residue ← (optionalData j "residue").mapM tamagawaResidueWitness
+  return ⟨prime, value, u, r, s, t, symbol, residue⟩
+
 /-- Decode the shared gap identities and ordered exact doubling traces. -/
 def canonicalHeightDoublingWitness (j : Json) : Except String CanonicalHeightDoublingWitness := do
   let identity (j : Json) : Except String HeightDuplicationIdentity := do
@@ -663,6 +703,8 @@ def decode (j : Json) : Except String EllipticWitness := do
   let semistable ← optionalClaim j `semistable Json.getBool?
   let squarefreeDiscriminant ← optionalClaim j `squarefreeDiscriminant Json.getBool?
   let localInvariants ← localReductionClaims j
+  let terminalTamagawa ← optionalValue j "terminal_tamagawa" fun value => do
+    (← array value 256).toList.mapM localTamagawaWitness
   let intrinsicTorsion ← optionalClaim j `intrinsicTorsion nonnegativeInteger
   let torsion ← optionalClaim j `torsion nonnegativeInteger
   let torsionBound ← optionalValue j "torsion_bound" fun value => do
@@ -749,6 +791,7 @@ def decode (j : Json) : Except String EllipticWitness := do
     semistable
     squarefreeDiscriminant
     localInvariants
+    terminalTamagawa
     torsionBound
     intrinsicTorsion
     torsion

@@ -51,13 +51,13 @@ example :
   obtain ⟨_, h⟩ := LMFDB.C179a1.tamagawa_numbers row (by decide +kernel) 1 rfl
   exact h (by decide +kernel)
 
-example : (LMFDB.C179a1.certificate.tamagawaNumbers.checkedPrimeRows.map fun fact =>
+example : (LMFDB.C179a1.certificate.checkedTamagawaRows.map fun fact =>
     ((fact.prime : ℕ), fact.value)) = [(179, 1)] := by decide +kernel
 
 example :
     letI : Fact (Nat.Prime 179) := ⟨by decide +kernel⟩
     (LMFDB.C179a1.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 179) = 1 := by
-  let facts := LMFDB.C179a1.certificate.tamagawaNumbers.checkedPrimeRows
+  let facts := LMFDB.C179a1.certificate.checkedTamagawaRows
   let first := facts[0]'(by decide +kernel)
   exact first.correct
 
@@ -77,21 +77,21 @@ example : (LMFDB.C179a1.certificate.kodairaSymbols.checkedPrimeRows.map fun fact
 
 example : (LMFDB.C17a2.curve : WeierstrassCurve ℤ) = ⟨1, -1, 1, -6, -4⟩ := rfl
 
-example : (LMFDB.C17a2.certificate.tamagawaNumbers.checkedPrimeRows.map fun fact =>
+example : (LMFDB.C17a2.certificate.checkedTamagawaRows.map fun fact =>
     ((fact.prime : ℕ), fact.value)) = [(17, 2)] := by decide +kernel
 
 example :
     letI : Fact (Nat.Prime 17) := ⟨by decide +kernel⟩
     (LMFDB.C17a2.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 17) = 2 := by
-  exact (LMFDB.C17a2.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)).correct
+  exact (LMFDB.C17a2.certificate.checkedTamagawaRows[0]'(by decide +kernel)).correct
 
-example : (LMFDB.C49a4.certificate.tamagawaNumbers.checkedPrimeRows.map fun fact =>
+example : (LMFDB.C49a4.certificate.checkedTamagawaRows.map fun fact =>
     ((fact.prime : ℕ), fact.value)) = [(7, 2)] := by decide +kernel
 
 example :
     letI : Fact (Nat.Prime 7) := ⟨by decide +kernel⟩
     (LMFDB.C49a4.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 7) = 2 := by
-  let fact := LMFDB.C49a4.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
+  let fact := LMFDB.C49a4.certificate.checkedTamagawaRows[0]'(by decide +kernel)
   have hp : fact.prime = ⟨7, by decide +kernel⟩ := Subtype.ext (by decide +kernel)
   have hv : fact.value = 2 := by decide +kernel
   obtain ⟨prime, value, correct⟩ := fact
@@ -100,16 +100,16 @@ example :
   subst prime value
   exact correct
 
-example : (LMFDB.C50a3.certificate.tamagawaNumbers.checkedPrimeRows.map fun fact =>
+example : (LMFDB.C50a3.certificate.checkedTamagawaRows.map fun fact =>
     ((fact.prime : ℕ), fact.value)) = [(5, 3)] := by decide +kernel
 
-example : (LMFDB.C50a1.certificate.tamagawaNumbers.checkedPrimeRows.map fun fact =>
+example : (LMFDB.C50a1.certificate.checkedTamagawaRows.map fun fact =>
     ((fact.prime : ℕ), fact.value)) = [(5, 1)] := by decide +kernel
 
-example : (LMFDB.C107200dh1.certificate.tamagawaNumbers.checkedPrimeRows.map fun fact =>
+example : (LMFDB.C107200dh1.certificate.checkedTamagawaRows.map fun fact =>
     ((fact.prime : ℕ), fact.value)) = [(5, 1)] := by decide +kernel
 
-example : (LMFDB.C112a2.certificate.tamagawaNumbers.checkedPrimeRows.map fun fact =>
+example : (LMFDB.C112a2.certificate.checkedTamagawaRows.map fun fact =>
     ((fact.prime : ℕ), fact.value)) = [(7, 1)] := by decide +kernel
 
 example : (LMFDB.C179a1.certificate.discriminantValuation.checkedPrimeRows.map
@@ -337,7 +337,7 @@ example :
 example :
     letI : Fact (Nat.Prime 7) := ⟨by decide +kernel⟩
     (LMFDB.C112a2.curve.baseChange ℚ).tamagawaNumberAt (rationalPlace 7) = 1 := by
-  let fact := LMFDB.C112a2.certificate.tamagawaNumbers.checkedPrimeRows[0]'(by decide +kernel)
+  let fact := LMFDB.C112a2.certificate.checkedTamagawaRows[0]'(by decide +kernel)
   exact fact.correct
 
 /-- The local arithmetic sign is positive at both primes of bad reduction. -/

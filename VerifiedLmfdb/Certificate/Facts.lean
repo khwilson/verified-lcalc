@@ -9,6 +9,7 @@ public import VerifiedLmfdb.Certificate.Witnesses.FinitePrimes
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 public import VerifiedLmfdb.Certificate.Tate.PotentialGoodReductionSpec
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Semistable
+public import TauCeti.AlgebraicGeometry.EllipticCurve.TateAlgorithm.Reduction.Curve
 public import TauCeti.AlgebraicGeometry.EllipticCurve.GaloisCohomology.Selmer.NumberField
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.Analysis.MellinTransform
@@ -758,6 +759,59 @@ structure PrimeRowsFact (curve : WeierstrassCurve ℤ) [(curve.baseChange ℚ).I
     IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ) ∧ (rows.map prime).Nodup ∧
       (∀ p : ℕ, p ∈ rows.map prime ↔ p.Prime ∧ (p : ℤ) ∣ curve.Δ) ∧
       ∀ (p : ℕ) [Fact p.Prime], p ∈ rows.map prime ↔ ¬ (curve.baseChange (ZMod p)).IsElliptic
+
+/-- The canonical Kodaira symbol and intrinsic Tamagawa factor at one rational prime. -/
+structure LocalTamagawaNumberFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- The prime for this row. -/
+  prime : Nat.Primes
+  /-- The canonical Kodaira symbol of the curve at this prime. -/
+  symbol : TauCeti.ReductionSymbol
+  /-- The intrinsic local Tamagawa factor. -/
+  value : ℕ
+  /-- The checked symbol agrees with the canonical Kodaira symbol. -/
+  kodaira_eq :
+    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
+    (curve.baseChange ℚ).reductionSymbol (RationalLocalRing (prime : ℕ)) = symbol
+  /-- The checked factor agrees with the geometric local Tamagawa number. -/
+  tamagawa_eq :
+    letI : Fact (prime : ℕ).Prime := ⟨prime.property⟩
+    (curve.baseChange ℚ).tamagawaNumberAt (rationalPlace (prime : ℕ)) = value
+  /-- Both reported values agree with the curve's local invariants. -/
+  correct : (type_of% kodaira_eq) ∧ (type_of% tamagawa_eq)
+
+/-- The exact Tamagawa factors and Kodaira symbols at all bad primes of this curve. -/
+structure TamagawaNumberFact (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- The fully checked local rows. -/
+  rows : List (LocalTamagawaNumberFact curve)
+  /-- The indexed equation is globally minimal. -/
+  is_global_minimal : IsGlobalMinimal (𝓞 ℚ) (curve.baseChange ℚ)
+  /-- Each prime is recorded at most once. -/
+  distinct_primes : (rows.map fun row => row.prime.val).Nodup
+  /-- The rows cover exactly the prime divisors of the minimal discriminant. -/
+  discriminant_support :
+    ∀ p : ℕ, p ∈ (rows.map fun row => row.prime.val) ↔ p.Prime ∧ (p : ℤ) ∣ curve.Δ
+  /-- The rows cover exactly the primes of bad reduction. -/
+  bad_prime_coverage :
+    ∀ (p : ℕ) [Fact p.Prime], p ∈ (rows.map fun row => row.prime.val) ↔
+      ¬ (curve.baseChange (ZMod p)).IsElliptic
+  /-- Each row gives the canonical Kodaira symbol and intrinsic Tamagawa factor. -/
+  local_equalities : ∀ row ∈ rows, (type_of% row.kodaira_eq) ∧ (type_of% row.tamagawa_eq)
+  /-- The exact local equalities together with the unconditional coverage proof. -/
+  correct : (type_of% is_global_minimal) ∧ (type_of% distinct_primes) ∧
+    (type_of% discriminant_support) ∧ (type_of% bad_prime_coverage) ∧ (type_of% local_equalities)
+
+/-- Checked local Tamagawa evidence available independently of a complete canonical roster. -/
+structure LocalTamagawaRows (curve : WeierstrassCurve ℤ)
+    [(curve.baseChange ℚ).IsElliptic] where
+  /-- Terminal rows checked without a complete bad-prime roster. -/
+  terminal : List (LocalTamagawaNumberFact curve)
+  /-- Independently checked factors from the specialized local witnesses. -/
+  factors : Option (PrimeRowsFact curve (LocalTamagawaFact curve) (fun row => row.prime.val))
+  /-- The two local equalities on each terminal row and the exact scope of the specialized rows. -/
+  correct : (∀ row ∈ terminal, (type_of% row.kodaira_eq) ∧ (type_of% row.tamagawa_eq)) ∧
+    (∀ rows ∈ factors, type_of% rows.correct)
 
 /-- One local value with a proof at its specified rational prime. -/
 structure LocalValueFact (α : Type) (spec : ℕ → α → Prop) where
