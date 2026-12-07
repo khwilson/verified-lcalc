@@ -76,6 +76,7 @@ test-lmfdb-ci: test-certificate-reports
 	VERIFIED_LMFDB_PRODUCER_LEAN=1 $(LOCK) uv run --locked pytest -q tests/test_witness_store.py
 	VERIFIED_LMFDB_PRODUCER_LEAN=1 $(LOCK) uv run --locked pytest -q tests/test_produce_real_period.py
 	VERIFIED_LMFDB_PRODUCER_LEAN=1 $(LOCK) uv run --locked pytest -q \
-		tests/test_produce_canonical_height.py tests/test_produce_mordell_weil_saturation.py
+		tests/test_produce_canonical_height.py tests/test_produce_mordell_weil_saturation.py \
+		tests/test_produce_analytic_sha.py
 	VERIFIED_LMFDB_PRODUCER_LEAN=1 $(LOCK) uv run --locked pytest -q tests/test_produce_regulator.py
 	VERIFIED_LMFDB_PRODUCER_LEAN=1 $(LOCK) uv run --locked --extra pari --no-build-package cypari2 pytest -q tests/test_produce_knowl.py tests/test_produce_discriminant.py tests/test_produce_class_one.py tests/test_produce_class_two.py
