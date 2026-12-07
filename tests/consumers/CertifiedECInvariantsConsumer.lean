@@ -152,9 +152,10 @@ namespace FactConstructors
 
 open VerifiedLmfdb
 
-#guard ((verifyJInvariant (curve := Invariants37.curve) (110592 / 37)).toOption.map
-  JInvariantFact.j) == some (110592 / 37)
-#guard (verifyJInvariant (curve := Invariants37.curve) 0).toOption.isNone
+example : (verifyJInvariant (curve := Invariants37.curve) (110592 / 37)).toOption.map
+    JInvariantFact.j = some (110592 / 37) := by decide +kernel
+example : (verifyJInvariant (curve := Invariants37.curve) 0).toOption.isNone = true := by
+  decide +kernel
 
 /-- The executable comparison gives the exact rational j-invariant. -/
 theorem constructed_j_invariant : (Invariants37.curve.baseChange ℚ).j = 110592 / 37 := by
@@ -173,8 +174,9 @@ private def minimality : GlobalMinimalityFact Invariants37.curve :=
 private def transcripts : LocalTranscriptsFact Invariants37.curve :=
   Invariants37.certificate.localTranscripts.get (by rfl)
 
-#guard ((verifyConductor minimality transcripts 37).toOption.map ConductorFact.n) == some 37
-#guard (verifyConductor minimality transcripts 38).toOption.isNone
+example : (verifyConductor minimality transcripts 37).toOption.map ConductorFact.n = some 37 := by
+  decide +kernel
+example : (verifyConductor minimality transcripts 38).toOption.isNone = true := by decide +kernel
 
 /-- The executable comparison identifies the level for an explicitly supplied realization. -/
 theorem constructed_conductor

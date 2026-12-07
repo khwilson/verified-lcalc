@@ -140,20 +140,35 @@ def check(root: Path, base: str, working_tree: bool) -> None:
         root,
     )
 
+    check_documentation(root, files, build=True)
+
+
+def check_documentation(
+    root: Path, files: list[str], *, build: bool, check: bool = True
+) -> bool:
+    """Run docBlame for declarations belonging to the selected production modules."""
     # Legacy imports expose the declaration kinds and docs that module imports hide.
     modules = [
         ".".join(Path(file).with_suffix("").parts)
         for file in files
         if file == "VerifiedLmfdb.lean" or file.startswith("VerifiedLmfdb/")
     ]
-    if modules:
+    if not modules:
+        return True
+    if build:
         lake(["lake", "build", *modules], root)
-        imports = "\n".join(f"import {module}" for module in modules)
-        targets = ", ".join(f"`{module}" for module in modules)
-        with NamedTemporaryFile(mode="w", suffix=".lean", dir=root / ".lake") as driver:
-            driver.write(
-                f"import Mathlib.Tactic.Linter.Lint\n{imports}\n\n"
-                f"private def targets : Array Lean.Name := #[{targets}]\n{DOC_SCAN}"
-            )
-            driver.flush()
-            lake([*CERTIFICATE_LAKE, "env", "lean", driver.name], root)
+    imports = "\n".join(f"import {module}" for module in modules)
+    targets = ", ".join(f"`{module}" for module in modules)
+    with NamedTemporaryFile(mode="w", suffix=".lean", dir=root / ".lake") as driver:
+        driver.write(
+            f"import Mathlib.Tactic.Linter.Lint\n{imports}\n\n"
+            f"private def targets : Array Lean.Name := #[{targets}]\n{DOC_SCAN}"
+        )
+        driver.flush()
+        result = lock.run(
+            [*CERTIFICATE_LAKE, "env", "lean", driver.name],
+            root=root,
+            cwd=root,
+            check=check,
+        )
+        return result.returncode == 0

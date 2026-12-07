@@ -1,5 +1,7 @@
 import VerifiedLmfdb.Numerics.RealInterval
 
+/-! # Interval multiplication over the rational endpoints -/
+
 open VerifiedLmfdb.Numerics
 
 -- Exhaustively compare with the four-corner formula on ordered integer intervals

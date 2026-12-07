@@ -4,6 +4,10 @@ public import Mathlib.Analysis.MellinTransform
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 
+/-! # Splitting the weight-two Mellin integral
+
+Use the weight-two inversion identity to express both halves in terms of the upper range. -/
+
 @[expose] public section
 
 namespace VerifiedLmfdb.Numerics

@@ -1,4 +1,8 @@
-import Mathlib.Tactic.Linter.TextBased
+module
+
+public meta import Lean.Linter.Init
+public meta import Mathlib.Tactic.Linter.TextBased
+
 
 /-!
 # Run Mathlib's text linters on explicit source paths
@@ -6,11 +10,19 @@ import Mathlib.Tactic.Linter.TextBased
 
 open Lean Mathlib.Linter.TextBased
 
-/-- Lint the files named on the command line without editing them. -/
-def main (files : List String) : IO UInt32 := do
+/-- Lint the named files, optionally applying Mathlib's text fixes in a staging directory. -/
+public meta def main (args : List String) : IO UInt32 := do
+  let args ← match args with
+    | "--directory" :: dir :: rest => do
+      IO.Process.setCurrentDir dir
+      pure rest
+    | _ => pure args
+  let (fix, files) := match args with
+    | "--fix" :: rest => (true, rest)
+    | _ => (false, args)
   let modules := files.toArray.map fun file =>
     ((System.FilePath.mk file).withExtension "").components.foldl Name.str Name.anonymous
   let opts : Lean.Linter.LinterOptions := ⟨{}, {}⟩
-  let errors ← lintModules opts #[] modules .github false
+  let errors ← lintModules opts #[] modules .github fix
   let names ← modulesOSForbidden opts modules
-  return if errors == 0 && names == 0 then 0 else 1
+  return if names == 0 && (fix || errors == 0) then 0 else 1

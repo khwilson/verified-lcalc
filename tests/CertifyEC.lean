@@ -1,10 +1,11 @@
 import CertifiedCurves
 import Lean
 
+/-! # Public certificate commands and imported rank proofs -/
+
 open Lean Elab Command VerifiedLmfdb VerifiedLmfdb.EllipticCurve
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 10000000
 
 -- These are new theorems obtained solely from imported .olean declarations.
 theorem imported_rank_zero :
@@ -34,6 +35,8 @@ meta def expectRejected (name : Name) (command : Syntax) : CommandElabM Unit := 
     if env.contains (name ++ suffix) then
       throwError "Failed certification leaked {name ++ suffix}"
 
+set_option maxHeartbeats 10000000 in
+-- Run the independent rejection cases in one command to check rollback.
 run_cmd do
   expectRejected `BadCoefficients (← `(certify_ec BadCoefficients from
     EllipticWitness.central { DirectCurve.result with coefficients := [999] }
@@ -51,11 +54,15 @@ run_cmd do
     "{\"schema\":\"not-supported\"}"))
 
 -- A previous failed command must not poison subsequent command elaboration.
+set_option maxHeartbeats 10000000 in
+-- Replay the same numerical rank evidence after the rejected commands.
 certify_ec AfterFailure from EllipticWitness.central
   DirectCurve.result DirectCurve.minimality DirectCurve.localData
 
 -- Names generated inside a namespace must not repeat that namespace.
 namespace RankScoped
+set_option maxHeartbeats 10000000 in
+-- Check the numerical witness with the declarations scoped to this namespace.
 certify_ec Curve from EllipticWitness.central
   DirectCurve.result DirectCurve.minimality DirectCurve.localData
 end RankScoped
@@ -75,6 +82,6 @@ run_cmd do
               axiomName == ``Assumptions.ellipticModularity) do
           throwError "Unexpected axiom in {name ++ suffix}: {axiomName}"
 
-#reduce Curve11.certifiedRank.val
-#reduce Curve37.certifiedRank.val
-#reduce Curve112.certifiedRank.val
+example : Curve11.certifiedRank.val = 0 := rfl
+example : Curve37.certifiedRank.val = 1 := rfl
+example : Curve112.certifiedRank.val = 1 := rfl

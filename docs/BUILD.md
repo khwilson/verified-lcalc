@@ -82,6 +82,21 @@ GitHub caches are immutable. If a saved archive repeatedly fails hydration,
 remove that affected Actions cache or bump the dependency-cache format version;
 normal-mode fallback still fails closed rather than trusting a corrupt file.
 
+## Repository-wide Lean lint
+
+Run `uv run --locked verified-lmfdb lean lint-repository` for a non-fixing
+check of tracked Lean sources, declaration documentation and cached build
+warnings. The audit checks production and test modules, including files outside
+the default library roots. Lake elaborates its configuration files, and the
+Mathlib text checker also reads their source.
+
+Run the same command with `--plan` to preview fixes or `--apply` to apply the
+pinned Mathlib text, deprecation and unused-argument fixers. The command stages
+edits to tracked sources and filters diagnostic paths before invoking the Python
+fixers. Preview and apply stop if a tracked Lean source changes during linting.
+Review the edits, resolve the remaining diagnostics, and rerun the
+non-fixing check. All Lake invocations use the dependency-directory build lock.
+
 ## The build lock
 
 Only one Lake run at a time may write a dependency directory: the checkout's
