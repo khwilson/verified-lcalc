@@ -97,7 +97,7 @@ def environment(run: Path, token: str | None = None) -> dict[str, str]:
     points at an empty directory of the run, so `gh` finds no login (`gh` reads its
     keychain entry only for a host its configuration names). Git's credential
     helpers are reset through `GIT_CONFIG_COUNT`, and Git may not prompt, so a push
-    cannot reach the keychain either. `token`, from `--token-env`, becomes the
+    cannot reach the keychain either. The selected `token` becomes the
     harness's `GH_TOKEN`; without it the harness has no GitHub login at all.
     """
     env = {
@@ -156,7 +156,9 @@ def execute(
                 "stdin": str(command.stdin) if command.stdin else None,
                 "env_set": {key: env[key] for key in ENV_SET},
                 # Never the token itself.
-                "token": "GH_TOKEN from --token-env" if token is not None else None,
+                "token": "GH_TOKEN supplied by the runner"
+                if token is not None
+                else None,
                 "env_removed": list(ENV_REMOVED),
                 "timeout_seconds": timeout,
             },
