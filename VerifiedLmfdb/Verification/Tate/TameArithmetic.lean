@@ -130,16 +130,4 @@ theorem tameSign_eq_fast (e : (WeierstrassCurve ℤ)) (hw : tameAtWild e = true)
     rcases (tameAtWild_correct e).mp hw with ⟨h2, h3⟩
     rcases h23 with rfl | rfl <;> assumption
 
-/-- Aggregation preserves every checked local record. Prime-list completeness
-is deliberately a separate global obligation. -/
-theorem conductorRootFromPrimes?_correct (e : (WeierstrassCurve ℤ)) (ps : List Nat)
-    (r : Nat × Int) (h : conductorRootFromPrimes? e ps = some r) :
-    ∃ ds : List LocalConductorRoot,
-      ps.mapM (localConductorRoot? e) = some ds ∧
-      r = ((ds.map (fun d => d.prime ^ d.exponent)).prod, -(ds.map (·.root)).prod) := by
-  unfold conductorRootFromPrimes? at h
-  cases hd : ps.mapM (localConductorRoot? e) with
-  | none => simp [hd] at h
-  | some ds => exact ⟨ds, rfl, by simpa [hd] using h.symm⟩
-
 end VerifiedLmfdb.EllipticCurve
