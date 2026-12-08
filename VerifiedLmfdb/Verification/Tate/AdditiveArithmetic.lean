@@ -8,6 +8,8 @@ module
 public import VerifiedLmfdb.Upstream.TauCeti.Minimality
 public import VerifiedLmfdb.Verification.EllipticCurve.MinimalArithmetic
 public import VerifiedLmfdb.Numerics.EllipticCurve.ReductionCore
+import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Basic
+import TauCeti.RingTheory.DedekindDomain.AdicCompletionExtension
 
 /-! # Mathematical facts used by local additive reduction proofs -/
 
@@ -99,11 +101,11 @@ theorem minimal_at_of_discriminant_not_dvd (e : (WeierstrassCurve ℤ))
   let R := v.adicCompletionIntegers ℚ
   let W := (WeierstrassCurve.baseChange e R).baseChange K
   let : WeierstrassCurve.IsIntegral R W := ⟨⟨WeierstrassCurve.baseChange e R, rfl⟩⟩
-  apply minimal_of_small_discriminant W Valued.v
-    (HeightOneSpectrum.adicCompletionIntegers.integers ℚ v)
+  apply isMinimal_of_exp_neg_twelve_lt_valuation_Δ R W
   have heq : W.Δ = algebraMap (𝓞 ℚ) K (e.Δ : 𝓞 ℚ) := by
     simp only [W, WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ, eq_intCast, map_intCast]
-  rw [heq, map_intCast, completion_intCast_valuation]
+  rw [v.valuation_maximalIdeal_adicCompletionIntegers, heq, map_intCast,
+    completion_intCast_valuation]
   exact rationalPlace_intValuation_gt p 12 (e.Δ) h
 
 end VerifiedLmfdb.EllipticCurve
