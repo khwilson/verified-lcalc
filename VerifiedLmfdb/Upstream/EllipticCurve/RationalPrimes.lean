@@ -31,20 +31,4 @@ theorem norm_integerPlace (v : HeightOneSpectrum (𝓞 ℚ)) :
   exact Nat.card_congr (Ideal.quotientEquiv v.asIdeal (integerPlace v).asIdeal
     Rat.ringOfIntegersEquiv (integerPlace_asIdeal v)).symm.toEquiv
 
-theorem norm_prime (v : HeightOneSpectrum (𝓞 ℚ)) : v.asIdeal.absNorm.Prime := by
-  rw [← norm_integerPlace, Int.prime_absNorm]
-  exact (Ideal.prime_iff_isPrime (integerPlace v).ne_bot).mpr (integerPlace v).isPrime
-
-/-- A rational prime ideal is uniquely determined by its residue norm. -/
-theorem norm_injective : Function.Injective
-    (fun v : HeightOneSpectrum (𝓞 ℚ) => v.asIdeal.absNorm) := by
-  intro v w h
-  change v.asIdeal.absNorm = w.asIdeal.absNorm at h
-  have hi : integerPlace v = integerPlace w := by
-    apply HeightOneSpectrum.ext
-    rw [← Int.ideal_span_absNorm_eq_self (integerPlace v).asIdeal,
-      ← Int.ideal_span_absNorm_eq_self (integerPlace w).asIdeal,
-      norm_integerPlace, norm_integerPlace, h]
-  exact (HeightOneSpectrum.equivOfRingEquiv Rat.ringOfIntegersEquiv).injective hi
-
 end VerifiedLmfdb.RationalPrimes
