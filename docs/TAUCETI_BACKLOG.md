@@ -29,11 +29,12 @@ replays from the project pin.
 Status: proved source, extracted into
 [`Minimality.lean`](../VerifiedLmfdb/Upstream/TauCeti/Minimality.lean).
 
-Declarations: `WeierstrassCurve.minimal_of_small_discriminant`,
-`isMinimal_of_small_c4`, `isMinimal_of_small_c6`. They apply over a general DVR
-with fraction field, an integral curve, and an integer-valued valuation whose
-integer ring is that DVR. The thresholds are `exp(-12)`, `exp(-4)`, `exp(-6)`.
-They conclude Mathlib's `IsMinimal`; no new minimal-model definition is involved.
+The remaining project declarations are `WeierstrassCurve.isMinimal_of_small_c4`
+and `isMinimal_of_small_c6`. They apply over a general DVR with fraction field,
+an integral curve, and an integer-valued valuation whose integer ring is that DVR.
+Their thresholds are `exp(-4)` and `exp(-6)`. Both conclude Mathlib's `IsMinimal`.
+The discriminant threshold `exp(-12)` now uses Tau Ceti's
+[`isMinimal_of_exp_neg_twelve_lt_valuation_Δ`](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/AlgebraicGeometry/EllipticCurve/MinimalModel/Basic.lean#L181).
 
 Target: TauCeti `MinimalModel/Basic.lean` or an adjacent criteria file. Preserve
 valuation direction and normalization. Acceptance: compile without project
