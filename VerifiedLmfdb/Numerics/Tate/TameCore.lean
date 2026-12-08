@@ -57,13 +57,6 @@ assert minimality, which is supplied separately by checked arithmetic evidence. 
 def tameAtWild (e : (WeierstrassCurve ℤ)) : Bool :=
   modelReduction e 2 != .additive && modelReduction e 3 != .additive
 
-/-- Candidate-only global aggregation. Completeness of the prime list and its
-agreement with the mathematical product are checked in generated proofs. -/
-def conductorRootFromPrimes? (e : (WeierstrassCurve ℤ)) (primes : List Nat) :
-    Option (Nat × Int) := do
-  let data ← primes.mapM (localConductorRoot? e)
-  return ((data.map (fun d => d.prime ^ d.exponent)).prod, -((data.map (·.root)).prod))
-
 end VerifiedLmfdb.EllipticCurve
 
 namespace VerifiedLmfdb.EllipticCurve
