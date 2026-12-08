@@ -44,6 +44,7 @@ run_cmd do
       ``WeierstrassCurve.IsGlobalMinimal.of_forall_isMinimal,
       ``IsDedekindDomain.HeightOneSpectrum.integers_valuation_of_isLocalizationAtPrime,
       ``MinimalityWitness.minimalAt_of_dvd,
+      ``minimal_at_of_discriminant_not_dvd,
       ``localization_minimal_of_discriminant_not_dvd,
       ``modelMinimalAt_localization,
       ``localization_minimal_of_witness,

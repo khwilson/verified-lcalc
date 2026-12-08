@@ -7,6 +7,8 @@ module
 
 public import VerifiedLmfdb.Verification.EllipticCurve.ReductionArithmetic
 public import TauCeti.AlgebraicGeometry.EllipticCurve.GlobalMinimalModel
+import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Basic
+import TauCeti.RingTheory.DedekindDomain.LocalizationAtPrime
 
 /-! # Global minimality from checked local witnesses -/
 
@@ -36,8 +38,9 @@ theorem localization_minimal_of_discriminant_not_dvd (e : WeierstrassCurve ℤ)
     (p : ℕ) [Fact p.Prime] (hd : ¬ (p : ℤ) ^ 12 ∣ e.Δ) :
     IsMinimal (Localization.AtPrime (rationalPlace p).asIdeal) (e.baseChange ℚ) := by
   let := integral_at_localization e p
-  apply minimal_of_small_discriminant (e.baseChange ℚ) ((rationalPlace p).valuation ℚ)
-    (rationalPlace_valuation_integers p)
+  apply isMinimal_of_exp_neg_twelve_lt_valuation_Δ (Localization.AtPrime (rationalPlace p).asIdeal)
+    (e.baseChange ℚ)
+  rw [(rationalPlace p).valuation_maximalIdeal_localizationAtPrime]
   simpa [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ, eq_intCast,
     rationalPlace_valuation_intCast] using rationalPlace_intValuation_gt p 12 e.Δ hd
 

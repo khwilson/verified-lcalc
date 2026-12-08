@@ -8,6 +8,7 @@ import VerifiedLmfdb.Upstream.TauCeti.TwoAdicMinimality
 import VerifiedLmfdb.Upstream.TauCeti.PointCount
 import VerifiedLmfdb.Upstream.TauCeti.PointCountOdd
 import VerifiedLmfdb.Upstream.TauCeti.LocalModel
+import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Basic
 import Lean
 
 /-! # Axiom audit for the extracted upstream candidates -/
@@ -16,7 +17,7 @@ open Lean Elab Command
 
 -- All extracted results must remain independent of project assumptions.
 run_cmd do
-  for name in [``WeierstrassCurve.minimal_of_small_discriminant,
+  for name in [``WeierstrassCurve.isMinimal_of_exp_neg_twelve_lt_valuation_Δ,
       ``WeierstrassCurve.isMinimal_of_small_c4,
       ``WeierstrassCurve.isMinimal_of_small_c6,
       ``WeierstrassCurve.integral_c4_two_adic_gap,
