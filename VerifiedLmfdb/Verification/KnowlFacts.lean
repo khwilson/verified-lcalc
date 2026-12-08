@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 module
 
-public import VerifiedLmfdb.Verification.Discriminant
+public import VerifiedLmfdb.Verification.WeierstrassInvariants
 public import VerifiedLmfdb.Certificate.Witnesses
 public import VerifiedLmfdb.Verification.StoredInvariants
 public import VerifiedLmfdb.Verification.CurveData

@@ -12,6 +12,7 @@ from verified_lmfdb.bench import certify_ec, witness_pipeline, witness_profile
 from verified_lmfdb.lean import (
     cache_roots,
     check,
+    consolidate_modules,
     dependency_cache,
     first_knowl_facts,
     knowl_migration,
@@ -89,6 +90,7 @@ lean.command("remove-certificate-shims")(remove_certificate_shims.main)
 lean.command("first-knowl-facts")(first_knowl_facts.main)
 lean.command("knowl-migration")(knowl_migration.main)
 lean.command("organize-modules")(organize_modules.main)
+lean.command("consolidate-modules")(consolidate_modules.main)
 # The wrapped command's own options pass through: `lean lock lake -f FILE build`.
 lean.command(
     "lock",

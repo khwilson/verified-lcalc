@@ -8,10 +8,18 @@ module
 public import Std
 public import Init.Data.Rat
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
+public import VerifiedLmfdb.Numerics.Intervals
+public import VerifiedLmfdb.Numerics.Precision
 
-/-! A conservative rank search on exact rational rectangles. No floating point
+/-!
+# Exact numerical rank scanning and precision cutoffs
+
+A conservative rank search on exact rational rectangles. No floating point
 or tolerance test is used. A rectangle containing zero is inconclusive unless
-it is the singleton zero. -/
+it is the singleton zero.
+
+## Precision cutoffs for exact rational boxes
+-/
 
 @[expose] public section
 namespace VerifiedLmfdb
@@ -76,3 +84,27 @@ theorem certify_correct (bs : List Box) (c : Certificate bs)
   ⟨Certificate.computed c, c.sound⟩
 
 end VerifiedLmfdb
+
+end
+
+@[expose] public section
+
+namespace VerifiedLmfdb
+
+/-- The entire rectangle, not just its midpoint, lies inside the coordinatewise
+cutoff. Invalid rectangles and negative cutoffs cannot pass. -/
+def Box.withinCutoff (b : Box) (eps : Rat) : Bool :=
+  decide (0 ≤ eps ∧ b.reLo ≤ b.reHi ∧ b.imLo ≤ b.imHi ∧
+    -eps ≤ b.reLo ∧ b.reHi ≤ eps ∧ -eps ≤ b.imLo ∧ b.imHi ≤ eps)
+
+/-- The cutoff test checks that the endpoints are ordered and lie between the two cutoff bounds.
+-/
+theorem Box.withinCutoff_correct (b : Box) (eps : Rat) :
+    b.withinCutoff eps = true ↔
+      0 ≤ eps ∧ b.reLo ≤ b.reHi ∧ b.imLo ≤ b.imHi ∧
+        -eps ≤ b.reLo ∧ b.reHi ≤ eps ∧ -eps ≤ b.imLo ∧ b.imHi ≤ eps := by
+  simp [withinCutoff]
+
+end VerifiedLmfdb
+
+end

@@ -10,7 +10,7 @@ public import VerifiedLmfdb.Verification.Support.SerreRecipe
 public import VerifiedLmfdb.Verification.AbcQuality
 public import VerifiedLmfdb.Verification.Regulator
 public import VerifiedLmfdb.Verification.Conductor
-public import VerifiedLmfdb.Verification.JInvariant
+public import VerifiedLmfdb.Verification.WeierstrassInvariants
 public import VerifiedLmfdb.Verification.EllipticCurve.TorsionBound
 public import VerifiedLmfdb.Upstream.EllipticCurve.TorsionStructure
 public import VerifiedLmfdb.Verification.EllipticCurve.TwoFactorTorsion
