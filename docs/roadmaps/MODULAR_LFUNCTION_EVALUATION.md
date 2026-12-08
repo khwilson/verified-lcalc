@@ -79,7 +79,7 @@ Build in this dependency order:
 proves convergence and the log-moment formula for every order inside the
 original strict strip. The induction uses a slightly narrower strip for each
 additional log weight. For the scaled cusp form (f(it/\sqrt{N})), the
-[central split](../../VerifiedLmfdb/Verification/Modularity/SecondDerivative.lean)
+[central split](../../VerifiedLmfdb/Verification/Modularity/MellinMoments.lean)
 gives (M''(1)=(1+\varepsilon)\int_1^\infty (\log t)^2f(it/\sqrt{N})\,dt).
 The gamma and level prefactor cancels out of the lower terms in the
 second-derivative product rule only when (M(1)=M'(1)=0) exactly.

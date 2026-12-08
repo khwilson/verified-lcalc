@@ -8,7 +8,7 @@ module
 public import VerifiedLmfdb.Tactic.CertifyECArithmeticFacts
 public import VerifiedLmfdb.Verification.Tate.TamagawaProduct
 public import VerifiedLmfdb.Verification.AnalyticSha
-public import VerifiedLmfdb.Verification.RealPeriodOneRoot
+public import VerifiedLmfdb.Verification.RealPeriod
 import VerifiedLmfdb.Verification.StoredInvariants
 
 /-! Check raw period and BSD quotient reports against proofs for the same equation. -/

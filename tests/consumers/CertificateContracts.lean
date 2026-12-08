@@ -225,7 +225,6 @@ run_cmd do
     `VerifiedLmfdb.Numerics.Scan,
     `VerifiedLmfdb.Verification.CertificateSoundness,
     `VerifiedLmfdb.Verification.NumericalRankSoundness,
-    `VerifiedLmfdb.Numerics.ScanPrecision,
     `VerifiedLmfdb.Verification.ArtifactCheck,
     `VerifiedLmfdb.Numerics.EllipticCurve.CentralCore,
     `VerifiedLmfdb.Numerics.EllipticCurve.DerivativeCore,

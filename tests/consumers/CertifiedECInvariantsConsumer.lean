@@ -5,7 +5,7 @@ Authors: Kevin Wilson
 -/
 import CertifiedCurves.Invariants
 import VerifiedLmfdb.Verification.Conductor
-import VerifiedLmfdb.Verification.Discriminant
+import VerifiedLmfdb.Verification.WeierstrassInvariants
 import Lean
 
 /-! Reuse invariant certificates from a compiled certificate module. -/

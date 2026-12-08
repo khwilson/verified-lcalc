@@ -58,17 +58,4 @@ theorem ModularRealization.central_exponential_hasSum_curve
       (m.formL 1).re :=
   m.central_exponential_hasSum (EllipticCurve.LFunction_abs_le_cube _)
 
-/-- Arithmetic prime-power identification and TauCeti multiplicativity discharge
-the global bound needed by the central formula. -/
-theorem ModularRealization.central_exponential_hasSum_of_primePowers
-    {e : (WeierstrassCurve ℤ)} (m : ModularRealization e)
-    (hl : ∀ p : ℕ, p.Prime → ∀ k : ℕ,
-      (WeierstrassCurve.baseChange e ℚ).LFunction (p ^ k) =
-        EllipticCurve.computePrimePowerCoefficient e p k) :
-    HasSum (fun j : ℕ => (1 + (m.rootNumber : ℝ)) *
-      ((WeierstrassCurve.baseChange e ℚ).LFunction (j + 1) : ℝ) / (j + 1 : ℕ) *
-        Real.exp (-(2 * Real.pi / Real.sqrt m.level) * (j + 1 : ℕ)))
-      (m.formL 1).re :=
-  m.central_exponential_hasSum (EllipticCurve.curveCoefficient_abs_le_cube e hl)
-
 end VerifiedLmfdb.Modularity
