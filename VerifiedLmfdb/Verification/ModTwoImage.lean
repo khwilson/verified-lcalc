@@ -13,6 +13,8 @@ import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.Dimension.RankNullity
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Algebra.Module.ZMod
+import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
+import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.MulByInt.DivisionPolynomialSeparable
 import TauCeti.FieldTheory.GaloisGroups.Cubic
 import VerifiedLmfdb.Verification.Support.ModTwoReference
 
@@ -138,7 +140,7 @@ private theorem fixed_torsion_of_root {r : ℚ} (hr : (E curve).Ψ₂Sq.IsRoot r
     ∃ P : T curve, P ≠ 0 ∧ ∀ σ : K curve ≃ₐ[ℚ] K curve,
       Multiplicative.toAdd ((E curve).torsionGaloisAction 2 σ) P = P := by
   let x : (E curve).Ψ₂Sq.rootSet (K curve) := ⟨algebraMap ℚ (K curve) r, by
-    apply (Polynomial.mem_rootSet_of_ne (TwoTorsionRoots.separable (E curve)).ne_zero).mpr
+    apply (Polynomial.mem_rootSet_of_ne ((E curve).separable_Ψ₂Sq (by norm_num)).ne_zero).mpr
     rw [Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval, hr, map_zero]⟩
   let e := TwoTorsionRoots.equivRoots (K := K curve) (E curve)
   let P := e.symm x
@@ -185,7 +187,7 @@ private theorem cyclic_spec (hi : Irreducible (E curve).Ψ₂Sq)
     (hs : IsSquare (16 * (E curve).Δ)) : ModTwoImageSpec curve "2Cn" := by
   have hchar : ringChar ℚ ≠ 2 := by simp
   have hl := (TauCeti.hasGaloisLabel_three_zero_iff (f := (E curve).Ψ₂Sq) hchar).mpr
-    ⟨TwoTorsionRoots.separable (E curve), hi, TwoTorsionRoots.natDegree (E curve),
+    ⟨(E curve).separable_Ψ₂Sq (by norm_num), hi, (E curve).natDegree_Ψ₂Sq (by norm_num),
       (TwoTorsionRoots.discr (E curve)) ▸ hs⟩
   obtain ⟨b⟩ := someBasis curve
   exact spec_of_range curve _ _ rfl b (ModTwoReference.cyclicThree _ (by
@@ -195,7 +197,7 @@ private theorem full_spec (hi : Irreducible (E curve).Ψ₂Sq)
     (hs : ¬ IsSquare (16 * (E curve).Δ)) : ModTwoImageSpec curve "2G" := by
   have hchar : ringChar ℚ ≠ 2 := by simp
   have hl := (TauCeti.hasGaloisLabel_three_one_iff (f := (E curve).Ψ₂Sq) hchar).mpr
-    ⟨hi, TwoTorsionRoots.natDegree (E curve), (TwoTorsionRoots.discr (E curve)) ▸ hs⟩
+    ⟨hi, (E curve).natDegree_Ψ₂Sq (by norm_num), (TwoTorsionRoots.discr (E curve)) ▸ hs⟩
   obtain ⟨b⟩ := someBasis curve
   exact spec_of_range curve _ _ rfl b (ModTwoReference.full _ (by
     rw [card_range, hl.natCard_gal, TauCeti.natCard_referenceSubgroup_three_one]))

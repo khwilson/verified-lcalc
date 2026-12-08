@@ -11,6 +11,8 @@ public import Mathlib.FieldTheory.PolynomialGaloisGroup
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 
 import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.TwoTorsion
+import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.MulByInt.DivisionPolynomialSeparable
+import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
 import Mathlib.SetTheory.Cardinal.NatCard
 import TauCeti.RingTheory.Polynomial.Resultant.Discriminant
 
@@ -106,30 +108,12 @@ theorem equivRoots_val (P : Nonzero (K := K) E) :
   simp [equivRoots, Equiv.ofBijective]
 
 omit elliptic in
-/-- The two-torsion cubic has degree three in characteristic different from two. -/
-theorem natDegree : E.Ψ₂Sq.natDegree = 3 := by
-  rw [WeierstrassCurve.Ψ₂Sq_eq, Cubic.natDegree_of_a_ne_zero]
-  change (4 : F) ≠ 0
-  rw [show (4 : F) = 2 ^ 2 by ring]
-  exact pow_ne_zero 2 (NeZero.out (n := (2 : F)))
-
-omit elliptic in
 /-- The two-division polynomial discriminant is sixteen times the curve discriminant. -/
 theorem discr : E.Ψ₂Sq.discr = 16 * E.Δ := by
   rw [WeierstrassCurve.Ψ₂Sq_eq, Cubic.toPoly_discr, E.twoTorsionPolynomial_discr]
   change (4 : F) ≠ 0
   rw [show (4 : F) = 2 ^ 2 by ring]
   exact pow_ne_zero 2 (NeZero.out (n := (2 : F)))
-
-/-- The two-division polynomial of a nonsingular curve is separable. -/
-theorem separable : E.Ψ₂Sq.Separable := by
-  have hp : E.Ψ₂Sq ≠ 0 := by
-    intro h
-    simpa [h] using natDegree E
-  apply (Polynomial.discr_ne_zero_iff hp).mp
-  rw [discr]
-  rw [show (16 : F) = 2 ^ 4 by ring]
-  exact mul_ne_zero (pow_ne_zero 4 (NeZero.out (n := (2 : F)))) E.isUnit_Δ.ne_zero
 
 omit twoF twoK elliptic in
 /-- The abscissa of an affine torsion point is transported by the same field automorphism. -/
@@ -150,8 +134,12 @@ theorem card_torsion [DecidableEq E.Ψ₂Sq.SplittingField] :
   let e := equivRoots (K := D) E
   have hn : Nat.card (E.Ψ₂Sq.rootSet D) = 3 := by
     classical
-    rw [Nat.card_eq_fintype_card, card_rootSet_eq_natDegree (separable E)
-      (SplittingField.splits E.Ψ₂Sq), natDegree E]
+    have h4 : (4 : F) ≠ 0 := by
+      rw [show (4 : F) = 2 ^ 2 by ring]
+      exact pow_ne_zero 2 twoF.out
+    rw [Nat.card_eq_fintype_card, card_rootSet_eq_natDegree
+      (E.separable_Ψ₂Sq (by simpa using twoF.out)) (SplittingField.splits E.Ψ₂Sq),
+      E.natDegree_Ψ₂Sq h4]
   let : Finite (Nonzero (K := D) E) := Finite.of_injective e e.injective
   rw [← Nat.card_congr (Equiv.optionSubtypeNe (0 : Torsion (K := D) E)), Finite.card_option,
     Nat.card_congr e, hn]

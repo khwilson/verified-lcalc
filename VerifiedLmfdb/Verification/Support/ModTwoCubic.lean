@@ -11,9 +11,11 @@ public import Mathlib.Data.Rat.Sqrt
 
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.SpecificDegree
+import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
 import Mathlib.NumberTheory.Divisors
 import Mathlib.RingTheory.Polynomial.RationalRoot
 import TauCeti.FieldTheory.GaloisGroups.Cubic
+import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.MulByInt.DivisionPolynomialSeparable
 
 /-!
 # Finite factorization checks for the two-division cubic
@@ -143,7 +145,7 @@ theorem irreducible_of_noRoot [(W.baseChange ℚ).IsElliptic] (p : Option ℕ)
     (h : (p.elim (noRationalRoot W) (noRootMod W)) = true) :
     Irreducible (W.baseChange ℚ).Ψ₂Sq := by
   apply irreducible_of_degree_le_three_of_not_isRoot
-  · simp [TwoTorsionRoots.natDegree]
+  · simp [(W.baseChange ℚ).natDegree_Ψ₂Sq (by norm_num)]
   · cases p with
     | none => exact not_isRoot_of_noRationalRoot W h
     | some p => exact not_isRoot_of_noRootMod W h
@@ -228,7 +230,8 @@ theorem linearQuadratic_card [(W.baseChange ℚ).IsElliptic] {r : ℚ}
     exact IsSplittingField.mul (K := ℚ) q.SplittingField (X - C r) q
       (X_sub_C_ne_zero _) hq.ne_zero
   let e := IsSplittingField.algEquiv q.SplittingField (W.baseChange ℚ).Ψ₂Sq
-  rw [Gal.card_of_separable (TwoTorsionRoots.separable _), ← e.toLinearEquiv.finrank_eq,
+  rw [Gal.card_of_separable ((W.baseChange ℚ).separable_Ψ₂Sq (by norm_num)),
+    ← e.toLinearEquiv.finrank_eq,
     ← Gal.card_of_separable hq.separable]
   exact card_gal_quadratic q hq (quotient_degree W r)
 
