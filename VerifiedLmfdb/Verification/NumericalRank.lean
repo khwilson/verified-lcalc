@@ -12,7 +12,7 @@ public import VerifiedLmfdb.Certificate.Artifacts.Contracts
 public import VerifiedLmfdb.Certificate.Witnesses.Analytic
 public import VerifiedLmfdb.Upstream.WeierstrassInstances
 public import VerifiedLmfdb.Certificate.Numerical.RankContracts
-public import VerifiedLmfdb.Numerics.ScanPrecision
+public import VerifiedLmfdb.Numerics.Scan
 
 /-! # Exact checks for numerical rank observations -/
 

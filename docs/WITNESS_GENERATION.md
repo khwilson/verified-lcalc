@@ -467,7 +467,7 @@ against the checked enclosure after replay.
 Mirror Lean's `Verification/` module layout in
 `src/verified_lmfdb/produce/`, with Python names in snake case. For example,
 `Verification/Regulator.lean` corresponds to `produce/regulator.py`, and
-`Verification/RealPeriodOneRoot.lean` corresponds to
+`Verification/RealPeriod.lean` corresponds to
 `produce/real_period_one_root.py`. Place common arithmetic and numerical
 routines where the corresponding generators can share them.
 
