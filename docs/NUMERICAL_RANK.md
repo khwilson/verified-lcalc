@@ -1,6 +1,7 @@
 # Precision policy and numerical rank observations
 
-The global default is defined once in `VerifiedLmfdb/Numerics/ScanPrecision.lean`:
+The global default is defined in `VerifiedLmfdb/Numerics/Precision.lean`. Use
+`VerifiedLmfdb.Numerics.Scan` for the rank scan and cutoff checks.
 
 ```
 precisionBits = 53

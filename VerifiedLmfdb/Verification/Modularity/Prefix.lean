@@ -7,7 +7,7 @@ module
 
 public import VerifiedLmfdb.Verification.Modularity.Realization
 public import VerifiedLmfdb.Verification.EllipticCurve.GlobalBounds
-public import VerifiedLmfdb.Numerics.EllipticCurve.PrefixCore
+public import VerifiedLmfdb.Numerics.EllipticCurve.CoefficientCore
 
 /-! # Comparing checked finite coefficient prefixes with the modular form -/
 

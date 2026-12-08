@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import VerifiedLmfdb.Verification.WildCertification
-public import VerifiedLmfdb.Verification.JInvariant
+public import VerifiedLmfdb.Verification.WeierstrassInvariants
 public import VerifiedLmfdb.Certificate.LocalReductionSpecs
 public import VerifiedLmfdb.Verification.Tate.Tamagawa
 public import VerifiedLmfdb.Verification.Tate.Kodaira

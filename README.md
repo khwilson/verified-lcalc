@@ -55,6 +55,12 @@ certify_ec MyCurve from_json "witness.json"
 
 Use the [single-curve witness producer](docs/CERTIFY_EC.md#produce-a-single-curve-witness-from-joined-lmfdb-data) to prepare and check a witness from a joined LMFDB export.
 
+Use the import that matches the interface you need.
+
+- `VerifiedLmfdb.Certificate.Witnesses.EllipticWitness` defines the raw command input.
+- `VerifiedLmfdb.Certificate.Witnesses` provides the typed witness and certificate records.
+- `VerifiedLmfdb.Tactic.CertifyEC` provides the command and its verification dependencies, including the documented modularity assumption.
+
 All inputs use one `EllipticWitness` record with a `WeierstrassCurve ℤ` equation
 and optional fact fields defaulting to `none`. The [witness directory](VerifiedLmfdb/Certificate/Witnesses)
 contains the input record, the checked `EllipticCertificate` exported as
