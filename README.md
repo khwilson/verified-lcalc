@@ -29,9 +29,9 @@ is accepted.
 
 ## Local use
 
-Both Lake configurations use the published TauCeti `v4.37.0-rc1` tag at
-`e0e414ce57522ba17560057ad0d7f2edab91bf0c`, Lean `v4.37.0-rc1`, and
-Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
+Both Lake configurations use Tau Ceti at
+`f98bd9c3c208db35fc8f57a4d28b8c152fb83008`, Lean `v4.37.0-rc1`, and
+Mathlib `9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52`.
 See [BUILD.md](docs/BUILD.md) for dependency and cache instructions.
 
 ```sh

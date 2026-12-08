@@ -578,6 +578,8 @@ def build_graph() -> dict[str, Any]:
     ledger = build_ledger(producer_path=PRODUCER_EXAMPLE)
     coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
     contracts = json.loads(CONTRACTS.read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
+    revisions = {package["name"]: package["rev"] for package in manifest["packages"]}
     contract_map = {f"{entry['table']}.{entry['field']}": entry for entry in contracts}
     nodes = milestone_nodes()
     fields = sorted(ledger["fields"], key=lambda item: (item["table"], item["field"]))
@@ -893,8 +895,8 @@ def build_graph() -> dict[str, Any]:
             "native_sha256": ledger["provenance"]["sha256"],
             "native_capture": ledger["inputs"]["native_capture"],
             "native_manifest": ledger["inputs"]["manifest"],
-            "mathlib_revision": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8",
-            "tauceti_revision": "e0e414ce57522ba17560057ad0d7f2edab91bf0c",
+            "mathlib_revision": revisions["mathlib"],
+            "tauceti_revision": revisions["TauCeti"],
             "wave_specification": "docs/roadmaps/LMFDB_Q_CERTIFICATION.md",
         },
         "git_revision": coverage.get("git_revision"),

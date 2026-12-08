@@ -4,9 +4,9 @@ open Lake DSL
 package «verified-lmfdb»
 
 require mathlib from git "https://github.com/leanprover-community/mathlib4" @
-  "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+  "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
 require TauCeti from git "https://github.com/TauCetiProject/TauCeti" @
-  "e0e414ce57522ba17560057ad0d7f2edab91bf0c"
+  "f98bd9c3c208db35fc8f57a4d28b8c152fb83008"
 
 lean_lib VerifiedLmfdb
 

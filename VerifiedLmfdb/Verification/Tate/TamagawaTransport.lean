@@ -49,7 +49,7 @@ noncomputable def integerPlaceCompletionEquiv (v : HeightOneSpectrum (𝓞 ℚ))
   let h (x : ℚ) :
       (RationalPrimes.integerPlace v).valuation ℚ ((RingEquiv.refl ℚ) x) = v.valuation ℚ x :=
     integerPlace_valuation v x
-  AlgEquiv.ofRingEquiv (f := adicCompletionCongr v (RationalPrimes.integerPlace v) (.refl ℚ) h)
+  AlgEquiv.ofCommutes (adicCompletionCongr v (RationalPrimes.integerPlace v) (.refl ℚ) h)
     (fun x => by
       change adicCompletionCongr v (RationalPrimes.integerPlace v) (.refl ℚ) h (x : _) = (x : _)
       exact map_ratCast _ x)

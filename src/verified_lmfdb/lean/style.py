@@ -27,7 +27,7 @@ run_meta do
     | some mod => if targets.contains mod then acc.push declName else acc
     | none => acc
   for declName in candidates do
-    if let some problem ← Batteries.Tactic.Lint.docBlame.test declName then
+    if let some problem ← Batteries.Linter.docBlame.test declName then
       logError m!"{declName}: {problem}"
 """
 
