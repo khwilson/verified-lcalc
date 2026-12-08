@@ -10,8 +10,8 @@ public import VerifiedLmfdb.Certificate.Modularity.ArithmeticRealizationData
 public import VerifiedLmfdb.Upstream.Tate.RationalLocalRing
 public import Mathlib.Algebra.Field.ZMod
 public import TauCeti.AlgebraicGeometry.EllipticCurve.PointCount
-public import TauCeti.RingTheory.Localization.AtPrime
-public import TauCeti.RingTheory.DedekindDomain.LocalizationAtPrime
+public import TauCeti.RingTheory.Localization.AtPrime.Basic
+public import TauCeti.RingTheory.DedekindDomain.Localization.AtPrime
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
 
 /-! # Mathematical specifications for local row claims -/

@@ -8,7 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
 public import Mathlib.FieldTheory.SplittingField.Construction
 public import Mathlib.LinearAlgebra.Basis.Defs
-public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.Galois
+public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.Galois.Basic
 public import VerifiedLmfdb.Certificate.ResidualImageLabels
 
 /-! # The exact mod-two image proposition -/

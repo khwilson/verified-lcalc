@@ -6,7 +6,7 @@ Authors: Kevin Wilson
 module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
-public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.Galois
+public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.Galois.Basic
 public import Mathlib.FieldTheory.PolynomialGaloisGroup
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 

@@ -1,9 +1,9 @@
 # Build and cache
 
-Both Lake configurations import TauCeti from its published
-[`v4.37.0-rc1` tag](https://github.com/TauCetiProject/TauCeti/tree/e0e414ce57522ba17560057ad0d7f2edab91bf0c).
-The lockfile pins that revision, `e0e414ce57522ba17560057ad0d7f2edab91bf0c`,
-and the matching [upstream Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/31ce06eaadf4a200c0e1407c5f10953cf606b8f8).
+Both Lake configurations import Tau Ceti at
+[`f98bd9c3`](https://github.com/TauCetiProject/TauCeti/tree/f98bd9c3c208db35fc8f57a4d28b8c152fb83008).
+The lockfile pins that revision, `f98bd9c3c208db35fc8f57a4d28b8c152fb83008`,
+and the matching [upstream Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52).
 Lake manages both source checkouts in `.lake/packages` using Lean `v4.37.0-rc1`.
 
 Keep both Lake configurations, the manifest and the toolchain aligned when
@@ -22,7 +22,7 @@ export LAKE_ARTIFACT_CACHE=true LAKE_RESTORE_ARTIFACTS=true
 export MATHLIB_CACHE_DIR="${TMPDIR:-/tmp}/verified-lmfdb-mathlib-cache"
 lock="uv run --locked verified-lmfdb lean lock --"
 $lock lake cache get --package=TauCeti --service=tauceti-public \
-  --repo=TauCetiProject/TauCeti --rev=e0e414ce57522ba17560057ad0d7f2edab91bf0c --mappings-only
+  --repo=TauCetiProject/TauCeti --rev=f98bd9c3c208db35fc8f57a4d28b8c152fb83008 --mappings-only
 uv run --locked verified-lmfdb lean cache-roots > .lake/mathlib-cache-roots
 xargs $lock lake exe cache get < .lake/mathlib-cache-roots
 $lock lake build
@@ -57,7 +57,7 @@ ordinary source-build fallback. No acceptance or mathematical axiom is added.
 
 The thin local adapter uses `Cache.Hashing.getHashMemo`, `HashMemo.filterByRootModules` and
 `Cache.IO.unpackCache` at the pinned Mathlib revision
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, matching its
+`9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52`, matching its
 `Cache/Main.lean` setup. It takes explicit roots because the upstream CLI's
 argument-free `unpack` defaults to the Mathlib umbrella, which need not import
 every tooling module this project uses.
