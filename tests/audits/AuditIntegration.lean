@@ -5,6 +5,7 @@ Authors: Kevin Wilson
 -/
 import VerifiedLmfdb.Verification.Modularity.Prefix
 import VerifiedLmfdb.Verification.CentralEvaluator
+import TauCeti.NumberTheory.NumberField.Ideal.IntegersRat
 
 /-! # Arithmetic and analytic integration axioms -/
 
@@ -70,9 +71,20 @@ info: 'VerifiedLmfdb.Modularity.ModularRealization.analyticOrder_zero_of_central
 #guard_msgs in
 #print axioms VerifiedLmfdb.EulerProduct.apply_prime_pow
 
-/-- info: 'VerifiedLmfdb.RationalPrimes.norm_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms VerifiedLmfdb.RationalPrimes.norm_injective
+/-- info: 'Rat.HeightOneSpectrum.absNorm_asIdeal_injective' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Rat.HeightOneSpectrum.absNorm_asIdeal_injective
+
+/-- info: 'Rat.HeightOneSpectrum.absNorm_asIdeal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Rat.HeightOneSpectrum.absNorm_asIdeal
+
+/-- info: 'Rat.HeightOneSpectrum.prime_natGenerator' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Rat.HeightOneSpectrum.prime_natGenerator
 
 /-- info: 'VerifiedLmfdb.EllipticCurve.LFunction_apply_prime_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
