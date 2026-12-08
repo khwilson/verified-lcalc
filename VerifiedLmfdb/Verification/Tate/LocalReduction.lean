@@ -11,6 +11,7 @@ public import VerifiedLmfdb.Verification.EllipticCurve.BadPrime
 public import VerifiedLmfdb.Verification.EllipticCurve.GlobalMinimality
 public import VerifiedLmfdb.Verification.EllipticCurve.Residue
 public import TauCeti.AlgebraicGeometry.EllipticCurve.MinimalModel.Semistable
+import TauCeti.NumberTheory.NumberField.Ideal.IntegersRat
 
 /-! # Reduction of minimal integral models at rational primes
 
@@ -118,9 +119,11 @@ theorem semistable_iff_coprime_of_isGlobalMinimal (e : WeierstrassCurve ℤ)
     exact (hlocal p).mp (h (rationalPlace p)) (by
       simpa only [Int.gcd, Nat.dvd_gcd_iff, Int.natCast_dvd] using hd)
   · intro h v
-    let : Fact v.asIdeal.absNorm.Prime := ⟨RationalPrimes.norm_prime v⟩
+    let : Fact v.asIdeal.absNorm.Prime := ⟨by
+      simpa only [Rat.HeightOneSpectrum.absNorm_asIdeal] using
+        Rat.HeightOneSpectrum.prime_natGenerator v⟩
     have hv : rationalPlace v.asIdeal.absNorm = v :=
-      RationalPrimes.norm_injective (rationalPlace_norm v.asIdeal.absNorm)
+      Rat.HeightOneSpectrum.absNorm_asIdeal_injective (rationalPlace_norm v.asIdeal.absNorm)
     rw [← hv]
     apply (hlocal _).mpr
     simpa only [Int.gcd, Nat.dvd_gcd_iff, Int.natCast_dvd] using h _ Fact.out

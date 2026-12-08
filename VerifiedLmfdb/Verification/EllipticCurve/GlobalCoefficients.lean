@@ -41,12 +41,15 @@ theorem LFunction_apply_norm_pow (W : WeierstrassCurve ℚ)
         (v.adicCompletionIntegers ℚ)) := by
   let f := fun v : HeightOneSpectrum (𝓞 ℚ) =>
     (W.baseChange (v.adicCompletion ℚ)).localPowerSeries (v.adicCompletionIntegers ℚ)
+  have primeNorm (w : HeightOneSpectrum (𝓞 ℚ)) : w.asIdeal.absNorm.Prime := by
+    simpa only [Rat.HeightOneSpectrum.absNorm_asIdeal] using
+      Rat.HeightOneSpectrum.prime_natGenerator w
   have h := EulerProduct.apply_prime_pow (fun v : HeightOneSpectrum (𝓞 ℚ) => v.asIdeal.absNorm)
     f (fun v => (W.baseChange (v.adicCompletion ℚ)).constantCoeff_localPowerSeries
-      (v.adicCompletionIntegers ℚ)) v (RationalPrimes.norm_prime v) (by
+      (v.adicCompletionIntegers ℚ)) v (primeNorm v) (by
         intro w hne
-        exact (Nat.coprime_primes (RationalPrimes.norm_prime w) (RationalPrimes.norm_prime v)).mpr
-          (fun he => hne (RationalPrimes.norm_injective he))) k
+        exact (Nat.coprime_primes (primeNorm w) (primeNorm v)).mpr
+          (fun he => hne (Rat.HeightOneSpectrum.absNorm_asIdeal_injective he))) k
   simp only [WeierstrassCurve.LFunction, WeierstrassCurve.localEulerFactor,
     completion_residue_card]
   convert h using 1

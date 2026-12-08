@@ -7,6 +7,7 @@ module
 
 public import VerifiedLmfdb.Verification.EllipticCurve.ReductionArithmetic
 public import TauCeti.AlgebraicGeometry.EllipticCurve.GlobalMinimalModel
+import TauCeti.NumberTheory.NumberField.Ideal.IntegersRat
 
 /-! # Global minimality from checked local witnesses -/
 
@@ -98,9 +99,13 @@ theorem globalMinimal_of_witness (e : WeierstrassCurve ℤ) (w : MinimalityWitne
   apply IsGlobalMinimal.of_forall_isMinimal
   intro v
   obtain ⟨p, hp, rfl⟩ : ∃ (p : ℕ) (hp : p.Prime), v = @rationalPlace p ⟨hp⟩ := by
-    let : Fact (v.asIdeal.absNorm.Prime) := ⟨RationalPrimes.norm_prime v⟩
-    refine ⟨v.asIdeal.absNorm, RationalPrimes.norm_prime v, ?_⟩
-    exact (RationalPrimes.norm_injective (rationalPlace_norm v.asIdeal.absNorm)).symm
+    have hp : v.asIdeal.absNorm.Prime := by
+      simpa only [Rat.HeightOneSpectrum.absNorm_asIdeal] using
+        Rat.HeightOneSpectrum.prime_natGenerator v
+    let : Fact v.asIdeal.absNorm.Prime := ⟨hp⟩
+    refine ⟨v.asIdeal.absNorm, hp, ?_⟩
+    exact (Rat.HeightOneSpectrum.absNorm_asIdeal_injective
+      (rationalPlace_norm v.asIdeal.absNorm)).symm
   let : Fact p.Prime := ⟨hp⟩
   exact localization_minimal_of_witness e w hw p
 
