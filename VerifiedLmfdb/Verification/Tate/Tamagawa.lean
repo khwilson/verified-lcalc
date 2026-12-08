@@ -86,14 +86,6 @@ private theorem completion_valuation_of_not_dvd (p : ℕ) [Fact p.Prime] (n : �
     Valued.v (n : (rationalPlace p).adicCompletion ℚ) = 1 := by
   simpa using completion_intCast_valuation_eq p 0 n (by simp) (by simpa using h)
 
-private theorem finite_quotient_rationalPlace (p : ℕ) [Fact p.Prime] :
-    Finite (𝓞 ℚ ⧸ (rationalPlace p).asIdeal) := by
-  have hres : (𝓞 ℚ ⧸ (rationalPlace p).asIdeal) ≃+* ZMod p := by
-    let h := idealQuotientEquivZMod (rationalPlace p)
-    rw [rationalPlace_norm p] at h
-    exact h
-  exact Finite.of_equiv (ZMod p) hres.symm.toEquiv
-
 section Place
 
 variable {R : Type*} [CommRing R] [IsDedekindDomain R] [Algebra R ℚ] [IsFractionRing R ℚ]
@@ -325,20 +317,6 @@ theorem tamagawaNumberAt_eq_one_of_typeII_shift (e : WeierstrassCurve ℤ)
             (p : (rationalPlace p).adicCompletionIntegers ℚ) .II :=
       tamagawaNumberAt_eq_tateLocalIndex_of_terminal e p (typeIIChange shift) .II hterminal
     _ = 1 := tateLocalIndex_II
-
-/-- A terminal predicate on an integer equation transfers to the completed
-integer ring when the rational prime remains its uniformizer. -/
-private theorem isTateTerminal_baseChange_int {R : Type*} [CommRing R] [IsDomain R]
-    (e : WeierstrassCurve ℤ) (p : ℕ) [Fact p.Prime]
-    (hϖ : Irreducible (p : R)) {symbol : TauCeti.ReductionSymbol}
-    (h : e.IsTateTerminal (p : ℤ) symbol) :
-    (e.baseChange R).IsTateTerminal (p : R) symbol := by
-  let f := Int.castRingHom R
-  have hdvd := (Fact.out : p.Prime).pow_dvd_intCast_iff
-    (.of_ne_zero hϖ.ne_zero) hϖ.not_isUnit
-  change (e.map f).IsTateTerminal (p : R) symbol
-  rw [← map_natCast f p, isTateTerminal_map_iff _ fun n x => by simpa [f] using hdvd n x]
-  exact h
 
 private theorem cast_divisor_mul_quotient {R : Type*} [CommRing R] {p k : ℕ} {x : ℤ}
     (h : (p : ℤ) ^ k ∣ x) :

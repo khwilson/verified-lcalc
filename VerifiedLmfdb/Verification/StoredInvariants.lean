@@ -115,15 +115,6 @@ theorem squarefree_discriminant_iff_nodup (e : WeierstrassCurve ℤ)
   rw [Nat.squarefree_iff_nodup_primeFactorsList hz]
   exact (Nat.primeFactorsList_unique hm.2 hprime).nodup_iff.symm
 
-/-- Standalone level identification, with the same explicit temporary
-assumption boundary as analytic-rank certification. No numerical evaluator is needed. -/
-theorem conductor_of_arithmetic_witness (e : WeierstrassCurve ℤ) (hn : e.Δ ≠ 0)
-    [(e.baseChange ℚ).IsElliptic] (m : MinimalityWitness) (hm : m.Valid e)
-    (d : WildData) (hd : d.Valid e) (N : Nat) (h : wildLevelFast e d = N) :
-    (modularWitness e hn).level = N := by
-  exact ((arithmeticModularWitness e hn).wildLevel_eq
-    (globalMinimal_of_witness e m hm) d hd).trans ((wildLevel_eq_fast e d).trans h)
-
 /-- A checked prime exponent of a natural number is its Mathlib factorization multiplicity. -/
 theorem factorization_of_prime_exponent_check (p N exponent : Nat)
     (h : (isPrime p && padicValNat p N == exponent) = true) :
